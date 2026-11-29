@@ -398,8 +398,14 @@ containing letters replace them without changing assertions or scanner rules.
 All seven ViewModel inputs remain unchanged, and all ten current inputs match
 their receipts after merging the corrected notes/portability dependency
 `7c6d11f8`. Pinned ktfmt 0.65.1, ktlint 1.8.0 and detekt Core with Compose rules pass. Host checks are recorded before
-publication; full Android compilation/lint, generated schema-2 retention and
-native execution remain required gates. Native
+publication. Source `0b24ccec` subsequently passed 224 hosted JVM tests, both
+debug APK builds and lint. Its [actual generated schema 2 and provenance](tracks/callback_workflow_20261129/plan.md#schema-2-provenance-and-remaining-native-acceptance)
+are retained. The first callback navigation journey passed; the annotation-linked
+callback fixture then observed `RETRY` after waiting only for row appearance.
+That wait did not establish completed save or capture the eventual cleanup
+outcome. Its corrected completion/status boundary retains every outcome assertion.
+Remaining callback methods, including the preserving migration, were not reached.
+The new fixture/schema inputs still require exact-head Android/native acceptance. Native
 coverage includes queue and saved-note navigation, actual schema migration,
 completed cleanup persistence, notification denial/privacy, real WorkManager and
 large-text/RTL/native-IME accessibility. The accessibility fixture uses the

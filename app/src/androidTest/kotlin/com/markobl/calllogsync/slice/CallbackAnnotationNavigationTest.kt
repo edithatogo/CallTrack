@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.text.AnnotatedString
 import androidx.test.platform.app.InstrumentationRegistry
+import com.markobl.calllogsync.R
 import dagger.hilt.android.EntryPointAccessors
 import java.util.UUID
 import kotlinx.coroutines.flow.first
@@ -47,13 +49,7 @@ class CallbackAnnotationNavigationTest {
         try {
             openFromNote(note)
             createCallback(token)
-            ui.await(
-                { runBlocking { callbacks.store().observe().first().any { it.label == token } } },
-                "Explicit callback save did not appear in the durable queue",
-            )
-            val saved = runBlocking {
-                callbacks.store().observe().first().single { it.label == token }
-            }
+            val saved = awaitSavedCallback(token, callbacks, ui)
             assertEquals(note.id, saved.annotationId)
             assertNull(saved.number)
             assertFalse(saved.reminderEnabled)
@@ -81,6 +77,28 @@ class CallbackAnnotationNavigationTest {
                 notes.get(note.id)?.let { assertTrue(notes.delete(it.id, it.revision)) }
             }
             room.close()
+        }
+    }
+
+    private fun awaitSavedCallback(
+        token: String,
+        callbacks: CallbackEntryPoint,
+        ui: RenderedUi,
+    ): CallbackRecord {
+        try {
+            // The durable RETRY marker appears before asynchronous cancellation finishes.
+            compose.waitUntilExactlyOneExists(
+                hasTestTag("callback_add") and isEnabled(),
+                timeoutMillis = 10_000,
+            )
+            compose
+                .onNodeWithTag("callback_status")
+                .assertTextEquals(compose.activity.getString(R.string.callback_saved))
+            return runBlocking {
+                callbacks.store().observe().first().single { it.label == token }
+            }
+        } finally {
+            ui.capture("callback-after-authored-save")
         }
     }
 
