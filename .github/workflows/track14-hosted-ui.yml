@@ -151,11 +151,22 @@ jobs:
             jq -c '{suite, result, android, sdk, fixture_cleanup_verified, packages_removed, instrumented_methods: [.steps[] | select(.args[0:3] == ["shell", "am", "instrument"]) | .args[(.args | index("class")) + 1]], screenshot_hashes: [(.ui_files // {} | to_entries[] | select(.key | endswith(".png")) | .value.sha256)]}' "$receipt"
           done
       - name: Exercise startup and history benchmarks on the job-owned emulator
+        id: benchmark
         env:
           ANDROID_SERIAL: emulator-5554
         run: |
           ./gradlew :macrobenchmark:verifyBenchmark \
             -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true
+      - name: Retain failed benchmark reports
+        if: failure() && steps.benchmark.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android17-hosted-benchmark-failure-${{ github.run_attempt }}
+          path: |
+            macrobenchmark/build/outputs/androidTest-results/connected/benchmark/TEST-*.xml
+            macrobenchmark/build/reports/androidTests/connected/benchmark/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Stop the job-owned emulator
         if: always()
         run: |
