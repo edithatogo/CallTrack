@@ -34,21 +34,31 @@ Source hashes, commands and logs are retained in the branch's ignored
 `.local/rules/receipt.json`. The two existing tests requiring Android-only classes
 are outside this standalone core harness and remain in the unchanged Gradle gate.
 
-The [native checkpoint](native-checkpoint.json) retains the exact source, artifact
-digest and partial results for `34862fff`: 235 JVM tests, lint and both APKs pass;
-all 288 immutable build inputs and 109 screenshot/tree files were verified.
-The settings suite completed 54 method executions, including the notes,
-portability and callback journeys, before the routing panel failed its exact
-native text readback. Both captures show the focused field fully visible and
-still displaying `0`; no permission dialog is visible. The native text action
-returned success. This fixture then polled the native tree without advancing its
-Compose test clock, which is the supported synchronization hypothesis.
+The [native checkpoint](native-checkpoint.json) retains source-bound partial
+results and their failed predecessors. Source `667a1532` passed both APK builds,
+lint and all 236 JVM tests; all 288 immutable inputs and 121 UI files were
+verified. Strict CI passed on its unchanged-source retry after the PR-base
+detekt plugin could not resolve; all five CodeQL languages passed.
 
-The correction retains the native touch, IME and full-bounds gates, performs one
-native text action, settles Compose during bounded native readback, and checks
-both exact `EditableText` and draft/preview state. All behavioral assertions and
-shared permission guards remain. This is partial evidence; the corrected fixture
-and the notes cancel-after-pause correction require fresh complete qualification.
+The settings suite completed 55 method executions, including the corrected
+notes lifecycle and routing minimum-duration keyboard/large-text/RTL case.
+The earlier Compose-clock synchronization correction therefore passed. The next
+routing journey failed to find the app Cancel action after its first enable tap.
+The retained preview showed the chosen rule and count summary, with the enable
+button below the viewport. Its failure screenshot was captured after the activity
+closed, so it cannot establish the missing live dialog state. No production,
+permission-prompt or dialog-layout cause is established.
+
+The next fixture keeps the activity open during failure capture, reveals and
+settles the enable action, captures its ready state, makes one native tap and
+awaits the tagged review message with the selected calendar. Only then does it
+use the unchanged strict Cancel or Confirm helper. Classified diagnostics report
+preview/enable/activation state without raw call content. Original failures are
+preserved if evidence capture also fails. The zero-write, generation, new-period,
+caller-detail and no-history-replay assertions all remain. No production code,
+shared native interaction guard, build dependency or acceptance gate changes.
+This partial run is not full native acceptance; the corrected review boundary
+and remaining suites require a fresh run of the exact combined source.
 
 The final candidate integrates notes, annotation portability and callbacks so the
 combined native harness qualifies their shared navigation and migration together.

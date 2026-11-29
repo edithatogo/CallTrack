@@ -2,17 +2,17 @@
   "format_version": 1,
   "kind": "callback-accepted-native-checkpoint",
   "track": "callback_workflow_20261129",
-  "status": "accepted_historical_source",
-  "source_commit": "7d70b63d8cfea1f56974bab08e6ef3c2e7411483",
-  "source_tree": "dce06cb1cf1d651f63a8ac2494dee1a7ce5b5580",
-  "synthetic_checkout": "7a67211a36f7189eff83b6abd0ee3b6196346c88",
-  "dependency_source": "fa7f0cf00a23857a9c8e8dcdec5240a3ff01eb29",
-  "hosted_run": 46280733258,
-  "hosted_job": 141402071448,
-  "artifact_id": 15318329863,
-  "artifact_sha256": "741b6a107960252ae4f65a21203a3e73fd24bf8f20a37efe13bbf6d0aaf604f7",
-  "artifact_bytes": 16718023,
-  "build_receipt_sha256": "377176d04c98bc04baaa708e0d53c4d5417b70d71d63f4eb662ded1a134e2867",
+  "status": "qualified_candidate",
+  "source_commit": "bb54c6c3b326a60bc59e4947cb8404398f7e0fb0",
+  "source_tree": "eaf4d29a9378b72f557348a841e2be828b6fb039",
+  "synthetic_checkout": "4be91e4c3a00a2ab563700e381e7d7da19a21f0f",
+  "dependency_source": "6e6083254e92db51638a90edffa0a1dafd47808c",
+  "hosted_run": 46286707119,
+  "hosted_job": 141420870404,
+  "artifact_id": 15320782669,
+  "artifact_sha256": "138bb13dcbb8e697ec56d923196bd7c3b226a3966fb6c50cfc374c7cdd32adea",
+  "artifact_bytes": 16691622,
+  "build_receipt_sha256": "c7cc6d91b872e33b9b7980590da7ea790d0bd6e3a52abdaa2b204822140c3ae1",
   "source_inputs": {
     "count": 276,
     "complete_key_set_and_all_hashes_verified": true,
@@ -23,12 +23,12 @@
     "both_debug_apks_built": true,
     "lint": "No issues found.",
     "native_apk_receipt_bindings": {
-      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "5f75799f04f20c1d7b03b7683e080ff4e4b577e0c2495a64c35550ab40097b87",
-      "app/build/outputs/apk/debug/app-debug.apk": "58825a095499affc2a68146d28b68b3d6dc14d27e560fa3000dc20a33e0e5a22"
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "d19e464baa5c659396315e8facb035797db06f8502021232d7e5f08ca6d4bfcd",
+      "app/build/outputs/apk/debug/app-debug.apk": "9282f1c44c19f16abd0ddeb683fc4723875f5181c5bb41176bead92f859ac310"
     }
   },
   "jvm": {
-    "tests": 224,
+    "tests": 225,
     "failures": 0,
     "errors": 0,
     "skipped": 0,
@@ -38,7 +38,8 @@
       "coordinator": 8,
       "cleanup": 5,
       "view_model": 6
-    }
+    },
+    "notes_view_model_cases": 10
   },
   "native": {
     "method_invocations": 79,
@@ -100,7 +101,13 @@
     "all_suites_packages_removed": true,
     "all_suites_emulator_restoration_verified": true,
     "ui_files_verified": 199,
-    "png_files_verified": 99
+    "png_files_verified": 99,
+    "corrected_notes_lifecycle": {
+      "method": "com.markobl.calllogsync.slice.AnnotationNavigationTest#savedAnnotationsCreateEditCancelAndDeleteWithoutProviderPermission",
+      "passed": true,
+      "three_source_blobs_equal_bc227efa": true,
+      "scope": "Includes recreation with editor open followed by Cancel and retained authored row; exact fixture assertions are source-bound."
+    }
   },
   "schemas": {
     "schema_1_sha256": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
@@ -114,31 +121,27 @@
       "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackPersistence.kt": "5027f8e83e3c05154959949f24fcd89b041de7ee45f8c58ca066993f707498ff",
       "app/build.gradle.kts": "6cadad457b7217db9df7d86c2d5e8bb0e9296617f71a613f196447a13f6fd1bf",
       "gradle/libs.versions.toml": "ab5019a6f9560ca805c24cb24ace550e06924d87a7ccd4b6435402639cebff8f"
-    }
+    },
+    "all_four_room_outputs_unchanged_from_previous_accepted_source": true
   },
   "other_gates": {
-    "strict_compose_run": 46280733303,
+    "strict_compose_run": 46286707216,
     "strict_compose_result": "success",
-    "default_codeql_run": 46280728746,
+    "default_codeql_run": 46286703403,
     "default_codeql_result": "success",
-    "privacy_secrets_run": 46280733273,
+    "privacy_secrets_run": 46286707177,
     "privacy_secrets_result": "success",
     "security_fuzz_scorecard_build_qualification": "success",
     "hosted_benchmark_smoke_step": "success"
   },
   "remaining_gates": [
-    "Merge notes PR158 and portability PR159 before callback PR162. Keep PR162 a draft without auto-merge until those dependencies are accepted.",
-    "Preserve this exact accepted source or qualify any material change on its own commit.",
-    "Qualify the final combined routing candidate separately; this callback receipt does not certify unexecuted routing changes.",
-    "Track 30 still requires recorded reboot/process-death and physical notification acceptance. The passing activity-recreation, Room-reopen and emulator notification cases do not establish those separate outcomes.",
-    "Signed-release and private real-provider call/calendar qualification remain separate release gates; this candidate makes no exact reminder-timing or physical-device performance guarantee."
+    "Notes PR158 is merged. Merge portability PR159 before callback PR162 using the approved ancestry-preserving order; keep PR162 a draft without auto-merge until that dependency is accepted.",
+    "Preserve this exact accepted source or qualify material changes on their own commit.",
+    "Qualify the final combined routing candidate separately; this receipt does not certify routing changes it did not execute.",
+    "Track 30 still requires recorded reboot/process-death and physical notification acceptance; activity recreation, Room reopen and emulator notification tests do not establish those separate outcomes.",
+    "Signed-release and private real-provider call/calendar account and route qualification remain separate release gates; no exact reminder-timing or physical-device performance guarantee is made."
   ],
-  "interpretation": "The original schema2 provenance records its earlier generation and pending migration at retention. This later exact-source run supplies the successful migration and all eight callback runtime outcomes. No historical failed run is relabeled as passing.",
-  "successor": {
-    "status": "awaiting_exact_head_qualification",
-    "dependency_commit": "6e6083254e92db51638a90edffa0a1dafd47808c",
-    "notes_fix_commit": "bc227efa6a30333b970d74583c9f320288559a7e",
-    "changes": "Integrate the shared notes Cancel-after-pause list reload and its focused JVM/native regressions. Callback runtime, callback tests and authored schemas remain unchanged.",
-    "qualification": "Fresh exact-head CI and native qualification remain required. The accepted 7d70b63d outcomes above are historical and source-bound."
-  }
+  "interpretation": "The accepted bb54 source includes the reviewed notes Cancel-after-pause correction. Its fresh source-bound run verifies the corrected lifecycle sequence, actual preserving migration and all eight callback runtime outcomes. Historical failed and accepted runs retain their original scope.",
+  "previous_accepted_source": "7d70b63d8cfea1f56974bab08e6ef3c2e7411483",
+  "notes_fix_commit": "bc227efa6a30333b970d74583c9f320288559a7e"
 }

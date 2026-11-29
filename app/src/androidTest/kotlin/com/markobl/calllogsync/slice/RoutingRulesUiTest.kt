@@ -8,6 +8,7 @@ import android.provider.CallLog.Calls
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
+import com.markobl.calllogsync.R
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,11 +32,18 @@ class RoutingRulesUiTest {
         try {
             insertPreviewCall(context, account, historyAt)
             ActivityScenario.launch(AutomaticSettingsActivity::class.java).use {
-                reviewRules(ui, fixture, control, calendar, priorGeneration, historyAt)
+                try {
+                    reviewRules(ui, fixture, control, calendar, priorGeneration, historyAt)
+                } catch (failure: Throwable) {
+                    // Retain the live screen before ActivityScenario closes the app.
+                    try {
+                        ui.capture("rules-ui-failure")
+                    } catch (evidenceFailure: Throwable) {
+                        failure.addSuppressed(evidenceFailure)
+                    }
+                    throw failure
+                }
             }
-        } catch (failure: Throwable) {
-            ui.capture("rules-ui-failure")
-            throw failure
         } finally {
             control.pause()
             WorkManager.getInstance(context)
@@ -91,13 +99,12 @@ class RoutingRulesUiTest {
         assertEquals(0, fixture.events(calendar))
         assertFalse(control.current()?.enabled == true)
         ui.capture("rules-read-only-preview")
-        ui.tapId("auto_enable")
+        requestReview(ui, control, "rules-cancel-review")
         ui.tapId("calltrack_dialog_cancel")
         assertEquals(priorGeneration, control.current()?.generation ?: 0)
         assertFalse(control.current()?.enabled == true)
         assertEquals(0, fixture.events(calendar))
-        ui.tapId("auto_enable")
-        ui.capture("rules-explicit-review")
+        requestReview(ui, control, "rules-explicit-review")
         ui.tapDialogPositive()
         ui.await(
             { control.current()?.enabled == true },
@@ -112,6 +119,36 @@ class RoutingRulesUiTest {
         )
         assertEquals(0, fixture.events(calendar))
         ui.capture("rules-activated-without-history-replay")
+    }
+
+    private fun requestReview(ui: RenderedUi, control: ActivationControl, checkpoint: String) {
+        ui.revealId("auto_enable")
+        assertTrue("Enable action must be ready", ui.find("auto_enable", true)?.isEnabled == true)
+        ui.capture("$checkpoint-trigger")
+        ui.tapId("auto_enable")
+        try {
+            ui.await(
+                {
+                    ui.find("calltrack_dialog_message", true)?.text?.contains(CALENDAR_LABEL) ==
+                        true
+                },
+                "Routing review did not display the selected calendar",
+            )
+        } catch (missing: AssertionError) {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val feedback = ui.find("auto_feedback", true)?.text?.toString()
+            val previewRequired = feedback == context.getString(R.string.rules_preview_required)
+            val previewVisible = ui.find("rules_preview_summary", true) != null
+            val enable = ui.find("auto_enable", true)
+            throw AssertionError(
+                "${missing.message}; preview-required-visible=$previewRequired; " +
+                    "preview-visible=$previewVisible; enable-visible=${enable != null}; " +
+                    "enable-enabled=${enable?.isEnabled}; " +
+                    "activation-enabled=${control.current()?.enabled == true}",
+                missing,
+            )
+        }
+        ui.capture(checkpoint)
     }
 
     private companion object {
