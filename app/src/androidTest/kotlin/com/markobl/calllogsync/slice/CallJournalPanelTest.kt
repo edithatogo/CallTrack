@@ -11,7 +11,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -138,12 +137,8 @@ class CallJournalPanelTest {
         }
 
         compose.onNodeWithTag("journal_row_0").assertTextEquals("Fixture call 1")
-        val locale =
-            InstrumentationRegistry.getInstrumentation()
-                .targetContext
-                .resources
-                .configuration
-                .locales[0]
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locale = context.resources.configuration.locales[0]
         val readable =
             MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT)
                 .formatMeasures(
@@ -151,7 +146,13 @@ class CallJournalPanelTest {
                     Measure(1, MeasureUnit.MINUTE),
                     Measure(1, MeasureUnit.SECOND),
                 )
-        compose.onNodeWithTag("journal_row_duration_0").assertTextContains(readable)
+        val expectedRow =
+            context.getString(
+                R.string.journal_row_duration,
+                context.getString(R.string.auto_incoming),
+                readable,
+            )
+        compose.onNodeWithTag("journal_row_duration_0").assertTextEquals(expectedRow)
         compose.onNodeWithTag("journal_row_49").assertTextEquals("Fixture call 50")
         compose.onNodeWithTag("journal_row_50").assertDoesNotExist()
         compose.onNodeWithText("Fixture call 51").assertDoesNotExist()
