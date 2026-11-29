@@ -11,6 +11,35 @@ physical-call, account-calendar and seven-day observation protocols. Review the
 remaining privacy, platform support and accessibility criteria before closing the
 track.
 
+## Signed replacement checkpoint — 2026-11-29
+
+The signed CallTrack Community 0.1.0 replacement is source commit
+`1e43a62d39ec7f5007ce8f66f932cb30fc6c3a02`. Its source tree matches protected
+commit `84f48bb43909276900b3ce007267594d1650f870`. The two macOS builds and
+the cold Linux reproduction matched the unsigned APK. The signed APK
+SHA-256 is `831d21d4b4a04306ce056e035be932d2814e278187ccab2267052c4963c3f5ef`.
+[Cold Linux reproduction](https://github.com/edithatogo/CallTrack/actions/runs/45849966671/attempts/2)
+
+The exact signed APK passed fresh installation through Downloads on a
+16 KiB Android 17 emulator. Keyboard, TalkBack, Switch Access, large text,
+compact and expanded layouts, and force-stop recovery passed. Local call
+fixtures exercised repeat logging and preservation of user edits and deletions.
+
+On 29 November, the same APK sent one simulated answered incoming call and
+one missed-call marker to the dedicated Google Calendar through Android’s
+Calendar Provider and Google’s sync adapter. After a stalled calendar job
+was cleared and the queued upload ran with scheduling constraints in place,
+independent server readback matched both Android event IDs, start times to
+the second, and durations. Repeat logging preserved both event IDs. Cleanup
+was verified on Android and Google. The private receipt is
+`google-calendar-sync-qualification.json`.
+
+The physical answered-incoming retest remains deferred. Physical acceptance
+for the chosen signed APK and the seven-day controlled observation remain
+open. The draft still targets the earlier candidate below. Freeze, reproduce,
+sign and qualify a new candidate before using newer application changes from
+`main` for release.
+
 ## CallTrack Community 0.1.0 candidate
 
 The frozen candidate is commit `4c404f879a5f504450639fff4f0c4ebc8149341e`.
