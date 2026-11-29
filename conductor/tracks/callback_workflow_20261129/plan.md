@@ -17,7 +17,36 @@ release gates remain unchanged.
 - [x] Record the accepted `bb54c6c3` Android build, lint, 225 JVM tests and all eight callback native methods with immutable source and artifact binding.
 - [x] Qualify the shared notes lifecycle correction at `bb54c6c3` through its fresh exact-head Android, privacy and full native gates.
 - [x] Merge the qualified increment through PR #162 with the accepted source tree unchanged.
-- [ ] Record reboot/process-death and physical notification acceptance without making live calls or sending messages.
+- [x] Add a native gate for saved-queue persistence and withdrawal of delete approval across actual app-process death, using the existing separate-process runner.
+- [ ] Record reminder crash-window/process-death, reboot scheduling and physical notification acceptance without making live calls or sending messages.
+
+## Additional process-persistence gate
+
+`CallbackProcessRecoveryTest` in
+`app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallbackProcessRecoveryTest.kt`
+adds one journey to the protected settings harness, `scripts/qualify_parity_ui.py`.
+It saves a token-owned callback through the native UI with reminders off, no
+number and no annotation link while call-log, calendar and notification permissions
+are denied. The completed-save boundary requires both the enabled Add action and
+successful-save feedback before a fresh, closed Room snapshot is taken.
+
+With a delete review still unconfirmed, the existing `ProcessRecoveryRunner`
+backgrounds the main app, waits for Android to retain its stopped state, kills its
+PID and returns the original task in a different app process. The separate test
+driver survives. The journey requires the saved row and complete durable record
+to be unchanged, no restored delete approval or editor, and unchanged denied
+permissions. Cleanup requires a new explicit delete review; the failure fallback
+is limited to this token's reminder-disabled, number-free, unlinked record.
+The driver opens and closes Room for each observation and never initializes the
+production callback coordinator or WorkManager.
+
+The accompanying host regression verifies the runner and permission ordering.
+This gate is additional to the accepted `bb54c6c3` evidence below; its execution
+results are retained with the immutable source and artifact of the introducing
+PR. Authored assertions alone are not passing native evidence. Queue persistence
+and withdrawal of confirmation do not establish reminder execution after death,
+recovery after posting but before recording delivery, reboot rescheduling, or
+physical notification delivery. Those remaining gates stay open.
 
 ## Evidence
 

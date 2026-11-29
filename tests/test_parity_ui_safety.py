@@ -774,6 +774,24 @@ class UiSafety(unittest.TestCase):
         self.assertEqual('imports', receipt['suite'])
         self.assertTrue(receipt['fixture_cleanup_verified'])
 
+    def test_callback_process_recovery_uses_separate_driver_without_permissions(self):
+        self.assertEqual(0, self.run_fixture())
+        selector = ('com.markobl.calllogsync.slice.CallbackProcessRecoveryTest'
+                    '#savedCallbackSurvivesProcessDeathWithoutRestoringDeleteApproval')
+        selected = [(index, call) for index, call in enumerate(self.calls)
+                    if call[:3] == ['shell', 'am', 'instrument'] and selector in call]
+        self.assertEqual(1, len(selected))
+        index, call = selected[0]
+        self.assertEqual(device.TEST_PACKAGE + '/com.markobl.calllogsync.slice.ProcessRecoveryRunner',
+                         call[-1])
+        permission_state = {call[-1]: call[2] for call in self.calls[:index]
+                            if call[:2] == ['shell', 'pm'] and call[2] in ('grant', 'revoke')
+                            and call[3] == device.PACKAGE}
+        for permission in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS'):
+            self.assertEqual('revoke', permission_state['android.permission.' + permission])
+        self.assertIn(['shell', 'pm', 'grant', device.PACKAGE, 'android.permission.POST_NOTIFICATIONS'],
+                      self.calls[index + 1:])
+
     def test_recovery_suite_keeps_read_only_permission_boundary(self):
         self.assertEqual(0, self.run_fixture('recovery'))
         methods = [' '.join(c) for c in self.calls if c[:3] == ['shell', 'am', 'instrument']]
