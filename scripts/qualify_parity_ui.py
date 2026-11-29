@@ -728,6 +728,9 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallbackNavigationTest')
             check('callbackFromSavedAnnotationKeepsOnlyAuthoredIdentityAndSurvivesNoteDeletion',
                   'com.markobl.calllogsync.slice.CallbackAnnotationNavigationTest')
+            check('savedCallbackSurvivesProcessDeathWithoutRestoringDeleteApproval',
+                  'com.markobl.calllogsync.slice.CallbackProcessRecoveryTest',
+                  runner='com.markobl.calllogsync.slice.ProcessRecoveryRunner')
             check('callbackEditorLargeTextRtlKeepsOptInAndSaveExplicit',
                   'com.markobl.calllogsync.slice.CallbackQueueUiTest')
             check('schemaOneNotesSurviveMigrationAndCallbacksSurviveNoteDeletionAndReopen',

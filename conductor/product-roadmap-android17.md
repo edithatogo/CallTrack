@@ -20,16 +20,16 @@ Android successors are indefinitely deferred.
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable-JSON increment accepted and merged · PR #159; broader privacy scope remains | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Native/migration increment accepted and merged · PR #162; physical/release gates remain | R33 |
-| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Implemented; partial native pass, live confirmation boundary pending | R34 |
+| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Bounded native increment accepted and merged · PR #157; physical/account and release gates remain | R34 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
 journal, summaries and explicit export increment. Track 28 and the bounded first
-increments of Tracks 29 and 30 are accepted and merged. Tracks 29–31 remain in
-progress through their broader scope, physical/release or native acceptance gates.
-Merge qualified increments in dependency order. Keep one issue/PR thread per
-bounded change, cross-reference its owner track, and update this checkpoint after
-accepted work.
+increments of Tracks 29–31 are accepted and merged, completing the approved
+sequence. Tracks 29–31 remain in progress for their explicitly unfinished privacy,
+recovery, physical/account and release scope. Future bounded changes retain their
+own exact-source qualification and owner issue/PR thread; completed development
+acceptance does not transfer automatically to later source.
 
 The original product ordering is retained above. Track 30's technical dependency
 is Track 28's authored repository and navigation contract; it does not require
@@ -133,20 +133,23 @@ automated message or public release is implied by implementing these tracks.
 Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
 Tracks 25–27 are natively qualified and merged in PR #155; the acceptance checkpoint below supersedes the earlier failed qualification attempts.
 Track 28 is accepted and merged, including the corrected editor lifecycle.
-Portability and callbacks passed fresh source-bound native acceptance and merged
-in dependency order. The routing candidate's native gate remains incomplete.
-The merge sequence is
+Portability, callbacks and routing each passed source-bound native acceptance
+and merged in dependency order. The approved sequence is complete:
+[journal #155](https://github.com/edithatogo/CallTrack/pull/155),
 [notes #158](https://github.com/edithatogo/CallTrack/pull/158),
 [portability #159](https://github.com/edithatogo/CallTrack/pull/159),
 [callbacks #162](https://github.com/edithatogo/CallTrack/pull/162), then
-[routing #157](https://github.com/edithatogo/CallTrack/pull/157). The routing
-candidate integrates all four increments for final combined acceptance; this
-sequence does not add callback storage as a technical prerequisite for rules.
-Track 31 has typed rules, review and persistence code with passing JVM/lint gates.
-Its corrected text-input fixture now passes; the next live review-dialog boundary
-still needs qualification. The [track checkpoint](tracks/routing_rules_20261129/native-checkpoint.json)
-and [plan](tracks/routing_rules_20261129/plan.md) distinguish those partial results
-from full native acceptance.
+[routing #157](https://github.com/edithatogo/CallTrack/pull/157). Accepted routing
+source `044590cf513fc9662348ac3406338bdc4a90101b` integrates the notes, portability,
+callback and routing increments and passed all 84 combined native invocations.
+This sequence does not add callback storage as a technical prerequisite for rules.
+Track 31's five native cases passed, including the live review-dialog, Cancel,
+explicit activation and per-calendar provider boundaries. The
+[track checkpoint](tracks/routing_rules_20261129/native-checkpoint.json) and
+[plan](tracks/routing_rules_20261129/plan.md) bind this acceptance to its source
+and preserve earlier partial runs separately. Broader Track 29 privacy work,
+Track 30 recovery/physical-notification gates and Track 31 physical/account and
+release gates remain open.
 The first increment adds `CallJournal`, `JournalSummary`,
 `AndroidJournalDataSource`, a Hilt journal ViewModel/Navigation 3 destination,
 CSV/JSON/ICS encoding and document creation, English/German resources, and
@@ -460,25 +463,78 @@ added. POST_NOTIFICATIONS is requested only by an explicit user action. Track 30
 remains in progress through the remaining physical, reboot/process-death and
 release gates.
 
-## Partial routing qualification — Track 31
+## Accepted routing increment — Track 31
 
-The typed rule increment adds reviewed exclusions, duration and time profiles,
-and caller-detail policy per selected calendar while retaining the existing
-durable calendar writer. Last executed source
-`667a153200eceb2a06688e0f08da47584d91c3ba` passed both APK builds, lint and all
-236 JVM tests. The [native checkpoint](tracks/routing_rules_20261129/native-checkpoint.json)
-records 55 successful native executions and 121 verified UI files, with complete
-source input and APK receipt bindings. These are partial results, not a passing
-native suite. The previously failing keyboard/large-text/RTL text-input fixture
-now passes with its exact draft, focus, privacy and preview assertions intact.
+The bounded typed-rule increment adds reviewed exclusions, duration and time
+profiles, and caller-detail policy per selected calendar while retaining the
+existing durable calendar writer. It reuses Proto DataStore, Compose/StateFlow,
+Hilt and the existing source/history adapters. No rule-engine dependency,
+competing scheduler, new permission or database is added by this increment.
 
-The next routing journey could not find the Cancel action after requesting the
-activation review. Its failure capture occurred after the activity closed, so it
-does not establish the live dialog state or a production cause. The next bounded
-fixture captures inside the live activity, reveals and records the trigger,
-performs one native touch, and waits for the tagged review message before the
-unchanged strict Cancel/Confirm actions. Classified diagnostics preserve the
-failure state without relaxing permission guards or retrying activation.
-The [qualification plan](tracks/routing_rules_20261129/plan.md) retains this pending
-boundary and the remaining native/provider gates. Track 31 remains in progress;
-the full final source must pass its own protected checks and native acceptance.
+Accepted source `044590cf513fc9662348ac3406338bdc4a90101b` has tree
+`c5cf5810b9ae2f11f4990e7bd855ba98a9c65fbf`.
+[Hosted run 46291774771](https://github.com/edithatogo/CallTrack/actions/runs/46291774771)
+and [artifact 15322872569](https://github.com/edithatogo/CallTrack/actions/runs/46291774771/artifacts/15322872569)
+bind the complete 288 input paths and hashes to that immutable source. The
+archive SHA-256 is
+`ad8c2d5f34db373710300956a51e30764737707f13354023f5fc04d67429cdda`.
+Both debug APKs assembled, all 236 JVM tests passed with no failures, errors or
+skips, and Android lint reported no issues.
+
+All four native suites passed: settings 57, imports 15, recovery 10 and
+accessibility 2, for 84 successful instrumentation invocations including fixture
+operations. All five routing cases passed: DataStore round-trip and invalid-version
+refusal; preview invalidation after edits, pause and permission revocation;
+large-text/RTL/native keyboard interaction; explicit preview, Cancel and activation;
+and independent per-calendar filtering with protected redacted events on retry.
+The combined source also passed the included notes, portability, callback and
+preserving-migration journeys.
+
+All 223 retained UI files, including 111 PNGs, matched their recorded sizes and
+hashes. The live review-dialog PNGs and refreshed accessibility trees agree on
+the selected calendar, rules, timezone, counts and visible enabled actions.
+Preview and Cancel wrote no events; Cancel left the activation generation
+unchanged. Explicit confirmation started one new generation after historical
+rows, retained the reviewed caller-detail policy and did not replay that history.
+Every suite verified fixture cleanup, package removal and emulator restoration.
+All four retained Room schemas match the tracked source bytes. Native APK
+receipts match the build receipt; the artifact retains those receipts rather
+than APK binaries.
+
+Strict CI, all five CodeQL language analyses and all 13 required context/app
+pairs passed. Four benchmark cases passed in dry-run mode; no emulator or
+physical-device performance timing is qualified. The
+[native checkpoint](tracks/routing_rules_20261129/native-checkpoint.json) retains
+the exact build, schema and native receipt bindings.
+
+[PR #157](https://github.com/edithatogo/CallTrack/pull/157) completed its normal
+protected merge at 2026-11-29 18:17:17 UTC as
+[`8a22b1430ec3be6130ea29881af3c7b4c071c701`](https://github.com/edithatogo/CallTrack/commit/8a22b1430ec3be6130ea29881af3c7b4c071c701).
+Its parents are accepted main `d69ad8c6e94430286fa228d8a12cfe58b2dfde78` and
+qualified source `044590cf513fc9662348ac3406338bdc4a90101b`. Its entire tree is
+identical to the qualified tree. This completes the approved bounded merge
+sequence; Track 31 remains in progress for affected physical/account routes,
+signed-candidate reproduction and controlled observation before public promotion.
+
+### Earlier partial routing evidence
+
+Source `667a153200eceb2a06688e0f08da47584d91c3ba` passed both APK builds, lint,
+236 JVM tests and 55 settings invocations, including the corrected native text-input
+case. Its 288 source inputs and 121 UI files were verified. The next routing
+journey could not find the Cancel action after requesting activation review.
+Its failure capture occurred after the activity closed, so it did not establish
+the live dialog state or a production cause. That partial run did not qualify the
+remaining native suites or benchmarks.
+
+The accepted fixture captures within the live activity, reveals and records the
+trigger, performs one native touch, and waits for the tagged review message
+before unchanged strict Cancel/Confirm actions. Classified diagnostics preserve
+failure state without relaxing permission guards or retrying activation. The
+passing `044590cf` run establishes the accepted behavior; it does not retrospectively
+establish why the preceding run failed.
+
+Accepted evidence here belongs to `044590cf`, not to an unqualified later source.
+The separately authored callback process-persistence follow-up was absent from
+that source and did not execute in this run. Broader privacy, callback recovery,
+physical notification, real-account route and release gates remain separate;
+production adoption remains false.

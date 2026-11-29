@@ -4,8 +4,10 @@
 
 Add an opt-in callback workflow and local reminders tied to user-authored call outcomes; opening a dialer remains a separate explicit action.
 
-The queue and its explicit saved-note entry are implemented in the development
-candidate. Android, generated-schema and migration acceptance remain pending;
-the [plan](plan.md) records those gates.
+The bounded queue, explicit saved-note entry, generated schema and preserving
+migration are accepted and merged through PR #162. The native harness also includes
+a separate process-persistence and delete-approval recovery gate. Reminder recovery
+across process crashes and reboot, physical notification delivery and release
+qualification remain separate; the [plan](plan.md) records their scope and evidence.
 
 Approved as part of the [Android product sequence](../../product-roadmap-android17.md). Shared implementation and qualification results belong in the [current checkpoint](../../product-roadmap-android17.md#callback-recovery-candidate--track-30). A planned or in-progress track is not a public-release claim.
