@@ -18,7 +18,8 @@ Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-ch
 The owner authorised continued implementation on 30 November 2026. This implements
 the date shortcuts and readable durations approved in the
 [product review](../../product-review-20261129.md), within Tracks 25 and 26.
-Metadata's accepted source remains the PR #155 baseline, not acceptance of this follow-up.
+Metadata now identifies this follow-up's accepted source; the PR #155 checkpoint
+retains the initial increment's separate evidence.
 
 Today, Yesterday, This week and This month populate the existing inclusive-start,
 exclusive-end fields from the loaded snapshot's local date and timezone. Weeks
@@ -37,10 +38,36 @@ cached history. A shortcut can repair invalid dates without rereading history.
 - [x] Add five JVM regressions for zone/calendar/DST boundaries, explicit Apply and invalid-date recovery, duration precision and unchanged exports; strengthen existing picker/privacy tests.
 - [x] Extend the already-registered panel and accessibility journeys for all five controls, custom dates, rendered duration and large-text/RTL/native-keyboard behavior.
 - [x] Pass pinned ktfmt and changed-file hooks; match all English/German resource keys and positional placeholders.
-- [ ] Pass source-bound Android compilation, lint, JVM suites and native journeys.
-- [ ] Bind accepted source and hosted artifacts before marking this follow-up accepted.
+- [x] Pass source-bound Android compilation, lint, JVM suites and native journeys.
+- [x] Bind accepted source and hosted artifacts in the [native checkpoint](native-checkpoint.json).
 
 The local environment has Python 3.15.2 and the pinned formatter but no qualified
-JDK 25, Android SDK or dedicated AVD. Hosted workflows supply Android/JVM/native
+JDK 25, Android SDK or dedicated AVD. Hosted workflows supplied the Android/JVM/native
 evidence. Source review is not test execution. Existing physical/account and
 public-release gates remain separate.
+
+## Accepted usability evidence
+
+The [native checkpoint](native-checkpoint.json) binds accepted feature source
+[`e10b3e4`](https://github.com/edithatogo/CallTrack/commit/e10b3e4f2be56078e26c91f8b9c3384fab69e70f)
+to its complete source-input map, hosted run, retained artifact and receipt hashes.
+It records 241 passing JVM tests, including all five new cases, and all four native
+suites: 85 successful instrumentation invocations including fixtures and cleanup.
+All eight journal methods passed, including the complete localized duration-row
+assertion, date shortcuts, large text, RTL, native keyboard and export journeys.
+All 239 retained UI files were verified; the week-control and pre-export frames
+were also visually inspected. Every suite verified fixture cleanup, package
+removal and emulator restoration.
+
+All 13 required check/App pairs passed on that feature source. The hosted benchmark
+was a smoke run; physical timing is not qualified. APK hashes agree between build
+and native receipts, but APK binaries are not retained in the archive. Actions
+retains the raw artifact for 30 days; this checkpoint preserves the verified facts
+and digests. Earlier failed candidates retain their recorded scope in PR #165.
+
+This record remains bound to the tested feature source when documentation is
+updated. The final documentation revision's required checks and merge are recorded
+in the PR; it does not require a new self-referential checkpoint commit. Date-picker
+controls, saved non-sensitive presets and call-detail/context flow remain separately
+scoped recommendations in the product review. Public-release and affected
+physical/account gates remain open.

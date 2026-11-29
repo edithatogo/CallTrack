@@ -13,8 +13,8 @@ The owner approved the [Android product sequence](product-roadmap-android17.md) 
 
 ## Approved Android product sequence
 
-- [~] **Track 25 — Call journal and search**: [Track](tracks/journal_search_20261129/index.md) — baseline accepted; [date-shortcut follow-up](tracks/journal_search_20261129/plan.md#journal-usability-increment) implemented and qualifying against the existing snapshot/filter and privacy contracts.
-- [~] **Track 26 — Call summaries and analysis**: [Track](tracks/call_analytics_20261129/index.md) — baseline accepted; localized duration presentation is qualifying while aggregate and exported seconds remain exact.
+- [x] **Track 25 — Call journal and search**: [Track](tracks/journal_search_20261129/index.md) — initial journal and [date-shortcut follow-up](tracks/journal_search_20261129/plan.md#journal-usability-increment) natively qualified against the existing snapshot/filter and privacy contracts.
+- [x] **Track 26 — Call summaries and analysis**: [Track](tracks/call_analytics_20261129/index.md) — summaries and localized duration presentation natively qualified; aggregate and exported seconds remain exact. The [journal checkpoint](tracks/journal_search_20261129/native-checkpoint.json) owns the shared follow-up evidence.
 - [x] **Track 27 — Explicit CSV, JSON and ICS exports**: [Track](tracks/call_exports_20261129/index.md) — reviewed document creation with identifiers excluded by default; no restore or delivery authority.
 - [x] **Track 28 — Notes, tags and call outcomes**: [Track](tracks/call_annotations_20261129/index.md) — independent Room store and explicit editing accepted and merged in PR #158, including fresh cancel-after-recreation qualification. Development complete; production adoption remains false.
 - [~] **Track 29 — Portability, restore and privacy controls**: [Track](tracks/portable_privacy_20261129/index.md) — authored JSON export/preview/selected atomic restore accepted and merged in PR #159, including the corrected notes dependency. Encryption, settings/callback transfer, retention and bulk erase remain future scope.

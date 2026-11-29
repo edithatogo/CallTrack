@@ -18,4 +18,6 @@ The 30 November increment uses platform-localized hours/minutes/seconds in rows,
 totals and groups. Recorded seconds, BigInteger totals, selection semantics and
 CSV/JSON/ICS serialization are unchanged. Implementation, tests and qualification
 are recorded once in the [journal usability plan](../journal_search_20261129/plan.md#journal-usability-increment).
-Metadata's initial accepted source remains baseline evidence for this follow-up.
+The shared [native checkpoint](../journal_search_20261129/native-checkpoint.json)
+records this follow-up's accepted source and artifact. Metadata identifies that
+source; PR #155's original checkpoint retains the baseline evidence.
