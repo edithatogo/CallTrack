@@ -34,10 +34,14 @@ internal class JournalSnapshot(
         val from =
             when (preset) {
                 JournalDatePreset.TODAY -> localDate
+
                 JournalDatePreset.YESTERDAY -> localDate.minusDays(1)
+
                 JournalDatePreset.WEEK ->
                     localDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
                 JournalDatePreset.MONTH -> localDate.withDayOfMonth(1)
+
                 JournalDatePreset.ALL -> return filter.copy(fromDate = "", toDate = "")
             }
         val to =
