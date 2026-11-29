@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rules_edit">Kalenderregeln bearbeiten</string>
+    <string name="rules_hide">Kalenderregeln ausblenden</string>
+    <string name="rules_heading">Regeln je Kalender</string>
+    <string name="rules_scope">Regeln begrenzen die gewählten Anrufquellen und Richtungen. Prüfen Sie aktuelle Treffer vor der Aktivierung. Die Aktivierung gilt ab jetzt; sie importiert keinen Verlauf und ändert keine vorhandenen Termine.</string>
+    <string name="rules_choose_destination">Gewählten Kalender auswählen</string>
+    <string name="rules_schedule">Beginn des Anrufs</string>
+    <string name="rules_all_times">Jederzeit</string>
+    <string name="rules_weekdays">Wochentage</string>
+    <string name="rules_weekends">Wochenenden</string>
+    <string name="rules_work_hours">Wochentage, 09:00 bis vor 17:00</string>
+    <string name="rules_details">Anruferangaben in neuen Terminen</string>
+    <string name="rules_full_details">Name und Nummer</string>
+    <string name="rules_name_only">Nur gespeicherter Name; keine Nummer als Ersatz</string>
+    <string name="rules_no_details">Name und Nummer ausblenden</string>
+    <string name="rules_details_scope">Zeit, Dauer, Richtung und Anruf-App bleiben sichtbar. Ein gespeicherter Name kann identifizierende Angaben enthalten. Diese Optionen anonymisieren Termine nicht und ändern keine bereits gespeicherten Termine.</string>
+    <string name="rules_minimum">Mindestdauer in Sekunden (0–86400)</string>
+    <string name="rules_exclude_hidden">Unterdrückte und unbekannte Rufnummernanzeige ausschließen</string>
+    <string name="rules_excluded_numbers">Ausgeschlossene Nummern, eine je Zeile (höchstens 50)</string>
+    <string name="rules_exclusion_scope">Nummern müssen nach Entfernen von Leerzeichen, Klammern, Punkten und Bindestrichen genau übereinstimmen. Ländervorwahlen werden nicht ergänzt. Bei Nummernausschlüssen werden auch nicht verfügbare oder nicht erkannte Nummern ausgeschlossen. Die gespeicherten Regeln enthalten Ihre eingegebenen Nummern.</string>
+    <string name="rules_invalid">Dauer und Nummernliste prüfen. Zulässig sind 0–86400 Sekunden und höchstens 50 Rufnummern.</string>
+    <string name="rules_preview">Regeln ohne Schreibvorgang prüfen</string>
+    <string name="rules_preview_required">Prüfen Sie die geänderten Regeln vor der Aktivierung.</string>
+    <string name="rules_preview_failed">Die Vorschau konnte nicht gelesen werden. Prüfen Sie den Anrufzugriff und versuchen Sie es erneut.</string>
+    <plurals name="rules_preview_scope">
+        <item quantity="one">Aktueller Ausschnitt: %1$d Zeile; Zeitzone: %2$s. Die Zahlen beschreiben geladenen Verlauf, keine zukünftigen Anrufe oder gespeicherten Termine. Mehrere Kalender können denselben Anruf erfassen.</item>
+        <item quantity="other">Aktueller Ausschnitt: %1$d Zeilen; Zeitzone: %2$s. Die Zahlen beschreiben geladenen Verlauf, keine zukünftigen Anrufe oder gespeicherten Termine. Mehrere Kalender können denselben Anruf erfassen.</item>
+    </plurals>
+    <string name="rules_preview_limited">Die neuesten 10.000 Zeilen wurden geladen. Ältere Treffer können vorhanden sein.</string>
+    <string name="rules_preview_row">%1$s: nach Quelle/Richtung gewählt: %2$d; nach Regeln passend: %3$d.</string>
+    <string name="rules_review_row">%1$s: %2$s; %3$s; Mindestsekunden: %4$d; unterdrückte Anzeige ausgeschlossen: %5$s; ausgeschlossene Nummern: %6$d.</string>
+    <string name="rules_review_exclusions">Ausgeschlossene Rufnummern: %1$s</string>
+    <string name="rules_yes">ja</string>
+    <string name="rules_no">nein</string>
+    <string name="rules_timezone">Zeitzone der neuen Aktivierung: %1$s. Zeitprofile verwenden den Anrufbeginn in dieser gespeicherten Zeitzone.</string>
+</resources>

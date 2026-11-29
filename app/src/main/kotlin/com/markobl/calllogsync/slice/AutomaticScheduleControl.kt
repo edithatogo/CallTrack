@@ -27,6 +27,7 @@ internal class AutomaticScheduleControl(
             missed,
         )
 
+    @JvmOverloads
     fun activate(
         destinations: Map<Long, Set<String>>,
         timezone: String?,
@@ -35,6 +36,7 @@ internal class AutomaticScheduleControl(
         outgoing: Boolean,
         missed: Boolean,
         calendarBindings: Map<Long, String> = emptyMap(),
+        routingRules: Map<Long, RouteRules> = emptyMap(),
     ): ActivationControl.Settings =
         synchronized(DurableDelivery.DELIVERY_LOCK) {
             val settings =
@@ -46,6 +48,7 @@ internal class AutomaticScheduleControl(
                     outgoing,
                     missed,
                     calendarBindings,
+                    routingRules,
                 )
             schedule!!.apply(settings)
             settings

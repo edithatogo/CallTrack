@@ -2,7 +2,7 @@
   "track_id": "call_annotations_20261129",
   "track_number": 28,
   "type": "feature",
-  "status": "in_progress",
+  "status": "completed",
   "created_at": "2026-11-29",
   "updated_at": "2026-11-29",
   "depends_on": [
@@ -12,5 +12,8 @@
   "requirements": [
     "R31"
   ],
-  "decision_document": "../../product-roadmap-android17.md"
+  "decision_document": "../../product-roadmap-android17.md",
+  "accepted_source": "bc227efa6a30333b970d74583c9f320288559a7e",
+  "accepted_pr": "https://github.com/edithatogo/CallTrack/pull/158",
+  "accepted_run": "https://github.com/edithatogo/CallTrack/actions/runs/46285582949"
 }

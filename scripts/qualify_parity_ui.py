@@ -777,6 +777,16 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallRoutingProviderTest')
             check('movesRoutesNamespaceAndWorkerStatusTogether',
                   'com.markobl.calllogsync.slice.SettingsMigrationTest')
+            check('dataStorePreservesRulesAndRejectsUnknownVersionsWithoutChangingLegacyDefaults',
+                  'com.markobl.calllogsync.slice.RoutingRulesStateTest')
+            check('changedRulesRequireAReadOnlyPreviewAndPauseOrRevocationDiscardsIt',
+                  'com.markobl.calllogsync.slice.RoutingRulesStateTest')
+            check('largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview',
+                  'com.markobl.calllogsync.slice.RoutingRulesPanelTest')
+            check('renderedRulesPreviewAndCancelWriteNothingAndConfirmationStartsANewPeriod',
+                  'com.markobl.calllogsync.slice.RoutingRulesUiTest')
+            check('nativeRulesFilterEachCalendarAndPreserveRedactedEventsOnRetry',
+                  'com.markobl.calllogsync.slice.CallRoutingProviderTest')
         elif suite == 'imports':
             check('runActionsRequireEnabledStateAndExplicitTaps',
                   'com.markobl.calllogsync.slice.HistoricalImportActionsPanelTest')

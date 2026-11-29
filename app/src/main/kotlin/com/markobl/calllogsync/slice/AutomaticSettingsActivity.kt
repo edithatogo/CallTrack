@@ -132,20 +132,35 @@ internal fun ColumnScope.AutomaticSettingsScreen(
         onToggleDestination = model::toggleDestination,
         onChangeCallTypes = model::setCallTypes,
     )
+    AutomaticRoutingRulesPanel(
+        state = form.rules,
+        onSelectDestination = model.rulesEditor::selectDestination,
+        onChange = model.rulesEditor::change,
+        onPreview = model.rulesEditor::preview,
+    )
     AutomaticApplyButton(
         state = form.actions,
         label = stringResource(R.string.auto_enable),
         onApply = model::requestReview,
     )
     AutomaticStatusDetails(form.status)
+    AutomaticReviewDialog(screen, model::confirmReview, model::dismissReview)
+}
+
+@Composable
+private fun AutomaticReviewDialog(
+    screen: AutomaticSettingsUiState,
+    onConfirm: (AutomaticActivationReview) -> Unit,
+    onDismiss: () -> Unit,
+) {
     (screen as? AutomaticSettingsUiState.Reviewing)?.let { reviewing ->
         val applyLabel = stringResource(R.string.auto_enable)
         ConfirmationDialog(
             title = applyLabel,
             message = reviewing.review.message,
             actionLabel = applyLabel,
-            onConfirm = { model.confirmReview(reviewing.review) },
-            onDismiss = model::dismissReview,
+            onConfirm = { onConfirm(reviewing.review) },
+            onDismiss = onDismiss,
         )
     }
 }

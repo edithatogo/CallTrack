@@ -3,6 +3,7 @@ package com.markobl.calllogsync.slice
 import android.content.Context
 import com.markobl.calllogsync.settings.AutomaticSettings
 import com.markobl.calllogsync.settings.CalendarRoute
+import com.markobl.calllogsync.settings.RoutingPolicy
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -35,6 +36,9 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
                             .setCalendar(calendar)
                             .addAllSources(sources.sorted())
                             .setBinding(settings.calendarBindings[calendar].orEmpty())
+                            .apply {
+                                settings.routingRules[calendar]?.let { setPolicy(encodeRules(it)) }
+                            }
                             .build()
                     },
                 )
@@ -56,6 +60,33 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
                 settings.outgoing,
                 settings.missed,
                 bindings,
+                entries
+                    .filter { it.hasPolicy() }
+                    .associate { it.calendar to decodeRules(it.policy) },
+            )
+        }
+
+        private fun encodeRules(rules: RouteRules): RoutingPolicy =
+            RoutingPolicy.newBuilder()
+                .setVersion(1)
+                .setSchedule(rules.schedule.name)
+                .setCallerDetails(rules.callerDetails.name)
+                .setMinimumSeconds(rules.minimumSeconds)
+                .setExcludeHidden(rules.excludeHidden)
+                .addAllExcludedNumbers(rules.excludedNumbers.sorted())
+                .build()
+
+        private fun decodeRules(policy: RoutingPolicy): RouteRules {
+            require(policy.version == 1) { "Unknown routing policy version" }
+            require(policy.excludedNumbersList.size == policy.excludedNumbersList.toSet().size) {
+                "Duplicate excluded number"
+            }
+            return RouteRules(
+                RouteSchedule.valueOf(policy.schedule),
+                CallerDetails.valueOf(policy.callerDetails),
+                policy.minimumSeconds,
+                policy.excludeHidden,
+                policy.excludedNumbersList.toSet(),
             )
         }
 

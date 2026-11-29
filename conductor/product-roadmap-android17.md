@@ -17,18 +17,19 @@ Android successors are indefinitely deferred.
 | A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Merged and natively qualified · PR #155 | R28 |
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Merged and natively qualified · PR #155 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
-| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Implemented; Android/schema qualification pending | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored JSON increment implemented; Android qualification pending | R32 |
-| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Implemented; authored migration/Android qualification pending | R33 |
-| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
+| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable-JSON increment accepted and merged · PR #159; broader privacy scope remains | R32 |
+| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Native/migration increment accepted and merged · PR #162; physical/release gates remain | R33 |
+| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Implemented; partial native pass, live confirmation boundary pending | R34 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
-journal, summaries and explicit export increment. Tracks 28–31 are now being
-implemented in isolated branches against shared data contracts; merge their
-qualified increments in dependency order. Their existence does not establish
-implementation or qualification. Keep one issue/PR thread per bounded change,
-cross-reference its owner track, and update this checkpoint after accepted work.
+journal, summaries and explicit export increment. Track 28 and the bounded first
+increments of Tracks 29 and 30 are accepted and merged. Tracks 29–31 remain in
+progress through their broader scope, physical/release or native acceptance gates.
+Merge qualified increments in dependency order. Keep one issue/PR thread per
+bounded change, cross-reference its owner track, and update this checkpoint after
+accepted work.
 
 The original product ordering is retained above. Track 30's technical dependency
 is Track 28's authored repository and navigation contract; it does not require
@@ -131,7 +132,22 @@ automated message or public release is implied by implementing these tracks.
 
 Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
 Tracks 25–27 are natively qualified and merged in PR #155; the acceptance checkpoint below supersedes the earlier failed qualification attempts.
-Tracks 28–31 are being implemented and qualified in parallel, with independent PRs and preserved release gates. The increment adds `CallJournal`, `JournalSummary`,
+Track 28 is accepted and merged, including the corrected editor lifecycle.
+Portability and callbacks passed fresh source-bound native acceptance and merged
+in dependency order. The routing candidate's native gate remains incomplete.
+The merge sequence is
+[notes #158](https://github.com/edithatogo/CallTrack/pull/158),
+[portability #159](https://github.com/edithatogo/CallTrack/pull/159),
+[callbacks #162](https://github.com/edithatogo/CallTrack/pull/162), then
+[routing #157](https://github.com/edithatogo/CallTrack/pull/157). The routing
+candidate integrates all four increments for final combined acceptance; this
+sequence does not add callback storage as a technical prerequisite for rules.
+Track 31 has typed rules, review and persistence code with passing JVM/lint gates.
+Its corrected text-input fixture now passes; the next live review-dialog boundary
+still needs qualification. The [track checkpoint](tracks/routing_rules_20261129/native-checkpoint.json)
+and [plan](tracks/routing_rules_20261129/plan.md) distinguish those partial results
+from full native acceptance.
+The first increment adds `CallJournal`, `JournalSummary`,
 `AndroidJournalDataSource`, a Hilt journal ViewModel/Navigation 3 destination,
 CSV/JSON/ICS encoding and document creation, English/German resources, and
 synthetic tests. No production dependency, permission or database schema changed.
@@ -140,7 +156,12 @@ document byte-readback and actual system-picker cancellation tests. The restrict
 FileProvider used for synthetic byte readback exists only in the debug manifest;
 it is absent from the release variant.
 
-The implementation is under review in
+### Earlier journal candidates (historical)
+
+The following attempts are retained to explain the corrections. The accepted
+source and merge below supersede their pending status.
+
+The implementation was first submitted in
 [PR #155](https://github.com/edithatogo/CallTrack/pull/155), initially based on main
 `9770f1330f51684252024542ce2214a2ec6eec7d`. Initial implementation commit
 `6355e554d51396716c60e98913ac9523d69e730f` has tree
@@ -249,11 +270,11 @@ are queued for their configured self-hosted runner; no protected check is waived
 The initial local JDK 25 attempt was interrupted by a workspace disconnect;
 subsequent bounded attempts ended when the Gradle daemon disappeared. They
 produced no accepted native result. The remaining native acceptance and protected
-CI must pass against the corrected source before these tracks are completed.
+CI at that point still required the corrected source before track completion.
 The corrected test APK must be rebuilt with all existing lint and JVM gates.
 Authored tests are not passing tests.
 
-Record the accepted commit and CI/PR evidence here when qualification completes.
+The accepted commit and CI/PR evidence are recorded below.
 Keep raw native logs, screenshots and cleanup receipts in Actions artifacts rather
 than copying them into Conductor. Physical call-route qualification, signed-release
 replacement and operational observation remain separate until their actual
@@ -267,7 +288,8 @@ normal protected merge on 29 November 2026. Accepted source is
 `88c84367b3c66b74e74c5d5b971137caa388277a`; merge commit is
 `092b6f105662eb15199d50dba75212aa640204b9`, with the same content tree.
 [Hosted run 46262019408](https://github.com/edithatogo/CallTrack/actions/runs/46262019408)
-passes all four native suites and the startup/history benchmark stage.
+passes all four native suites and the hosted startup/history benchmark dry-run
+stage. That stage is not a numerical performance result.
 Its [retained artifact](https://github.com/edithatogo/CallTrack/actions/runs/46262019408/artifacts/15310868289)
 has SHA-256 `38852176c4b219be27c05125034258a4de83f481fb9ec3dc8097e800556e826d`.
 All 214 recorded build inputs match the immutable accepted source and remain
@@ -290,9 +312,9 @@ or bypassing any check. This completes the bounded development acceptance for
 Tracks 25–27. It does not complete physical route coverage, seven-day observation,
 new release signing/reproduction or distribution suitability.
 
-## Notes increment — Track 28
+## Accepted notes increment — Track 28
 
-The reviewed candidate implements authored identity/contracts, independent Room
+The accepted increment implements authored identity/contracts, independent Room
 schema-1 storage, revision-conditional edits/deletion, atomic tag changes and
 restore contracts, permission-free saved-note search and explicit editor flows.
 Journal selections require fresh source verification before initial linkage;
@@ -304,19 +326,27 @@ CallLog adapter. No application dependency or permission is added. The legacy
 ledger and import schemas remain unchanged. Track 29 and Track 30 consume the
 authored repository and explicit navigation hooks in separate increments.
 
-Independent source review of the complete notes candidate `2c30a47` found no
-material correctness/privacy issue. Pinned Kotlin/JVM qualification passed
-19 tests (9 editor/lifecycle, 4 authored contracts and 6 journal contracts); all
-135 Kotlin files passed ktfmt/ktlint/detekt Core with Compose rules. The host
-suite passed 272 tests; Conductor and pre-push hooks passed. These results do
-not replace Android compilation or actual Room/native execution.
+The actual generated schema 1 is retained with
+[source/build provenance](tracks/call_annotations_20261129/plan.md#initial-schema-provenance).
+The [native checkpoint](tracks/call_annotations_20261129/native-checkpoint.json)
+accepts source `bc227efa6a30333b970d74583c9f320288559a7e`: both APKs, lint,
+185 JVM tests and all four native suites passed. All 69 native invocations,
+including the nine notes methods, and 187 UI files were verified. The checkpoint
+retains the complete input/keyset, schema, APK receipt and cleanup bindings.
 
-Seven native Room cases and two native UI/accessibility journeys are authored
-and wired. Android build, lint, generated schema-1 retention and these native
-journeys remain acceptance gates. The hosted workflow retains generated Room
-schema files and a digest receipt tied to the immutable source/build receipt.
-Retain the actual generated schema-1 identity before the callback schema-2
-migration is accepted; never reconstruct an identity hash by hand.
+The fresh native journey recreates with an editor open, verifies the retained
+draft, then restores the original saved row directly after Cancel without a
+search masking a missing reload. The earlier `d6313744` pass did not cover that
+sequence. The source-bound local red/green regression and historical evidence
+remain separately identified in the checkpoint. The review finding was resolved
+only after the corrected source passed full qualification.
+
+[PR #158](https://github.com/edithatogo/CallTrack/pull/158) then merged through the
+normal protected squash path as
+[`4be911ab002d79ab95ddccde2c3d810b5b2c859c`](https://github.com/edithatogo/CallTrack/commit/4be911ab002d79ab95ddccde2c3d810b5b2c859c).
+Its tree exactly matches the accepted source. Track 28 is complete for this
+development increment with `production_adopted: false`; unsaved-draft recovery
+after process death and public-release qualification are not claimed.
 
 ## Portability increment — Track 29
 
@@ -340,22 +370,34 @@ erasure remain outside this bounded increment and are not reported as completed.
 The implementation adds no dependency or permission: it reuses SAF, platform
 JSON/JsonReader, Hilt, Navigation 3, Compose/StateFlow and the authored Room
 repository. English/German resources have matching keys and placeholders.
-Independent source review at `e2a82c3` found no material correctness/privacy
-issue. Pinned Kotlin style, host harness tests, Conductor and hooks passed on
-the candidate; a bounded compile probe verified the real codec against Android
-37.1 APIs. Eight codec and nine state tests plus two native document/picker
-journeys are authored. Their Android execution remains pending; authored tests
-and the compile probe are not passing runtime evidence.
+Independent source review found no material correctness/privacy issue. Eight
+codec and nine state tests plus two native document/picker journeys pass on
+accepted source `4d52e542c51e2013f965b03d9777610c1238de12`. Its own
+[hosted artifact](https://github.com/edithatogo/CallTrack/actions/runs/46288772320/artifacts/15321029584)
+binds 202 JVM tests, all four suites with 71 successful native executions and
+191 UI files to that exact source. Both real document/restore and picker
+cancellation passed, as did the corrected notes recreation/Cancel journey.
+Input/keyset, APK receipt, unchanged-schema and cleanup bindings were verified;
+the [track checkpoint](tracks/portable_privacy_20261129/native-checkpoint.json)
+retains source-specific evidence and historical provenance.
+
+[PR #159](https://github.com/edithatogo/CallTrack/pull/159) merged through the normal
+protected path as
+[`3a4657a768fbde385dd029b1e108b221a6d8b749`](https://github.com/edithatogo/CallTrack/commit/3a4657a768fbde385dd029b1e108b221a6d8b749)
+after its own required checks passed. Its tree matches the accepted source;
+the earlier identical-content `6e608325` result remains historical provenance.
+This acceptance does not qualify the separate routing candidate. Track 29 remains
+in progress: encrypted archives, settings/callback transfer, age-based retention
+and bulk erasure remain outside the accepted readable-JSON scope.
 
 ## Callback recovery candidate — Track 30
 
-The isolated recovery candidate starts from notes source `559161fd` and callback
-core snapshot `8fdfbb31`. The original staged implementation was recovered after
-a workspace outage and its UI/native/migration work was reconciled with fresh
-cancellation and dial-lifecycle corrections. Earlier local results are not used
-as qualification for this final source. The reviewed notes interaction corrections
-and authored portability increment are merged before publication; both annotation navigation hooks, launcher routes and
-native journeys remain present. No existing assertion or protected gate is removed.
+The accepted callback increment includes the notes lifecycle correction
+and authored portability implementation, with both annotation navigation hooks,
+launcher routes and native journeys retained. Its own source-bound native and
+preserving-migration acceptance is complete and PR #162 has merged.
+Earlier recovery and fixture checkpoints retain their original source scope in
+the [track evidence](tracks/callback_workflow_20261129/plan.md).
 
 Navigation 3 exposes the queue from the main screen and saved annotations.
 Annotation navigation passes only its authored UUID; creating a callback requires
@@ -387,33 +429,56 @@ queries before opening the additive schema-2 database. Tracked schema JSON is a
 build input; new KSP exports retain their separate output receipt. No hand-made
 identity or destructive fallback is used.
 
-The final candidate contains 23 callback JVM cases and eight native methods.
-Fresh source-bound Kotlin 2.4.21/JVM-11 validation passes all 17 callback
-policy/coordinator tests and six ViewModel tests. The latter use actual
-AAPT2-generated resources and pinned Android API 37.1, Lifecycle, Hilt, Compose
-and coroutines dependencies. The compact [JVM checkpoint](tracks/callback_workflow_20261129/jvm-checkpoint.json)
-retains source hashes and both receipt digests. The 17 core cases were rerun
-after two synthetic UUID fixtures triggered a credit-card heuristic; valid UUIDs
-containing letters replace them without changing assertions or scanner rules.
-All seven ViewModel inputs remain unchanged, and all ten current inputs match
-their receipts after merging the corrected notes/portability dependency
-`fa7f0cf0`. Pinned ktfmt 0.65.1, ktlint 1.8.0 and detekt Core with Compose rules pass. Host checks are recorded before
-publication. Source `0b24ccec` subsequently passed 224 hosted JVM tests, both
-debug APK builds and lint. Its [actual generated schema 2 and provenance](tracks/callback_workflow_20261129/plan.md#schema-2-provenance-and-remaining-native-acceptance)
-are retained. The first callback navigation journey passed; the annotation-linked
-callback fixture then observed `RETRY` after waiting only for row appearance.
-That wait did not establish completed save or capture the eventual cleanup
-outcome. Its corrected completion/status boundary retains every outcome assertion.
-Remaining callback methods, including the preserving migration, were not reached.
-The new fixture/schema inputs still require exact-head Android/native acceptance. Native
-coverage includes queue and saved-note navigation, actual schema migration,
-completed cleanup persistence, notification denial/privacy, real WorkManager and
-large-text/RTL/native-IME accessibility. The accessibility fixture uses the
-production edge-to-edge and soft-input window configuration while preserving all
-native keyboard, touch and accessibility assertions.
+The increment contains 23 callback JVM cases and eight native methods. The
+[JVM checkpoint](tracks/callback_workflow_20261129/jvm-checkpoint.json) retains the
+earlier focused source-bound validation; the
+[native checkpoint](tracks/callback_workflow_20261129/native-checkpoint.json)
+records complete qualification of accepted source
+`bb54c6c3b326a60bc59e4947cb8404398f7e0fb0`. Its
+[hosted run](https://github.com/edithatogo/CallTrack/actions/runs/46286707119)
+passed both APK builds, lint, 225 JVM tests and all four native suites: 79 successful
+native executions and 199 verified UI files. All eight callback methods passed,
+including the actual preserving schema-1-to-2 migration, note-deletion/reopen,
+completed cleanup persistence, notification denial/privacy/exact cancellation,
+real WorkManager delivery/completion and large-text/RTL/native-IME access.
+The corrected notes recreation/Cancel journey also passed on this combined source.
+
+The checkpoint retains input/keyset and APK receipt bindings, unchanged generated
+schemas, fixture cleanup and emulator restoration. The hosted benchmark step was
+a dry run without a numerical performance claim.
+[PR #162](https://github.com/edithatogo/CallTrack/pull/162) merged through the normal
+protected path after PR #159 as
+[`d69ad8c6e94430286fa228d8a12cfe58b2dfde78`](https://github.com/edithatogo/CallTrack/commit/d69ad8c6e94430286fa228d8a12cfe58b2dfde78),
+with the same tree as accepted `bb54c6c3`. This callback acceptance does not certify
+the separate routing candidate or replace physical notification,
+reboot/process-death and signed-release gates.
 
 Technical dependency is Track 28; the original product order remains recorded
 above. Annotation portability files exclude callbacks and scheduling authority.
 No dependency, exact-alarm/calling/SMS permission or automatic calendar effect is
 added. POST_NOTIFICATIONS is requested only by an explicit user action. Track 30
-remains in progress until fresh source-bound qualification is accepted.
+remains in progress through the remaining physical, reboot/process-death and
+release gates.
+
+## Partial routing qualification — Track 31
+
+The typed rule increment adds reviewed exclusions, duration and time profiles,
+and caller-detail policy per selected calendar while retaining the existing
+durable calendar writer. Last executed source
+`667a153200eceb2a06688e0f08da47584d91c3ba` passed both APK builds, lint and all
+236 JVM tests. The [native checkpoint](tracks/routing_rules_20261129/native-checkpoint.json)
+records 55 successful native executions and 121 verified UI files, with complete
+source input and APK receipt bindings. These are partial results, not a passing
+native suite. The previously failing keyboard/large-text/RTL text-input fixture
+now passes with its exact draft, focus, privacy and preview assertions intact.
+
+The next routing journey could not find the Cancel action after requesting the
+activation review. Its failure capture occurred after the activity closed, so it
+does not establish the live dialog state or a production cause. The next bounded
+fixture captures inside the live activity, reveals and records the trigger,
+performs one native touch, and waits for the tagged review message before the
+unchanged strict Cancel/Confirm actions. Classified diagnostics preserve the
+failure state without relaxing permission guards or retrying activation.
+The [qualification plan](tracks/routing_rules_20261129/plan.md) retains this pending
+boundary and the remaining native/provider gates. Track 31 remains in progress;
+the full final source must pass its own protected checks and native acceptance.

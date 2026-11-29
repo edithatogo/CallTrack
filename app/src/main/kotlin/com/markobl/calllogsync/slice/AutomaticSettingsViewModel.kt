@@ -13,7 +13,6 @@ import androidx.lifecycle.viewModelScope
 import com.markobl.calllogsync.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.TimeZone
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -46,6 +45,7 @@ internal data class AutomaticSettingsFormUiState(
     val callTypes: AutomaticCallTypesUiState = AutomaticCallTypesUiState(),
     val callTypesEnabled: Boolean = true,
     val hasRequiredAccess: Boolean = false,
+    val rules: AutomaticRoutingRulesUiState = AutomaticRoutingRulesUiState(),
 )
 
 @Immutable internal class AutomaticActivationReview(val message: String)
@@ -56,8 +56,14 @@ internal class AutomaticSettingsViewModel
 constructor(
     @param:ApplicationContext private val context: Context,
     savedState: SavedStateHandle,
+    journal: JournalDataSource,
 ) : ViewModel() {
     private val worker = Dispatchers.IO.limitedParallelism(1)
+    val rulesEditor =
+        AutomaticRulesEditor(context, journal, viewModelScope, worker, ::hasRequiredAccess) {
+            dismissReview()
+            updateControls()
+        }
     private var form = AutomaticSettingsFormUiState()
     private var approval: PendingActivation? = null
     private val state =
@@ -90,6 +96,7 @@ constructor(
     @MainThread
     fun setResumed(value: Boolean) {
         resumed = value
+        rulesEditor.setResumed(value)
         if (value) refresh(reconcile = true) else dismissReview()
     }
 
@@ -102,11 +109,13 @@ constructor(
     @MainThread
     fun pauseLogging() {
         if (!resumed) return
+        rulesEditor.invalidate()
         change { AutomaticScheduling.pause(context) }
     }
 
     @MainThread
     fun refresh(reconcile: Boolean = false) {
+        rulesEditor.invalidate()
         dismissReview()
         if (busy) {
             reloadRequested = true
@@ -160,14 +169,16 @@ constructor(
 
     @MainThread
     fun selectSource(token: String) {
-        if (!resumed || busy || form.sources.options.none { it.token == token }) return
+        if (!editable() || form.sources.options.none { it.token == token }) return
+        rulesEditor.invalidate()
         source = token
         updateRoutingForm()
     }
 
     @MainThread
     fun setCallTypes(callTypes: AutomaticCallTypesUiState) {
-        if (!resumed || busy) return
+        if (!editable()) return
+        rulesEditor.invalidate()
         hasDraftCallTypes = true
         form = form.copy(callTypes = callTypes)
         updateControls()
@@ -175,7 +186,8 @@ constructor(
 
     @MainThread
     fun toggleDestination(token: String) {
-        if (!resumed || busy || !calendarAccess()) return
+        if (!editable() || !calendarAccess()) return
+        rulesEditor.invalidate()
         val index = destinationOptionTokens.indexOf(token)
         val calendar = choices.getOrNull(index)?.id ?: return
         val updated = draft.orEmpty().toMutableMap()
@@ -190,6 +202,18 @@ constructor(
     @MainThread
     fun requestReview() {
         if (!resumed || !form.actions.enableEnabled || !hasRequiredAccess()) return
+        val reviewedRules = rulesEditor.review()
+        if (reviewedRules == null) {
+            form =
+                form.copy(
+                    status =
+                        form.status.copy(
+                            feedback = context.getString(R.string.rules_preview_required),
+                        ),
+                )
+            updateControls()
+            return
+        }
         val destinations = draft.orEmpty()
         val callTypes = form.callTypes
         val directionLabels =
@@ -199,6 +223,7 @@ constructor(
                     context.getString(R.string.auto_confirm),
                     routeSummary(destinations),
                     context.getString(R.string.auto_confirm_types, directionLabels),
+                    reviewedRules.message,
                 )
                 .joinToString("\n\n")
         approval =
@@ -207,6 +232,7 @@ constructor(
                 destinations,
                 draftBindings,
                 callTypes,
+                reviewedRules,
             )
         publish()
     }
@@ -226,11 +252,12 @@ constructor(
             AutomaticScheduling.activate(
                 context,
                 pending.destinations,
-                TimeZone.getDefault().id,
+                pending.rules.timezone,
                 pending.callTypes.incoming,
                 pending.callTypes.outgoing,
                 pending.callTypes.missed,
                 pending.bindings,
+                pending.rules.rules,
             )
         }
     }
@@ -266,17 +293,35 @@ constructor(
 
     private fun hasRequiredAccess(): Boolean = calendarAccess() && callAccess()
 
+    private fun editable(): Boolean = resumed && !busy && !rulesEditor.busy
+
     private fun updateControls() {
         val hasCalendarAccess = calendarAccess()
         val hasAccess = hasCalendarAccess && callAccess()
         val callTypes = form.callTypes
+        rulesEditor.update(
+            draft.orEmpty(),
+            choices
+                .mapIndexed { index, choice ->
+                    choice.id to
+                        CalendarDestinationOption(
+                            destinationOptionTokens[index],
+                            calendarLabel(choice.id),
+                        )
+                }
+                .toMap(),
+            callTypes,
+            !busy && hasAccess,
+        )
+        val controlsEnabled = !busy && !rulesEditor.busy
         form =
             form.copy(
                 hasRequiredAccess = hasAccess,
                 actions =
                     AutomaticSettingsActionsUiState(
                         enableEnabled =
-                            !busy &&
+                            controlsEnabled &&
+                                rulesEditor.valid &&
                                 !draft.isNullOrEmpty() &&
                                 hasAccess &&
                                 (callTypes.incoming || callTypes.outgoing || callTypes.missed),
@@ -285,12 +330,13 @@ constructor(
                     ),
                 destinations =
                     if (hasCalendarAccess) {
-                        form.destinations.copy(enabled = !busy)
+                        form.destinations.copy(enabled = controlsEnabled)
                     } else {
                         CalendarDestinationUiState()
                     },
-                sources = form.sources.copy(enabled = !busy),
-                callTypesEnabled = !busy,
+                sources = form.sources.copy(enabled = controlsEnabled),
+                callTypesEnabled = controlsEnabled,
+                rules = rulesEditor.uiState,
             )
         publish()
     }
@@ -338,6 +384,7 @@ constructor(
         calendarLabels =
             calendarChoiceLabels(loaded, context.getString(R.string.slice_unnamed_calendar))
         availableBindings = loaded.associate { it.id to checkNotNull(it.binding) }
+        rulesEditor.load(settings)
         form = form.copy(status = workStatus(settings, summary, worker))
         destinationOptionTokens = loaded.map { UUID.randomUUID().toString() }
         restoreRoutingDraft(settings, preferred)
@@ -526,6 +573,7 @@ constructor(
         val destinations: Map<Long, Set<String>>,
         val bindings: Map<Long, String>,
         val callTypes: AutomaticCallTypesUiState,
+        val rules: ReviewedRoutingRules,
     )
 
     private companion object {
