@@ -41,7 +41,7 @@ Use the [Android 17 scope](active-scope.json) and [track registry](tracks.md) to
 | Track | Remaining work |
 |---|---|
 | 14 · Android Compose | Carry the qualified screen roots and durable writer into the production acceptance for Tracks 5 and 6. [Track 14 evidence](tracks/compose_app_20261021/implementation-evidence.md#android-17-native-screen-roots-and-durable-delivery) |
-| 5 · Release | The signed 0.1.0 APK and corresponding source are prepared and verified. Physical missed and outgoing calls synced to Google. The answered-incoming retest is deferred at the owner's direction. Remaining physical checks, seven days of observation and publication are pending. [Candidate and gates](tracks/release_20261020/verification.md#calltrack-community-010-candidate) |
+| 5 · Release | Signed replacement `1e43a62d` passed Android 17 emulator installation, accessibility, process recovery and Google Calendar sync. The draft retains the earlier candidate. Physical acceptance on the chosen build, seven days of observation and publication remain open. [Replacement checkpoint and gates](tracks/release_20261020/verification.md#signed-replacement-checkpoint--2026-11-29) |
 | 6 · Kotlin | Close K07 against the same supported upgrade, recovery and operational evidence as Track 5. [Track 6](tracks/kotlin_20261020/plan.md) |
 | 23 · Call routing | Android native source discovery, app-call history imports and routing to selected writable calendars. Real automatic app-call delivery and Outlook remote readback remain open. [Track 23](tracks/android17_call_routing_20261125/index.md) |
 

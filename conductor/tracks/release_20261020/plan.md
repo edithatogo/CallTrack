@@ -4,11 +4,13 @@ Track 5 owns the [active release gates](verification.md#active-release-gates).
 Preparation can progress independently of Track 4. Candidate acceptance requires
 M3 and the original M4 operational evidence.
 
-The [signed 0.1.0 checkpoint](verification.md#calltrack-community-010-candidate)
-records the completed emulator checks and the physical missed and outgoing
-checks. The owner deferred the physical answered-incoming retest on
-26 November 2026. The remaining physical and Google Calendar cases precede
-the [seven-day observation](seven-day-observation.md) and publication.
+The [signed replacement checkpoint](verification.md#signed-replacement-checkpoint--2026-11-29)
+records emulator installation, accessibility, recovery and Google Calendar sync
+for `1e43a62d`. The [earlier draft](verification.md#calltrack-community-010-candidate)
+records physical missed and outgoing calls for its own build. The physical
+answered-incoming retest remains deferred. Close physical and calendar
+acceptance for the chosen build before starting the
+[seven-day observation](seven-day-observation.md) and publishing.
 
 ## Phase 1: Discovery and mapping
 
