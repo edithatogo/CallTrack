@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.testTag
@@ -76,28 +77,28 @@ private val FormMaxWidth = 640.dp
 private val ExpandedFormMaxWidth = 720.dp
 private val MinimumTargetSize = 48.dp
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun ComponentActivity.setCallTrackContent(content: @Composable () -> Unit) {
     enableEdgeToEdge()
     setContentView(
         ComposeView(this).apply {
             id = R.id.calltrack_root
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                val dark = isSystemInDarkTheme()
-                val configuration = LocalConfiguration.current
-                val colors =
-                    remember(dark, configuration) {
-                        if (dark) {
-                            dynamicDarkColorScheme(context)
-                        } else {
-                            dynamicLightColorScheme(context)
-                        }
-                    }
-                MaterialExpressiveTheme(colorScheme = colors, content = content)
-            }
+            setContent { CallTrackTheme(content) }
         },
     )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun CallTrackTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val dark = isSystemInDarkTheme()
+    val configuration = LocalConfiguration.current
+    val colors =
+        remember(context, dark, configuration) {
+            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+    MaterialExpressiveTheme(colorScheme = colors, content = content)
 }
 
 @Composable

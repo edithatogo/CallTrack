@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -40,6 +41,28 @@ jobs:
           node-version: '26'
       - name: Validate Renovate configuration
         run: npx --yes --package renovate -c renovate-config-validator
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Create the project Python environment
+        run: |
+          python -m venv .venv
+          test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"
+      - name: Compare resolved Android dependencies with the PR base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" HEAD -- '*.gradle' '*.gradle.kts' '*.versions.toml' 'gradle/**' 'gradle.properties' 'scripts/resolved_android_versions.gradle' 'scripts/report_android_upgrade.py'; then
+            exit 0
+          fi
+          base_dir="$RUNNER_TEMP/compose-base"
+          git worktree add --detach "$base_dir" "$BASE_SHA"
+          trap 'git worktree remove --force "$base_dir"' EXIT
+          exporter="$GITHUB_WORKSPACE/scripts/resolved_android_versions.gradle"
+          (cd "$base_dir" && ./gradlew -q --no-configuration-cache -I "$exporter" exportAndroidVersions "-PandroidVersionReport=$RUNNER_TEMP/base.json")
+          ./gradlew -q --no-configuration-cache -I "$exporter" exportAndroidVersions "-PandroidVersionReport=$RUNNER_TEMP/candidate.json"
+          .venv/bin/python scripts/report_android_upgrade.py "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/candidate.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Verify Compose, architecture and screenshot baselines
         id: compose
         run: ./gradlew detekt lintDebug testDebugUnitTest verifyRoborazziDebug assembleDebug --stacktrace
@@ -56,11 +79,7 @@ jobs:
           curl --fail --location --silent --show-error https://repo.maven.apache.org/maven2/com/google/googlejavaformat/google-java-format/2.0.0/google-java-format-2.0.0-all-deps.jar -o .local/toolchain/google-java-format-2.0.0.jar
           echo "c78feb48c549fa7114b7ea11db3b456808f7b371ffe84e6643a44dd2f9588639  .local/toolchain/google-java-format-2.0.0.jar" | sha256sum --check
           java -jar .local/toolchain/google-java-format-2.0.0.jar --aosp --cleanup=false --dry-run --set-exit-if-changed app/src/*/java/com/markobl/calllogsync/slice/*.java
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: .python-version
       - name: Build native Android 17 app, tests and lint
         run: |
-          python -m venv .venv
           .venv/bin/python scripts/run_slice_build.py --jdk "$JAVA_HOME" --sdk "$ANDROID_HOME"
           sh gradlew --no-daemon --console=plain :app:testReleaseUnitTest :app:assembleRelease

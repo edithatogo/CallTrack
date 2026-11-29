@@ -63,6 +63,8 @@ dependencies {
 
 // IntelliJ's parsers in these CLI tools use an Unsafe API deprecated in JDK 24.
 def analysisJava = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+def androidKotlin = files(fileTree('app/src') { include '**/*.kt' },
+    fileTree('macrobenchmark/src') { include '**/*.kt' })
 
 tasks.register('ktlintCheck', JavaExec) {
     javaLauncher.set(analysisJava)
@@ -70,7 +72,7 @@ tasks.register('ktlintCheck', JavaExec) {
     description = 'Run ktlint against Android Kotlin sources.'
     classpath = configurations.ktlintCli
     mainClass = 'com.pinterest.ktlint.Main'
-    args '--relative', 'app/src/**/*.kt'
+    args '--relative', 'app/src/**/*.kt', 'macrobenchmark/src/**/*.kt'
 }
 
 tasks.register('ktfmtCheck', JavaExec) {
@@ -78,7 +80,7 @@ tasks.register('ktfmtCheck', JavaExec) {
     classpath = configurations.ktfmtCli
     mainClass = 'org.jetbrains.kotlinx.ktfmt.cli.Main'
     args '--kotlinlang-style', '--dry-run', '--set-exit-if-changed'
-    args fileTree('app/src') { include '**/*.kt' }.files.sort()
+    args androidKotlin.files.sort()
 }
 
 tasks.register('detektCore', JavaExec) {
@@ -86,7 +88,7 @@ tasks.register('detektCore', JavaExec) {
     group = 'verification'
     classpath = configurations.detektCoreCli
     mainClass = 'dev.detekt.cli.Main'
-    args '--input', 'app/src', '--base-path', projectDir.absolutePath,
+    args '--input', files('app/src', 'macrobenchmark/src').asPath, '--base-path', projectDir.absolutePath,
         '--config', file('config/detekt/core.yml').absolutePath, '--build-upon-default-config',
         '--fail-on-severity', 'Info'
     inputs.files(configurations.detektComposePlugins)
@@ -101,7 +103,7 @@ tasks.register('detekt', io.gitlab.arturbosch.detekt.Detekt) {
     disableDefaultRuleSets = true
     detektClasspath.from(configurations.detektCli)
     pluginClasspath.from(configurations.detektPlugins)
-    setSource(fileTree('app/src') { include '**/*.kt' })
+    setSource(androidKotlin)
     inputs.file('.editorconfig')
     reports.xml.required.set(true)
     config.setFrom(files('config/detekt/detekt.yml'))

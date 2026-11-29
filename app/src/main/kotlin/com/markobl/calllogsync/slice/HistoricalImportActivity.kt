@@ -90,7 +90,7 @@ internal fun HistoricalImportScreen(
 }
 
 @Composable
-private fun HistoricalImportForm(
+internal fun HistoricalImportForm(
     form: HistoricalImportFormUiState,
     onSelect: (String) -> Unit,
     onFiltersChange: (HistoricalImportFiltersUiState) -> Unit,

@@ -1,0 +1,49 @@
+name: Android 17 physical-device benchmarks
+on:
+  schedule:
+    - cron: '37 19 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: calltrack-android17-benchmark-device
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/main' && github.ref_protected && vars.CALLTRACK_BENCHMARK_SERIAL != ''
+    runs-on: [self-hosted, calltrack-android17-benchmark]
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify dedicated device and toolchain
+        env:
+          ANDROID_SERIAL: ${{ vars.CALLTRACK_BENCHMARK_SERIAL }}
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          # connectedAndroidTest can use every attached device. Require exactly the designated phone.
+          test "$(adb devices | awk 'NR > 1 && NF {print $1, $2}')" = "$ANDROID_SERIAL device"
+          prop() { adb -s "$ANDROID_SERIAL" shell getprop "$1" | tr -d '\r'; }
+          test "$(prop ro.build.version.sdk)" = 37
+          test "$(prop ro.kernel.qemu)" != 1
+          test "$(prop ro.boot.qemu)" != 1
+          "$JAVA_HOME/bin/java" --version | grep -F 'Temurin-25.0.5.1+2'
+          python3.15 -m venv .venv
+          test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"
+      - name: Measure cold start and scrolling with and without the packaged Baseline Profile
+        env:
+          ANDROID_SERIAL: ${{ vars.CALLTRACK_BENCHMARK_SERIAL }}
+        run: ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest --stacktrace
+      - name: Summarize measurements
+        run: .venv/bin/python scripts/report_android_benchmarks.py macrobenchmark/build/outputs/connected_android_test_additional_output >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain measurements and Perfetto traces
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android17-performance-${{ github.sha }}
+          path: |
+            macrobenchmark/build/outputs/connected_android_test_additional_output/**/*-benchmarkData.json
+            macrobenchmark/build/outputs/connected_android_test_additional_output/**/*.perfetto-trace
+          if-no-files-found: error
+          retention-days: 30

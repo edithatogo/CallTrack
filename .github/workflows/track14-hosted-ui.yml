@@ -8,6 +8,7 @@ on:
       - '.github/workflows/strict-compose-ci.yml'
       - '.python-version'
       - 'app/**'
+      - 'macrobenchmark/**'
       - 'build.gradle'
       - 'gradle/**'
       - 'gradle.properties'
@@ -149,6 +150,12 @@ jobs:
               "$receipt" >/dev/null
             jq -c '{suite, result, android, sdk, fixture_cleanup_verified, packages_removed, instrumented_methods: [.steps[] | select(.args[0:3] == ["shell", "am", "instrument"]) | .args[(.args | index("class")) + 1]], screenshot_hashes: [(.ui_files // {} | to_entries[] | select(.key | endswith(".png")) | .value.sha256)]}' "$receipt"
           done
+      - name: Exercise startup and history benchmarks on the job-owned emulator
+        env:
+          ANDROID_SERIAL: emulator-5554
+        run: |
+          ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest \
+            -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true
       - name: Stop the job-owned emulator
         if: always()
         run: |

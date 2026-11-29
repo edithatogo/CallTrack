@@ -1,5 +1,14 @@
 name: Weekly Android dependency audit
 on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.versions.toml'
+      - '**/*.gradle'
+      - '**/*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/wrapper/gradle-wrapper.properties'
+      - 'gradle/verification-metadata.xml'
   schedule:
     - cron: '17 19 * * 0'
   workflow_dispatch:

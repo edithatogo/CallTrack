@@ -33,6 +33,12 @@ android {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        create("benchmark") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".benchmark"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
     if (!developmentRelease) {
         sourceSets.named("release") { res.directories.add("src/community/res") }
@@ -48,7 +54,8 @@ android {
         checkAllWarnings = true
         checkDependencies = true
         error += setOf("ComposeM2Api", "ComposeModifierMissing", "ComposeUnstableCollections")
-        val versionChecks = setOf("NewerVersionAvailable", "GradleDependency")
+        // Android lint also reports newly released Gradle wrappers under this AGP freshness ID.
+        val versionChecks = setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion")
         if (strictVersions) error += versionChecks else disable += versionChecks
     }
 }
