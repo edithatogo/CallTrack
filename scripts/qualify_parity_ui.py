@@ -705,6 +705,10 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
             check('journalNavigationNeedsNoCalendarPermissionAndStartsNoWork',
                   'com.markobl.calllogsync.slice.CallJournalNavigationTest')
+            check('savedAnnotationsCreateEditCancelAndDeleteWithoutProviderPermission',
+                  'com.markobl.calllogsync.slice.AnnotationNavigationTest')
+            check('annotationLargeTextRtlAndKeyboardPreserveExplicitEditingActions',
+                  'com.markobl.calllogsync.slice.AnnotationAccessibilityTest')
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.READ_CALL_LOG')
             check('unifiedJournalReadsPhoneAndAppCallsWithoutCalendarPermission',
                   'com.markobl.calllogsync.slice.CallJournalProviderTest')
@@ -723,6 +727,14 @@ def qualify(serial, suite="settings", receipt_dir=None):
             # Synthetic Room3 preserving upgrades, no provider/calendar write authority.
             check('preservesLedgerSixAndImportTwoOnRoomUpgradeWithoutProviderEffects',
                   'com.markobl.calllogsync.slice.Room3MigrationTest')
+            for method in ('authoredEditsAndIndependentDeletionSurviveReopen',
+                           'concurrentEditorsCommitExactlyOneCompleteRevision',
+                           'failedTagEditRollsBackContentRevisionAndTags',
+                           'restoreKeepsExistingAndNeverImportsSourceReferences',
+                           'failedRestoreRollsBackEveryInsertedAnnotationAndTag',
+                           'literalSearchPagesWithoutDroppingOlderAnnotations',
+                           'futureSchemaRefusalPreservesAuthoredRows'):
+                check(method, 'com.markobl.calllogsync.slice.AnnotationStoreTest')
             check('kotlinMappingRecognisesPreservedJavaReceiptWithoutReinsert',
                   'com.markobl.calllogsync.slice.ParityStoreTest')
             check('schemaOneMigrationPreservesAggregateProgressWithoutInventingOutcomes',

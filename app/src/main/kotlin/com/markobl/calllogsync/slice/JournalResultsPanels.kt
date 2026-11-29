@@ -107,6 +107,7 @@ internal fun JournalExportPanel(
 internal fun JournalRowsPanel(
     results: JournalResults,
     enabled: Boolean,
+    onAnnotate: ((String) -> Unit)? = null,
     onPage: (Boolean) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,6 +127,15 @@ internal fun JournalRowsPanel(
                         row.seconds,
                     ),
                 )
+                if (onAnnotate != null && row.annotationToken.isNotEmpty()) {
+                    ActionButton(
+                        stringResource(R.string.annotations_add_to_call),
+                        "journal_annotate_$index",
+                        enabled,
+                        { onAnnotate(row.annotationToken) },
+                        style = ButtonStyle.Outlined,
+                    )
+                }
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

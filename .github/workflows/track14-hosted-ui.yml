@@ -84,6 +84,32 @@ jobs:
           mkdir -p .local/slice-evidence
           ln -s "$ANDROID_HOME" .local/android-sdk
           .venv/bin/python scripts/run_slice_build.py --jdk "$JAVA_HOME" --sdk "$ANDROID_HOME"
+      - name: Bind generated Room schemas to this build receipt
+        if: always() && hashFiles('.local/slice-evidence/build-receipt.json') != ''
+        run: |
+          .venv/bin/python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+
+          build = Path('.local/slice-evidence/build-receipt.json')
+          receipt = json.loads(build.read_text())
+          outputs = {
+              str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+              for path in sorted(Path('app/schemas').rglob('*.json'))
+          }
+          evidence = {
+              'kind': 'room-schema-outputs',
+              'checkout_revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'build_receipt_sha256': hashlib.sha256(build.read_bytes()).hexdigest(),
+              'build_exit_code': receipt['exit_code'],
+              'inputs_unchanged': receipt['inputs_unchanged'],
+              'schemas': outputs,
+          }
+          Path('.local/slice-evidence/room-schema-outputs.json').write_text(
+              json.dumps(evidence, indent=2) + '\n')
+          PY
       - name: Create and boot a fresh API ${{ matrix.api-level }} emulator
         env:
           ANDROID_AVD_HOME: ${{ runner.temp }}/calltrack-track14-avd
@@ -177,6 +203,7 @@ jobs:
             app/build/reports/lint-results-debug.*
             app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
             app/build/test-results/testDebugUnitTest/TEST-*.xml
+            app/schemas/**
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30

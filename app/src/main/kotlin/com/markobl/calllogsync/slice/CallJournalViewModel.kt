@@ -30,6 +30,7 @@ internal data class JournalRow(
     val seconds: Long,
     val type: Int,
     val source: String,
+    val annotationToken: String = "",
 )
 
 @Immutable
@@ -78,6 +79,11 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
     private var pending: ByteArray? = null
     private var writing = false
     private var exportGeneration = 0L
+
+    fun annotationCall(token: String): CallRecord? {
+        if (!data.hasAccess() || state.value.busy || state.value.dirty) return null
+        return matched.firstOrNull { HistoricalCallReference.fingerprint(it) == token }
+    }
 
     @MainThread
     fun resume() {
@@ -305,6 +311,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                     it.seconds,
                     it.type,
                     CallJournal.source(it),
+                    HistoricalCallReference.fingerprint(it),
                 )
             }
         val sources =
