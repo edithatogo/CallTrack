@@ -36,3 +36,27 @@ jobs:
           test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"
           .venv/bin/python -m unittest discover -s tests -v
           .venv/bin/python scripts/verify_conductor.py
+
+  retained-artifact-diagnostics:
+    if: github.event_name == 'pull_request' && github.head_ref == 'codex/ci-artifact-diagnostics-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Verify immutable artifacts and print structural diagnostics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/diagnose_retained_artifacts.py
