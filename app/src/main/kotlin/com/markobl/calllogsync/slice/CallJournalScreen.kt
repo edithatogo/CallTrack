@@ -251,30 +251,32 @@ private fun JournalDateShortcuts(
     enabled: Boolean,
     onSelect: (JournalDatePreset) -> Unit,
 ) {
-    Text(
-        if (reference == null) {
-            stringResource(R.string.journal_date_shortcuts_load)
-        } else {
-            stringResource(R.string.journal_date_shortcuts_reference, reference)
-        },
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        JournalDatePreset.entries.forEach { preset ->
-            ActionButton(
-                stringResource(
-                    when (preset) {
-                        JournalDatePreset.TODAY -> R.string.journal_date_today
-                        JournalDatePreset.YESTERDAY -> R.string.journal_date_yesterday
-                        JournalDatePreset.WEEK -> R.string.journal_date_week
-                        JournalDatePreset.MONTH -> R.string.journal_date_month
-                        JournalDatePreset.ALL -> R.string.journal_date_all
-                    },
-                ),
-                "journal_date_${preset.name.lowercase()}",
-                enabled && reference != null,
-                { onSelect(preset) },
-                style = ButtonStyle.Outlined,
-            )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            if (reference == null) {
+                stringResource(R.string.journal_date_shortcuts_load)
+            } else {
+                stringResource(R.string.journal_date_shortcuts_reference, reference)
+            },
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JournalDatePreset.entries.forEach { preset ->
+                ActionButton(
+                    stringResource(
+                        when (preset) {
+                            JournalDatePreset.TODAY -> R.string.journal_date_today
+                            JournalDatePreset.YESTERDAY -> R.string.journal_date_yesterday
+                            JournalDatePreset.WEEK -> R.string.journal_date_week
+                            JournalDatePreset.MONTH -> R.string.journal_date_month
+                            JournalDatePreset.ALL -> R.string.journal_date_all
+                        },
+                    ),
+                    "journal_date_${preset.name.lowercase()}",
+                    enabled && reference != null,
+                    { onSelect(preset) },
+                    style = ButtonStyle.Outlined,
+                )
+            }
         }
     }
 }

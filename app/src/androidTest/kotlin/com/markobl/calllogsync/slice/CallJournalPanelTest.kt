@@ -104,45 +104,7 @@ class CallJournalPanelTest {
             }
         }
 
-        compose.onNodeWithTag("journal_export_names").performScrollTo().assertIsOff()
-        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
-        compose.onNodeWithTag("journal_export_names").performScrollTo().performClick().assertIsOn()
-        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
-        val dates =
-            mapOf(
-                JournalDatePreset.TODAY to ("2026-11-29" to "2026-11-30"),
-                JournalDatePreset.YESTERDAY to ("2026-11-28" to "2026-11-29"),
-                JournalDatePreset.WEEK to ("2026-11-23" to "2026-11-30"),
-                JournalDatePreset.MONTH to ("2026-11-01" to "2026-12-01"),
-            )
-        for ((preset, expected) in dates) {
-            compose
-                .onNodeWithTag("journal_date_${preset.name.lowercase()}")
-                .performScrollTo()
-                .assertIsEnabled()
-                .performClick()
-            compose.runOnIdle {
-                assertEquals(expected, state.filters.fromDate to state.filters.toDate)
-                assertFalse(state.canExport)
-                assertEquals(JournalExportOptions(true, false), state.exportOptions)
-                assertTrue(exported.isEmpty())
-            }
-        }
-        compose.onNodeWithTag("journal_from").performScrollTo().performTextReplacement("2026-11-15")
-        compose.runOnIdle { assertEquals("2026-11-15", state.filters.fromDate) }
-        compose.onNodeWithTag("journal_date_all").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals("" to "", state.filters.fromDate to state.filters.toDate) }
-        compose.onNodeWithTag("journal_search").performScrollTo().performTextReplacement("Fixture")
-        for (format in JournalExportFormat.entries) {
-            compose
-                .onNodeWithTag("journal_export_${format.extension}")
-                .performScrollTo()
-                .assertIsNotEnabled()
-        }
-        compose.runOnIdle {
-            assertEquals(emptyList<Pair<JournalExportFormat, JournalExportOptions>>(), exported)
-            assertFalse(state.exportOptions.includeNumbers)
-        }
+        assertUnappliedFiltersKeepIdentityChoices({ state }, exported)
 
         compose.onNodeWithTag("journal_apply").performScrollTo().performClick()
         for (format in JournalExportFormat.entries) {
@@ -209,6 +171,55 @@ class CallJournalPanelTest {
             assertEquals(51, current.count)
             assertEquals(1, current.rows.size)
             assertEquals(listOf(false), directions)
+        }
+    }
+
+    private fun assertUnappliedFiltersKeepIdentityChoices(
+        readState: () -> JournalUiState,
+        exported: List<Pair<JournalExportFormat, JournalExportOptions>>,
+    ) {
+        compose.onNodeWithTag("journal_export_names").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("journal_export_names").performScrollTo().performClick().assertIsOn()
+        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
+        val dates =
+            mapOf(
+                JournalDatePreset.TODAY to ("2026-11-29" to "2026-11-30"),
+                JournalDatePreset.YESTERDAY to ("2026-11-28" to "2026-11-29"),
+                JournalDatePreset.WEEK to ("2026-11-23" to "2026-11-30"),
+                JournalDatePreset.MONTH to ("2026-11-01" to "2026-12-01"),
+            )
+        for ((preset, expected) in dates) {
+            compose
+                .onNodeWithTag("journal_date_${preset.name.lowercase()}")
+                .performScrollTo()
+                .assertIsEnabled()
+                .performClick()
+            compose.runOnIdle {
+                val state = readState()
+                assertEquals(expected, state.filters.fromDate to state.filters.toDate)
+                assertFalse(state.canExport)
+                assertEquals(JournalExportOptions(true, false), state.exportOptions)
+                assertTrue(exported.isEmpty())
+            }
+        }
+        compose.onNodeWithTag("journal_from").performScrollTo().performTextReplacement("2026-11-15")
+        compose.runOnIdle { assertEquals("2026-11-15", readState().filters.fromDate) }
+        compose.onNodeWithTag("journal_date_all").performScrollTo().performClick()
+        compose.runOnIdle {
+            val filters = readState().filters
+            assertEquals("" to "", filters.fromDate to filters.toDate)
+        }
+        compose.onNodeWithTag("journal_search").performScrollTo().performTextReplacement("Fixture")
+        for (format in JournalExportFormat.entries) {
+            compose
+                .onNodeWithTag("journal_export_${format.extension}")
+                .performScrollTo()
+                .assertIsNotEnabled()
+        }
+        compose.runOnIdle {
+            assertEquals(emptyList<Pair<JournalExportFormat, JournalExportOptions>>(), exported)
+            assertFalse(readState().exportOptions.includeNumbers)
         }
     }
 
