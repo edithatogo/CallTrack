@@ -93,6 +93,8 @@ tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectricSdk)
     // Robolectric loads Android's native graphics runtime in the test JVM.
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    // Protobuf probes Unsafe on JDK 25 and uses its safe implementation when access is denied.
+    jvmArgs("--sun-misc-unsafe-memory-access=deny")
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric-sdk").get().asFile)
     systemProperty("calltrack.repository", rootProject.projectDir)
