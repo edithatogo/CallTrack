@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.markobl.calllogsync.slice
+
+import android.content.ContentResolver
+import android.content.Context
+import androidx.core.net.toUri
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+
+internal interface AnnotationDocuments {
+    suspend fun read(source: String): ByteArray
+
+    suspend fun write(destination: String, bytes: ByteArray)
+}
+
+/**
+ * One-shot document grants only. Authored content never requires call-log or calendar permission.
+ */
+internal class AndroidAnnotationDocuments
+@Inject
+constructor(@ApplicationContext private val context: Context) : AnnotationDocuments {
+    override suspend fun read(source: String): ByteArray =
+        withContext(Dispatchers.IO) {
+            val uri = source.toUri()
+            require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "Choose a document provider" }
+            val input =
+                context.contentResolver.openInputStream(uri)
+                    ?: throw IOException("Document unavailable")
+            val output = ByteArrayOutputStream()
+            val buffer = ByteArray(DOCUMENT_CHUNK_BYTES)
+            try {
+                input.use {
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val limit =
+                            minOf(buffer.size, AnnotationBundleCodec.MAX_BYTES + 1 - output.size())
+                        val count = it.read(buffer, 0, limit)
+                        if (count < 0) break
+                        require(count <= AnnotationBundleCodec.MAX_BYTES - output.size()) {
+                            "Annotation file exceeds size limit"
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                }
+                currentCoroutineContext().ensureActive()
+                output.toByteArray()
+            } finally {
+                buffer.fill(0)
+                output.close()
+            }
+        }
+
+    override suspend fun write(destination: String, bytes: ByteArray) =
+        withContext(Dispatchers.IO) {
+            require(bytes.size <= AnnotationBundleCodec.MAX_BYTES) {
+                "Annotation file exceeds size limit"
+            }
+            val uri = destination.toUri()
+            require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "Choose a document provider" }
+            val output =
+                context.contentResolver.openOutputStream(uri, "wt")
+                    ?: throw IOException("Document unavailable")
+            output.use {
+                var offset = 0
+                while (offset < bytes.size) {
+                    currentCoroutineContext().ensureActive()
+                    val count = minOf(DOCUMENT_CHUNK_BYTES, bytes.size - offset)
+                    it.write(bytes, offset, count)
+                    offset += count
+                }
+                it.flush()
+            }
+            // Providers may fail while closing; success is reported only after close completes.
+            currentCoroutineContext().ensureActive()
+        }
+}
+
+@Module
+@InstallIn(ViewModelComponent::class)
+internal interface AnnotationDocumentsModule {
+    @Binds fun documents(source: AndroidAnnotationDocuments): AnnotationDocuments
+}
+
+private const val DOCUMENT_CHUNK_BYTES = 16 * 1024

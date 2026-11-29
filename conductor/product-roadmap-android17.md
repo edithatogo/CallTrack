@@ -18,7 +18,7 @@ Android successors are indefinitely deferred.
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Merged and natively qualified · PR #155 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Implemented; Android/schema qualification pending | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Approved next | R32 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored JSON increment implemented; Android qualification pending | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Approved next | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
 
@@ -312,3 +312,32 @@ journeys remain acceptance gates. The hosted workflow retains generated Room
 schema files and a digest receipt tied to the immutable source/build receipt.
 Retain the actual generated schema-1 identity before the callback schema-2
 migration is accepted; never reconstruct an identity hash by hand.
+
+## Portability increment — Track 29
+
+The bounded first increment transfers authored notes, tags and outcomes through a
+separate versioned JSON envelope. It provides frozen revision review, initially
+empty selections, explicit document selection, strict UTF-8/JSON validation and
+full-content import/conflict preview. Selected new records restore in one Room
+transaction; existing UUIDs/content are retained, including conflicts that arise
+after preview. Imported references and all activation/delivery authority are
+excluded. The file limit is 1,000 annotations and 5 MiB.
+
+The screen is reachable from the launcher and Saved annotations without call-log
+or calendar permission. Temporary review content is cleared on cancellation or
+leaving; an active explicit picker request is one-shot and process death
+invalidates it. Failed writes disclose potentially partial provider files.
+Independent annotation deletion remains in the notes editor. Files are readable,
+not encrypted, and the selected provider may retain or synchronize copies.
+Encrypted archives, settings/callback portability, age-based retention and bulk
+erasure remain outside this bounded increment and are not reported as completed.
+
+The implementation adds no dependency or permission: it reuses SAF, platform
+JSON/JsonReader, Hilt, Navigation 3, Compose/StateFlow and the authored Room
+repository. English/German resources have matching keys and placeholders.
+Independent source review at `e2a82c3` found no material correctness/privacy
+issue. Pinned Kotlin style, host harness tests, Conductor and hooks passed on
+the candidate; a bounded compile probe verified the real codec against Android
+37.1 APIs. Eight codec and nine state tests plus two native document/picker
+journeys are authored. Their Android execution remains pending; authored tests
+and the compile probe are not passing runtime evidence.
