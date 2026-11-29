@@ -7,3 +7,18 @@ Define a portable bundle for authored content and supported settings after journ
 Reuse Room preserving transactions, native document access and current backup exclusions. Prefer Android facilities for any required key protection; an encryption library needs a concrete interoperability need and a recorded decision. Distinguish deleting app annotations, clearing temporary exported data, provider call history and externally synced calendar events. Do not promise forensic erasure or anonymisation from simple hashing. Test partial writes/imports, corrupted files, size bounds, migration and rollback without changing user calendars.
 
 The [shared acceptance and dependency decision](../../product-roadmap-android17.md) applies. Android 17 remains the only product platform. Existing signed candidates retain their original source and qualification scope.
+
+## First implemented scope
+
+The [version-1 annotation bundle](formats.md) transfers authored UUIDs, revisions,
+timestamps, notes, tags and outcomes. All source linkage and delivery state are
+excluded. Settings and callbacks are deliberately outside this initial file
+contract; the UI explicitly says so. No encryption dependency is required for
+this readable, user-selected document workflow.
+
+The reachable Compose workflow supplies bounded validation, full-content preview,
+initially empty selection, explicit restore and keep-existing conflict handling.
+The real annotation repository owns atomic restoration and checks current stored
+content again at commit. JVM and native resolver/Room/picker tests are authored;
+the shared checkpoint must record actual hosted acceptance before the track is
+reported as qualified.

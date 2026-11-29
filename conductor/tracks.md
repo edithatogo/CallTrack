@@ -17,11 +17,11 @@ The owner approved the [Android product sequence](product-roadmap-android17.md) 
 - [x] **Track 26 — Call summaries and analysis**: [Track](tracks/call_analytics_20261129/index.md) — counts and actual call duration from the same reviewed selection.
 - [x] **Track 27 — Explicit CSV, JSON and ICS exports**: [Track](tracks/call_exports_20261129/index.md) — reviewed document creation with identifiers excluded by default; no restore or delivery authority.
 - [~] **Track 28 — Notes, tags and call outcomes**: [Track](tracks/call_annotations_20261129/index.md) — independent Room store and explicit editing implemented; source-bound Android/schema/editor qualification pending.
-- [ ] **Track 29 — Portability, restore and privacy controls**: [Track](tracks/portable_privacy_20261129/index.md) — bounded preview and selected transactional restore without implicit calendar writes.
+- [~] **Track 29 — Portability, restore and privacy controls**: [Track](tracks/portable_privacy_20261129/index.md) — authored JSON export/preview/selected atomic restore implemented; source-bound Android acceptance pending.
 - [ ] **Track 30 — Callback queue and reminders**: [Track](tracks/callback_workflow_20261129/index.md) — opt-in native reminders and explicit dialer handoff.
 - [ ] **Track 31 — Reviewed routing and privacy rules**: [Track](tracks/routing_rules_20261129/index.md) — deterministic previewed rules through the existing durable writer.
 
-Tracks 25–27 were accepted and merged in PR #155; qualification is recorded once in the [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint). Track 28 is implemented and awaiting Android qualification. The remaining successors are being implemented on isolated branches and retain their individual acceptance gates. The original productivity research remains historical; these successors own current scope.
+Tracks 25–27 were accepted and merged in PR #155; qualification is recorded once in the [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint). Tracks 28 and 29 are implemented and awaiting Android qualification. The remaining successors are being implemented on isolated branches and retain their individual acceptance gates. The original productivity research remains historical; these successors own current scope.
 
 ## Deferred: no active implementation or automatic CI
 
