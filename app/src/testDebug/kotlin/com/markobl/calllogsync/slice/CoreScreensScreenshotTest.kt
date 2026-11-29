@@ -11,8 +11,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import com.dropbox.differ.SimpleImageComparator
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -82,6 +88,29 @@ class CoreScreensScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "en-rUS-w360dp-h800dp-night-mdpi")
+    fun historicalImportDarkLargeText() {
+        val form =
+            HistoricalImportFormUiState(
+                zone = "UTC",
+                filters =
+                    HistoricalImportFiltersUiState("2026-01-01", "2026-02-01", missed = false),
+                summary = "",
+            )
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                CallTrackTheme {
+                    CallTrackScaffold(R.string.import_open, onNavigateUp = {}) {
+                        HistoricalImportForm(form, {}, {}, {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("import_from").performScrollTo().assertIsDisplayed()
+        compose.onRoot().captureReference("historical-import-dark-large-text.png")
+    }
+
+    @Test
     fun recoveryReceipt() {
         val card =
             RecoveryCardUiState(
@@ -113,17 +142,19 @@ class CoreScreensScreenshotTest {
         compose.setContent {
             MaterialExpressiveTheme { Surface { Box(Modifier.width(360.dp)) { content() } } }
         }
-        compose
-            .onRoot()
-            .captureRoboImage(
-                filename,
-                roborazziOptions =
-                    RoborazziOptions(
-                        compareOptions =
-                            RoborazziOptions.CompareOptions(
-                                imageComparator = SimpleImageComparator(maxDistance = 0f),
-                            ),
-                    ),
-            )
+        compose.onRoot().captureReference(filename)
     }
+}
+
+internal fun SemanticsNodeInteraction.captureReference(filename: String) {
+    captureRoboImage(
+        filename,
+        roborazziOptions =
+            RoborazziOptions(
+                compareOptions =
+                    RoborazziOptions.CompareOptions(
+                        imageComparator = SimpleImageComparator(maxDistance = 0f),
+                    ),
+            ),
+    )
 }

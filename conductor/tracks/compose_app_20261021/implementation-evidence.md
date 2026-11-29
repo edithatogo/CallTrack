@@ -1423,3 +1423,28 @@ JUnit 4.12 produced a fatal `NewerVersionAvailable` finding in the same audit.
 All 230 new app-build and 67 prototype SHA-256 entries were compared with fresh
 canonical repository bytes. The selected ktfmt 0.65 stays in place during the
 three-day release hold for the 0.65.1 patch published on 25 November.
+
+## Compose upgrade qualification, 29 November 2026
+
+Chat `01a217de-544b-7ff3-b45a-8894796b1f11` owns the resolved dependency
+report, Roborazzi baselines, benchmark variant and workflow in
+`~/.codex/worktrees/calltrack-compose-enforcement/calltrack` on
+`codex/compose-upgrade-qualification`. Device smoke testing uses the chat's
+isolated API 37 emulator, `calltrack_capabilities_api37`. The dedicated
+physical-device workflow records source-bound JSON and traces in Actions.
+
+Renovate opened [the ktfmt 0.65.1 update](https://github.com/edithatogo/CallTrack/pull/148)
+after its release hold. The initial PR run caught Android lint reporting
+Gradle 9.9.3 under `AndroidGradlePluginVersion` while the wrapper was still on
+hold. This chat owns [the audit repair](https://github.com/edithatogo/CallTrack/pull/149)
+in the CLI worktree `~/.codex/worktrees/calltrack-version-audit-repair/calltrack`.
+Local ordinary lint passed there. Strict lint reported both the wrapper and
+ktfmt. Integration uses the existing protected checks followed by a fresh
+version audit on `main`.
+
+Gradle resolved the ktfmt PR and its base to inventories differing only in
+ktfmt 0.65 → 0.65.1. All six Roborazzi references passed locally. The isolated
+Android 17 emulator completed all four benchmark tests, including a scroll
+from the first fictional session to the initially off-screen tenth. Both APKs
+assembled and the benchmark target contains `assets/dexopt/baseline.prof`.
+All 131 added SHA-256 entries were matched to canonical repository bytes.

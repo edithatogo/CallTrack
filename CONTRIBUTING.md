@@ -58,15 +58,35 @@ and the Compose and formatting rule sets. See the [Kotlin style guide](conductor
 
 Change AndroidX and Kotlin versions in `gradle/libs.versions.toml`. The Compose
 BOM selects Material 3 and the Android Compose libraries. Renovate groups these
-updates and waits three days. The weekly audit runs
-`./gradlew lintDebug -PstrictVersions=true` to check the published versions.
+updates and waits three days. On dependency pull requests, the `slice` job
+summary compares the resolved base and candidate versions and links their release
+notes. The weekly audit also runs on `main` when dependency configuration changes.
+Run `./gradlew lintDebug -PstrictVersions=true` to check published versions locally.
 
-The reference images cover manual logging, settings navigation, import filters and recovery.
+The six reference images cover manual logging, settings navigation, import filters
+and recovery. They include a two-pane settings screen and a dark import form at
+200% font size.
 For an intentional change, record the affected test, for example
 `./gradlew :app:recordRoborazziDebug --tests '*CoreScreensScreenshotTest.manualCalendarBeforeAccess'`.
 Review the image in `app/src/test/screenshots`, commit it with the UI change,
 then run `./gradlew verifyRoborazziDebug`. The required GitHub Actions
 `slice` check runs screenshot verification on every pull request.
+
+The hosted Android 17 acceptance job exercises the cold-start and import-history
+scroll benchmarks in dry-run mode. For performance measurements, connect a
+dedicated, unlocked Android 17 phone to a runner labelled
+`calltrack-android17-benchmark` and set the repository variable
+`CALLTRACK_BENCHMARK_SERIAL` to its ADB serial. This enables the weekly and
+manually dispatched **Android 17 physical-device benchmarks** workflow on
+protected `main`. The runner needs the same Android SDK and build JDK as CI,
+the project Python version and exactly that one connected device.
+
+On the dedicated phone, `./gradlew :macrobenchmark:connectedBenchmarkAndroidTest`
+compares eight iterations with the packaged Baseline Profile against eight
+without ahead-of-time compilation. It uses a separate app ID and fictional
+import sessions. The Actions summary shows median cold-start time and 95th
+percentile frame overrun. The artifact contains the measurements and Perfetto
+traces for comparing runs on the same device and OS build.
 
 Describe behaviour changes and their regression evidence in the pull request.
 Keep language/UI migrations separate from synchronization behaviour changes.

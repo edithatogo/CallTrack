@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+// Apply this same init script to both revisions, including bases predating the report.
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    root.tasks.register('exportAndroidVersions') {
+        doLast {
+            def versions = new TreeMap<String, String>()
+            versions['org.gradle:gradle'] = gradle.gradleVersion
+            def collect = { configuration, include ->
+                def graph = configuration.incoming.resolutionResult
+                graph.allDependencies.each { edge ->
+                    if (edge instanceof UnresolvedDependencyResult) throw edge.failure
+                }
+                graph.allComponents.each { component ->
+                    def id = component.id
+                    if (id instanceof ModuleComponentIdentifier && include(id)) {
+                        versions["${id.group}:${id.module}".toString()] = id.version
+                    }
+                }
+            }
+            collect(root.project(':app').configurations.getByName('debugRuntimeClasspath')) {
+                it.group.startsWith('androidx.') || it.group.startsWith('org.jetbrains.kotlin')
+            }
+            collect(root.buildscript.configurations.getByName('classpath')) {
+                (it.group == 'com.android.tools.build' && it.module == 'gradle') ||
+                    (it.group == 'org.jetbrains.kotlin' && it.module in [
+                        'kotlin-gradle-plugin', 'compose-compiler-gradle-plugin',
+                    ])
+            }
+            collect(root.configurations.getByName('ktfmtCli')) { it.module == 'ktfmt' }
+            def benchmark = root.findProject(':macrobenchmark')
+            if (benchmark != null) {
+                collect(benchmark.configurations.getByName('benchmarkRuntimeClasspath')) {
+                    it.group == 'androidx.benchmark' || it.group == 'androidx.test.uiautomator' ||
+                        (it.group == 'androidx.test' && it.module == 'runner')
+                }
+            }
+            if (!versions.containsKey('androidx.compose:compose-bom')) {
+                throw new GradleException('The debug runtime did not resolve the Compose BOM')
+            }
+            new File(root.providers.gradleProperty('androidVersionReport').get()).text =
+                JsonOutput.prettyPrint(JsonOutput.toJson(versions)) + '\n'
+        }
+    }
+}
