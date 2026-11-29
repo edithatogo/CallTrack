@@ -29,6 +29,7 @@ jobs:
           test "$(prop ro.build.version.sdk)" = 37
           test "$(prop ro.kernel.qemu)" != 1
           test "$(prop ro.boot.qemu)" != 1
+          dirname "$(command -v adb)" >> "$GITHUB_PATH"
           "$JAVA_HOME/bin/java" --version | grep -F 'Temurin-25.0.5.1+2'
           python3.15 -m venv .venv
           test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"

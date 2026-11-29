@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Keep the selected, unlocked benchmark phone awake for the Gradle measurement."""
 import os
-from pathlib import Path
 import re
 import signal
 import subprocess
@@ -21,6 +20,8 @@ def measure_with_display(shell, measure):
     if not 0 < plug <= 15:
         raise RuntimeError('Connect the benchmark phone to power.')
     previous = shell('settings', 'get', 'global', SETTING)
+    if previous != 'null' and not re.fullmatch(r'-?[0-9]+', previous):
+        raise ValueError('Unexpected Android stay-awake setting.')
     temporary = str((0 if previous == 'null' else int(previous)) | plug)
     changed = previous != temporary
     try:
@@ -57,11 +58,10 @@ def stop(signum, _frame):
 
 
 if __name__ == '__main__':
-    adb = Path(os.environ['ANDROID_HOME']) / 'platform-tools' / 'adb'
     serial = os.environ['ANDROID_SERIAL']
 
     def device_shell(*args):
-        return subprocess.check_output([adb, '-s', serial, 'shell', *args], text=True, timeout=15).strip('\r\n')
+        return subprocess.check_output(['adb', '-s', serial, 'shell', *args], text=True, timeout=15).strip('\r\n')
 
     signal.signal(signal.SIGTERM, stop)
     measure_with_display(device_shell, lambda: subprocess.run(
