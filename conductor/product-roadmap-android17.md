@@ -106,7 +106,8 @@ replace the shared implementation checkpoint or create a duplicate work lane.
 Current notes and notes-only portability are owned by #158 and #159; #157 owns
 routing. In particular, #159's first JSON format is unencrypted and excludes settings,
 callbacks and delivery state. Broader portable recovery remains separately pending.
-The requested Apache 2.0 transition has its own [licensing scope](../LICENSING.md).
+The current original project code is Apache-2.0; its [licensing scope](../LICENSING.md)
+and source review preserve third-party terms and historical GPL provenance.
 
 ## Acceptance and release boundary
 

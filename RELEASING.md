@@ -197,6 +197,11 @@ approval or operational acceptance.
 
 ## Current source/licence candidate bundle
 
+The original current project uses Apache-2.0 within [LICENSING.md](LICENSING.md).
+The [transition review](qualification/release/apache-transition-20261129.md)
+records current-source provenance; preserve third-party terms and historical
+GPL evidence when preparing a new exact-source candidate.
+
 The asset replacement/provenance is in [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md).
 The preferred editable vector sources and active English/German strings are tracked;
 uncertain inherited launcher/store artwork and unused endpoint strings are removed.

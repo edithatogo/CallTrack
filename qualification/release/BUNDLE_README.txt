@@ -8,7 +8,8 @@ published signed APK and its signing certificate.
 Contents:
 - source/: the exact tracked Git tree, including preferred app/vector source,
   build scripts, wrapper, dependency verification policy, qualification tests,
-  contributor instructions, GPL licence, attribution and modification notices.
+  contributor instructions, Apache project licence, historical GPL text,
+  attribution and modification notices.
 - dependency-sources/: published source JARs and POMs for the runtime inventory,
   with URLs, SHA256 and matching audited runtime binary hashes. Source archives
   for metadata-only runtime artifacts may contain only metadata and licence text.
@@ -31,9 +32,15 @@ and a binary-from-source rebuild for every third-party library are NOT qualified
 by this bundle. System/general-purpose build tools (SDK/JDK/Gradle distributions)
 are not redistributed. Gradle wrapper licence/notice is retained separately.
 
-This app is a GPLv3 fork; runtime libraries retain their own Apache2 terms and
-copyrights. See source/LICENSE, source/NOTICE.md, source/THIRD_PARTY_NOTICES.md,
-source/ASSET_PROVENANCE.md and source/MODIFICATIONS.md. No historical CallTrack
-APK artwork/code or unsupported permanent trademark rights are conveyed.
+The original current application uses Apache License 2.0. Third-party libraries
+and resources retain their own licences, copyrights and notices. Historical GPL
+source/grants and the five original launcher resources' GPL option are preserved.
+See source/LICENSE, source/LICENSING.md, source/NOTICE.md,
+source/THIRD_PARTY_NOTICES.md, source/ASSET_PROVENANCE.md and
+source/MODIFICATIONS.md. The source review is recorded in
+source/qualification/release/apache-transition-20261129.md.
+No historical CallTrack APK artwork/code or unsupported permanent trademark
+rights are conveyed. Earlier candidates retain their original source/licence
+evidence; this notice applies to the source revision named in this bundle.
 
 For each published binary, use the source archive from the same GitHub Release.

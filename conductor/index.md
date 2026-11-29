@@ -11,7 +11,7 @@
 - [Requirements inventory](requirements.md)
 - [Current Android product roadmap](product-roadmap-android17.md)
 - [FOSS comparison and approved product refinements](product-review-20261129.md)
-- [Current licensing scope and Apache 2.0 migration](../LICENSING.md)
+- [Apache 2.0 licence and scope](../LICENSING.md)
 - [Historical roadmap](roadmap.md)
 - [Historical cross-platform implementation sequence](future-architecture.md)
 

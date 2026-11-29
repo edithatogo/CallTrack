@@ -1,31 +1,33 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Licensing scope and the Apache 2.0 transition
+# Apache 2.0 licensing scope
 
-## Current distribution basis
+## Current project licence
 
-CallTrack originated as a development fork of
-[AndroidCallLogSync at aaa56443a294aa61bad48b620427e53f9521c5fe](https://github.com/MarkoBL/AndroidCallLogSync/tree/aaa56443a294aa61bad48b620427e53f9521c5fe).
-The combined application currently retains the GPLv3 distribution basis recorded
-in [LICENSE](LICENSE), [NOTICE.md](NOTICE.md) and [MODIFICATIONS.md](MODIFICATIONS.md).
-This revision does not represent the complete application as Apache-only.
+The original CallTrack implementation, tests, scripts, documentation and
+project-authored resources in this revision are available under the
+[Apache License, Version 2.0](LICENSE), unless a file or the exceptions below
+state otherwise. The repository owner authorised this transition on
+29 November 2026. It applies to original project work, including previously
+unmarked original files; it does not grant rights over another author's work.
 
-On 29 November 2026 the owner requested Apache License 2.0. The changes below
-apply that instruction to specifically identified original material and provide
-the [complete Apache-2.0 text](LICENSES/Apache-2.0.txt). They do not grant rights
-over another copyright holder's material. Earlier GPL grants and dated source
-evidence are preserved.
+The [transition review](qualification/release/apache-transition-20261129.md)
+records the source comparison, original-code evidence and notice reconciliation
+supporting this change. [NOTICE.md](NOTICE.md) retains the project's origin.
+The complete Apache text is also in [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)
+and the [packaged notices](app/src/main/assets/open_source/Apache-2.0.txt).
 
-## Material with an explicit Apache option
+## Scope and exceptions
 
-| Material | Current scope and evidence |
+| Material | Terms and disposition |
 |---|---|
-| This licensing guide and [the new product review](conductor/product-review-20261129.md) | New independently authored documents, explicitly marked Apache-2.0. Existing documents that link them retain their existing terms. |
-| Five original launcher resources listed below | The owner's instruction grants Apache-2.0 as an additional option, expressed as Apache-2.0 OR GPL-3.0-only. Original-work provenance is recorded in [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md) and source comments. This change alters licence comments only. |
-| Files already carrying an Apache-2.0 SPDX declaration | Retain their declared per-file terms. Examples include [CallJournal.kt](app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournal.kt), [CallJournalExport.kt](app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalExport.kt), [CallTrackRoute.kt](app/src/main/kotlin/com/markobl/calllogsync/slice/CallTrackRoute.kt) and [the settings proto](app/src/main/proto/calltrack_settings.proto). A declaration is not an independent provenance certificate. |
-| Third-party Material vector resources, Gradle wrapper and dependencies | Keep their own licence and attribution. They are not project-owned material; see [third-party notices](THIRD_PARTY_NOTICES.md). |
+| Current original application, tests, build/qualification scripts and documentation | Apache-2.0 under the owner's instruction. Existing Apache SPDX headers remain; unmarked original project files use the root licence. The transition review distinguishes current independent implementation from the project's earlier GPL fork. |
+| Five original launcher/adaptive XML resources listed below | Apache-2.0 OR GPL-3.0-only. The additional Apache option preserves their explicit earlier GPL grant. Their functional XML is unchanged. |
+| Google Material Symbols vectors, Gradle wrapper and runtime/build dependencies | Their original licences, copyright and notice requirements remain. They are not project-authored assets. See [third-party notices](THIRD_PARTY_NOTICES.md). |
+| Historical upstream source, earlier Git snapshots, imported reference material and third-party excerpts | Retain their original terms. This revision does not relicense Git history or third-party works. The retained [GPLv3 text](LICENSES/GPL-3.0.txt) and [modification record](MODIFICATIONS.md) document that history. |
+| Dated qualification records, inventories and signed candidates | Continue to describe their recorded source revisions. A new licence decision does not revise an earlier receipt, qualify a new binary or change a published candidate's provenance. |
 
-The additional launcher-resource grant applies exactly to:
+The additional launcher-resource grant applies to:
 
 - [ic_launcher_background.xml](app/src/main/res/drawable/ic_launcher_background.xml)
 - [ic_launcher_foreground.xml](app/src/main/res/drawable/ic_launcher_foreground.xml)
@@ -33,53 +35,40 @@ The additional launcher-resource grant applies exactly to:
 - [ic_launcher.xml](app/src/main/res/mipmap-anydpi/ic_launcher.xml)
 - [ic_launcher_round.xml](app/src/main/res/mipmap-anydpi/ic_launcher_round.xml)
 
-No grant is inferred for an unmarked file merely because it is in this repository,
-has the same package name, was translated to Kotlin, or differs from the upstream
-blob. Conversely, a historical GPL notice is not proof that a current file still
-contains protected upstream expression.
+Earlier GPL grants remain available for versions or material already supplied
+under those terms. The Apache option does not withdraw those grants.
+An unchanged historical licence description is not a declaration that the
+current independent application remains GPL-only.
 
-## Remaining whole-application conversion
+## Provenance and future changes
 
-Owner: [Track 5 release and source licensing](conductor/tracks/release_20261020/index.md),
-with [Track 6 source migration](conductor/tracks/kotlin_20261020/index.md). This is
-a bounded prerequisite to an Apache-only application release, not a new product
-track or a request to repeat the owner's already-given instruction.
+CallTrack began with
+[AndroidCallLogSync at aaa56443a294aa61bad48b620427e53f9521c5fe](https://github.com/MarkoBL/AndroidCallLogSync/tree/aaa56443a294aa61bad48b620427e53f9521c5fe).
+The reviewed current application uses independently authored calendar, journal,
+identity, receipt and recovery implementations. The bounded review found no
+retained or adapted expressive upstream runtime implementation in that current
+source. Inherited unused template comments were removed without changing build
+settings. The [review](qualification/release/apache-transition-20261129.md)
+states the method, exact baseline and limits; it does not rely on a changed-line
+percentage, a package rename or a Kotlin translation as proof of ownership.
 
-Baseline reviewed: [092b6f105662eb15199d50dba75212aa640204b9](https://github.com/edithatogo/CallTrack/commit/092b6f105662eb15199d50dba75212aa640204b9).
+Preserve the attribution and terms of any future third-party contribution.
+Do not copy GPL-only comparator implementation into an Apache-distributed
+application without a compatible grant or a different distribution decision.
+Using separately installed calendar or backup applications does not import
+their source into CallTrack.
 
-| Source category | Required disposition before the complete switch |
-|---|---|
-| Earlier unmarked slice code and build scripts | Trace introduction/adaptation against the pinned upstream; identify original project work, standard templates and any retained protected expression. Record the basis per file/category, not just a changed-line percentage. |
-| Newer explicitly Apache-marked code | Confirm provenance and retain existing notices. Do not treat the header alone as clearance of dependencies or copied content. |
-| Retained upstream configuration/template material | Resolve the origin and actual relevance. Remove unused material or replace independently where justified; do not treat all boilerplate as a proven substantial GPL component. |
-| Third-party assets, wrapper and runtime libraries | Account for each licence/notice and keep its terms; the project licence does not replace them. |
-| Historical GPL snapshots and research evidence | Preserve original licences and dates. Identify what is excluded from the new releasable snapshot without rewriting history or mislabelling archived source. |
-| Final application and source archive | Independently review the exact resulting tree; reconcile root and packaged notices, source archive contents and release identity. Only then replace the combined-app licence and qualify the new candidate. |
+## Distribution
 
-Where protected GPL-derived expression remains, the receiving record must include
-permission from the relevant rights holders or an independently authored
-replacement. No upstream permission grant was found in the notices, contributor
-guide and licence-related records reviewed for this change. That observation is
-limited to the inspected evidence; it does not assert that no separate agreement
-exists.
+Root and APK notices describe the same current project licence. The release
+bundle retains Apache, historical GPL, dependency licences and required notices;
+including the historical GPL text does not put the independent current application
+under GPL-only terms. A new APK/source pair must be built and checked from this
+revision before distribution. Existing [release gates](RELEASING.md), source
+correspondence and dependency audit requirements still apply.
 
-The dated October asset inventory is historical. Current native themes and source
-have changed since then; do not use that inventory alone to claim current inherited
-runtime content. The review found no unchanged substantial upstream Java
-implementation in the active tree, but absence of identical blobs does not establish
-absence of derivation.
-
-## Primary licensing references
-
-The [Apache Software Foundation's compatibility explanation](https://www.apache.org/licenses/GPL-compatibility)
-permits Apache-licensed material in a compatible GPLv3 combination; it does not
-supply permission to remove another author's GPL conditions.
-[GPLv3 section 5](https://www.gnu.org/licenses/gpl-3.0.en.html#section5)
-and [the GNU licensing FAQ](https://www.gnu.org/licenses/gpl-faq.html#GPLIncompatibleLibs)
-describe the relevant combination and copyright-holder authority.
-[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) defines its grants and
-notice obligations.
-
-This scope record neither adds restrictions to those licences nor substitutes
-for a missing rights grant. The archived GPL versions remain available on their
-original terms.
+The [Apache licence](https://www.apache.org/licenses/LICENSE-2.0),
+[Apache Software Foundation compatibility guidance](https://www.apache.org/licenses/GPL-compatibility)
+and [GNU licensing FAQ](https://www.gnu.org/licenses/gpl-faq.html)
+explain the respective grants and compatibility. This guide adds no restrictions
+to those licences and supplies no missing third-party permission.

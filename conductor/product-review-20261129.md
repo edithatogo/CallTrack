@@ -46,7 +46,7 @@ capability and release availability, not measured device reliability.
 phonebook and multi-SIM reference. This review does not propose becoming a default
 dialler. No INTERNET permission and iCal export are not unique to CallTrack.
 
-Do not copy competitor GPL source into a proposed Apache-only product. Reuse
+Do not copy competitor GPL-only source into the Apache-distributed application. Reuse
 requires file-level provenance/licence review; separate-app interoperability does
 not mean importing the companion's source. See [the licensing decision](../LICENSING.md).
 
@@ -130,16 +130,17 @@ scores. No comparative device execution was performed for this review.
 
 ## Validation of this incorporation
 
-This change adds planning/licensing documentation and licence comments, not feature
-implementation. Repository-local Python 3.15.2 and its runtime guard passed before
+This change adds planning/licensing documentation, grants and comment cleanup;
+it does not implement the proposed product features. Repository-local Python 3.15.2 and its runtime guard passed before
 the execution environment disconnected. Local pre-commit, full Conductor and host
 regression execution could not complete after that disconnect and are not claimed
 as passing. GitHub checks remain required.
 
 Structural checks against the pinned GitHub tree validate the changed relative
-links, final newlines, whitespace/conflict markers, the unchanged functional XML
-after comment removal, and an Apache licence copy identical to the retained
-repository text. These checks do not replace the repository's Python/hook or native
+links, final newlines, whitespace/conflict markers, unchanged functional XML
+and build settings after comment removal, and an Apache root licence identical
+to the retained repository text. The [licence transition review](../qualification/release/apache-transition-20261129.md)
+records the current-source provenance and retained historical GPL scope. These checks do not replace the repository's Python/hook or native
 acceptance gates. The PR records subsequent exact-source review and CI evidence.
 
 ## Primary platform references

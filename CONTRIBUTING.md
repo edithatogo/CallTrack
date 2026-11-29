@@ -148,9 +148,9 @@ an independent qualification gate.
 ## Licence scope
 
 Read [LICENSING.md](LICENSING.md) before changing declarations or copying code.
-The owner requested an Apache 2.0 transition; the current combined application
-still carries its documented GPLv3 basis. Preserve per-file and third-party
-notices. New original contributions intended for Apache reuse need an explicit
-Apache-2.0 declaration and a recorded origin; do not apply that declaration to
-inherited material without the necessary authority. Existing grants and historical
-qualification records are not rewritten by a later licensing decision.
+Original project contributions use Apache-2.0. Record the origin of new material
+and preserve per-file and third-party notices. Add an Apache-2.0 SPDX declaration
+to new original source where the format supports it; do not apply that declaration
+to another author's material without the necessary authority. Earlier GPL grants,
+historical source and dated qualification records retain their original scope.
+The five documented launcher resources also preserve their existing GPL option.

@@ -25,17 +25,24 @@ The [release verification](conductor/tracks/release_20261020/verification.md)
 covers the exact candidate selected for release. Source bundles use a Git
 snapshot of the selected revision and exclude repository history.
 
-## Additional licence option — 29 November 2026
+## Current-source Apache transition — 29 November 2026
 
-The owner requested Apache 2.0 for CallTrack. The five original launcher/adaptive
-resources explicitly listed in [LICENSING.md](LICENSING.md) now offer
-Apache-2.0 OR GPL-3.0-only. Their artwork and functional XML are unchanged; only
-licence comments change. The full additional licence is in
-[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).
+The table above and its hashed JSON inventory describe the October audit.
+They are preserved as historical evidence. The current original implementation
+and project-authored resources use Apache-2.0 under the owner's instruction;
+[LICENSING.md](LICENSING.md) and the
+[source review](qualification/release/apache-transition-20261129.md) define the
+current scope.
 
-The October inventory above retains its original date, hashes and GPL disposition.
-The new option does not revoke that earlier grant, relicense third-party Material
-symbols, or establish Apache-only clearance for the complete application. Current
-source provenance and the remaining conversion work are recorded in the licensing
-guide; dated theme/configuration observations must not be treated as a current
-unchanged-file inventory.
+| Current resource | Disposition |
+|---|---|
+| Launcher foreground, background and monochrome vector | Original project work. Apache-2.0 is an additional option alongside GPL-3.0-only. Monochrome derives from the original project vector. |
+| Both adaptive launcher wrappers | Original project configuration. Apache-2.0 OR GPL-3.0-only. |
+| Active English/German strings, IDs and backup/extraction configuration | Project-authored active resources covered by the Apache project grant; the removed endpoint translations remain historical only. |
+| Native day/night themes | Replaced during the native Compose screen work; the old October inherited-theme description does not describe the current source. |
+| Google Material Symbols Back and chevron vectors | Third-party Apache-2.0 resources, with their existing notices retained. |
+| Dependencies, earlier source/inventories and private APK evidence | Retain their existing provenance and terms; no third-party or historical work is relabelled by this change. |
+
+The five launcher-resource edits change comments only. No image geometry,
+colours, icon references, app identity or runtime behaviour changes in this
+transition. A new candidate still needs source-bound packaging and acceptance.
