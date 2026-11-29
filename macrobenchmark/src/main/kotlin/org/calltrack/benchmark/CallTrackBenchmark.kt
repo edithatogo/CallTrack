@@ -61,14 +61,25 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
                 awaitScreen("auto_intro_text")
                 scrollTo("open_imports").click()
                 awaitScreen("import_intro_text")
-                scrollTo("import_history_item_0")
-                check(!device.hasObject(By.res("import_history_item_9"))) {
-                    "The last session must start outside the viewport to measure a scroll"
-                }
+                positionHistoryStart()
             },
         ) {
-            scrollTo("import_history_item_9")
+            swipeBy(device.displayHeight / 2)
+            scrollTo(LAST_SESSION)
         }
+    }
+
+    private fun MacrobenchmarkScope.positionHistoryStart() {
+        val first = By.res("import_history_item_0")
+        val last = By.res(LAST_SESSION)
+        val step = device.displayHeight / 8
+        repeat(MAX_POSITION_SWIPES) {
+            val lastVisible = device.hasObject(last)
+            if (!lastVisible && device.hasObject(first)) return
+            // A fling can put both ends of the history on screen on a tall phone.
+            swipeBy(if (lastVisible) -step else step)
+        }
+        error("Could not position the first session on screen with the last session off screen")
     }
 
     private fun MacrobenchmarkScope.awaitScreen(tag: String) {
@@ -78,24 +89,30 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
 
     private fun MacrobenchmarkScope.scrollTo(tag: String): UiObject2 {
         val selector = By.res(tag)
-        val x = device.displayWidth / 2
-        val quarter = device.displayHeight / 4
-        // Compose can replace accessibility nodes while scrolling. Each swipe targets the screen.
         repeat(MAX_SWIPES) {
             device.findObject(selector)?.let { node ->
                 return node
             }
-            check(device.swipe(x, device.displayHeight - quarter, x, quarter, SWIPE_STEPS))
-            device.waitForIdle()
+            swipeBy(device.displayHeight / 2)
         }
         return checkNotNull(device.findObject(selector)) { "Could not reach $tag" }
     }
 
+    private fun MacrobenchmarkScope.swipeBy(distance: Int) {
+        val x = device.displayWidth / 2
+        val middle = device.displayHeight / 2
+        // Compose can replace accessibility nodes while scrolling. Each swipe targets the screen.
+        check(device.swipe(x, middle + distance / 2, x, middle - distance / 2, SWIPE_STEPS))
+        device.waitForIdle()
+    }
+
     companion object {
         private const val TARGET = "org.calltrack.community.dev.benchmark"
+        private const val LAST_SESSION = "import_history_item_9"
         private const val ITERATIONS = 8
         private const val TIMEOUT_MS = 10_000L
         private const val MAX_SWIPES = 16
+        private const val MAX_POSITION_SWIPES = 40
         private const val SWIPE_STEPS = 35
 
         @JvmStatic
