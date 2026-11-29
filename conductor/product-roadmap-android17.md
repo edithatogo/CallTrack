@@ -208,6 +208,15 @@ passed comparison after the same exact-SHA fetch. Main
 `8a868e7740007424eb19960c37a7fc84d562e0ce` is reconciled, preserving its private
 physical-benchmark evidence handling; all 272 host regressions pass after that merge.
 
+Merged candidate `8e578613d62ec37da6f3079baed94fba71ceebdd` passed dependency
+comparison, Compose/architecture/screenshot verification and Java formatting in
+[strict run 46258982729](https://github.com/edithatogo/CallTrack/actions/runs/46258982729).
+Its [hosted run 46258982479](https://github.com/edithatogo/CallTrack/actions/runs/46258982479)
+stopped while compiling the revised instrumentation test: `DpRect.width` and
+`height` are extension properties whose imports were missing. The correction
+adds those two imports only; application code is unchanged. The native suite
+still requires a newly built test APK and an actual passing run.
+
 The initial local JDK 25 attempt was interrupted by a workspace disconnect;
 subsequent bounded attempts ended when the Gradle daemon disappeared. They
 produced no accepted native result. The remaining native acceptance and protected
