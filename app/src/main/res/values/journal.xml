@@ -16,6 +16,13 @@
     <string name="journal_search_numbers">Search numbers</string>
     <string name="journal_from">From date, inclusive (optional)</string>
     <string name="journal_to">To date, exclusive (optional)</string>
+    <string name="journal_date_shortcuts_load">Load history to use date shortcuts, or enter dates below.</string>
+    <string name="journal_date_shortcuts_reference">Shortcuts are relative to %1$s, when history was loaded. Weeks start on Monday. Refresh history for a new date, then apply filters to update results.</string>
+    <string name="journal_date_today">Today</string>
+    <string name="journal_date_yesterday">Yesterday</string>
+    <string name="journal_date_week">This week</string>
+    <string name="journal_date_month">This month</string>
+    <string name="journal_date_all">Clear dates</string>
     <string name="journal_other">Other call types</string>
     <string name="journal_unattributed">Unattributed app</string>
     <string name="journal_all_sources">All sources</string>
@@ -24,11 +31,11 @@
     <string name="journal_summary">Activity summary</string>
     <string name="journal_coverage">Matching calls: %1$d · Loaded calls: %2$d. Read at %3$s (%4$s). Dates use this captured timezone.</string>
     <string name="journal_truncated">The %1$d-call limit was reached. Older available calls are excluded from search, summaries and exports.</string>
-    <string name="journal_actual_seconds">Total recorded duration: %1$s seconds</string>
+    <string name="journal_actual_seconds">Total recorded duration: %1$s</string>
     <string name="journal_counts">Incoming: %1$d · Outgoing: %2$d · Missed: %3$d · Other: %4$d</string>
     <string name="journal_duration_explanation">Each source row counts once. Durations are actual recorded seconds, including zero, with no calendar-marker or billing rounding. Calls belong to the day they started; overlaps are not deducted.</string>
     <string name="journal_by_source">By call source</string>
-    <string name="journal_group">%1$s · Calls: %2$d · Recorded seconds: %3$s</string>
+    <string name="journal_group">%1$s · Calls: %2$d · Recorded duration: %3$s</string>
     <string name="journal_more_sources">Only the first 20 source groups are displayed. Totals include every matching source.</string>
     <string name="journal_by_day">Most recent active dates · Maximum shown: %1$d</string>
     <string name="journal_export">Export selected history</string>
@@ -51,5 +58,5 @@
     <string name="journal_newer">Newer calls</string>
     <string name="journal_older">Older calls</string>
     <string name="journal_empty">No loaded calls match these filters.</string>
-    <string name="journal_row_duration">%1$s · Recorded seconds: %2$d</string>
+    <string name="journal_row_duration">%1$s · Recorded duration: %2$s</string>
 </resources>

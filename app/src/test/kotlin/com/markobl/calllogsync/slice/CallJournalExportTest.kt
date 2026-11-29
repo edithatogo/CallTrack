@@ -7,6 +7,7 @@ import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -85,6 +86,44 @@ class CallJournalExportTest {
         assertEquals("00123456789", row.getString("number"))
         assertEquals(call.start, row.getLong("started_at_ms"))
         assertEquals(45, row.getLong("duration_seconds"))
+    }
+
+    @Test
+    fun readableDurationKeepsZeroAndWholeHoursMinutesAndSecondsWithoutOverflow() {
+        assertEquals("0 sec", journalDuration(0L.toBigInteger(), Locale.US))
+        assertEquals("59 sec", journalDuration(59L.toBigInteger(), Locale.US))
+        assertEquals("1 min", journalDuration(60L.toBigInteger(), Locale.US))
+        assertEquals("1 hr", journalDuration(3_600L.toBigInteger(), Locale.US))
+        assertEquals("1 hr, 1 min, 1 sec", journalDuration(3_661L.toBigInteger(), Locale.US))
+        val hugeHours = "123456789012345678901234567890".toBigInteger()
+        val hugeSeconds = hugeHours * 3_600L.toBigInteger() + 61L.toBigInteger()
+        assertEquals(
+            "123,456,789,012,345,678,901,234,567,890 hr, 1 min, 1 sec",
+            journalDuration(hugeSeconds, Locale.US),
+        )
+        assertNotEquals(
+            journalDuration(3_661L.toBigInteger(), Locale.US),
+            journalDuration(3_661L.toBigInteger(), Locale.GERMANY),
+        )
+    }
+
+    @Test
+    fun readablePresentationDoesNotChangeAnyExportDuration() {
+        val row = CallRecord("fixture", "1", captured, 3_661, 1, null, null, 1, null)
+        assertEquals("1 hr, 1 min, 1 sec", journalDuration(row.seconds.toBigInteger(), Locale.US))
+        val json = JSONObject(encode(JournalExportFormat.JSON, listOf(row)))
+        assertEquals(
+            3_661L,
+            json.getJSONArray("calls").getJSONObject(0).getLong("duration_seconds"),
+        )
+        val csvLines = encode(JournalExportFormat.CSV, listOf(row)).trim().split("\r\n")
+        val headers = csvLines.first().split(',').map { it.trim('"') }
+        val values = csvLines.last().split(',').map { it.trim('"') }
+        assertEquals("3661", values[headers.indexOf("duration_seconds")])
+        val ics = unfold(encode(JournalExportFormat.ICS, listOf(row)))
+        assertTrue(ics.contains("X-CALLTRACK-DURATION-SECONDS:3661\r\n"))
+        assertTrue(ics.contains("DTEND:20261129T090101Z\r\n"))
+        assertEquals(3_661L.toBigInteger(), JournalSummary.of(listOf(row), "UTC").seconds)
     }
 
     @Test

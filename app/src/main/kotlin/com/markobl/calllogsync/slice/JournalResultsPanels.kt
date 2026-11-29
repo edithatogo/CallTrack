@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,10 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
+import java.math.BigInteger
+import java.util.Locale
 
 @Composable
 internal fun JournalSummaryPanel(results: JournalResults) {
@@ -31,7 +37,7 @@ internal fun JournalSummaryPanel(results: JournalResults) {
             Text(stringResource(R.string.journal_truncated, CallJournal.MAX_CALLS))
         }
         val totals = results.summary
-        Text(stringResource(R.string.journal_actual_seconds, totals.seconds.toString()))
+        Text(stringResource(R.string.journal_actual_seconds, journalDuration(totals.seconds)))
         Text(
             stringResource(
                 R.string.journal_counts,
@@ -49,7 +55,7 @@ internal fun JournalSummaryPanel(results: JournalResults) {
                     R.string.journal_group,
                     journalSourceLabel(it.label),
                     it.count,
-                    it.seconds.toString(),
+                    journalDuration(it.seconds),
                 ),
             )
         }
@@ -58,7 +64,14 @@ internal fun JournalSummaryPanel(results: JournalResults) {
         }
         SectionHeading(stringResource(R.string.journal_by_day, SUMMARY_DAY_LIMIT))
         totals.days.take(SUMMARY_DAY_LIMIT).forEach {
-            Text(stringResource(R.string.journal_group, it.label, it.count, it.seconds.toString()))
+            Text(
+                stringResource(
+                    R.string.journal_group,
+                    it.label,
+                    it.count,
+                    journalDuration(it.seconds),
+                ),
+            )
         }
     }
 }
@@ -124,8 +137,9 @@ internal fun JournalRowsPanel(
                     stringResource(
                         R.string.journal_row_duration,
                         journalTypeLabel(row.type),
-                        row.seconds,
+                        journalDuration(BigInteger.valueOf(row.seconds)),
                     ),
+                    Modifier.testTag("journal_row_duration_$index"),
                 )
                 if (onAnnotate != null && row.annotationToken.isNotEmpty()) {
                     ActionButton(
@@ -159,6 +173,28 @@ internal fun JournalRowsPanel(
 
 @Composable
 @ReadOnlyComposable
+private fun journalDuration(seconds: BigInteger): String =
+    journalDuration(seconds, LocalConfiguration.current.locales[0])
+
+/** Presentation only: exact integer source seconds remain authoritative in summaries and files. */
+internal fun journalDuration(seconds: BigInteger, locale: Locale): String {
+    require(seconds.signum() >= 0) { "Negative recorded duration" }
+    val (hours, remainder) = seconds.divideAndRemainder(BigInteger.valueOf(SECONDS_PER_HOUR))
+    val (minutes, rest) = remainder.divideAndRemainder(BigInteger.valueOf(SECONDS_PER_MINUTE))
+    val measures =
+        listOf(
+                Measure(hours, MeasureUnit.HOUR),
+                Measure(minutes, MeasureUnit.MINUTE),
+                Measure(rest, MeasureUnit.SECOND),
+            )
+            .filter { it.number != BigInteger.ZERO }
+            .ifEmpty { listOf(Measure(BigInteger.ZERO, MeasureUnit.SECOND)) }
+    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT)
+        .formatMeasures(*measures.toTypedArray())
+}
+
+@Composable
+@ReadOnlyComposable
 private fun journalTypeLabel(type: Int): String =
     stringResource(
         when (type) {
@@ -171,3 +207,5 @@ private fun journalTypeLabel(type: Int): String =
 
 private const val SUMMARY_DAY_LIMIT = 14
 private const val SUMMARY_GROUP_LIMIT = 20
+private const val SECONDS_PER_HOUR = 3_600L
+private const val SECONDS_PER_MINUTE = 60L

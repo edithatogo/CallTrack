@@ -14,8 +14,8 @@ Android successors are indefinitely deferred.
 
 | Order / track | Deliverable | Current disposition | Requirement |
 |---|---|---|---|
-| A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Merged and natively qualified · PR #155 | R28 |
-| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Merged and natively qualified · PR #155 | R29 |
+| A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | PR #155 baseline accepted; date-shortcut follow-up qualifying | R28 |
+| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | PR #155 baseline accepted; readable-duration follow-up qualifying | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable-JSON increment accepted and merged · PR #159; broader privacy scope remains | R32 |
@@ -114,6 +114,9 @@ merged, with the #163 callback persistence follow-up. In particular, #159's JSON
 format remains unencrypted and excludes settings, callbacks and delivery state.
 Broader portable recovery remains separately pending. The next bounded product
 increment is journal date shortcuts and readable durations on the existing snapshot.
+That implementation is now in qualification; its
+[follow-up record](tracks/journal_search_20261129/plan.md#journal-usability-increment)
+preserves initial acceptance and records the new JVM/native evidence boundary.
 The current original project code is Apache-2.0; its [licensing scope](../LICENSING.md)
 and source review preserve third-party terms and historical GPL provenance.
 

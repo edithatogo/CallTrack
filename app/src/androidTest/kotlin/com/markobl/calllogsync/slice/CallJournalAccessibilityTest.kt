@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -44,7 +45,21 @@ import org.junit.Test
 class CallJournalAccessibilityTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private var state by mutableStateOf(JournalUiState(access = true, results = fixtureResults()))
+    private val snapshot =
+        JournalSnapshot(
+            emptyList(),
+            Instant.parse("2026-11-29T12:00:00Z").toEpochMilli(),
+            "UTC",
+            false,
+        )
+    private var state by
+        mutableStateOf(
+            JournalUiState(
+                access = true,
+                results = fixtureResults(),
+                dateReference = "2026-11-29 (UTC)",
+            ),
+        )
 
     @Test
     fun journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible() {
@@ -58,6 +73,17 @@ class CallJournalAccessibilityTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val ui = RenderedUi(instrumentation)
         ui.await({ !ui.keyboardVisible() }, "Journal must not open the keyboard without a tap")
+
+        JournalDatePreset.entries.forEach { preset ->
+            val tag = "journal_date_${preset.name.lowercase()}"
+            assertRenderedControl(ui, tag)
+            ui.tapId(tag)
+            compose.runOnIdle {
+                assertEquals(snapshot.dateFilter(preset, JournalFilter()), state.filters)
+                assertEquals(0, applications)
+                assertTrue(exports.isEmpty())
+            }
+        }
 
         val search = compose.onNodeWithTag("journal_search")
         search.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
@@ -101,6 +127,13 @@ class CallJournalAccessibilityTest {
                             state,
                             onRead = { error("The synthetic snapshot is already loaded") },
                             onFilters = { state = state.copy(filters = it, dirty = true) },
+                            onDatePreset = {
+                                state =
+                                    state.copy(
+                                        filters = snapshot.dateFilter(it, state.filters),
+                                        dirty = true,
+                                    )
+                            },
                             onApply = {
                                 state = state.copy(dirty = false)
                                 onApply()
