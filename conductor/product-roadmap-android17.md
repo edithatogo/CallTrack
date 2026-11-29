@@ -20,7 +20,7 @@ Android successors are indefinitely deferred.
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Approved next | R31 |
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Approved next | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Approved next | R33 |
-| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
+| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Implemented; native qualification pending | R34 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
@@ -126,7 +126,10 @@ automated message or public release is implied by implementing these tracks.
 
 Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
 Tracks 25–27 have an implemented development increment and remain in qualification.
-Tracks 28–31 are planned. The increment adds `CallJournal`, `JournalSummary`,
+The remaining tracks are being developed in parallel under the later owner instruction.
+Track 31 now has typed rules, review and persistence code with passing host contracts;
+its [qualification plan](tracks/routing_rules_20261129/plan.md) records pending native gates.
+The first increment adds `CallJournal`, `JournalSummary`,
 `AndroidJournalDataSource`, a Hilt journal ViewModel/Navigation 3 destination,
 CSV/JSON/ICS encoding and document creation, English/German resources, and
 synthetic tests. No production dependency, permission or database schema changed.

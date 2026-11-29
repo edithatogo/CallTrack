@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.markobl.calllogsync.slice
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.markobl.calllogsync.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class RoutingRulesPanelTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private var state by
+        mutableStateOf(
+            AutomaticRoutingRulesUiState(
+                destinations =
+                    CalendarDestinationUiState(
+                        listOf(CalendarDestinationOption("fixture", "Synthetic calendar")),
+                        "fixture",
+                        true,
+                    ),
+                previewEnabled = true,
+            ),
+        )
+    private var previews = 0
+
+    @Test
+    fun largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview() {
+        showPanel()
+        val ui = RenderedUi(InstrumentationRegistry.getInstrumentation())
+        compose.onNodeWithTag("rules_preview").assertDoesNotExist()
+        compose
+            .onNodeWithTag("rules_edit")
+            .performScrollTo()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        compose
+            .onNodeWithTag("rules_details_picker")
+            .performScrollTo()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        compose.onNodeWithTag("rules_details_option_2").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(CallerDetails.NONE, state.draft.callerDetails)
+            assertFalse(state.draft.excludeHidden)
+            assertEquals(0, previews)
+        }
+        compose.onNodeWithTag("rules_minimum").performScrollTo().performClick().assertIsFocused()
+        compose.onNodeWithTag("rules_minimum").performTextReplacement("wrong")
+        ui.dismissKeyboard()
+        compose
+            .onNodeWithTag("rules_preview")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        compose.onNodeWithTag("rules_minimum").performScrollTo().performTextReplacement("30")
+        ui.dismissKeyboard()
+        compose
+            .onNodeWithTag("rules_preview")
+            .performScrollTo()
+            .assertIsEnabled()
+            .assertHeightIsAtLeast(48.dp)
+        ui.revealId("rules_preview")
+        ui.capture("rules-large-text-rtl-preview")
+        ui.tapId("rules_preview")
+        compose.runOnIdle {
+            assertEquals(1, previews)
+            assertTrue(state.valid)
+        }
+    }
+
+    private fun showPanel() {
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f),
+                LocalLayoutDirection provides LayoutDirection.Rtl,
+            ) {
+                CallTrackTheme {
+                    CallTrackScaffold(R.string.auto_title, null) {
+                        AutomaticRoutingRulesPanel(
+                            state,
+                            onSelectDestination = { assertEquals("fixture", it) },
+                            onChange = {
+                                val valid = runCatching { it.parse() }.isSuccess
+                                state =
+                                    state.copy(draft = it, valid = valid, previewEnabled = valid)
+                            },
+                            onPreview = { previews++ },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

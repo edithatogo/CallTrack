@@ -28,6 +28,16 @@ message CalendarRoute {
   int64 calendar = 1;
   repeated string sources = 2;
   string binding = 3;
+  RoutingPolicy policy = 4;
+}
+
+message RoutingPolicy {
+  int32 version = 1;
+  string schedule = 2;
+  string caller_details = 3;
+  int64 minimum_seconds = 4;
+  bool exclude_hidden = 5;
+  repeated string excluded_numbers = 6;
 }
 
 message ExecutionStatus {

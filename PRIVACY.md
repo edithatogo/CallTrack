@@ -19,6 +19,7 @@ members. Private/free event flags do not encrypt content or revoke calendar acce
 |---|---|---|
 | Android call-log provider | Source call metadata | Owned by the system; this app does not delete source rows |
 | Proto DataStore `calltrack_settings.pb` | Random source namespace, selected calendar ID and versioned automatic activation settings (generation, enabled state, selected source and calendar pairs, calendar identity hashes, timezone, start and type flags) | Preserving migration from private `slice` preferences; retained across restart; no in-app reset workflow |
+| Reviewed per-calendar rules in the same DataStore | Optional time profile, minimum duration, hidden-presentation exclusion, caller-detail policy and explicitly entered excluded phone numbers | Saved only on explicit activation and retained while logging is paused. Changing rules applies to a new activation period; clearing an exclusion does not erase old settings pages or provider copies |
 | Private `calltrack-ledger.db`, schema7 | Source/destination keys, event IDs, fingerprints, outbox state, operation owner/generation and source instant/actual duration/raw type/presentation | Room 3 owns preserving migrations and transactions; retained for duplicate prevention and recovery; no age-based expiry |
 | Outbox personal payload | Frozen event title/description/time data for interrupted delivery | DurableDelivery clears payload on confirmed/review/suppressed transitions; remaining payload expires seven days after storage, checked on access and in bounded maintenance batches; migration gives existing payloads of unknown age seven days from migration |
 | Private scan checkpoints | Operation owner/generation, source namespace, frozen upper and last processed IDs and hashed source bindings | Retained for recovery; no expiry or automatic cleanup yet; no caller names/numbers stored |
@@ -26,10 +27,16 @@ members. Private/free event flags do not encrypt content or revoke calendar acce
 | WorkManager private database and execution status | Work IDs/class names, activation generation, scheduling/retry metadata and nonpersonal result/timestamp/counts, per-attempt random status token and recorded failure count | Framework-managed work retention; latest status preferences retained until replaced/uninstall. No caller names/numbers in inputs/outputs; an uncertain status commit is hidden in-process until a successful publication or disk reload after restart |
 | Selected calendar provider | Title, description, start/end, timezone and app marker; name/number may be included | Remains after uninstall; calendar/provider controls cloud retention and deletion |
 | Journal screen memory | Up to 10,000 latest source rows, filtered views, cached-name/number search and derived actual-duration summaries | No journal database, saved-state payload or persistent search index. Raw snapshot/results and search text clear on pause and observed permission loss. Read jobs cancel and late results are ignored; discarded memory is not a forensic-erasure guarantee |
+| Rules review memory | User-authored draft rules and count-only preview of the bounded recent journal | Raw source rows are discarded after evaluation. Permission loss, backgrounding or changed rules/selections invalidate the preview. Draft rules and approval are not stored in process-state bundles; committed rules remain in DataStore |
 | Explicit document export | CSV, versioned JSON or ICS of all filtered loaded rows; names and numbers are independent opt-ins and presentation restrictions override them | Reviewed encoded bytes may remain only during an explicit picker/save operation; consumed/cancelled buffers are cleared. Process death invalidates pending export. Permission is checked again before/during writing. Files at the selected provider can outlive the app, may sync to cloud and must be managed by the user; failure can leave a partial file |
 | Local developer evidence | Toolchain paths, hashes, synthetic fixture receipts and test output | `.local` excluded from Git; no automated expiry implemented |
 
 The manual latest-call action and automatic worker now share DurableDelivery receipts.
+Per-calendar caller-detail rules can omit the number or both name and number from
+new automatic events. Time, duration, direction and source-app metadata remain;
+cached names can contain identifying information. This is not anonymisation.
+The rules do not rewrite previously saved events or broaden already frozen pending
+payloads. Source signatures and deduplication receipts keep their original meaning.
 Automatic settings require explicit activation; opening that settings screen can
 request recovery only for a previously enabled policy. Historical import controls now expose bounded preview/confirmation, saved sessions
 and stop/resume/cancel. Recovery controls can now check existing effects or suppress a receipt without

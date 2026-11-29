@@ -2,12 +2,12 @@
   "track_id": "routing_rules_20261129",
   "track_number": 31,
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "created_at": "2026-11-29",
   "updated_at": "2026-11-29",
   "depends_on": [
-    "callback_workflow_20261129",
-    "android17_call_routing_20261125"
+    "android17_call_routing_20261125",
+    "journal_search_20261129"
   ],
   "production_adopted": false,
   "requirements": [

@@ -22,6 +22,8 @@ class ScanDelivery(
         @JvmField val outgoing: Boolean,
         @JvmField val missed: Boolean,
         private val sources: Set<String> = setOf(CallRecord.PHONE),
+        private val rules: RouteRules = RouteRules.DEFAULT,
+        private val timezone: String = "UTC",
     ) {
         init {
             require(activationStart >= 0) { "Invalid activation boundary" }
@@ -30,7 +32,13 @@ class ScanDelivery(
         private val selection = CallSelection(incoming, outgoing, missed)
 
         fun includes(call: CallRecord?): Boolean =
-            call!!.start >= activationStart && call.source in sources && selection.accepts(call)
+            call!!.start >= activationStart &&
+                call.source in sources &&
+                selection.accepts(call) &&
+                rules.includes(call, timezone)
+
+        val callerDetails: CallerDetails
+            get() = rules.callerDetails
     }
 
     class Batch(
@@ -75,7 +83,16 @@ class ScanDelivery(
                     }
                     verifySource(call)
                     if (policy.includes(call)) {
-                        val stopped = deliver(call, calendar, timezone, operation, allowed, counts)
+                        val stopped =
+                            deliver(
+                                call,
+                                calendar,
+                                timezone,
+                                operation,
+                                allowed,
+                                counts,
+                                policy.callerDetails,
+                            )
                         if (stopped != null) return@synchronized counts.batch(stopped = stopped)
                     } else {
                         counts.excluded++
@@ -113,9 +130,10 @@ class ScanDelivery(
         operation: DurableDelivery.Operation,
         allowed: BooleanSupplier,
         counts: Counts,
+        details: CallerDetails,
     ): DurableDelivery.Result? {
         val wasConfirmed = delivery!!.previouslyConfirmed(call.key(), calendar)
-        val result = delivery.deliver(call, calendar, timezone, operation, allowed)
+        val result = delivery.deliver(call, calendar, timezone, operation, allowed, details)
         when (result) {
             DurableDelivery.Result.SAVED,
             DurableDelivery.Result.RECOVERED,

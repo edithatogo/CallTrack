@@ -19,9 +19,9 @@ The owner approved the [Android product sequence](product-roadmap-android17.md) 
 - [ ] **Track 28 — Notes, tags and call outcomes**: [Track](tracks/call_annotations_20261129/index.md) — durable authored content with independent retention and preserving migrations.
 - [ ] **Track 29 — Portability, restore and privacy controls**: [Track](tracks/portable_privacy_20261129/index.md) — bounded preview and selected transactional restore without implicit calendar writes.
 - [ ] **Track 30 — Callback queue and reminders**: [Track](tracks/callback_workflow_20261129/index.md) — opt-in native reminders and explicit dialer handoff.
-- [ ] **Track 31 — Reviewed routing and privacy rules**: [Track](tracks/routing_rules_20261129/index.md) — deterministic previewed rules through the existing durable writer.
+- [~] **Track 31 — Reviewed routing and privacy rules**: [Track](tracks/routing_rules_20261129/index.md) — typed exclusions, time profiles and caller-detail rules implemented; host contracts pass, native review/DataStore/provider qualification pending.
 
-Tracks 25–27 form the first implementation increment; qualification is recorded once in the [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint). Later tracks remain planned until implementation and evidence are recorded. The original productivity research remains historical; these successors own current scope.
+Tracks 25–27 form the first implementation increment; qualification is recorded once in the [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint). The owner authorised parallel implementation of the remaining priorities and merging qualified PRs in dependency order. Each owner track records actual implementation and evidence; a planned or in-progress entry is not acceptance. The original productivity research remains historical; these successors own current scope.
 
 ## Deferred: no active implementation or automatic CI
 

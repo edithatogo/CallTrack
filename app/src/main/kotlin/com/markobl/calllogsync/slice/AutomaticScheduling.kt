@@ -51,6 +51,7 @@ class AutomaticScheduling private constructor() {
         }
 
         @JvmStatic
+        @JvmOverloads
         fun activate(
             context: Context?,
             destinations: Map<Long, Set<String>>,
@@ -59,6 +60,7 @@ class AutomaticScheduling private constructor() {
             outgoing: Boolean,
             missed: Boolean,
             calendarBindings: Map<Long, String>,
+            routingRules: Map<Long, RouteRules> = emptyMap(),
         ): ActivationControl.Settings {
             require(calendarBindings.keys == destinations.keys) { "Calendar bindings required" }
             val sink = AndroidCalendarSink(context, calendarBindings)
@@ -72,6 +74,7 @@ class AutomaticScheduling private constructor() {
                     outgoing,
                     missed,
                     calendarBindings,
+                    routingRules,
                 )
         }
 

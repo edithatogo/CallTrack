@@ -24,6 +24,7 @@ and [release gates](RELEASING.md). New development features below have their own
 | Call journal and search | Implemented in this development increment; qualification pending | Up to the latest 10,000 available unified-history rows, ordered by start and ID; 50-row pages. Name/number search handles accents, case and literal punctuation. Source/type/local-date filters apply to all loaded rows. No calendar permission needed. [Track 25](conductor/tracks/journal_search_20261129/index.md) |
 | Activity and duration summaries | Implemented in this development increment; qualification pending | Counts by type, source and start date; sums actual seconds once per source row, including zero. Coverage limits, timezone and snapshot time are visible. No calendar-marker/billing rounding or overlap deduction. [Track 26](conductor/tracks/call_analytics_20261129/index.md) |
 | CSV, JSON and ICS files | Implemented in this development increment; qualification pending | Explicit export of all filtered loaded rows through the document picker. Names/numbers separately opt-in; withheld identities remain hidden. Frozen review, 5 MiB limit, cancellation/permission checks, partial-file reporting. Files are not portable backups or delivery receipts. [Track 27](conductor/tracks/call_exports_20261129/index.md) |
+| Reviewed rules per calendar | Implemented in this development increment; native qualification pending | Source/direction filters plus exact number exclusions, minimum duration, hidden-presentation exclusion, weekday/weekend/work-hour profiles and caller-detail redaction. Count-only preview and explicit activation; existing events remain unchanged. [Track 31](conductor/tracks/routing_rules_20261129/index.md) |
 
 ## Planned active Android 17 work
 
@@ -35,7 +36,7 @@ and [release gates](RELEASING.md). New development features below have their own
 | P2 | Notes, outcomes and tags — [Track 28](conductor/tracks/call_annotations_20261129/index.md) | Separate authored-data ownership and immutable source identity; preserving migrations and recovery |
 | P2 | Privacy and portable recovery — [Track 29](conductor/tracks/portable_privacy_20261129/index.md) | Explicit retention/erase scope, encrypted archive and conflict-aware restore; restored evidence cannot cause external writes |
 | P3 | Callback workflow — [Track 30](conductor/tracks/callback_workflow_20261129/index.md) | Deliberate task state and optional private reminders; no automatic call/message |
-| P3 | Advanced routing — [Track 31](conductor/tracks/routing_rules_20261129/index.md) | Deterministic precedence, dry-run explanations and explicit review; existing durable writer remains authoritative |
+| P3 | Qualify reviewed routing — [Track 31](conductor/tracks/routing_rules_20261129/index.md) | Native DataStore, review/keyboard/large-text/RTL and per-calendar provider acceptance; existing durable writer remains authoritative |
 
 Android's attributed history confirms which installed apps share calls. CallTrack
 finds candidates such as Messenger through targeted package visibility and apps

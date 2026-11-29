@@ -224,6 +224,15 @@ class DurableDelivery(private val store: Store?, private val sink: SliceEngine.C
         timezone: String?,
         operation: Operation?,
         allowed: BooleanSupplier?,
+    ): Result = deliver(call, calendar, timezone, operation, allowed, CallerDetails.FULL)
+
+    fun deliver(
+        call: CallRecord?,
+        calendar: Long,
+        timezone: String?,
+        operation: Operation?,
+        allowed: BooleanSupplier?,
+        details: CallerDetails,
     ): Result =
         synchronized(DELIVERY_LOCK) {
             try {
@@ -233,7 +242,7 @@ class DurableDelivery(private val store: Store?, private val sink: SliceEngine.C
                 val source = call!!
                 var intent = store!!.get(source.key(), calendar)
                 if (intent == null) {
-                    val event = CallEvent.from(source, timezone)
+                    val event = CallEvent.from(source, timezone, details)
                     intent =
                         Intent(
                             State.READY,

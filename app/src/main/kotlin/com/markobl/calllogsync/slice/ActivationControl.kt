@@ -11,7 +11,9 @@ class ActivationControl(store: Store?) {
         fun put(settings: Settings?)
     }
 
-    class Settings(
+    class Settings
+    @JvmOverloads
+    constructor(
         @JvmField val generation: Long,
         @JvmField val enabled: Boolean,
         destinations: Map<Long, Set<String>>,
@@ -21,6 +23,7 @@ class ActivationControl(store: Store?) {
         @JvmField val outgoing: Boolean,
         @JvmField val missed: Boolean,
         bindings: Map<Long, String> = emptyMap(),
+        rules: Map<Long, RouteRules> = emptyMap(),
     ) {
         @JvmField val timezone: String
 
@@ -29,6 +32,8 @@ class ActivationControl(store: Store?) {
         @JvmField val calendarBindings: Map<Long, String>
 
         @JvmField val calendar: Long
+
+        @JvmField val routingRules: Map<Long, RouteRules>
 
         constructor(
             generation: Long,
@@ -59,6 +64,7 @@ class ActivationControl(store: Store?) {
                     } &&
                     (bindings.isEmpty() || bindings.keys == destinations.keys) &&
                     bindings.values.all { it.matches(CALENDAR_BINDING) } &&
+                    rules.keys.all { it in destinations } &&
                     start >= 0 &&
                     timezone != null &&
                     TimeZone.getAvailableIDs().contains(timezone),
@@ -74,6 +80,8 @@ class ActivationControl(store: Store?) {
                 )
             calendar = this.destinations.keys.first()
             calendarBindings = Collections.unmodifiableMap(bindings.toMap())
+            routingRules =
+                Collections.unmodifiableMap(rules.filterValues { it != RouteRules.DEFAULT }.toMap())
         }
 
         @JvmOverloads
@@ -85,7 +93,15 @@ class ActivationControl(store: Store?) {
 
         @JvmOverloads
         fun policy(calendar: Long = this.calendar): ScanDelivery.Policy =
-            ScanDelivery.Policy(start, incoming, outgoing, missed, destinations.getValue(calendar))
+            ScanDelivery.Policy(
+                start,
+                incoming,
+                outgoing,
+                missed,
+                destinations.getValue(calendar),
+                routingRules[calendar] ?: RouteRules.DEFAULT,
+                timezone,
+            )
 
         fun paused(): Settings =
             Settings(
@@ -98,6 +114,7 @@ class ActivationControl(store: Store?) {
                 outgoing,
                 missed,
                 calendarBindings,
+                routingRules,
             )
 
         fun same(other: Settings?): Boolean =
@@ -106,6 +123,7 @@ class ActivationControl(store: Store?) {
                 enabled == other.enabled &&
                 destinations == other.destinations &&
                 calendarBindings == other.calendarBindings &&
+                routingRules == other.routingRules &&
                 start == other.start &&
                 timezone == other.timezone &&
                 incoming == other.incoming &&
@@ -147,6 +165,7 @@ class ActivationControl(store: Store?) {
         outgoing: Boolean,
         missed: Boolean,
         calendarBindings: Map<Long, String> = emptyMap(),
+        routingRules: Map<Long, RouteRules> = emptyMap(),
     ): Settings =
         synchronized(DurableDelivery.DELIVERY_LOCK) {
             val old = store.get()
@@ -161,6 +180,7 @@ class ActivationControl(store: Store?) {
                     outgoing,
                     missed,
                     calendarBindings,
+                    routingRules,
                 )
             store.put(next)
             next
