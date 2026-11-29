@@ -128,7 +128,7 @@ private fun PortableRowPanel(
 @Composable
 private fun PortableAuthoredContent(record: AnnotationRecord) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(record.note.ifEmpty { stringResource(R.string.portable_no_note) })
+        Text(record.note.ifEmpty { stringResource(R.string.annotations_without_note) })
         Text(
             stringResource(
                 R.string.portable_tags,

@@ -25,7 +25,6 @@
     <string name="portable_annotation">Notiz %1$d</string>
     <string name="portable_times">Erstellt: %1$s\nAktualisiert: %2$s</string>
     <string name="portable_tags">Tags: %1$s</string>
-    <string name="portable_no_note">Kein Notiztext</string>
     <string name="portable_no_tags">Keine Tags</string>
     <string name="portable_outcome_none">Ergebnis: nicht festgelegt</string>
     <string name="portable_outcome_follow_up">Ergebnis: Nachverfolgung</string>

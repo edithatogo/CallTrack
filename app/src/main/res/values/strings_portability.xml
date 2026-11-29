@@ -25,7 +25,6 @@
     <string name="portable_annotation">Annotation %1$d</string>
     <string name="portable_times">Created: %1$s\nUpdated: %2$s</string>
     <string name="portable_tags">Tags: %1$s</string>
-    <string name="portable_no_note">No note text</string>
     <string name="portable_no_tags">No tags</string>
     <string name="portable_outcome_none">Outcome: not set</string>
     <string name="portable_outcome_follow_up">Outcome: follow up</string>
