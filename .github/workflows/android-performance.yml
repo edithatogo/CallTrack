@@ -35,7 +35,7 @@ jobs:
       - name: Measure cold start and scrolling with and without the packaged Baseline Profile
         env:
           ANDROID_SERIAL: ${{ vars.CALLTRACK_BENCHMARK_SERIAL }}
-        run: ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest --stacktrace
+        run: ./gradlew :macrobenchmark:verifyBenchmark --stacktrace
       - name: Summarize measurements
         run: .venv/bin/python scripts/report_android_benchmarks.py macrobenchmark/build/outputs/connected_android_test_additional_output >> "$GITHUB_STEP_SUMMARY"
       - name: Retain measurements and Perfetto traces
