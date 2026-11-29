@@ -3,9 +3,27 @@
 CallTrack is a GPL-3.0 development fork of AndroidCallLogSync for **Android 17 (API 37)**. It uses Kotlin, Jetpack Compose, WorkManager, Room 3, Android `CallLog` and `CalendarContract`. The first public release is in qualification.
 
 - [Implemented and planned features](FEATURES.md)
+- [Approved Android product sequence](conductor/product-roadmap-android17.md): call journal and search, activity summaries, CSV/JSON/ICS export, then annotations, portability, callbacks and routing rules.
 - [Current architecture and rationale](conductor/architecture-android17.md) · [machine-readable scope](conductor/active-scope.json) · [Conductor tracks](conductor/tracks.md)
 - [Ponytail scope PR #114](https://github.com/edithatogo/CallTrack/pull/114) · [Room migration #115](https://github.com/edithatogo/CallTrack/issues/115) · [UI simplification #116](https://github.com/edithatogo/CallTrack/issues/116) · [local runner #117](https://github.com/edithatogo/CallTrack/issues/117)
 - [Release gates](RELEASING.md) · [privacy](PRIVACY.md) · [security](SECURITY.md) · [source provenance](NOTICE.md)
+
+## Call journal, summaries and files
+
+Open **Call journal, summaries and export** from the launcher. Grant call-history
+access, then load up to the newest 10,000 available phone and attributed app calls.
+Search cached names or numbers, select call types and sources, and apply optional
+local-date boundaries. Results use 50-row pages; counts and recorded-duration
+summaries cover all matching loaded rows. The screen states when the read is capped.
+
+Save the filtered selection as CSV, versioned JSON or ICS through Android's document
+picker. Names and numbers are separately opt-in and restricted identities stay
+hidden. The selected storage provider may synchronize files to the cloud. Export
+does not write calendar events and is not backup/restore. No new runtime dependency,
+call database or Android permission is added. See [privacy](PRIVACY.md) for the
+memory-only journal and explicit export lifecycle, and the
+[implementation checkpoint](conductor/product-roadmap-android17.md#implementation-checkpoint)
+for the qualification status of this development increment.
 
 ## Build and qualification
 
@@ -34,7 +52,11 @@ This performs source-bound builds and synthetic settings, import, recovery and a
 
 Manual, automatic and confirmed historical calls use a durable intent/receipt ledger. Unknown writes require reconciliation rather than automatic re-insertion; user-edited/deleted calendar events must not be overwritten. No `INTERNET` permission or automatic email invitations. Prior schema versions and migrations are still test-critical despite Android 17-only runtime support.
 
-Release remains gated by signing and identity, licences/provenance, physical call/OEM acceptance, calendar-account readback, existing-data upgrade, accessibility and operational observation. Google Play's call-log permission policy needs a separate distribution eligibility decision.
+Public release remains gated by source-matched candidate qualification, remaining
+physical call/OEM acceptance and operational observation. Existing signed candidate
+and Google readback evidence belong to the [release verification record](conductor/tracks/release_20261020/verification.md),
+and do not qualify later feature commits. The selected distribution channel is
+GitHub Releases; Google Play eligibility requires a separate decision.
 
 ## Documentation and historical evidence
 

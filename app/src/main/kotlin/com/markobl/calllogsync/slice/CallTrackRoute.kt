@@ -14,6 +14,7 @@ import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -33,6 +34,8 @@ internal sealed interface CallTrackRoute : NavKey {
     @Serializable data object Import : CallTrackRoute
 
     @Serializable data object Recovery : CallTrackRoute
+
+    @Serializable data object Journal : CallTrackRoute
 }
 
 internal fun MutableList<NavKey>.selectSettingsSection(section: CallTrackRoute) {
@@ -82,6 +85,11 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
             entryProvider {
                 entry<CallTrackRoute.Manual> {
                     CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
+                        NavigationItem(stringResource(R.string.journal_open), "open_journal") {
+                            if (stack.last() == CallTrackRoute.Manual) {
+                                stack.add(CallTrackRoute.Journal)
+                            }
+                        }
                         ManualLoggingScreen(
                             activity,
                             onOpenAutomatic = {
@@ -94,6 +102,11 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 }
                 entry<CallTrackRoute.Automatic>(metadata = ListDetailSceneStrategy.listPane()) {
                     SettingsEntry(activity, stack.last(), navigateUp, stack::selectSettingsSection)
+                }
+                entry<CallTrackRoute.Journal> {
+                    CallTrackScaffold(R.string.journal_title, navigateUp) {
+                        CallJournalScreen()
+                    }
                 }
                 entry<CallTrackRoute.Import>(metadata = ListDetailSceneStrategy.detailPane()) {
                     SettingsDetail(R.string.import_open, navigateUp) {

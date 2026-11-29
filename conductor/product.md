@@ -1,6 +1,14 @@
 # Product definition
 
-Build a community-maintainable FOSS successor to CallTrack, initially evaluating AndroidCallLogSync as the fork base. Restore dependable automatic call-to-calendar logging on Android, preserve user edits and history, and support calendars independently of provider branding. Kotlin migration is the intended evolution; shared logic/UI, iOS and Rust are research-led options.
+Build a community-maintainable FOSS Android 17 application for dependable call-to-calendar logging and deliberate review of call history. Preserve user edits and history, support calendars independently of provider branding, and make source coverage and delivery state understandable. The current app uses the qualified native Kotlin/Compose, Room, DataStore and Android provider stack.
+
+On 29 November 2026 the owner approved the [Android product sequence](product-roadmap-android17.md): journal/search, analytical summaries and explicit exports, followed by notes/tags/outcomes, portability/privacy, callbacks and reviewed routing rules. The first increment reads history without creating calendar entries or another call database. User-authored content and restore need their own preserving data contracts. Existing dependencies and platform facilities are preferred before adding libraries.
+
+The [release checkpoint](tracks/release_20261020/verification.md) records signed candidates and bounded device/cloud results. Physical acceptance for the chosen candidate, controlled observation and publication remain separate. A new implementation does not inherit a prior candidate's qualification. [Active scope](active-scope.json) and the [track registry](tracks.md) own the current work. Other operating systems, direct cloud APIs, SMS, audio recording and transcription are outside this approved sequence.
+
+## Historical product decisions and checkpoints
+
+The following records retain their October scope. Read current implementation and release status through the links above; dated proposals and partial outcomes do not replace it.
 
 The user authorised Conductor incorporation and track creation on 2026-10-20. This authorises the planning structure, not every proposed future feature or dependency. The initial research is input to later discovery, not a final specification. Each track owns mapping, research, requirement refinement and implementation decisions when activated.
 

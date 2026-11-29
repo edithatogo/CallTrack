@@ -1,6 +1,16 @@
-> **Active stack (2026-11-24):** Android 17 API37-only Kotlin/Compose; native CallLog/CalendarContract + WorkManager. Room 3.0.3 owns both existing SQLite databases through suspend DAOs and preserving migrations. `app/build.gradle` is authoritative for SDK/versions; the rest of this file includes prior checkpoints. [Architecture](architecture-android17.md) · [scope](active-scope.json).
+> **Active stack (2026-11-29):** Android 17 API37-only Kotlin/Compose; native CallLog/CalendarContract + WorkManager. Room 3.0.3 owns both existing SQLite databases through suspend DAOs and preserving migrations. `app/build.gradle.kts` and the Gradle version catalog are authoritative for SDK/dependency selections; the rest of this file includes prior checkpoints. [Architecture](architecture-android17.md) · [scope](active-scope.json).
 
 # Technology stack and decision status
+
+## Journal and productivity reuse decision — 2026-11-29
+
+The [approved product sequence](product-roadmap-android17.md#dependency-and-simplification-decision)
+reuses the native provider/model, Compose/Navigation 3, Hilt/StateFlow and platform
+document APIs for its first journal, summary and export increment. Kotlin/java.time
+and existing format/identity helpers are assessed before a new library. No new
+dependency is selected by the planning decision. Later authored data uses Room's
+preserving migration path, reminders use WorkManager/native notifications, and
+rules retain DataStore and the single DurableDelivery writer.
 
 ## Toolchain and Android dependencies — 2026-11-24
 

@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.markobl.calllogsync.slice
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.markobl.calllogsync.R
+
+@Composable
+internal fun CallJournalScreen(model: CallJournalViewModel = hiltViewModel()) {
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            model.resume()
+        }
+    val csv =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
+            model.saveExport(it?.toString())
+        }
+    val json =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json"),
+        ) {
+            model.saveExport(it?.toString())
+        }
+    val ics =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) {
+            model.saveExport(it?.toString())
+        }
+    LifecycleResumeEffect(model.uiState) {
+        model.resume()
+        onPauseOrDispose { model.pause() }
+    }
+    val state by model.uiState.collectAsStateWithLifecycle()
+    CallJournalForm(
+        state,
+        onRead = {
+            if (state.access) {
+                model.refresh()
+            } else {
+                permission.launch(Manifest.permission.READ_CALL_LOG)
+            }
+        },
+        onFilters = model::changeFilters,
+        onApply = model::applyFilters,
+        onPage = model::changePage,
+        onExportOptions = model::changeExportOptions,
+        onExport = { format ->
+            model.prepareExport(format) { name ->
+                when (format) {
+                    JournalExportFormat.CSV -> csv.launch(name)
+                    JournalExportFormat.JSON -> json.launch(name)
+                    JournalExportFormat.ICS -> ics.launch(name)
+                }
+            }
+        },
+    )
+}
+
+@Composable
+internal fun CallJournalForm(
+    state: JournalUiState,
+    onRead: () -> Unit,
+    onFilters: (JournalFilter) -> Unit,
+    onApply: () -> Unit,
+    onPage: (Boolean) -> Unit,
+    onExportOptions: (JournalExportOptions) -> Unit,
+    onExport: (JournalExportFormat) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.journal_intro, CallJournal.MAX_CALLS))
+        Text(stringResource(state.status), Modifier.testTag("journal_status"))
+        val enabled = !state.busy && !state.choosingDocument
+        ActionButton(
+            stringResource(if (state.access) R.string.journal_read else R.string.journal_access),
+            "journal_read",
+            enabled,
+            onRead,
+        )
+        JournalFiltersPanel(state.filters, enabled, onFilters)
+        val results = state.results
+        if (results != null) {
+            CalendarDestinationPicker(
+                state =
+                    results.sources.copy(
+                        selectedToken = state.filters.source ?: CallJournalViewModel.ALL_SOURCES,
+                        enabled = enabled,
+                        options =
+                            results.sources.options.map {
+                                it.copy(label = journalSourceLabel(it.token))
+                            },
+                    ),
+                chooseLabel = stringResource(R.string.auto_source_heading),
+                tagPrefix = "journal_source",
+                onSelect = {
+                    onFilters(
+                        state.filters.copy(
+                            source = it.takeUnless { it == CallJournalViewModel.ALL_SOURCES },
+                        ),
+                    )
+                },
+            )
+        }
+        val focus = LocalFocusManager.current
+        ActionButton(
+            stringResource(R.string.journal_apply),
+            "journal_apply",
+            enabled && state.access,
+            onClick = {
+                focus.clearFocus()
+                onApply()
+            },
+            style = ButtonStyle.Outlined,
+        )
+        if (state.dirty) Text(stringResource(R.string.journal_dirty))
+        if (results != null) {
+            JournalSummaryPanel(results)
+            JournalExportPanel(state, onExportOptions, onExport)
+            JournalRowsPanel(results, enabled && !state.dirty, onPage)
+        }
+    }
+}
+
+@Composable
+private fun JournalFiltersPanel(
+    filters: JournalFilter,
+    enabled: Boolean,
+    onChange: (JournalFilter) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            value = filters.text,
+            onValueChange = { onChange(filters.copy(text = it)) },
+            modifier = Modifier.fillMaxWidth().testTag("journal_search"),
+            enabled = enabled,
+            singleLine = true,
+            label = { Text(stringResource(R.string.journal_search)) },
+        )
+        JournalSearchFields(filters, enabled, onChange)
+        OutlinedTextField(
+            value = filters.fromDate,
+            onValueChange = { onChange(filters.copy(fromDate = it)) },
+            modifier = Modifier.fillMaxWidth().testTag("journal_from"),
+            enabled = enabled,
+            singleLine = true,
+            label = { Text(stringResource(R.string.journal_from)) },
+            placeholder = { Text("YYYY-MM-DD") },
+        )
+        OutlinedTextField(
+            value = filters.toDate,
+            onValueChange = { onChange(filters.copy(toDate = it)) },
+            modifier = Modifier.fillMaxWidth().testTag("journal_to"),
+            enabled = enabled,
+            singleLine = true,
+            label = { Text(stringResource(R.string.journal_to)) },
+            placeholder = { Text("YYYY-MM-DD") },
+        )
+        AutomaticCallTypesPanel(
+            state = AutomaticCallTypesUiState(filters.incoming, filters.outgoing, filters.missed),
+            incomingLabel = stringResource(R.string.auto_incoming),
+            outgoingLabel = stringResource(R.string.auto_outgoing),
+            missedLabel = stringResource(R.string.auto_missed),
+            enabled = enabled,
+            onStateChange = {
+                onChange(
+                    filters.copy(
+                        incoming = it.incoming,
+                        outgoing = it.outgoing,
+                        missed = it.missed,
+                    ),
+                )
+            },
+        )
+        CallTypeOption(
+            "journal_other",
+            stringResource(R.string.journal_other),
+            filters.other,
+            { onChange(filters.copy(other = it)) },
+            enabled = enabled,
+        )
+    }
+}
+
+@Composable
+private fun JournalSearchFields(
+    filters: JournalFilter,
+    enabled: Boolean,
+    onChange: (JournalFilter) -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.SpaceBetween) {
+        CallTypeOption(
+            "journal_search_names",
+            stringResource(R.string.journal_search_names),
+            filters.searchNames,
+            { onChange(filters.copy(searchNames = it)) },
+            enabled = enabled,
+        )
+        CallTypeOption(
+            "journal_search_numbers",
+            stringResource(R.string.journal_search_numbers),
+            filters.searchNumbers,
+            { onChange(filters.copy(searchNumbers = it)) },
+            enabled = enabled,
+        )
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+internal fun journalSourceLabel(source: String): String =
+    when (source) {
+        CallRecord.PHONE -> stringResource(R.string.auto_source_phone)
+        CallJournal.UNKNOWN_SOURCE -> stringResource(R.string.journal_unattributed)
+        CallJournalViewModel.ALL_SOURCES -> stringResource(R.string.journal_all_sources)
+        else -> source
+    }

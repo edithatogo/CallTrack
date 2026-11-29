@@ -1,0 +1,255 @@
+# Android product roadmap — 29 November 2026
+
+The owner approved the sequence below after reviewing implemented and planned
+features. It extends the native Android 17 product while preserving the release
+and device-qualification work already in progress. The October productivity
+research is provenance for this decision; it no longer means these approved
+Android successors are indefinitely deferred.
+
+[Active scope](active-scope.json) · [Track registry](tracks.md) ·
+[Current feature status](../FEATURES.md) ·
+[Original requirements](requirements.md#approved-android-product-successors--2026-11-29)
+
+## Execution sequence
+
+| Order / track | Deliverable | Current disposition | Requirement |
+|---|---|---|---|
+| A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Implementation in progress | R28 |
+| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Implementation in progress | R29 |
+| C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Implementation in progress | R30 |
+| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Approved next | R31 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Approved next | R32 |
+| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Approved next | R33 |
+| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
+
+The owner subsequently authorised implementation of the remaining priorities in
+parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
+journal, summaries and explicit export increment. Tracks 28–31 are now being
+implemented in isolated branches against shared data contracts; merge their
+qualified increments in dependency order. Their existence does not establish
+implementation or qualification. Keep one issue/PR thread per bounded change,
+cross-reference its owner track, and update this checkpoint after accepted work.
+
+Track 5 continues to own public release. Track 23 continues to own real
+participating-app and calendar-route acceptance. Development of a read-only
+journal does not wait for a physical test call, and it does not complete those
+external gates. The historical KMP/macOS/iOS sequence and completed research stay
+intact; this decision activates no additional operating system or direct cloud API.
+
+## First increment: journal, summaries and exports
+
+The journal reads at most the newest 10,000 call-history rows into
+memory, ordered by date descending and then row ID descending. Date range, text, direction and source
+filters apply to that frozen snapshot. Show visible results in bounded pages,
+initially 50 rows, and disclose when the read limit is reached. A filter cannot
+establish that there are no older matches outside the loaded window.
+
+Reuse Android's attributed call history and distinguish source records from
+calendar-delivery receipts. Search selects cached names and/or numbers, and a
+separate source filter selects attribution. It must not invent a contact or expose an unattributed app call as a
+qualified integration. Unknown and withheld identities retain their presentation
+semantics. Source call fields and the query remain transient; clear sensitive
+state on permission loss or backgrounding. Browsing never activates scheduling,
+confirms a historical import or writes calendar events.
+
+Counts and duration summaries use the same filtered records shown to the user.
+Report actual call duration, including zero as recorded; the calendar's one-minute
+display marker is not conversation time. Summaries retain their query/window and
+coverage caveats. They do not imply billing, complete device/app coverage or
+successful calendar synchronization.
+
+Save CSV, versioned JSON or ICS only after preview and an explicit action.
+Names and phone numbers are excluded by default and have separate inclusion
+choices. Android's document picker chooses the destination; a chosen document
+provider may sync the file to cloud storage. Explain that choice in the export
+flow. The app adds no network client, automated upload, email sender or calendar
+write. Exports are documents for review and exchange, not a backup, supported
+restore format or transferable delivery authority.
+
+After the user explicitly opens the document picker, the pre-encoded reviewed
+bytes may remain in memory while that picker is open or the activity rotates;
+the raw journal snapshot and search text still clear on pause. Recheck permission
+before and during the file write; denial destroys the pending bytes. Process
+death invalidates the pending export and requires a fresh review. Do not persist
+raw history, pending export content or the sensitive query in saved-state bundles.
+The three file formats have a 5 MiB output limit and a
+[versioned field contract](tracks/call_exports_20261129/formats.md).
+
+## Dependency and simplification decision
+
+The smallest first implementation uses the qualified native stack already in
+the app. This decision authorizes no dependency update solely for freshness.
+
+| Need | Reuse first | Add only if a measured or contractual gap remains |
+|---|---|---|
+| History and attribution | Existing Android CallLog adapter, CallRecord/CallIdentity selection | No second history database or generic source framework |
+| Screen and state | Compose/Material, Navigation 3, Hilt, StateFlow | Paging library only for a demonstrated paging/scale requirement |
+| Summaries and dates | Kotlin collections and java.time | Charting/analytics libraries only for a chosen visual workflow |
+| Export files | Android document APIs, existing JSON/identity helpers and small format encoders | A serializer only after format tests demonstrate that reuse is insufficient |
+| Later authored content | Existing Room 3 compiler, suspend DAOs and preserving migrations | FTS/AppSearch only for demonstrated search requirements |
+| Later reminders | Existing WorkManager and Android notifications | Exact-alarm access only for an independently justified requirement |
+| Later rules | Typed source/calendar rules and existing DataStore/durable writer | No generic scripting, rule engine or competing scheduler |
+
+Inspect the historical CallLogExport prototype before reuse. Its frozen
+cross-platform contract remains historical evidence; a new Android export schema
+must be versioned and must not silently relabel that prototype as a restore engine.
+Room remains the durable data owner; DataStore remains settings owner;
+DurableDelivery remains the sole calendar writer.
+
+## Acceptance and release boundary
+
+- Use synthetic data for source-selection, query, aggregation and export tests.
+  Cover mixed sources, duplicate timestamps, source identity, empty/revoked access,
+  invalid/large durations, local date boundaries, result truncation and query changes.
+- Exercise independent CSV/JSON/ICS format expectations: quoting, Unicode,
+  control characters, spreadsheet formula prefixes, ICS escaping/UTF-8 line folding,
+  valid instants/UIDs and exclusion of names/numbers by default.
+- Verify the journal creates no call-log mutation, calendar insertion, delivery
+  receipt, worker activation or import session. A saved file does not prove a
+  supported import/restore or remote delivery.
+- Qualify Android navigation, permission changes, background/recreation, keyboard,
+  large text, accessibility, document-picker cancellation, save/readback and cleanup.
+  A host test or successful APK build does not replace native acceptance.
+- Reuse strict dependency verification, lint/security checks, existing migrations,
+  and protected GitHub checks. Require independent review of the exact candidate.
+  Keep rejected or incomplete evidence visible.
+- Preserve the existing signed-candidate source and receipts. New application
+  changes require a new release freeze, reproduction, signing and affected device
+  qualification before public promotion.
+
+[Latest signed candidate and retained release gates](tracks/release_20261020/verification.md)
+and [controlled observation](tracks/release_20261020/seven-day-observation.md)
+remain canonical. No live call, account/calendar change, user data export,
+automated message or public release is implied by implementing these tracks.
+
+## Implementation checkpoint
+
+Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
+Tracks 25–27 have an implemented development increment and remain in qualification.
+Tracks 28–31 are planned. The increment adds `CallJournal`, `JournalSummary`,
+`AndroidJournalDataSource`, a Hilt journal ViewModel/Navigation 3 destination,
+CSV/JSON/ICS encoding and document creation, English/German resources, and
+synthetic tests. No production dependency, permission or database schema changed.
+The native settings harness now invokes journal panel/navigation, unified-provider,
+document byte-readback and actual system-picker cancellation tests. The restricted
+FileProvider used for synthetic byte readback exists only in the debug manifest;
+it is absent from the release variant.
+
+The implementation is under review in
+[PR #155](https://github.com/edithatogo/CallTrack/pull/155), initially based on main
+`9770f1330f51684252024542ce2214a2ec6eec7d`. Initial implementation commit
+`6355e554d51396716c60e98913ac9523d69e730f` has tree
+`fcbf0c704feb10bce212a965b530d1b6db842730`.
+
+Local qualification of that initial tree on 29 November passed the selected
+Python 3.15.2 runtime guard, all 270 host regression tests, ordinary/pre-push hooks,
+Conductor integrity (295 documents, 31 tracks, 25 retained synthetic scenarios),
+pinned ktfmt and detektCore/Compose analysis, resource-key/placeholder parity,
+and `git diff --check`. A fresh Kotlin 2.4.21 compilation with `-jvm-target 11`
+and `-Werror` passed all six `CallJournalTest` contracts using JUnit 4.13.2.
+The Java 21 launcher is a bounded host contract/static-analysis runtime;
+it does not establish the Android/JDK 25 build or native integration.
+
+[Hosted run 46252727606](https://github.com/edithatogo/CallTrack/actions/runs/46252727606)
+compiled and assembled the debug app and instrumentation APKs for that source,
+then failed Android lint with 23 findings. Its emulator journeys did not run.
+[Strict run 46252727589](https://github.com/edithatogo/CallTrack/actions/runs/46252727589)
+stopped on eight multiline-if brace findings. These failed runs remain evidence
+of incomplete qualification. The follow-up fixes the brace findings and the
+reported empty superclass call, preserves a selected source filter when a refresh
+no longer contains that source, and adds the missing journal large-text/RTL,
+accessibility and keyboard journey. The build helper now prints the current
+lint report on failure, and hosted CI retains source-bound build, JVM, lint and
+native evidence for 30 days using the existing pinned artifact action.
+The correction snapshot passes pinned ktlint 1.8.0, ktfmt 0.65.1 and
+detektCore 2.0.0-alpha.6 with Compose 0.6.8 across all 118 Kotlin files,
+with unchanged input hashes; ordinary/pre-push hooks and the 270 host tests
+also pass. These static and host results do not replace the remaining native gates.
+
+Correction commit `6d60eeb6997a51a7f06b9ea77fe01afb2f11de9a` was then exercised by
+[hosted run 46254817441](https://github.com/edithatogo/CallTrack/actions/runs/46254817441).
+Its retained [build and test artifact](https://github.com/edithatogo/CallTrack/actions/runs/46254817441/artifacts/15307527820)
+has SHA-256 `e3668720b50d847af43fd0e410cba2866f0e685950eb1aeba9269c0d852e6fe7`.
+All 214 recorded source inputs were compared with that immutable commit and
+matched; inputs remained unchanged during the build. All 170 JVM tests passed
+with no failures or skips, including 6 journal-core, 10 encoder, 16 ViewModel
+and 2 query contracts. Both debug APKs assembled. Android lint still reported
+22 findings, so no emulator journey ran. The subsequent correction uses the
+existing lifecycle-state key and URI extension, moves helpers to their owning
+classes, uses count labels that are grammatical for zero/one/many in both locales,
+and reuses the existing source-heading resource. No lint rule is suppressed.
+After that refactor, fresh Kotlin compilation and all six core contracts pass;
+bytecode inspection confirms the affected helper bridges are absent. All 118
+Kotlin files pass the three pinned style/analysis checks, and both journal locales
+have 52 matching resource keys and placeholders. A mixed-source JSON
+summary reconciliation contract was added for the next hosted JVM run.
+
+Candidate `3db3f2fce5c4a94976c22ecd0dcd4ab3529aa7d5` passed the complete
+source-bound build step, all 171 JVM tests (35 new journal contracts), both APKs
+and Android lint with no findings in
+[hosted run 46256511787](https://github.com/edithatogo/CallTrack/actions/runs/46256511787).
+The retained [artifact](https://github.com/edithatogo/CallTrack/actions/runs/46256511787/artifacts/15308409403)
+has SHA-256 `c01480159a523229e3a2804b3cc0b5b860d2186a0e9e707dc38a95443b9e4bc2`;
+all 214 input hashes match that immutable source and remained unchanged during
+the build. The three journal panel journeys passed on the fresh API 37 emulator.
+The subsequent large-text/RTL journey failed when its whole-tree target check
+measured `journal_export_json` after scrolling to CSV. Native navigation,
+provider/document/picker and the remaining harness journeys did not run.
+Fixture cleanup and package removal were verified. The correction brings each
+named control fully into view, verifies stable native bounds against its full
+Compose layout, retains the 48dp/label/focus checks, and uses native taps for
+Apply and all three formats. Screenshots now precede assertions, including a
+visibility timeout. The failed run did not capture the export state, so clipping
+remains a hypothesis until this correction passes a new native run.
+[Strict run 46256511836](https://github.com/edithatogo/CallTrack/actions/runs/46256511836)
+stopped before app checks because the shallow PR merge checkout lacked the event's
+recorded base commit after main advanced. The workflow now fetches that exact
+commit only when absent, retaining the dependency comparison and all app gates.
+A synthetic depth-two merge checkout reproduced the missing-base condition and
+passed comparison after the same exact-SHA fetch. Main
+`8a868e7740007424eb19960c37a7fc84d562e0ce` is reconciled, preserving its private
+physical-benchmark evidence handling; all 272 host regressions pass after that merge.
+
+Merged candidate `8e578613d62ec37da6f3079baed94fba71ceebdd` passed dependency
+comparison, Compose/architecture/screenshot verification and Java formatting in
+[strict run 46258982729](https://github.com/edithatogo/CallTrack/actions/runs/46258982729).
+Its [hosted run 46258982479](https://github.com/edithatogo/CallTrack/actions/runs/46258982479)
+stopped while compiling the revised instrumentation test: `DpRect.width` and
+`height` are extension properties whose imports were missing. The correction
+adds those two imports only; application code is unchanged. The native suite
+still requires a newly built test APK and an actual passing run.
+
+Candidate `1b678446b5e9785160ceb2718814e3c286673032` passes
+[Strict Compose CI](https://github.com/edithatogo/CallTrack/actions/runs/46260040118).
+Its [hosted Android run](https://github.com/edithatogo/CallTrack/actions/runs/46260040120)
+passes the source-bound build, all 171 JVM tests, both debug APKs and Android lint
+with no findings. The retained [artifact](https://github.com/edithatogo/CallTrack/actions/runs/46260040120/artifacts/15310600772)
+has SHA-256 `dfde5c2293a586d380167db83aeb7df4613f6056311633aa441f94bcddb2290e`;
+all 214 input hashes match the immutable source and remain unchanged during build.
+The complete settings suite passes, including all eight new journal journeys,
+the large-text/RTL/native-touch correction, document round trips and picker
+cancellation, existing settings, Room migrations and source routing. All 70
+settings screenshots/trees are hash verified, with fixture cleanup and package
+removal verified. The subsequent import suite fails at the repeat preview after
+the first import completes: cancellation, confirmation and three calendar events
+were already verified. Its screenshot retains the completed session after
+scrolling back to the enabled Create preview control; no new session appears.
+The correction explicitly reveals and captures that control before tapping and
+requires a different session ID in PREVIEW. This is a targeted test-interaction
+correction pending a new hosted run, not a claim that the broad native gate passes.
+The 22 retained import screenshots/trees and its cleanup are hash verified;
+recovery, accessibility and benchmark stages were not reached. Offline AI jobs
+are queued for their configured self-hosted runner; no protected check is waived.
+
+The initial local JDK 25 attempt was interrupted by a workspace disconnect;
+subsequent bounded attempts ended when the Gradle daemon disappeared. They
+produced no accepted native result. The remaining native acceptance and protected
+CI must pass against the corrected source before these tracks are completed.
+The corrected test APK must be rebuilt with all existing lint and JVM gates.
+Authored tests are not passing tests.
+
+Record the accepted commit and CI/PR evidence here when qualification completes.
+Keep raw native logs, screenshots and cleanup receipts in Actions artifacts rather
+than copying them into Conductor. Physical call-route qualification, signed-release
+replacement and operational observation remain separate until their actual
+evidence is accepted.

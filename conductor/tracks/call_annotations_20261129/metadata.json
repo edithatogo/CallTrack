@@ -1,0 +1,16 @@
+{
+  "track_id": "call_annotations_20261129",
+  "track_number": 28,
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-11-29",
+  "updated_at": "2026-11-29",
+  "depends_on": [
+    "call_exports_20261129"
+  ],
+  "production_adopted": false,
+  "requirements": [
+    "R31"
+  ],
+  "decision_document": "../../product-roadmap-android17.md"
+}

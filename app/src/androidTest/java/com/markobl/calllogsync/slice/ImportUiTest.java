@@ -99,8 +99,21 @@ public class ImportUiTest {
     }
 
     private void preview(RenderedUi ui) {
+        HistoricalImport.Session previous = latest();
+        String previousId = previous == null ? null : previous.id;
+        // A completed import leaves the form above the scrolled summary. Explicitly reveal
+        // this action before resolving its native touch coordinates, just as after cancel.
+        ui.revealId("import_create");
+        ui.capture("import-preview-action");
         ui.tapId("import_create");
-        ui.await(() -> phase(HistoricalImport.Phase.PREVIEW), "Read-only preview did not complete");
+        ui.await(
+                () -> {
+                    HistoricalImport.Session current = latest();
+                    return current != null
+                            && !current.id.equals(previousId)
+                            && current.phase == HistoricalImport.Phase.PREVIEW;
+                },
+                "A new read-only preview did not complete");
         assertEquals(3, latest().count);
         ui.revealId("import_summary_text");
     }

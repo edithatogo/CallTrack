@@ -1,6 +1,11 @@
-# CallTrack feature status — 26 November 2026
+# CallTrack feature status — 29 November 2026
 
-The **shipped app** is a *development build* targeting **Android 17 (API 37)**. A passing emulator or source test does not mean a signed public release. Consult [the active scope](conductor/active-scope.json), [Conductor tracks](conductor/tracks.md) and [release gates](RELEASING.md); historical plans are not evidence that a feature has shipped.
+The application targets **Android 17 (API 37)** and remains in development and
+release qualification. There is no published release at this checkpoint. A passing
+emulator or source test does not qualify a signed public release. Consult
+[the active scope](conductor/active-scope.json), [Conductor tracks](conductor/tracks.md)
+and [release gates](RELEASING.md). New development features below have their own
+[implementation checkpoint](conductor/product-roadmap-android17.md#implementation-checkpoint).
 
 | Capability | Code | Qualification / limitations |
 |---|---|---|
@@ -16,6 +21,9 @@ The **shipped app** is a *development build* targeting **Android 17 (API 37)**. 
 | Android Calendar Provider integration | Implemented | Select writable local or account-backed calendars exposed in Android. The calendar service handles sync. The Outlook cloud route awaits a writable exported test calendar and independent readback. |
 | Debug/privacy hardening | Implemented | No raw call fields in worker input/logs; backup/data extraction exclusions; synthetic tests and code/security workflows |
 | Room 3.0.3 databases | Implemented | Suspend DAOs and preserving migrations for both existing database files. [Track 22](conductor/tracks/room3_android17_20261124/plan.md) |
+| Call journal and search | Implemented in this development increment; qualification pending | Up to the latest 10,000 available unified-history rows, ordered by start and ID; 50-row pages. Name/number search handles accents, case and literal punctuation. Source/type/local-date filters apply to all loaded rows. No calendar permission needed. [Track 25](conductor/tracks/journal_search_20261129/index.md) |
+| Activity and duration summaries | Implemented in this development increment; qualification pending | Counts by type, source and start date; sums actual seconds once per source row, including zero. Coverage limits, timezone and snapshot time are visible. No calendar-marker/billing rounding or overlap deduction. [Track 26](conductor/tracks/call_analytics_20261129/index.md) |
+| CSV, JSON and ICS files | Implemented in this development increment; qualification pending | Explicit export of all filtered loaded rows through the document picker. Names/numbers separately opt-in; withheld identities remain hidden. Frozen review, 5 MiB limit, cancellation/permission checks, partial-file reporting. Files are not portable backups or delivery receipts. [Track 27](conductor/tracks/call_exports_20261129/index.md) |
 
 ## Planned active Android 17 work
 
@@ -23,6 +31,11 @@ The **shipped app** is a *development build* targeting **Android 17 (API 37)**. 
 |---|---|---|
 | P0 | FOSS first release and privacy/legal suitability — [release track](conductor/tracks/release_20261020/index.md) | Production package/signing/key custody, code/source/licence, `READ_CALL_LOG` distribution eligibility, physical/OEM and cloud route acceptance and observation |
 | P1 | Qualify Android 17 call routes — [Track 23](conductor/tracks/android17_call_routing_20261125/plan.md) | A controlled call and provider readback establish coverage for each selected app and nominated calendar |
+| P1 | Journal, summaries and export — [Tracks 25–27](conductor/product-roadmap-android17.md) | Source-bound JVM, native UI/provider, permission and export acceptance; no signed-candidate inheritance |
+| P2 | Notes, outcomes and tags — [Track 28](conductor/tracks/call_annotations_20261129/index.md) | Separate authored-data ownership and immutable source identity; preserving migrations and recovery |
+| P2 | Privacy and portable recovery — [Track 29](conductor/tracks/portable_privacy_20261129/index.md) | Explicit retention/erase scope, encrypted archive and conflict-aware restore; restored evidence cannot cause external writes |
+| P3 | Callback workflow — [Track 30](conductor/tracks/callback_workflow_20261129/index.md) | Deliberate task state and optional private reminders; no automatic call/message |
+| P3 | Advanced routing — [Track 31](conductor/tracks/routing_rules_20261129/index.md) | Deterministic precedence, dry-run explanations and explicit review; existing durable writer remains authoritative |
 
 Android's attributed history confirms which installed apps share calls. CallTrack
 finds candidates such as Messenger through targeted package visibility and apps
@@ -32,6 +45,10 @@ and the existing preview, confirmation and recovery flow.
 
 ## Deferred product possibilities (not implemented in the Android app)
 
-Contact notes/outcomes and callback workflow, tagging, reminders, CSV/ICS export, SMS support, portable backup/import beyond the existing synthetic export prototype, direct Microsoft Graph/Google/CalDAV APIs, per-provider conflict routing, macOS/iOS companions, KMP/Compose Multiplatform, Windows/Linux desktop, Rust components and hosted endpoint integrations remain **roadmap-only**.
+SMS support, direct Microsoft Graph/Google/CalDAV APIs, per-provider conflict
+routing, macOS/iOS companions, KMP/Compose Multiplatform, Windows/Linux desktop,
+Rust components and hosted endpoint integrations remain deferred. Notes, tags,
+portable recovery, callback management and richer routing are now approved
+successor tracks in the sequence above, with their acceptance work still pending.
 
-The active platform contract remains Android 17 only; older Android versions are retained **only as historical upgrade fixtures**, not a development or support matrix. See [requirements](conductor/requirements.md) for original R01–R27 provenance and [historical roadmap](conductor/roadmap.md) for dated research.
+The active platform contract remains Android 17 only; older Android versions are retained **only as historical upgrade fixtures**, not a development or support matrix. See [requirements](conductor/requirements.md) for original R01–R27 and successor R28–R34 provenance and [historical roadmap](conductor/roadmap.md) for dated research.

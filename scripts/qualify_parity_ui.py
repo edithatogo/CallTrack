@@ -696,6 +696,23 @@ def qualify(serial, suite="settings", receipt_dir=None):
             check('prepareCalendarWithoutCallAccess')
             for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
                 command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.' + permission)
+            # Journal browsing and export controls need no calendar permission or delivery work.
+            for method in ('journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls',
+                           'changedFiltersBlockExportsAndIdentityChoicesStayIndependent',
+                           'visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation'):
+                check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
+            check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
+                  'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
+            check('journalNavigationNeedsNoCalendarPermissionAndStartsNoWork',
+                  'com.markobl.calllogsync.slice.CallJournalNavigationTest')
+            command('shell', 'pm', 'grant', PACKAGE, 'android.permission.READ_CALL_LOG')
+            check('unifiedJournalReadsPhoneAndAppCallsWithoutCalendarPermission',
+                  'com.markobl.calllogsync.slice.CallJournalProviderTest')
+            check('nativeDocumentExportsRoundTripAndRejectFileUris',
+                  'com.markobl.calllogsync.slice.CallJournalDocumentTest')
+            check('systemDocumentPickerCancellationClearsJournalWithoutSaving',
+                  'com.markobl.calllogsync.slice.CallJournalPickerTest')
+            command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
             check_adaptive_windows(command, check)
             check('systemBackReturnsThroughLauncherNavigationStack',
                   'com.markobl.calllogsync.slice.AutomaticSettingsTest')
