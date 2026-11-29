@@ -107,6 +107,7 @@ constructor(
         selectedCall = null
         sourceGeneration++
         state.value = state.value.copy(editor = null, status = R.string.annotations_cancelled)
+        load(null, R.string.annotations_cancelled)
     }
 
     fun save() {

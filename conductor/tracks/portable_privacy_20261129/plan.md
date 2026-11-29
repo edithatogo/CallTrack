@@ -8,7 +8,7 @@ and callback queues remain explicitly excluded pending their own restore contrac
 - [x] Reuse the existing document/Room boundaries. Platform JSON, strict JsonReader, SAF, Compose, Hilt and the annotation repository suffice; no encryption dependency is added.
 - [x] Implement bounded validation and read-only preview with duplicate, identity, version and conflict handling.
 - [x] Implement explicit selected restoration through the real atomic keep-existing repository. No automatic calendar write or reminder activation is possible.
-- [~] Qualify round trips, malformed/oversized inputs, partial failures, privacy defaults, cancellation and recovery. JVM and native tests are authored; hosted Android execution must pass before this item is complete.
+- [~] Qualify round trips, malformed/oversized inputs, partial failures, privacy defaults, cancellation and recovery. Source `fa7f0cf0` passed its JVM/native checks; the current notes lifecycle correction requires fresh Android acceptance.
 
 ## Implemented scope
 
@@ -29,19 +29,31 @@ for accepted commands/results, source revision and outstanding checks. Do not
 duplicate raw logs or count authored code as passing qualification.
 
 The [native checkpoint](native-checkpoint.json) records passing source-bound
-evidence for `08eeb141`: 201 JVM tests, lint, all four native suites, 71 successful
-instrumented method executions and 178 verified screenshot/tree files. Both APKs,
-all 246 immutable build inputs, fixture cleanup and package removal were verified.
-The benchmark stage was a hosted dry run, not a numerical performance result.
-Later dependency integration failed the shared notes Cancel journey. Notes source
-`3089e4e9` passed Cancel and the unchanged-note assertion, then timed out after
-edit Save. The candidate now merges `d6313744`: exact editable-value readback for
-create, Cancel and Save; settled native Save/Cancel actions; durable save diagnostics;
-and refreshed accessibility evidence. Production portability code is unchanged.
-Fresh checks for the current source and final combined app remain required before
-merging. The broader Track 29 scope
-continues to exclude unimplemented encryption, settings/callback transfer,
-age-based retention and bulk erasure from completed work.
+evidence for `fa7f0cf00a23857a9c8e8dcdec5240a3ff01eb29`: 201 JVM tests, including
+eight codec and nine portability state contracts, clean lint, all four native
+suites and 71 successful instrumented method executions, including fixture
+operations. Both portability methods and all nine notes cases passed. All 246
+input keys/hashes and 191 retained UI files, including 95 PNGs, were verified.
+Native APK hashes match the build receipt; all three generated Room schemas
+remain byte-identical to their tracked baselines. Every suite verified fixture
+cleanup, package removal and emulator-state restoration. Strict CI and all five
+CodeQL language analyses passed. The benchmark stage was a hosted dry run, not a
+numerical performance result.
+
+That source visibly rendered the changed draft before Cancel and the edited saved
+row afterward; refreshed text trees agreed, and the durable save diagnostic
+confirmed revision 0 to 1 with the expected note, tags and outcome. Subsequent
+PR #158 review identified a separate case: Cancel after pause or recreation left
+the saved list empty. The current candidate merges corrected notes `bc227efa`.
+Cancel now reloads saved annotations, and the native regression requires the row
+to return directly after editor recreation, without a search masking the reload.
+The notes [correction checkpoint](../call_annotations_20261129/native-checkpoint.json)
+records the focused red/green JVM proof. Production portability code is unchanged.
+
+The passing `fa7f0cf0` evidence is historical and does not qualify this corrected
+head. Fresh protected checks and complete native acceptance remain required before
+merging. The broader Track 29 scope continues to exclude unimplemented encryption,
+settings/callback transfer, age-based retention and bulk erasure from completed work.
 
 The worktree's ignored portability-api-probe receipt records a fresh Kotlin
 2.4.21/JVM 11 compile against the pinned Android 37.1 API jar, using available
