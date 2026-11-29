@@ -88,8 +88,9 @@ internal abstract class CallbackDao {
 
     @Query(
         """
-        SELECT * FROM callbacks WHERE completedAtMilliseconds IS NULL AND reminderEnabled=1
-        AND notifiedGeneration!=generation ORDER BY dueAtMilliseconds,id LIMIT 1000
+        SELECT * FROM callbacks WHERE reminderState='RETRY' OR
+        (completedAtMilliseconds IS NULL AND reminderEnabled=1 AND notifiedGeneration!=generation)
+        ORDER BY dueAtMilliseconds,id LIMIT 1000
         """,
     )
     abstract suspend fun pendingReminders(): List<CallbackEntity>
@@ -119,7 +120,7 @@ internal abstract class CallbackDao {
         UPDATE callbacks SET reminderState=:state,
         notifiedGeneration=CASE WHEN :delivered THEN :generation ELSE notifiedGeneration END
         WHERE id=:id AND generation=:generation
-        AND completedAtMilliseconds IS NULL AND reminderEnabled=1
+        AND (:delivered=0 OR (completedAtMilliseconds IS NULL AND reminderEnabled=1))
         """,
     )
     abstract suspend fun mark(id: String, generation: Long, state: String, delivered: Boolean): Int

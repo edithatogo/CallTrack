@@ -38,6 +38,9 @@ internal data class CallbackRecord(
         get() = completedAtMilliseconds == null
 
     fun needsReminder(): Boolean = pending && reminderEnabled && notifiedGeneration != generation
+
+    override fun toString(): String =
+        "CallbackRecord(revision=$revision, pending=$pending, reminderState=$reminderState)"
 }
 
 internal data class CallbackDraft(
@@ -49,7 +52,10 @@ internal data class CallbackDraft(
     val reminderEnabled: Boolean = false,
     val annotationId: String? = null,
     val id: String = UUID.randomUUID().toString(),
-)
+) {
+    override fun toString(): String =
+        "CallbackDraft(reminderEnabled=$reminderEnabled, linked=${annotationId != null})"
+}
 
 internal object CallbackPolicy {
     const val MAX_RECORDS = 1_000

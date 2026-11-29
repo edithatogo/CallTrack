@@ -26,6 +26,7 @@ internal interface CallbackNotifications {
 internal enum class CallbackChange {
     SAVED,
     REMINDER_RETRY,
+    DELETION_RETRY,
     CONFLICT,
 }
 
@@ -89,16 +90,24 @@ internal class CallbackCoordinator(
     }
 
     suspend fun delete(expected: CallbackRecord): CallbackChange = gate.withLock {
-        if (!store.delete(expected.id, expected.revision)) return@withLock CallbackChange.CONFLICT
-        notifications.cancel(expected.id)
+        val current = store.get(expected.id)
+        if (current == null || current.revision != expected.revision) {
+            return@withLock CallbackChange.CONFLICT
+        }
+        if (!markCleanup(current)) return@withLock CallbackChange.DELETION_RETRY
+        if (!cancelEffects(current.id)) {
+            retry(current)
+            return@withLock CallbackChange.DELETION_RETRY
+        }
+        // Keep the durable identity until both cancellation paths have been confirmed.
+        if (!store.delete(current.id, current.revision)) return@withLock CallbackChange.CONFLICT
         try {
-            scheduler.cancel(expected.id)
             stopRecoveryIfIdle()
             CallbackChange.SAVED
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: RuntimeException) {
-            // Deleted rows are absent to workers even if platform cancellation was unavailable.
+            // The row is gone and its own notification/work were already cancelled.
             CallbackChange.REMINDER_RETRY
         }
     }
@@ -128,8 +137,6 @@ internal class CallbackCoordinator(
     }
 
     private suspend fun persist(row: CallbackRecord, expectedRevision: Long?): CallbackChange {
-        // Try durable recovery before saving. If scheduling fails, retain the row with a visible
-        // RETRY state; reopening the queue retries recovery instead of promising delivery.
         val recoveryReady =
             try {
                 if (row.needsReminder()) scheduler.ensureRecovery()
@@ -139,11 +146,13 @@ internal class CallbackCoordinator(
             } catch (_: RuntimeException) {
                 false
             }
-        if (!store.save(row, expectedRevision)) return CallbackChange.CONFLICT
+        // Record cleanup intent in the same commit, including completed or disabled callbacks.
+        if (!store.save(row.copy(reminderState = CallbackReminderState.RETRY), expectedRevision)) {
+            return CallbackChange.CONFLICT
+        }
         if (!recoveryReady) {
-            notifications.cancel(row.id)
-            store.mark(row.id, row.generation, CallbackReminderState.RETRY, false)
-            return CallbackChange.REMINDER_RETRY
+            cancelEffects(row.id)
+            return retry(row)
         }
         return reschedule(row)
     }
@@ -154,42 +163,80 @@ internal class CallbackCoordinator(
             scheduler.cancelRecovery()
         } else {
             scheduler.ensureRecovery()
-            for (row in rows) {
-                if (notifications.permitted()) {
-                    scheduler.schedule(row)
-                    store.mark(row.id, row.generation, CallbackReminderState.WAITING, false)
-                } else {
-                    scheduler.cancel(row.id)
-                    notifications.cancel(row.id)
-                    store.mark(row.id, row.generation, CallbackReminderState.BLOCKED, false)
-                }
-            }
+            for (row in rows) reschedule(row)
         }
     }
 
     private suspend fun reschedule(row: CallbackRecord): CallbackChange {
-        notifications.cancel(row.id)
+        if (!cancelEffects(row.id)) return retry(row)
         return try {
-            scheduler.cancel(row.id)
             if (row.needsReminder()) {
                 scheduler.ensureRecovery()
-                if (notifications.permitted()) {
-                    scheduler.schedule(row)
-                } else {
-                    store.mark(row.id, row.generation, CallbackReminderState.BLOCKED, false)
-                }
+                val state =
+                    if (notifications.permitted()) {
+                        scheduler.schedule(row)
+                        CallbackReminderState.WAITING
+                    } else {
+                        CallbackReminderState.BLOCKED
+                    }
+                check(store.mark(row.id, row.generation, state, false))
             } else {
+                val state =
+                    if (row.pending && row.reminderEnabled) {
+                        CallbackReminderState.POSTED
+                    } else {
+                        CallbackReminderState.OFF
+                    }
+                check(store.mark(row.id, row.generation, state, false))
                 stopRecoveryIfIdle()
             }
             CallbackChange.SAVED
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: RuntimeException) {
-            if (row.needsReminder()) {
-                store.mark(row.id, row.generation, CallbackReminderState.RETRY, false)
-            }
-            CallbackChange.REMINDER_RETRY
+            retry(row)
         }
+    }
+
+    private suspend fun cancelEffects(id: String): Boolean {
+        var confirmed = true
+        try {
+            notifications.cancel(id)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            confirmed = false
+        }
+        try {
+            scheduler.cancel(id)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            confirmed = false
+        }
+        return confirmed
+    }
+
+    private suspend fun markCleanup(row: CallbackRecord): Boolean =
+        try {
+            store.mark(row.id, row.generation, CallbackReminderState.RETRY, false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            false
+        }
+
+    private suspend fun retry(row: CallbackRecord): CallbackChange {
+        // The committed RETRY row survives even if the platform cannot schedule recovery.
+        markCleanup(row)
+        try {
+            scheduler.ensureRecovery()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            // Explicit queue reopen retries; no background-delivery guarantee on this path.
+        }
+        return CallbackChange.REMINDER_RETRY
     }
 
     private suspend fun stopRecoveryIfIdle() {

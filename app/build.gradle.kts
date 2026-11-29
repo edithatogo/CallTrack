@@ -43,6 +43,7 @@ android {
     if (!developmentRelease) {
         sourceSets.named("release") { res.directories.add("src/community/res") }
     }
+    sourceSets.named("androidTest") { assets.directories.add("schemas") }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

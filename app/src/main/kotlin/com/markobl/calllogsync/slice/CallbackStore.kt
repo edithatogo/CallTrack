@@ -19,5 +19,6 @@ internal interface CallbackStore {
         delivered: Boolean,
     ): Boolean
 
+    /** Includes RETRY cleanup for completed/disabled rows; recovery must never re-enable them. */
     suspend fun pendingReminders(): List<CallbackRecord>
 }

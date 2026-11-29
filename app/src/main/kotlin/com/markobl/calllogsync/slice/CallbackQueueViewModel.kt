@@ -88,6 +88,10 @@ constructor(
         }
     }
 
+    fun pause() {
+        state.value = state.value.copy(dialog = null)
+    }
+
     fun draft(value: CallbackDraft) {
         if (state.value.busy || state.value.draft == null) return
         if (
@@ -168,6 +172,10 @@ constructor(
         val row = state.value.dialog ?: return null
         if (!state.value.dial) return null
         state.value = state.value.copy(dialog = null)
+        val current = records.find { it.id == row.id }
+        if (current == null || current.revision != row.revision || current.number != row.number) {
+            return null
+        }
         return row.number?.let(CallbackPolicy::dialable)
     }
 
@@ -195,6 +203,7 @@ constructor(
                             when (result) {
                                 CallbackChange.SAVED -> R.string.callback_saved
                                 CallbackChange.REMINDER_RETRY -> R.string.callback_reminder_retry
+                                CallbackChange.DELETION_RETRY -> R.string.callback_delete_retry
                                 CallbackChange.CONFLICT -> R.string.callback_conflict
                             },
                     )

@@ -25,6 +25,7 @@ and [release gates](RELEASING.md). New development features below have their own
 | Activity and duration summaries | Implemented; source-bound native acceptance passed in PR #155 | Counts by type, source and start date; sums actual seconds once per source row, including zero. Coverage limits, timezone and snapshot time are visible. No calendar-marker/billing rounding or overlap deduction. [Track 26](conductor/tracks/call_analytics_20261129/index.md) |
 | CSV, JSON and ICS files | Implemented; source-bound native acceptance passed in PR #155 | Explicit export of all filtered loaded rows through the document picker. Names/numbers separately opt-in; withheld identities remain hidden. Frozen review, 5 MiB limit, cancellation/permission checks, partial-file reporting. Files are not portable backups or delivery receipts. [Track 27](conductor/tracks/call_exports_20261129/index.md) |
 | Notes, tags and outcomes | Implemented in the development candidate; Android qualification pending | Independent Room store; permission-free saved notes, literal note/tag search, explicit editing and deletion, stable UUIDs and revision conflicts. A fresh check can attach an explicitly historical call reference; source disappearance never deletes authored content. [Track 28](conductor/tracks/call_annotations_20261129/index.md) |
+| Callback queue and private reminders | Implemented in the development candidate; Android/migration qualification pending | Durable due/completed queue, editing, one-hour snooze and confirmed deletion; 25-row pages and a 1,000-record cap. Saved notes can explicitly open the queue with their authored UUID. Generic notifications are opt-in and use existing WorkManager; denied access leaves the queue usable. An entered number requires separate review before ACTION_DIAL. [Track 30](conductor/tracks/callback_workflow_20261129/index.md) |
 
 ## Planned active Android 17 work
 
@@ -35,7 +36,7 @@ and [release gates](RELEASING.md). New development features below have their own
 | Complete development increment | Journal, summaries and export — [Tracks 25–27](conductor/product-roadmap-android17.md) | Merged PR #155: 171 JVM tests, all four native suites and benchmark stage pass; public release remains separate |
 | P2 · qualifying | Notes, outcomes and tags — [Track 28](conductor/tracks/call_annotations_20261129/index.md) | Source-bound Android/Room/editor acceptance and generated schema-1 retention; independent source review and 19 focused JVM tests passed |
 | P2 | Privacy and portable recovery — [Track 29](conductor/tracks/portable_privacy_20261129/index.md) | Explicit retention/erase scope, encrypted archive and conflict-aware restore; restored evidence cannot cause external writes |
-| P3 | Callback workflow — [Track 30](conductor/tracks/callback_workflow_20261129/index.md) | Deliberate task state and optional private reminders; no automatic call/message |
+| P3 · qualifying | Callback workflow — [Track 30](conductor/tracks/callback_workflow_20261129/index.md) | Retain actual authored schema 1, qualify the preserving 1-to-2 migration and native queue/notification/lifecycle behavior; no automatic call/message or calendar delivery |
 | P3 | Advanced routing — [Track 31](conductor/tracks/routing_rules_20261129/index.md) | Deterministic precedence, dry-run explanations and explicit review; existing durable writer remains authoritative |
 
 Android's attributed history confirms which installed apps share calls. CallTrack
@@ -49,8 +50,8 @@ and the existing preview, confirmation and recovery flow.
 SMS support, direct Microsoft Graph/Google/CalDAV APIs, per-provider conflict
 routing, macOS/iOS companions, KMP/Compose Multiplatform, Windows/Linux desktop,
 Rust components and hosted endpoint integrations remain deferred. Portable
-recovery, callback management and richer routing are approved successor tracks
-being developed in parallel with the notes qualification; their individual
-implementation and acceptance records remain authoritative.
+recovery and richer routing are approved successor tracks developed in parallel
+with notes and callback qualification; their individual implementation and
+acceptance records remain authoritative.
 
 The active platform contract remains Android 17 only; older Android versions are retained **only as historical upgrade fixtures**, not a development or support matrix. See [requirements](conductor/requirements.md) for original R01–R27 and successor R28–R34 provenance and [historical roadmap](conductor/roadmap.md) for dated research.
