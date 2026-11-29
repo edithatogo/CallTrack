@@ -283,6 +283,6 @@ class CallbackCoordinatorTest {
 
     private companion object {
         val NOW = Instant.parse("2026-11-29T11:00:00Z").toEpochMilli()
-        const val ANNOTATION = "11111111-1111-4111-8111-111111111111"
+        const val ANNOTATION = "c0ffee12-abcd-4abc-8def-123456abcdef"
     }
 }

@@ -143,7 +143,7 @@ class CallbackPersistenceTest {
     }
 
     private companion object {
-        const val NOTE = "11111111-1111-4111-8111-111111111111"
+        const val NOTE = "c0ffee12-abcd-4abc-8def-123456abcdef"
         const val SCHEMA_ONE = "com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json"
     }
 }

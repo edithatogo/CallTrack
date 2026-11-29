@@ -1,5 +1,4 @@
 {
-  "source_commit": "7b61e01434a6c9033b4245397e51e22c8c261f03",
   "scope": "Bounded callback JVM contracts; no Android runtime, Room, notification or UI acceptance",
   "result": "passed",
   "tested_methods": 23,
@@ -8,7 +7,7 @@
     "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackStore.kt": "e58aabeb9ebf0987b49b8c1a288293bc6afd0d1f3112883ff6d736f42a353f51",
     "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackCoordinator.kt": "81125a26b65b90d62b0ce511db95df5cc783e7e6c7998791a1847e6471f90123",
     "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackPolicyTest.kt": "6e91a2e246b9f5015f0d3dc69c811fb49cb9ee4a609388b6911cfe35361c4931",
-    "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCoordinatorTest.kt": "ab07cd2bec7a159d94c912a7a9525803e3fdba7a1508c00ab164d73dc1417131",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCoordinatorTest.kt": "be41931e09b0c7c9cc35b274c4a38908e6f398948997e6ba62b1ff551d632d3c",
     "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackTestFixture.kt": "05303e4a8048d9138a13d912224033d81b303a833cec82e10eca9b9f0b04fb1d",
     "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCleanupTest.kt": "4c7db7fe4e8daa8161df3fae305373a704fad98a482c02516a616c1bb8bf09a8",
     "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackQueueViewModel.kt": "95b8007ed86a40c0616d93da13d582e1d42bda84547a938b0da4a02e5be176e8",
@@ -17,27 +16,33 @@
   },
   "core": {
     "tested_methods": 17,
-    "receipt_sha256": "cf0b64006562ce05a49e756fe0cc63d0796fabda3cc81c2e87270f784d2c20c7",
+    "receipt_sha256": "5b8bb557aadd76d3103e7bc59279be0e549a36f4e31745c1e97bdb8ac51d3834",
     "test_classes": [
       "CallbackPolicyTest",
       "CallbackCoordinatorTest",
       "CallbackCleanupTest"
     ],
     "compiler": "Kotlin 2.4.21, JVM target 11, warnings as errors",
-    "runtime": "JDK 21, coroutines 1.11.0, JUnit 4.13.2"
+    "runtime": "JDK 21, coroutines 1.11.0, JUnit 4.13.2",
+    "scope": "Fresh rerun after the valid synthetic UUID fixture correction; all 17 cases pass"
   },
   "viewmodel": {
     "tested_methods": 6,
     "receipt_sha256": "4c34a85c7f1f8cf1f476ec990e8f481459eeb120996a298260e9d5656d8451e7",
     "test_class": "CallbackQueueViewModelTest",
     "compiler": "Kotlin 2.4.21, JVM target 11, warnings as errors; AAPT2-generated R, javac 25.0.5.1 --release 11",
-    "dependencies": "Android API 37.1, Lifecycle 2.11.1, Hilt 2.60.1, Compose runtime 1.13.0, coroutines 1.11.0"
+    "dependencies": "Android API 37.1, Lifecycle 2.11.1, Hilt 2.60.1, Compose runtime 1.13.0, coroutines 1.11.0",
+    "local_source_commit": "7b61e01434a6c9033b4245397e51e22c8c261f03",
+    "published_equivalent_commit": "5a016f335ddd7b70b13a1ab5ac7f2feda1c6eb1c"
   },
-  "merge_validation": "All 10 source/resource input hashes match after the real portability f6b2437d merge",
+  "merge_validation": "All ten current source/resource input hashes match their corresponding fresh core or unchanged ViewModel receipts after merging corrected portability7c6d11f8",
   "pending": [
     "Full Gradle Android build and lint",
     "Generated schema 2 retention",
     "Preserving schema 1-to-2 migration on Android",
     "Eight callback native journeys and the full existing qualification harness"
-  ]
+  ],
+  "source_base_commit": "0b24ccec3d715b4567e6950df0912cf74b1d96e7",
+  "merged_dependency_commit": "7c6d11f8c6378ebf55e2204139182fe60e2713d2",
+  "fixture_correction": "Two all-numeric synthetic annotation UUIDs resembled credit-card values to Presidio; replaced with valid UUIDs containing letters. Scanner rules and test assertions are unchanged; fresh hosted privacy acceptance remains required."
 }

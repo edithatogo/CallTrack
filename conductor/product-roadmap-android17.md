@@ -392,9 +392,12 @@ Fresh source-bound Kotlin 2.4.21/JVM-11 validation passes all 17 callback
 policy/coordinator tests and six ViewModel tests. The latter use actual
 AAPT2-generated resources and pinned Android API 37.1, Lifecycle, Hilt, Compose
 and coroutines dependencies. The compact [JVM checkpoint](tracks/callback_workflow_20261129/jvm-checkpoint.json)
-retains source hashes and both receipt digests; all ten source/resource hashes
-are unchanged after the notes/portability merge. Pinned ktfmt 0.65.1, ktlint 1.8.0
-and detekt Core with Compose rules pass. Host checks are recorded before
+retains source hashes and both receipt digests. The 17 core cases were rerun
+after two synthetic UUID fixtures triggered a credit-card heuristic; valid UUIDs
+containing letters replace them without changing assertions or scanner rules.
+All seven ViewModel inputs remain unchanged, and all ten current inputs match
+their receipts after merging the corrected notes/portability dependency
+`7c6d11f8`. Pinned ktfmt 0.65.1, ktlint 1.8.0 and detekt Core with Compose rules pass. Host checks are recorded before
 publication; full Android compilation/lint, generated schema-2 retention and
 native execution remain required gates. Native
 coverage includes queue and saved-note navigation, actual schema migration,
