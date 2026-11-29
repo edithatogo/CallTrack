@@ -36,3 +36,13 @@ JAR contains its licence. The current distribution and its checksum are pinned i
 `qualification/release/licences/Gradle-9.7.0-NOTICE.txt`. The older
 `Gradle-wrapper-*` files remain as Gradle 7.0.2 reference evidence. The wrapper
 is not an APK runtime library.
+
+## Scoped Apache 2.0 option — 29 November 2026
+
+The owner has additionally licensed the five original launcher/adaptive XML
+resources identified in the source's LICENSING.md under Apache-2.0, retaining
+GPL-3.0-only as an alternative. Source SPDX comments and ASSET_PROVENANCE.md record
+the exact scope; the Apache text is included in the source LICENSES directory and
+in the application's existing open_source/Apache-2.0.txt asset. Existing third-party
+terms remain applicable. The complete application retains its current GPLv3
+distribution basis while the whole-application provenance conversion is resolved.

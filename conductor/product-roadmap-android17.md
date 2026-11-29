@@ -96,6 +96,18 @@ must be versioned and must not silently relabel that prototype as a restore engi
 Room remains the durable data owner; DataStore remains settings owner;
 DurableDelivery remains the sole calendar writer.
 
+## Owner-approved product refinements — 29 November 2026
+
+The [FOSS comparison and product review](product-review-20261129.md) refines the
+existing tracks with call-detail/context flow, privacy and recovery increments,
+callback review, journal conveniences, status/navigation and DAVx5 interoperability.
+It maps every increment to an existing owner and acceptance boundary. It does not
+replace the shared implementation checkpoint or create a duplicate work lane.
+Current notes and notes-only portability are owned by #158 and #159; #157 owns
+routing. In particular, #159's first JSON format is unencrypted and excludes settings,
+callbacks and delivery state. Broader portable recovery remains separately pending.
+The requested Apache 2.0 transition has its own [licensing scope](../LICENSING.md).
+
 ## Acceptance and release boundary
 
 - Use synthetic data for source-selection, query, aggregation and export tests.

@@ -24,3 +24,18 @@ records the SHA-256 and origin of each non-code file in the audited snapshot.
 The [release verification](conductor/tracks/release_20261020/verification.md)
 covers the exact candidate selected for release. Source bundles use a Git
 snapshot of the selected revision and exclude repository history.
+
+## Additional licence option — 29 November 2026
+
+The owner requested Apache 2.0 for CallTrack. The five original launcher/adaptive
+resources explicitly listed in [LICENSING.md](LICENSING.md) now offer
+Apache-2.0 OR GPL-3.0-only. Their artwork and functional XML are unchanged; only
+licence comments change. The full additional licence is in
+[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).
+
+The October inventory above retains its original date, hashes and GPL disposition.
+The new option does not revoke that earlier grant, relicense third-party Material
+symbols, or establish Apache-only clearance for the complete application. Current
+source provenance and the remaining conversion work are recorded in the licensing
+guide; dated theme/configuration observations must not be treated as a current
+unchanged-file inventory.

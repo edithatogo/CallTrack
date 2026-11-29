@@ -144,3 +144,13 @@ metadata. Unknown or altered entries fail closed. See the
 dependencies or regenerating checksums. A cache-generated checksum is not approval.
 The current evidence covers selected macOS scopes; hosted/Linux execution remains
 an independent qualification gate.
+
+## Licence scope
+
+Read [LICENSING.md](LICENSING.md) before changing declarations or copying code.
+The owner requested an Apache 2.0 transition; the current combined application
+still carries its documented GPLv3 basis. Preserve per-file and third-party
+notices. New original contributions intended for Apache reuse need an explicit
+Apache-2.0 declaration and a recorded origin; do not apply that declaration to
+inherited material without the necessary authority. Existing grants and historical
+qualification records are not rewritten by a later licensing decision.

@@ -1,0 +1,154 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Product review and approved refinements — 29 November 2026
+
+The owner approved incorporation of the FOSS comparison and Ponytail recommendations
+on 29 November 2026. The product direction is a private call journal for remembering
+context, deliberately following up, and placing selected activity in existing
+calendars. These refinements belong to the current Android 17 tracks; they do not
+create a second implementation sequence or qualify a public release.
+
+[Execution roadmap](product-roadmap-android17.md) · [Track registry](tracks.md) ·
+[Requirements](requirements.md) · [Licensing scope](../LICENSING.md)
+
+## Current receiving state
+
+Reviewed main: [092b6f105662eb15199d50dba75212aa640204b9](https://github.com/edithatogo/CallTrack/commit/092b6f105662eb15199d50dba75212aa640204b9).
+
+| Existing work | Observed state and receiving responsibility |
+|---|---|
+| Journal, summaries and CSV/JSON/ICS — Tracks 25–27 | [#155](https://github.com/edithatogo/CallTrack/pull/155) is merged. Its accepted section binds source 88c84367b3c66b74e74c5d5b971137caa388277a to [hosted acceptance](https://github.com/edithatogo/CallTrack/actions/runs/46262019408). The notes lane already owns reconciliation of the earlier pending checkpoint; retain that accepted evidence rather than duplicate its raw logs here. |
+| Notes, tags and outcomes — Track 28 | [#158](https://github.com/edithatogo/CallTrack/pull/158) is an implemented draft awaiting Android/Room/native qualification. Receive its generated schema and independent authored-data contract before dependent work. |
+| Annotation portability — Track 29 | [#159](https://github.com/edithatogo/CallTrack/pull/159) is stacked on #158. Its first increment is readable, unencrypted JSON for notes, tags and outcomes. Settings, callbacks, reminders, source links, calendar events and delivery/activation state are excluded. |
+| Callbacks — Track 30 | Approved successor. Queue persistence depends on accepted annotation schema and preserving migration; check current owner/PR before starting implementation. |
+| Routing and caller disclosure — Track 31 | [#157](https://github.com/edithatogo/CallTrack/pull/157) owns time profiles, minimum duration, exact-number exclusions and per-calendar caller disclosure. Qualify its existing implementation without starting another rules lane. |
+| First release — Track 5 | Current feature commits need their own source-bound candidate acceptance. Preserve physical/OEM/provider, signing, observation and publication gates. |
+
+This is a dated source/PR review. Recheck live heads before integration. PRs own their
+changing implementation evidence; this review does not declare them accepted.
+A passed source or emulator check is not a side-by-side comparison with another app.
+
+## FOSS alternatives and the build-or-reuse decision
+
+Sources were checked on 29 November 2026. The verdicts below concern documented
+capability and release availability, not measured device reliability.
+
+| User's job | Existing FOSS option | Decision for CallTrack |
+|---|---|---|
+| Browse, filter, analyse and export phone history | [Logger](https://github.com/Sanmeet007/logger), GPL-3.0-or-later. [F-Droid](https://f-droid.org/en/packages/com.logger.app/) lists 3.4.2 and Android 5+; [release notes](https://github.com/Sanmeet007/logger/releases) include iCal export in addition to CSV/JSON, quick filtering and CSV restoration. | Logger is the stronger ready-to-use general journal/export option on this evidence. Benchmark common tasks against it before expanding overlapping features. Export formats alone do not distinguish CallTrack. |
+| Review missed calls and calling patterns | [CallScope](https://github.com/clintmoyer/callscope), GPL-3.0-only. Its [F-Droid listing](https://f-droid.org/en/packages/com.clintmoyer.callscope/) documents review queues, contact rankings, trends, sample data and no network permission; initial release 0.1.0. | Use its review flow as a comparator. Its feature fit does not prove mature reliability. CallTrack's follow-up tasks must retain explicit user-owned completion. |
+| Back up and restore system call logs/messages | [SMS Import / Export](https://github.com/tmo1/sms-ie), GPL-3.0, documents JSON/NDJSON-based transfer and scheduled exports. | Prefer a specialist for general phone backup. Track 29 owns recovery of CallTrack-authored content; journal files are not system backups. |
+| Log calls into Google Calendar | [SMS Backup+](https://github.com/jberkel/sms-backup-plus), Apache-2.0, documents calendar integration but also known calendar-logging problems and testing on Android 4–10. | Useful prior art; no verified superior Android 17 calendar alternative was established by this review. |
+| Original endpoint-oriented call-log sync | [AndroidCallLogSync](https://github.com/MarkoBL/AndroidCallLogSync), GPL-3.0, sends JSON to a configured HTTP endpoint. | Retain accurate upstream provenance. Current CallTrack uses the Android provider boundary instead of that original product architecture. |
+| View and synchronise existing calendars | [Etar](https://github.com/Etar-Group/Etar-Calendar) and [DAVx5](https://www.davx5.com/faq/system-integration), GPLv3 projects. DAVx5 is a sync adapter; Etar reads Android calendar storage. | Qualify a FOSS calendar route using separately installed applications. They are companions, not embedded dependencies or proved CallTrack integrations. |
+
+[Fossify Phone](https://github.com/FossifyOrg/Phone) is an adjacent FOSS dialler,
+phonebook and multi-SIM reference. This review does not propose becoming a default
+dialler. No INTERNET permission and iCal export are not unique to CallTrack.
+
+Do not copy competitor GPL source into a proposed Apache-only product. Reuse
+requires file-level provenance/licence review; separate-app interoperability does
+not mean importing the companion's source. See [the licensing decision](../LICENSING.md).
+
+## Approved work and acceptance by existing owner
+
+Unchecked work below is approved scope, not an implementation claim. Existing
+owners should incorporate these criteria when their next bounded increment starts.
+
+| Priority and owner | Smallest useful increment | Acceptance |
+|---|---|---|
+| P0 — [Tracks 5](tracks/release_20261020/index.md) and [14](tracks/compose_app_20261021/index.md) | Complete the qualified public-release path and a coherent setup/landing screen using existing permission, source, destination and recovery controls. | A new user can understand disclosure, select a writable calendar, inspect a controlled call and reach recovery. Actual device/provider acceptance remains separate from UI checks. |
+| P1 — [Track 28](tracks/call_annotations_20261129/index.md) | Receive notes/tags/outcomes and explicit call-detail editing. Keep saved notes independently accessible. | Preserve UUID/revision ownership, concurrent-edit conflicts, missing-source and permission-loss behaviour. Historical references never silently reattach to current provider rows. A follow-up outcome alone does not schedule anything. |
+| P1 — [Track 29](tracks/portable_privacy_20261129/index.md) | Receive the bounded notes-only transfer, then separately qualify password-protected portable archives and supported preferences/callback data. | Name each format and included fields. Encryption needs an established interoperable design and new-device recovery evidence. Preview, keep-existing conflicts, cancel/rollback and bounded validation are mandatory. Restored data cannot authorise calendar writes or reminders. |
+| P1 — [Track 30](tracks/callback_workflow_20261129/index.md) | Due/overdue/completed/dismissed queue, note, explicit snooze and optional private reminders. | Reuse Room and WorkManager. No automatic completion from a later outgoing call. The queue works without notification permission; reminders are best effort. Explicit phone dialler handoff does not establish a VoIP callback route. |
+| Existing implementation — [Track 31](tracks/routing_rules_20261129/index.md) | Receive #157's bounded rule vocabulary and explain the existing preview. | Saved policy and preview agree; no unreviewed broadening of disclosure. Preserve activation generations, per-destination receipts and the sole durable writer. |
+| P2, small — [Track 25](tracks/journal_search_20261129/index.md) and [26](tracks/call_analytics_20261129/index.md) | Today/yesterday/week/month choices, standard date controls, readable durations and explicit non-sensitive date/source/type presets. | Reuse the same frozen snapshot/filter. Preserve timezone and coverage warnings, exact recorded seconds in files and clearing of sensitive query/history on backgrounding. |
+| P2 — [Tracks 25](tracks/journal_search_20261129/index.md) and [28](tracks/call_annotations_20261129/index.md) | Tap a call for details and matching known-number/source history; later link existing delivery review when source identity is verified. | Do not group people by cached name, assume a number proves a person, or join annotations by row position/fact similarity. Distinguish missing, inaccessible and outside-loaded-window. Browsing has no external write. |
+| P2, small — [Track 14](tracks/compose_app_20261021/index.md) | Show existing enabled/paused state, last-run result, access/destination problems and attention counts together; add static Journal/Notes/Callbacks shortcuts as destinations become available. | Reuse existing state and navigation. Generic shortcut labels carry no caller data and do not activate logging/calling. Retain TalkBack, keyboard, 48dp, large-text and RTL acceptance. |
+| P2 — [Track 23](tracks/android17_call_routing_20261125/index.md) | Qualify a selected DAVx5-backed calendar and document a FOSS setup recipe. Distinguish installed candidates, observed shared history and qualified routes. | Verify local creation and independent remote readback, external edits/deletion and unavailable destinations. A local receipt is not cloud confirmation; no observed history is not proof of incompatibility. |
+
+### Privacy and data ownership
+
+Track 29's controls must separately name Android source history, authored notes,
+delivery evidence, calendars and exported files. Deleting a note must not imply
+retracting an exported or synchronised copy. Receipt deletion can weaken duplicate
+prevention; do not offer a universal erase action without an explicit recovery
+design. App-lock options can be reconsidered after a concrete shared-device need;
+they are not evidence of encrypted portable recovery.
+
+[Track 27](tracks/call_exports_20261129/index.md) continues to own deliberate
+CSV/JSON/ICS documents. Any annotation fields need a versioned explicit opt-in:
+notes and tags can identify people even when name/number options are off.
+Do not rename these documents as Track 29 backups.
+
+### Summaries after the core workflow
+
+Extend Track 26 only to answer selected questions: recorded duration by source or
+chosen category, calls starting outside explicitly configured working hours, and
+user-authored outstanding follow-ups. Preserve the selected window and denominator.
+A start-time classification is not a duration allocation across a shift boundary.
+Multiple tags produce non-additive group totals unless a mutually exclusive
+category is chosen. Recorded call seconds are not billable time or proof of work.
+
+Use current collections, time APIs and Compose controls first. Add a chart/search
+dependency only when a chosen interaction or measured scale requires it.
+
+## Execution and comparison sequence
+
+1. Receive #155's accepted-status reconciliation through its existing #158 owner;
+   continue Track 5 release/device acceptance in parallel.
+2. Qualify and receive Track 28, then the dependent Track 29 increment. Keep
+   encrypted/settings/callback portability separately pending.
+3. Qualify callback persistence against the actually retained annotation schema.
+4. Receive the existing Track 31 lane after its own protected checks and review.
+5. Deliver journal conveniences/status/shortcuts in bounded increments using the
+   accepted contracts, then qualify the selected FOSS calendar route.
+
+The next product milestone is one coherent workflow: find a call, save context,
+choose a follow-up, understand its calendar delivery, and recover authored content.
+
+Before asserting that CallTrack is better than Logger or CallScope, use synthetic
+fixtures on the same supported device and record actual app versions. Compare
+finding a known call, filtering a week/source, inspecting duration, reviewing a
+missed call and exporting a reviewed selection. Measure task success, steps,
+accessibility and data correctness; evaluate battery/performance only with a
+defined repeatable method. Keep unsupported tasks explicit rather than inventing
+scores. No comparative device execution was performed for this review.
+
+## Deliberate deferrals
+
+- Recording/transcription or AI summaries: revisit after a specific need and a
+  feasible capture/processing/evaluation contract.
+- Full CRM, team accounts or a hosted service: revisit when individual authored
+  notes and follow-ups cannot meet the intended workflow.
+- Direct Graph/Google/CalDAV clients: revisit only for a demonstrated provider gap.
+- Widgets/dynamic caller shortcuts: first evaluate ordinary static shortcuts.
+- Interactive sample mode: first use clearly synthetic screenshots/walkthrough;
+  demo records must never enter real delivery if a mode is later implemented.
+- Broader platforms, older Android and generic rule languages remain deferred
+  under the active architecture.
+
+## Validation of this incorporation
+
+This change adds planning/licensing documentation and licence comments, not feature
+implementation. Repository-local Python 3.15.2 and its runtime guard passed before
+the execution environment disconnected. Local pre-commit, full Conductor and host
+regression execution could not complete after that disconnect and are not claimed
+as passing. GitHub checks remain required.
+
+Structural checks against the pinned GitHub tree validate the changed relative
+links, final newlines, whitespace/conflict markers, the unchanged functional XML
+after comment removal, and an Apache licence copy identical to the retained
+repository text. These checks do not replace the repository's Python/hook or native
+acceptance gates. The PR records subsequent exact-source review and CI evidence.
+
+## Primary platform references
+
+- [Android unified call history](https://developer.android.com/develop/connectivity/telecom/call-log-integration):
+  app participation/user control determine coverage; do not promise universal capture.
+- [Android common intents](https://developer.android.com/guide/components/intents-common#Phone):
+  explicit ACTION_DIAL phone handoff; separately qualify other app behaviour.
+- [WorkManager scheduling](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work):
+  delays and system constraints do not establish exact reminder delivery.
+- [Native shortcuts](https://developer.android.com/develop/ui/compose/system/shortcuts/creating-shortcuts).
+- [DAVx5 provider integration](https://www.davx5.com/faq/system-integration).

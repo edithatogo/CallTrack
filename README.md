@@ -3,6 +3,8 @@
 CallTrack is a GPL-3.0 development fork of AndroidCallLogSync for **Android 17 (API 37)**. It uses Kotlin, Jetpack Compose, WorkManager, Room 3, Android `CallLog` and `CalendarContract`. The first public release is in qualification.
 
 - [Implemented and planned features](FEATURES.md)
+- [FOSS comparison and approved roadmap refinements](conductor/product-review-20261129.md)
+- [Licensing scope and Apache 2.0 migration](LICENSING.md)
 - [Approved Android product sequence](conductor/product-roadmap-android17.md): call journal and search, activity summaries, CSV/JSON/ICS export, then annotations, portability, callbacks and routing rules.
 - [Current architecture and rationale](conductor/architecture-android17.md) · [machine-readable scope](conductor/active-scope.json) · [Conductor tracks](conductor/tracks.md)
 - [Ponytail scope PR #114](https://github.com/edithatogo/CallTrack/pull/114) · [Room migration #115](https://github.com/edithatogo/CallTrack/issues/115) · [UI simplification #116](https://github.com/edithatogo/CallTrack/issues/116) · [local runner #117](https://github.com/edithatogo/CallTrack/issues/117)
