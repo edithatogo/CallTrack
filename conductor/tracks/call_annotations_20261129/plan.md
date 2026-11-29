@@ -1,6 +1,6 @@
 # Plan: Notes, tags and call outcomes
 
-Implementation in progress; native acceptance and source-bound schema export remain pending.
+Implementation in progress; the initial source-bound schema export is retained and native acceptance remains pending.
 
 - [x] Specify annotation linkage, retention and editing semantics. References are explicitly historical and never automatically reattached; establish the provider UUID contract before any future automatic linkage.
 - [x] Choose storage ownership and reuse. Use a separate Room schema-1 annotation database, preserve installed ledger/import schemas unchanged, and require preserving future annotation migrations. Reuse existing queries before considering a search dependency; see the specification's audit decisions.
@@ -38,3 +38,30 @@ access. Authored tests are not passing qualification evidence until executed.
 ## Evidence
 
 Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint) for accepted commands/results, source revision and outstanding checks. Do not duplicate raw logs or count authored code as passing qualification.
+
+### Initial schema provenance
+
+[Hosted run 46265420769](https://github.com/edithatogo/CallTrack/actions/runs/46265420769)
+generated the real Room schema 1 for source
+`ef2dfc9962b20b2274ea54aeb5a81f17568dd05d`.
+[Artifact 15312307285](https://github.com/edithatogo/CallTrack/actions/runs/46265420769/artifacts/15312307285)
+retains the schema and output/build receipts. All 233 recorded build inputs match
+that immutable source; the actual synthetic checkout was
+`09774bc2bedef97d03a644b35a8f565ad564b0c3`. The schema-output receipt's
+build-receipt hash and every generated schema hash were verified. Both APKs
+assembled and 184 JVM tests passed, but the build later failed one
+`ComposeViewModelForwarding` lint finding. No native journey ran on this source;
+the callback-hoisting correction requires fresh hosted qualification.
+
+| Retained object | SHA-256 |
+| --- | --- |
+| Downloaded artifact ZIP | `772085f98314a6c2f596c31f2802a19fa0e0e34294a0b77dba4169bcdffef35e` |
+| Generated schema 1 bytes | `4517b66773d3c1d8eca12a4254be8aa4f745aeb61e03a5d57cd69ec95aed1038` |
+| Checked-in schema 1 bytes | `bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823` |
+
+The checked-in schema at
+`app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json` differs
+only by the terminal newline required by the repository hooks. Parsed JSON is
+identical and the compiler-generated Room identity remains
+`4f19d3d8919f97c1ca04585d88a3a7b4`. Future preserving migrations must use this
+retained schema; its identity was not synthesized manually.
