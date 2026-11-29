@@ -2,7 +2,7 @@
   "track_id": "call_analytics_20261129",
   "track_number": 26,
   "type": "feature",
-  "status": "in_progress",
+  "status": "completed",
   "created_at": "2026-11-29",
   "updated_at": "2026-11-29",
   "depends_on": [
@@ -12,5 +12,8 @@
   "requirements": [
     "R29"
   ],
-  "decision_document": "../../product-roadmap-android17.md"
+  "decision_document": "../../product-roadmap-android17.md",
+  "accepted_source": "88c84367b3c66b74e74c5d5b971137caa388277a",
+  "accepted_pr": "https://github.com/edithatogo/CallTrack/pull/155",
+  "accepted_run": "https://github.com/edithatogo/CallTrack/actions/runs/46262019408"
 }
