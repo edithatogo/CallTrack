@@ -33,7 +33,7 @@ internal fun CallJournalScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             model.resume()
         }
-    val export = rememberJournalExporter(model)
+    val export = rememberJournalExporter(model::saveExport, model::prepareExport)
     LifecycleResumeEffect(model.uiState) {
         model.resume()
         onPauseOrDispose {
@@ -86,23 +86,26 @@ internal fun CallJournalScreen(
 }
 
 @Composable
-private fun rememberJournalExporter(model: CallJournalViewModel): (JournalExportFormat) -> Unit {
+private fun rememberJournalExporter(
+    onResult: (String?) -> Unit,
+    onPrepare: (JournalExportFormat, (String) -> Unit) -> Unit,
+): (JournalExportFormat) -> Unit {
     val csv =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
-            model.saveExport(it?.toString())
+            onResult(it?.toString())
         }
     val json =
         rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/json"),
         ) {
-            model.saveExport(it?.toString())
+            onResult(it?.toString())
         }
     val ics =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) {
-            model.saveExport(it?.toString())
+            onResult(it?.toString())
         }
     return { format ->
-        model.prepareExport(format) { name ->
+        onPrepare(format) { name ->
             when (format) {
                 JournalExportFormat.CSV -> csv.launch(name)
                 JournalExportFormat.JSON -> json.launch(name)
