@@ -22,9 +22,11 @@ Android successors are indefinitely deferred.
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Approved next | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
 
-Implement and qualify each useful increment before expanding its scope. Tracks
-25–27 share the first read-only journal, summaries and explicit export increment.
-Tracks 28–31 are approved successors; their existence does not establish
+The owner subsequently authorised implementation of the remaining priorities in
+parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
+journal, summaries and explicit export increment. Tracks 28–31 are now being
+implemented in isolated branches against shared data contracts; merge their
+qualified increments in dependency order. Their existence does not establish
 implementation or qualification. Keep one issue/PR thread per bounded change,
 cross-reference its owner track, and update this checkpoint after accepted work.
 
@@ -216,6 +218,28 @@ stopped while compiling the revised instrumentation test: `DpRect.width` and
 `height` are extension properties whose imports were missing. The correction
 adds those two imports only; application code is unchanged. The native suite
 still requires a newly built test APK and an actual passing run.
+
+Candidate `1b678446b5e9785160ceb2718814e3c286673032` passes
+[Strict Compose CI](https://github.com/edithatogo/CallTrack/actions/runs/46260040118).
+Its [hosted Android run](https://github.com/edithatogo/CallTrack/actions/runs/46260040120)
+passes the source-bound build, all 171 JVM tests, both debug APKs and Android lint
+with no findings. The retained [artifact](https://github.com/edithatogo/CallTrack/actions/runs/46260040120/artifacts/15310600772)
+has SHA-256 `dfde5c2293a586d380167db83aeb7df4613f6056311633aa441f94bcddb2290e`;
+all 214 input hashes match the immutable source and remain unchanged during build.
+The complete settings suite passes, including all eight new journal journeys,
+the large-text/RTL/native-touch correction, document round trips and picker
+cancellation, existing settings, Room migrations and source routing. All 70
+settings screenshots/trees are hash verified, with fixture cleanup and package
+removal verified. The subsequent import suite fails at the repeat preview after
+the first import completes: cancellation, confirmation and three calendar events
+were already verified. Its screenshot retains the completed session after
+scrolling back to the enabled Create preview control; no new session appears.
+The correction explicitly reveals and captures that control before tapping and
+requires a different session ID in PREVIEW. This is a targeted test-interaction
+correction pending a new hosted run, not a claim that the broad native gate passes.
+The 22 retained import screenshots/trees and its cleanup are hash verified;
+recovery, accessibility and benchmark stages were not reached. Offline AI jobs
+are queued for their configured self-hosted runner; no protected check is waived.
 
 The initial local JDK 25 attempt was interrupted by a workspace disconnect;
 subsequent bounded attempts ended when the Gradle daemon disappeared. They
