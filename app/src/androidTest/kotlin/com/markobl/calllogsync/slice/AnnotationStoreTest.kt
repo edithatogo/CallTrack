@@ -1,0 +1,196 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.markobl.calllogsync.slice
+
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.platform.app.InstrumentationRegistry
+import java.util.UUID
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AnnotationStoreTest {
+    @Test
+    fun authoredEditsAndIndependentDeletionSurviveReopen() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            val reference =
+                HistoricalCallReference.capture(
+                    CallRecord("synthetic", "1", 1, 0, 3, null, null, 1, null),
+                    2,
+                )
+            val saved =
+                fixture.repository.create(AnnotationDraft("First", listOf("Review")), reference)
+            fixture.reopen()
+            assertEquals(saved, fixture.repository.get(saved.id))
+            val changed =
+                fixture.repository.update(
+                    saved.id,
+                    saved.revision,
+                    AnnotationDraft("Edited", listOf("Follow-up"), AnnotationOutcome.COMPLETED),
+                )
+            assertNotNull(changed)
+            fixture.reopen()
+            assertEquals(changed, fixture.repository.get(saved.id))
+            assertEquals(reference, changed?.reference)
+            assertFalse(fixture.repository.delete(saved.id, saved.revision))
+            assertTrue(fixture.repository.delete(saved.id, requireNotNull(changed).revision))
+            fixture.reopen()
+            assertNull(fixture.repository.get(saved.id))
+            assertTrue(fixture.room.annotationDao().tags(listOf(saved.id)).isEmpty())
+        }
+    }
+
+    @Test
+    fun concurrentEditorsCommitExactlyOneCompleteRevision() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            val repository = fixture.repository
+            val saved = repository.create(AnnotationDraft("Original"))
+            val results =
+                listOf("First", "Second")
+                    .map { label ->
+                        async {
+                            repository.update(
+                                saved.id,
+                                saved.revision,
+                                AnnotationDraft(label, listOf(label)),
+                            )
+                        }
+                    }
+                    .awaitAll()
+            val winner = results.filterNotNull().single()
+            assertEquals(1L, winner.revision)
+            assertEquals(listOf(winner.note), winner.tags)
+            fixture.reopen()
+            assertEquals(winner, fixture.repository.get(saved.id))
+            assertNull(
+                fixture.repository.update(saved.id, saved.revision, AnnotationDraft("Stale")),
+            )
+        }
+    }
+
+    @Test
+    fun failedTagEditRollsBackContentRevisionAndTags() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            val original = fixture.repository.create(AnnotationDraft("Keep", listOf("original")))
+            fixture.failTagWrites()
+            val failure = runCatching {
+                fixture.repository.update(
+                    original.id,
+                    original.revision,
+                    AnnotationDraft("Must roll back", listOf("fail")),
+                )
+            }
+                .exceptionOrNull()
+            assertNotNull(failure)
+            fixture.reopen()
+            assertEquals(original, fixture.repository.get(original.id))
+        }
+    }
+
+    @Test
+    fun restoreKeepsExistingAndNeverImportsSourceReferences() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            val reference =
+                HistoricalCallReference.capture(
+                    CallRecord("synthetic", "2", 1, 0, 1, null, null, 1, null),
+                    2,
+                )
+            val unchanged = fixture.repository.create(AnnotationDraft("Existing"), reference)
+            val conflict = fixture.repository.create(AnnotationDraft("Local edit"))
+            val imported = unchanged.copy(id = UUID.randomUUID().toString(), note = "Imported")
+            val result =
+                fixture.repository.restore(
+                    listOf(
+                        unchanged.copy(reference = null),
+                        conflict.copy(note = "Older copy"),
+                        imported,
+                    ),
+                )
+            assertEquals(AnnotationRestoreResult(1, 1, 1), result)
+            assertEquals(unchanged, fixture.repository.get(unchanged.id))
+            assertEquals(conflict, fixture.repository.get(conflict.id))
+            assertEquals(imported.copy(reference = null), fixture.repository.get(imported.id))
+        }
+    }
+
+    @Test
+    fun failedRestoreRollsBackEveryInsertedAnnotationAndTag() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            val original = fixture.repository.create(AnnotationDraft("Existing"))
+            fixture.failTagWrites()
+            val first =
+                original.copy(
+                    id = UUID.randomUUID().toString(),
+                    note = "First",
+                    tags = listOf("normal"),
+                )
+            val second =
+                original.copy(
+                    id = UUID.randomUUID().toString(),
+                    note = "Second",
+                    tags = listOf("fail"),
+                )
+            assertNotNull(
+                runCatching { fixture.repository.restore(listOf(first, second)) }.exceptionOrNull(),
+            )
+            fixture.reopen()
+            assertEquals(listOf(original), fixture.repository.snapshot())
+            assertTrue(fixture.room.annotationDao().tags(listOf(first.id, second.id)).isEmpty())
+        }
+    }
+
+    @Test
+    fun literalSearchPagesWithoutDroppingOlderAnnotations() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            repeat(RoomAnnotationRepository.PAGE_SIZE + 1) { index ->
+                fixture.repository.create(AnnotationDraft("Émilie 100% $index", listOf("Review")))
+            }
+            val first = fixture.repository.page("emilie 100%", null)
+            assertEquals(RoomAnnotationRepository.PAGE_SIZE, first.records.size)
+            assertNotNull(first.next)
+            val second = fixture.repository.page("emilie 100%", first.next)
+            assertEquals(1, second.records.size)
+            assertNull(second.next)
+            assertTrue(first.records.none { it.id == second.records.single().id })
+            assertTrue(fixture.repository.page("_", null).records.isEmpty())
+        }
+    }
+
+    @Test
+    fun futureSchemaRefusalPreservesAuthoredRows() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            val original =
+                fixture.repository.create(AnnotationDraft("Preserve this", listOf("review")))
+            fixture.room.close()
+            val file = context().getDatabasePath(fixture.name).path
+            val future =
+                SQLiteDatabase.openDatabase(file, null, SQLiteDatabase.OPEN_READWRITE).use {
+                    val version = it.version + 1
+                    it.version = version
+                    version
+                }
+            fixture.reopen()
+            assertNotNull(runCatching { fixture.repository.snapshot() }.exceptionOrNull())
+            fixture.room.close()
+            SQLiteDatabase.openDatabase(file, null, SQLiteDatabase.OPEN_READONLY).use {
+                assertEquals(future, it.version)
+                it.rawQuery(
+                        "SELECT note, revision FROM annotations WHERE id = ?",
+                        arrayOf(original.id),
+                    )
+                    .use { cursor ->
+                        assertTrue(cursor.moveToFirst())
+                        assertEquals(original.note, cursor.getString(0))
+                        assertEquals(original.revision, cursor.getLong(1))
+                    }
+            }
+        }
+    }
+
+    private fun context() = InstrumentationRegistry.getInstrumentation().targetContext
+}

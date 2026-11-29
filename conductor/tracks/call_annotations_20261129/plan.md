@@ -1,13 +1,67 @@
 # Plan: Notes, tags and call outcomes
 
-Approved planned successor; implementation has not started.
+Implementation in progress; the initial source-bound schema export is retained and native acceptance remains pending.
 
-- [~] Specify annotation linkage, retention and editing semantics. The repository audit records conservative historical references and independent authored identity; establish the provider UUID contract before promising durable automatic linkage.
+- [x] Specify annotation linkage, retention and editing semantics. References are explicitly historical and never automatically reattached; establish the provider UUID contract before any future automatic linkage.
 - [x] Choose storage ownership and reuse. Use a separate Room schema-1 annotation database, preserve installed ledger/import schemas unchanged, and require preserving future annotation migrations. Reuse existing queries before considering a search dependency; see the specification's audit decisions.
-- [ ] Implement notes, tags and outcomes with tests for edits, source disappearance/reuse and lifecycle recovery.
-- [ ] Extend journal search and explicit exports without overwriting user-owned calendar content.
-- [ ] Qualify migrations, permission loss, accessibility and deletion boundaries; record source-bound evidence.
+- [~] Implement notes, tags and outcomes with tests for edits, source disappearance/reuse and lifecycle recovery. Separate schema-1 storage, conditional revision updates, atomic tags, conservative source verification, and Save/Cancel/delete screens are authored. Native Room and editor journeys are wired into the existing harnesses.
+- [~] Extend journal search and explicit exports without overwriting user-owned calendar content. The journal opens the independently searchable Saved annotations list and an editor for a reviewed source selection. Track 29 supplies deliberate authored export/restore through the shared repository and navigation hook; no automatic join with current call rows is permitted.
+- [ ] Qualify future-schema refusal, permission loss, accessibility and deletion boundaries; record source-bound evidence. Preserve the generated schema-1 artifact before the callback schema upgrade. Existing ledger/import migration gates remain unchanged.
+
+## Implemented candidate boundaries
+
+The store accepts at most 10,000 annotations, 16,384 note characters, 20 tags and
+64 characters per tag. Tags are trimmed, Unicode compatibility-normalized for
+case-insensitive uniqueness, and kept with their authored display spelling.
+Empty note text is allowed when a tag or typed outcome is present. Outcomes are
+unset, follow-up needed, completed and no further action; choosing an outcome
+does not schedule work.
+
+Saved annotations are read in keyset pages of 50 with literal note/tag search.
+A whole-store snapshot is refused before materialization when its conservative
+byte estimate exceeds 5 MiB; paged reading, editing and deletion remain available.
+Selected restore batches contain at most 1,000 records, commit atomically, retain
+existing UUIDs on conflict, and discard imported call references. Identical
+authored content is unchanged even if the local item has a historical reference.
+
+Editing keeps the expected revision and retains a conflicting draft. Source loss,
+permission loss and leaving the source editor never delete stored content. A new
+source-based draft needs a successful fresh check, or an explicit user choice to
+continue unlinked. Saved historical references are not consulted when editing
+without permission. Committed data is durable; unsaved text remains in memory.
+
+The authored native suite covers reopen, competing editors, rollback after a
+triggered tag failure, whole-batch restore rollback, literal paging, future-schema
+refusal, permission-free navigation and editing, and large-text/RTL/native keyboard
+access. Authored tests are not passing qualification evidence until executed.
 
 ## Evidence
 
 Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint) for accepted commands/results, source revision and outstanding checks. Do not duplicate raw logs or count authored code as passing qualification.
+
+### Initial schema provenance
+
+[Hosted run 46265420769](https://github.com/edithatogo/CallTrack/actions/runs/46265420769)
+generated the real Room schema 1 for source
+`ef2dfc9962b20b2274ea54aeb5a81f17568dd05d`.
+[Artifact 15312307285](https://github.com/edithatogo/CallTrack/actions/runs/46265420769/artifacts/15312307285)
+retains the schema and output/build receipts. All 233 recorded build inputs match
+that immutable source; the actual synthetic checkout was
+`09774bc2bedef97d03a644b35a8f565ad564b0c3`. The schema-output receipt's
+build-receipt hash and every generated schema hash were verified. Both APKs
+assembled and 184 JVM tests passed, but the build later failed one
+`ComposeViewModelForwarding` lint finding. No native journey ran on this source;
+the callback-hoisting correction requires fresh hosted qualification.
+
+| Retained object | SHA-256 |
+| --- | --- |
+| Downloaded artifact ZIP | `772085f98314a6c2f596c31f2802a19fa0e0e34294a0b77dba4169bcdffef35e` |
+| Generated schema 1 bytes | `4517b66773d3c1d8eca12a4254be8aa4f745aeb61e03a5d57cd69ec95aed1038` |
+| Checked-in schema 1 bytes | `bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823` |
+
+The checked-in schema at
+`app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json` differs
+only by the terminal newline required by the repository hooks. Parsed JSON is
+identical and the compiler-generated Room identity remains
+`4f19d3d8919f97c1ca04585d88a3a7b4`. Future preserving migrations must use this
+retained schema; its identity was not synthesized manually.

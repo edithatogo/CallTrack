@@ -14,10 +14,10 @@ Android successors are indefinitely deferred.
 
 | Order / track | Deliverable | Current disposition | Requirement |
 |---|---|---|---|
-| A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Implementation in progress | R28 |
-| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Implementation in progress | R29 |
-| C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Implementation in progress | R30 |
-| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Approved next | R31 |
+| A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Merged and natively qualified · PR #155 | R28 |
+| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Merged and natively qualified · PR #155 | R29 |
+| C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
+| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Implemented; Android/schema qualification pending | R31 |
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Approved next | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Approved next | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Implemented; native qualification pending | R34 |
@@ -125,8 +125,8 @@ automated message or public release is implied by implementing these tracks.
 ## Implementation checkpoint
 
 Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
-Tracks 25–27 have an implemented development increment and remain in qualification.
-The remaining tracks are being developed in parallel under the later owner instruction.
+Tracks 25–27 are natively qualified and merged in PR #155; the acceptance checkpoint below supersedes the earlier failed qualification attempts.
+Tracks 28–31 are being implemented and qualified in parallel, with independent PRs and preserved release gates.
 Track 31 now has typed rules, review and persistence code with passing host contracts;
 its [qualification plan](tracks/routing_rules_20261129/plan.md) records pending native gates.
 The first increment adds `CallJournal`, `JournalSummary`,
@@ -256,3 +256,62 @@ Keep raw native logs, screenshots and cleanup receipts in Actions artifacts rath
 than copying them into Conductor. Physical call-route qualification, signed-release
 replacement and operational observation remain separate until their actual
 evidence is accepted.
+
+
+## Accepted journal increment — PR #155
+
+[PR #155](https://github.com/edithatogo/CallTrack/pull/155) merged through GitHub's
+normal protected merge on 29 November 2026. Accepted source is
+`88c84367b3c66b74e74c5d5b971137caa388277a`; merge commit is
+`092b6f105662eb15199d50dba75212aa640204b9`, with the same content tree.
+[Hosted run 46262019408](https://github.com/edithatogo/CallTrack/actions/runs/46262019408)
+passes all four native suites and the startup/history benchmark stage.
+Its [retained artifact](https://github.com/edithatogo/CallTrack/actions/runs/46262019408/artifacts/15310868289)
+has SHA-256 `38852176c4b219be27c05125034258a4de83f481fb9ec3dc8097e800556e826d`.
+All 214 recorded build inputs match the immutable accepted source and remain
+unchanged through build; both APK hashes are in the receipt. All 171 JVM tests pass
+without failures, errors or skips; Android lint reports no issues.
+
+The native receipts contain 60 successful instrumented method executions:
+settings 33 (including all eight new journal journeys), imports 15, recovery 10 and
+accessibility 2. All 168 retained screenshot/tree sizes and hashes were verified,
+and every suite verified fixture cleanup and package removal. The strengthened
+repeat-preview test now passes without dropping cancellation, confirmation or
+three-event duplicate-protection assertions. Independent review of the final
+test correction found no weakened gate or production behavior change.
+
+[Strict Compose CI](https://github.com/edithatogo/CallTrack/actions/runs/46262019436),
+build qualification, privacy/secrets, security checks, fuzzing, Scorecard and all
+configured CodeQL language analyses pass. Offline AI runs remain queued for their
+configured self-hosted runner; GitHub permitted the normal merge without disabling
+or bypassing any check. This completes the bounded development acceptance for
+Tracks 25–27. It does not complete physical route coverage, seven-day observation,
+new release signing/reproduction or distribution suitability.
+
+## Notes increment — Track 28
+
+The reviewed candidate implements authored identity/contracts, independent Room
+schema-1 storage, revision-conditional edits/deletion, atomic tag changes and
+restore contracts, permission-free saved-note search and explicit editor flows.
+Journal selections require fresh source verification before initial linkage;
+references remain historical and never reattach automatically. Notes survive
+provider denial, source disappearance and deletion of source rows.
+
+It reuses Room 3.0.3, Hilt, Navigation 3, Compose/StateFlow and the existing
+CallLog adapter. No application dependency or permission is added. The legacy
+ledger and import schemas remain unchanged. Track 29 and Track 30 consume the
+authored repository and explicit navigation hooks in separate increments.
+
+Independent source review of the complete notes candidate `2c30a47` found no
+material correctness/privacy issue. Pinned Kotlin/JVM qualification passed
+19 tests (9 editor/lifecycle, 4 authored contracts and 6 journal contracts); all
+135 Kotlin files passed ktfmt/ktlint/detekt Core with Compose rules. The host
+suite passed 272 tests; Conductor and pre-push hooks passed. These results do
+not replace Android compilation or actual Room/native execution.
+
+Seven native Room cases and two native UI/accessibility journeys are authored
+and wired. Android build, lint, generated schema-1 retention and these native
+journeys remain acceptance gates. The hosted workflow retains generated Room
+schema files and a digest receipt tied to the immutable source/build receipt.
+Retain the actual generated schema-1 identity before the callback schema-2
+migration is accepted; never reconstruct an identity hash by hand.

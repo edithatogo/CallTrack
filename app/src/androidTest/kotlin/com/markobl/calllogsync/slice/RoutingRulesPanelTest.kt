@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
-import android.view.WindowManager
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
@@ -110,10 +111,13 @@ class RoutingRulesPanelTest {
     private fun showPanel() {
         // Match the launcher window so IME padding is not combined with platform panning.
         compose.runOnUiThread {
+            val launcher =
+                compose.activity.packageManager.getActivityInfo(
+                    ComponentName(compose.activity, CalendarSliceActivity::class.java),
+                    PackageManager.ComponentInfoFlags.of(0L),
+                )
             compose.activity.enableEdgeToEdge()
-            compose.activity.window.setSoftInputMode(
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
-            )
+            compose.activity.window.setSoftInputMode(launcher.softInputMode)
         }
         compose.setContent {
             CompositionLocalProvider(

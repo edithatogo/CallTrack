@@ -8,9 +8,10 @@ Use the existing Room 3 tooling and suspend DAOs. Use native query/Compose contr
 
 ## Implementation decisions from the repository audit
 
-The following decisions are planning, not implemented functionality. They were
+The following decisions guided the current implementation candidate. They were
 checked against candidate `3db3f2fce5c4a94976c22ecd0dcd4ab3529aa7d5` while the
-first journal increment was in native qualification.
+first journal increment was in native qualification. Code and authored tests do
+not establish native acceptance; see the plan and shared checkpoint.
 
 ### Authored storage and ownership
 

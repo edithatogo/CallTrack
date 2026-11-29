@@ -102,6 +102,14 @@ def qualify(serial, suite="store"):
             check('HistoricalImportStoreTest', 'failedOutcomeProgressCommitRollsBackBothRecords')
             check('HistoricalImportStoreTest', 'frozenPreviewAndPartialDeliverySurviveReopenAndRepeatWithoutDuplicate')
             check('HistoricalImportStoreTest', 'failedCandidateAppendRollsBackPreviewAndStaleRevisionIsRejected')
+            for method in ('authoredEditsAndIndependentDeletionSurviveReopen',
+                           'concurrentEditorsCommitExactlyOneCompleteRevision',
+                           'failedTagEditRollsBackContentRevisionAndTags',
+                           'restoreKeepsExistingAndNeverImportsSourceReferences',
+                           'failedRestoreRollsBackEveryInsertedAnnotationAndTag',
+                           'literalSearchPagesWithoutDroppingOlderAnnotations',
+                           'futureSchemaRefusalPreservesAuthoredRows'):
+                check('AnnotationStoreTest', method)
             check('ActivationStoreTest', 'activationAndPauseCommitToDiskAndRejectOldGeneration')
             check('ActivationStoreTest', 'malformedOrFutureSettingsCannotBecomeEnabled')
             check('ActivationStoreTest', 'failedWriteCannotPublishActivation')

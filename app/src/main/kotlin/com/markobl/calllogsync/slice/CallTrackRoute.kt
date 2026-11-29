@@ -36,6 +36,8 @@ internal sealed interface CallTrackRoute : NavKey {
     @Serializable data object Recovery : CallTrackRoute
 
     @Serializable data object Journal : CallTrackRoute
+
+    @Serializable data object Annotations : CallTrackRoute
 }
 
 internal fun MutableList<NavKey>.selectSettingsSection(section: CallTrackRoute) {
@@ -84,20 +86,8 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
         entryProvider =
             entryProvider {
                 entry<CallTrackRoute.Manual> {
-                    CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
-                        NavigationItem(stringResource(R.string.journal_open), "open_journal") {
-                            if (stack.last() == CallTrackRoute.Manual) {
-                                stack.add(CallTrackRoute.Journal)
-                            }
-                        }
-                        ManualLoggingScreen(
-                            activity,
-                            onOpenAutomatic = {
-                                if (stack.last() == CallTrackRoute.Manual) {
-                                    stack.add(CallTrackRoute.Automatic)
-                                }
-                            },
-                        )
+                    ManualEntry(activity) { section ->
+                        if (stack.last() == CallTrackRoute.Manual) stack.add(section)
                     }
                 }
                 entry<CallTrackRoute.Automatic>(metadata = ListDetailSceneStrategy.listPane()) {
@@ -105,7 +95,18 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 }
                 entry<CallTrackRoute.Journal> {
                     CallTrackScaffold(R.string.journal_title, navigateUp) {
-                        CallJournalScreen()
+                        CallJournalScreen(
+                            onOpenAnnotations = {
+                                if (stack.last() == CallTrackRoute.Journal) {
+                                    stack.add(CallTrackRoute.Annotations)
+                                }
+                            },
+                        )
+                    }
+                }
+                entry<CallTrackRoute.Annotations> {
+                    CallTrackScaffold(R.string.annotations_title, navigateUp) {
+                        AnnotationScreen()
                     }
                 }
                 entry<CallTrackRoute.Import>(metadata = ListDetailSceneStrategy.detailPane()) {
@@ -120,6 +121,19 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 }
             },
     )
+}
+
+@Composable
+private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRoute) -> Unit) {
+    CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
+        NavigationItem(stringResource(R.string.annotations_title), "open_annotations") {
+            openSection(CallTrackRoute.Annotations)
+        }
+        NavigationItem(stringResource(R.string.journal_open), "open_journal") {
+            openSection(CallTrackRoute.Journal)
+        }
+        ManualLoggingScreen(activity, onOpenAutomatic = { openSection(CallTrackRoute.Automatic) })
+    }
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
