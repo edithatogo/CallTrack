@@ -18,15 +18,15 @@ Android successors are indefinitely deferred.
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Merged and natively qualified · PR #155 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Content qualified; topology-only successor checks running before merge | R32 |
-| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Current native/migration acceptance passed; dependency merge pending | R33 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable-JSON increment accepted and merged · PR #159; broader privacy scope remains | R32 |
+| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Native/migration increment accepted and merged · PR #162; physical/release gates remain | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Implemented; partial native pass, live confirmation boundary pending | R34 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
-journal, summaries and explicit export increment. Track 28 is accepted and merged;
-Tracks 29–31 have implemented increments against the shared data contracts and
-remain in progress through their respective integration and acceptance gates.
+journal, summaries and explicit export increment. Track 28 and the bounded first
+increments of Tracks 29 and 30 are accepted and merged. Tracks 29–31 remain in
+progress through their broader scope, physical/release or native acceptance gates.
 Merge qualified increments in dependency order. Keep one issue/PR thread per
 bounded change, cross-reference its owner track, and update this checkpoint after
 accepted work.
@@ -133,9 +133,9 @@ automated message or public release is implied by implementing these tracks.
 Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
 Tracks 25–27 are natively qualified and merged in PR #155; the acceptance checkpoint below supersedes the earlier failed qualification attempts.
 Track 28 is accepted and merged, including the corrected editor lifecycle.
-Portability and callback content passed fresh source-bound native acceptance;
-their current integration/merge gates and the routing candidate's incomplete
-native gate remain open. The merge sequence is
+Portability and callbacks passed fresh source-bound native acceptance and merged
+in dependency order. The routing candidate's native gate remains incomplete.
+The merge sequence is
 [notes #158](https://github.com/edithatogo/CallTrack/pull/158),
 [portability #159](https://github.com/edithatogo/CallTrack/pull/159),
 [callbacks #162](https://github.com/edithatogo/CallTrack/pull/162), then
@@ -372,8 +372,8 @@ JSON/JsonReader, Hilt, Navigation 3, Compose/StateFlow and the authored Room
 repository. English/German resources have matching keys and placeholders.
 Independent source review found no material correctness/privacy issue. Eight
 codec and nine state tests plus two native document/picker journeys pass on
-qualified source `6e6083254e92db51638a90edffa0a1dafd47808c`. Its
-[hosted artifact](https://github.com/edithatogo/CallTrack/actions/runs/46286031675/artifacts/15321460382)
+accepted source `4d52e542c51e2013f965b03d9777610c1238de12`. Its own
+[hosted artifact](https://github.com/edithatogo/CallTrack/actions/runs/46288772320/artifacts/15321029584)
 binds 202 JVM tests, all four suites with 71 successful native executions and
 191 UI files to that exact source. Both real document/restore and picker
 cancellation passed, as did the corrected notes recreation/Cancel journey.
@@ -381,20 +381,21 @@ Input/keyset, APK receipt, unchanged-schema and cleanup bindings were verified;
 the [track checkpoint](tracks/portable_privacy_20261129/native-checkpoint.json)
 retains source-specific evidence and historical provenance.
 
-Current PR #159 source `4d52e542c51e2013f965b03d9777610c1238de12` has the same
-entire content tree as qualified `6e608325`; only its commit topology changed.
-Its own protected checks and native run are still in progress, and it has not
-merged. This content acceptance does not waive those checks or qualify the later
-combined application. Track 29 remains in progress; encrypted archives,
-settings/callback transfer, age-based retention and bulk erasure remain outside
-the accepted readable-JSON scope.
+[PR #159](https://github.com/edithatogo/CallTrack/pull/159) merged through the normal
+protected path as
+[`3a4657a768fbde385dd029b1e108b221a6d8b749`](https://github.com/edithatogo/CallTrack/commit/3a4657a768fbde385dd029b1e108b221a6d8b749)
+after its own required checks passed. Its tree matches the accepted source;
+the earlier identical-content `6e608325` result remains historical provenance.
+This acceptance does not qualify the separate routing candidate. Track 29 remains
+in progress: encrypted archives, settings/callback transfer, age-based retention
+and bulk erasure remain outside the accepted readable-JSON scope.
 
 ## Callback recovery candidate — Track 30
 
-The current callback candidate includes the accepted notes lifecycle correction
+The accepted callback increment includes the notes lifecycle correction
 and authored portability implementation, with both annotation navigation hooks,
 launcher routes and native journeys retained. Its own source-bound native and
-preserving-migration acceptance is complete; dependency merge remains pending.
+preserving-migration acceptance is complete and PR #162 has merged.
 Earlier recovery and fixture checkpoints retain their original source scope in
 the [track evidence](tracks/callback_workflow_20261129/plan.md).
 
@@ -432,7 +433,7 @@ The increment contains 23 callback JVM cases and eight native methods. The
 [JVM checkpoint](tracks/callback_workflow_20261129/jvm-checkpoint.json) retains the
 earlier focused source-bound validation; the
 [native checkpoint](tracks/callback_workflow_20261129/native-checkpoint.json)
-records complete qualification of current source
+records complete qualification of accepted source
 `bb54c6c3b326a60bc59e4947cb8404398f7e0fb0`. Its
 [hosted run](https://github.com/edithatogo/CallTrack/actions/runs/46286707119)
 passed both APK builds, lint, 225 JVM tests and all four native suites: 79 successful
@@ -444,22 +445,26 @@ The corrected notes recreation/Cancel journey also passed on this combined sourc
 
 The checkpoint retains input/keyset and APK receipt bindings, unchanged generated
 schemas, fixture cleanup and emulator restoration. The hosted benchmark step was
-a dry run without a numerical performance claim. PR #162 still awaits dependency
-merge in the approved order. This qualified callback source does not certify the
-separate routing candidate or replace physical notification, reboot/process-death
-and signed-release gates.
+a dry run without a numerical performance claim.
+[PR #162](https://github.com/edithatogo/CallTrack/pull/162) merged through the normal
+protected path after PR #159 as
+[`d69ad8c6e94430286fa228d8a12cfe58b2dfde78`](https://github.com/edithatogo/CallTrack/commit/d69ad8c6e94430286fa228d8a12cfe58b2dfde78),
+with the same tree as accepted `bb54c6c3`. This callback acceptance does not certify
+the separate routing candidate or replace physical notification,
+reboot/process-death and signed-release gates.
 
 Technical dependency is Track 28; the original product order remains recorded
 above. Annotation portability files exclude callbacks and scheduling authority.
 No dependency, exact-alarm/calling/SMS permission or automatic calendar effect is
 added. POST_NOTIFICATIONS is requested only by an explicit user action. Track 30
-remains in progress through the remaining integration and physical/release gates.
+remains in progress through the remaining physical, reboot/process-death and
+release gates.
 
 ## Partial routing qualification — Track 31
 
 The typed rule increment adds reviewed exclusions, duration and time profiles,
 and caller-detail policy per selected calendar while retaining the existing
-durable calendar writer. Current source
+durable calendar writer. Last executed source
 `667a153200eceb2a06688e0f08da47584d91c3ba` passed both APK builds, lint and all
 236 JVM tests. The [native checkpoint](tracks/routing_rules_20261129/native-checkpoint.json)
 records 55 successful native executions and 121 verified UI files, with complete

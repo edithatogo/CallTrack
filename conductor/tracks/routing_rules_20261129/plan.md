@@ -62,7 +62,8 @@ and remaining suites require a fresh run of the exact combined source.
 
 The final candidate integrates notes, annotation portability and callbacks so the
 combined native harness qualifies their shared navigation and migration together.
-The merge sequence is PR #158, PR #159, PR #162, then PR #157; technical track
-dependencies remain Tracks 23 and 25. Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint)
+PR #158, PR #159 and PR #162 have merged with their accepted content trees.
+PR #157 is the remaining combined candidate; technical track dependencies remain
+Tracks 23 and 25. Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint)
 for accepted PR/CI source revisions. Raw native logs remain in Actions artifacts;
 preceding signed-candidate qualification does not transfer to this source.

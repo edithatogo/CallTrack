@@ -2,8 +2,8 @@
 
 The callback candidate at `bb54c6c3` passed its recorded Android checks,
 including the shared notes Cancel-after-pause correction from `bc227efa`, through
-portability `6e608325`. This records candidate qualification. Merge and release acceptance remain
-separate. Track status remains in progress, with separate reboot/process-death
+portability `6e608325`. The qualified source merged through PR #162 with its exact tree preserved,
+as recorded below. Track status remains in progress, with separate reboot/process-death
 and physical notification evidence still open. Shared account/route and signed
 release gates remain unchanged.
 
@@ -16,6 +16,7 @@ release gates remain unchanged.
 - [x] Retain the actual generated schema 2 with verified source/build provenance below.
 - [x] Record the accepted `bb54c6c3` Android build, lint, 225 JVM tests and all eight callback native methods with immutable source and artifact binding.
 - [x] Qualify the shared notes lifecycle correction at `bb54c6c3` through its fresh exact-head Android, privacy and full native gates.
+- [x] Merge the qualified increment through PR #162 with the accepted source tree unchanged.
 - [ ] Record reboot/process-death and physical notification acceptance without making live calls or sending messages.
 
 ## Evidence
@@ -79,10 +80,19 @@ arrives through the real merge of portability
 [`6e608325`](https://github.com/edithatogo/CallTrack/commit/6e6083254e92db51638a90edffa0a1dafd47808c).
 Its focused JVM/native regressions accompany the change. Callback runtime,
 callback tests and authored schemas are unchanged. The successor `bb54c6c3`
-passed the fresh qualification recorded above. Preserve merge order
-**#158 notes → #159 portability → #162 callbacks** and keep the callback PR a
-draft without auto-merge until its dependencies are accepted. Record an actual
-merge only after GitHub confirms it.
+passed the fresh qualification recorded above. The dependency sequence
+**#158 notes → #159 portability → #162 callbacks** is complete.
+
+### Confirmed merge
+
+[PR #162](https://github.com/edithatogo/CallTrack/pull/162) merged at
+`2026-11-29T17:41:33Z` through the normal protected merge commit
+[`d69ad8c6`](https://github.com/edithatogo/CallTrack/commit/d69ad8c6e94430286fa228d8a12cfe58b2dfde78).
+The actual tree `eaf4d29a9378b72f557348a841e2be828b6fb039` equals the qualified
+`bb54c6c3` tree. Its parents retain the accepted portability history and callback
+head; their exact identities are recorded in the native checkpoint. No callback
+source change accompanied the merge. The remaining physical, reboot/process-death,
+account/route and release gates stay open, and track metadata remains in progress.
 
 ### Schema 2 provenance and remaining native acceptance
 
