@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import android.graphics.Rect
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
@@ -18,15 +19,17 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -66,29 +69,21 @@ class CallJournalAccessibilityTest {
             assertTrue(exports.isEmpty())
         }
 
-        val apply = compose.onNodeWithTag("journal_apply")
-        apply.performScrollTo().assertIsDisplayed().assertIsEnabled().assertHeightIsAtLeast(48.dp)
-        ui.capture("journal-large-text-rtl-keyboard")
-        apply.performClick()
+        assertRenderedControl(ui, "journal_search", "journal-large-text-rtl-keyboard")
+        assertRenderedControl(ui, "journal_apply")
+        ui.tapId("journal_apply")
         search.assertIsNotFocused()
         ui.await({ !ui.keyboardVisible() }, "Applying journal filters must hide the keyboard")
         compose.runOnIdle { assertEquals(1, applications) }
 
-        assertIdentifierChoice("journal_export_names", R.string.journal_export_names)
-        assertIdentifierChoice("journal_export_numbers", R.string.journal_export_numbers)
-        val export = compose.onNodeWithTag("journal_export_csv")
-        export.performScrollTo().assertIsDisplayed().assertIsEnabled().assertHeightIsAtLeast(48.dp)
-        val root = checkNotNull(ui.automation.rootInActiveWindow)
-        val controls = intArrayOf(0)
-        PositiveUiTest.assertRenderedAccessibilityControls(
-            root,
-            controls,
-            instrumentation.targetContext.resources.displayMetrics.density,
-        )
-        assertTrue("Expected accessible journal actions in the native tree", controls[0] > 0)
-        ui.capture("journal-large-text-rtl-export")
-        export.performClick()
-        compose.runOnIdle { assertEquals(listOf(JournalExportFormat.CSV), exports) }
+        assertIdentifierChoice(ui, "journal_export_names", R.string.journal_export_names)
+        assertIdentifierChoice(ui, "journal_export_numbers", R.string.journal_export_numbers)
+        JournalExportFormat.entries.forEach { format ->
+            val tag = "journal_export_${format.extension}"
+            assertRenderedControl(ui, tag)
+            ui.tapId(tag)
+        }
+        compose.runOnIdle { assertEquals(JournalExportFormat.entries.toList(), exports) }
     }
 
     private fun showJournal(onApply: () -> Unit, onExport: (JournalExportFormat) -> Unit) {
@@ -118,14 +113,88 @@ class CallJournalAccessibilityTest {
         }
     }
 
-    private fun assertIdentifierChoice(tag: String, @StringRes label: Int) {
+    private fun assertIdentifierChoice(ui: RenderedUi, tag: String, @StringRes label: Int) {
+        assertRenderedControl(ui, tag)
         val option = compose.onNodeWithTag(tag)
-        option.performScrollTo().assertIsDisplayed().assertIsOff().assertHeightIsAtLeast(48.dp)
+        option.assertIsOff()
         val semantics = option.fetchSemanticsNode().config
         assertEquals(Role.Checkbox, semantics[SemanticsProperties.Role])
         assertEquals(
             listOf(compose.activity.getString(label)),
             semantics[SemanticsProperties.ContentDescription],
+        )
+    }
+
+    private fun assertRenderedControl(
+        ui: RenderedUi,
+        tag: String,
+        evidenceName: String = "journal-large-text-rtl-${tag.replace('_', '-')}",
+    ) {
+        val control = compose.onNodeWithTag(tag)
+        val density = compose.activity.resources.displayMetrics.density
+        val full = control.getUnclippedBoundsInRoot()
+        try {
+            control.performScrollTo()
+            compose.waitForIdle()
+            awaitFullControl(ui, tag, full, density)
+        } finally {
+            ui.capture(evidenceName)
+        }
+        control
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .assertHeightIsAtLeast(48.dp)
+            .assertWidthIsAtLeast(48.dp)
+        val node = checkNotNull(ui.find(tag, true))
+        val viewport = checkNotNull(ui.find("calltrack_screen", true))
+        val bounds = Rect().apply(node::getBoundsInScreen)
+        val visible = Rect().apply(viewport::getBoundsInScreen)
+        assertTrue("Entire control must remain inside the viewport: $tag", visible.contains(bounds))
+        assertEquals(
+            "Native width must match the full layout: $tag",
+            full.width.value * density,
+            bounds.width().toFloat(),
+            1f,
+        )
+        assertEquals(
+            "Native height must match the full layout: $tag",
+            full.height.value * density,
+            bounds.height().toFloat(),
+            1f,
+        )
+        val controls = intArrayOf(0)
+        // Wrapped neighbours can be clipped; check each named subtree after scrolling it into view.
+        PositiveUiTest.assertRenderedAccessibilityControls(node, controls, density)
+        assertTrue("Expected an accessible native journal control: $tag", controls[0] > 0)
+    }
+
+    private fun awaitFullControl(ui: RenderedUi, tag: String, full: DpRect, density: Float) {
+        var previous: Rect? = null
+        var observed = false
+        var repeatScrolls = 0
+        ui.await(
+            {
+                val node = ui.find(tag, true)
+                val viewport = ui.find("calltrack_screen", true)
+                val bounds = node?.let { Rect().apply(it::getBoundsInScreen) }
+                val visible = viewport?.let { Rect().apply(it::getBoundsInScreen) }
+                val stable = observed && bounds == previous
+                val fullyVisible =
+                    bounds != null &&
+                        visible?.contains(bounds) == true &&
+                        bounds.width() >= full.width.value * density - 1 &&
+                        bounds.height() >= full.height.value * density - 1
+                previous = bounds
+                observed = true
+                if (stable && !fullyVisible && repeatScrolls < 2) {
+                    repeatScrolls++
+                    compose.onNodeWithTag(tag).performScrollTo()
+                    compose.waitForIdle()
+                    observed = false
+                }
+                stable && fullyVisible
+            },
+            "Journal control must settle fully inside the viewport: $tag",
         )
     }
 

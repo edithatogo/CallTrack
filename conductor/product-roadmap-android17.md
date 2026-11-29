@@ -134,7 +134,7 @@ FileProvider used for synthetic byte readback exists only in the debug manifest;
 it is absent from the release variant.
 
 The implementation is under review in
-[PR #155](https://github.com/edithatogo/CallTrack/pull/155), based on main
+[PR #155](https://github.com/edithatogo/CallTrack/pull/155), initially based on main
 `9770f1330f51684252024542ce2214a2ec6eec7d`. Initial implementation commit
 `6355e554d51396716c60e98913ac9523d69e730f` has tree
 `fcbf0c704feb10bce212a965b530d1b6db842730`.
@@ -179,14 +179,41 @@ and reuses the existing source-heading resource. No lint rule is suppressed.
 After that refactor, fresh Kotlin compilation and all six core contracts pass;
 bytecode inspection confirms the affected helper bridges are absent. All 118
 Kotlin files pass the three pinned style/analysis checks, and both journal locales
-have 52 matching resource keys and placeholders. The added mixed-source JSON
-summary reconciliation contract awaits the next hosted JVM run.
+have 52 matching resource keys and placeholders. A mixed-source JSON
+summary reconciliation contract was added for the next hosted JVM run.
+
+Candidate `3db3f2fce5c4a94976c22ecd0dcd4ab3529aa7d5` passed the complete
+source-bound build step, all 171 JVM tests (35 new journal contracts), both APKs
+and Android lint with no findings in
+[hosted run 46256511787](https://github.com/edithatogo/CallTrack/actions/runs/46256511787).
+The retained [artifact](https://github.com/edithatogo/CallTrack/actions/runs/46256511787/artifacts/15308409403)
+has SHA-256 `c01480159a523229e3a2804b3cc0b5b860d2186a0e9e707dc38a95443b9e4bc2`;
+all 214 input hashes match that immutable source and remained unchanged during
+the build. The three journal panel journeys passed on the fresh API 37 emulator.
+The subsequent large-text/RTL journey failed when its whole-tree target check
+measured `journal_export_json` after scrolling to CSV. Native navigation,
+provider/document/picker and the remaining harness journeys did not run.
+Fixture cleanup and package removal were verified. The correction brings each
+named control fully into view, verifies stable native bounds against its full
+Compose layout, retains the 48dp/label/focus checks, and uses native taps for
+Apply and all three formats. Screenshots now precede assertions, including a
+visibility timeout. The failed run did not capture the export state, so clipping
+remains a hypothesis until this correction passes a new native run.
+[Strict run 46256511836](https://github.com/edithatogo/CallTrack/actions/runs/46256511836)
+stopped before app checks because the shallow PR merge checkout lacked the event's
+recorded base commit after main advanced. The workflow now fetches that exact
+commit only when absent, retaining the dependency comparison and all app gates.
+A synthetic depth-two merge checkout reproduced the missing-base condition and
+passed comparison after the same exact-SHA fetch. Main
+`8a868e7740007424eb19960c37a7fc84d562e0ce` is reconciled, preserving its private
+physical-benchmark evidence handling; all 272 host regressions pass after that merge.
 
 The initial local JDK 25 attempt was interrupted by a workspace disconnect;
 subsequent bounded attempts ended when the Gradle daemon disappeared. They
-produced no accepted native result. Full lint, the final JVM suite, native
-acceptance and protected CI must pass against the corrected source
-before these tracks are completed. Authored tests are not passing tests.
+produced no accepted native result. The remaining native acceptance and protected
+CI must pass against the corrected source before these tracks are completed.
+The corrected test APK must be rebuilt with all existing lint and JVM gates.
+Authored tests are not passing tests.
 
 Record the accepted commit and CI/PR evidence here when qualification completes.
 Keep raw native logs, screenshots and cleanup receipts in Actions artifacts rather
