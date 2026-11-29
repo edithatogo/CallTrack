@@ -1,4 +1,20 @@
-# Consolidated requirements — draft
+# Consolidated requirements
+
+## Approved Android product successors — 2026-11-29
+
+The owner approved the [native Android product sequence](product-roadmap-android17.md) after the feature review. These successor requirements refine the earlier R18/R21–R23 candidates without rewriting their research history. Tracks 25–27 are in progress; Tracks 28–31 are planned. The current status comes from the [track registry](tracks.md), not the dated dispositions below.
+
+| ID | Requirement | Owner | Acceptance |
+|---|---|---|---|
+| R28 | Read-only call journal with date, source, direction and text search | [Track 25](tracks/journal_search_20261129/index.md) | Bounded stable snapshot and visible paging/coverage; denied/revoked permission and transient-state clearing; no calendar/delivery side effects |
+| R29 | Counts and actual-duration summaries for the reviewed selection | [Track 26](tracks/call_analytics_20261129/index.md) | Same filter/window as journal/export; zero-duration semantics, invalid/large duration and timezone cases; no completeness or billing inference |
+| R30 | Previewed CSV, versioned JSON and ICS document export | [Track 27](tracks/call_exports_20261129/index.md) | Identifiers excluded by default, format/escaping/injection tests, deliberate document destination, cancellation/readback; export grants no restore or delivery authority |
+| R31 | Durable user-authored notes, tags and outcomes | [Track 28](tracks/call_annotations_20261129/index.md) | Identity reuse/disappearance, preserving Room migration, edit/recovery and independent retention; no calendar-note overwrite |
+| R32 | Controlled portability, selected restore and privacy controls | [Track 29](tracks/portable_privacy_20261129/index.md) | Versioned preview, duplicates/ambiguity/size limits, round trip and transaction rollback; no implicit replay or forensic-erasure claim |
+| R33 | User-managed callback queue and opt-in reminders | [Track 30](tracks/callback_workflow_20261129/index.md) | Permission/reboot/timezone/cancellation behavior; explicit dialer action, no automatic call/message or exact-timing promise |
+| R34 | Deterministic reviewed routing/exclusion/privacy rules | [Track 31](tracks/routing_rules_20261129/index.md) | Dry-run precedence/disclosure preview; explicit activation; existing identity, receipts, edit/deletion and per-destination recovery preserved |
+
+## Original requirement inventory and evidence
 
 Source vocabulary: CT = supplied CallTrack static evidence; ACS = AndroidCallLogSync source; CLC = Call-Log-to-Cal source; NEW = proposed quality/product requirement, not legacy functionality. See [audit](research/baseline-audit.md).
 

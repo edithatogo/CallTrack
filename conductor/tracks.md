@@ -1,6 +1,8 @@
-# Tracks registry — current Android 17 scope (2026-11-24)
+# Tracks registry — current Android 17 scope (2026-11-29)
 
 **Authority:** [active-scope.json](active-scope.json) · [native architecture](architecture-android17.md). The [former nine-stage execution order](future-architecture.md) is a historical evidence ordering only. A deferred track is not active merely because an old plan has unchecked items.
+
+The owner approved the [Android product sequence](product-roadmap-android17.md) on 29 November. It adds Tracks 25–31 without reopening other platforms or changing the evidence for existing signed candidates.
 
 - [~] **Track 6 — Kotlin native migration / retaining source contracts**: [Track](tracks/kotlin_20261020/index.md) — verify exact Android 17 source/release integration.
 - [~] **Track 5 — Android 17 release qualification**: [Track](tracks/release_20261020/index.md) — retain signing, physical call/account, preservation and distribution gates.
@@ -8,6 +10,18 @@
 - [x] **Track 22 — Room 3.0.3 preserving migration**. Suspend DAOs own both preserved databases. [Track and evidence](tracks/room3_android17_20261124/plan.md). [issue #115](https://github.com/edithatogo/CallTrack/issues/115).
 - [~] **Track 23 — Android 17 call sources and calendar routing**. [Track](tracks/android17_call_routing_20261125/index.md) — opt-in automatic routing using Android's unified history and writable calendars.
 - [x] **Track 24 — Android 17 engineering standards**. Native settings, screen state, adaptive Navigation 3 and compile-time injection are qualified for Android 17 development. [Track and evidence](tracks/android17_standards_20261125/plan.md).
+
+## Approved Android product sequence
+
+- [~] **Track 25 — Call journal and search**: [Track](tracks/journal_search_20261129/index.md) — read-only source history, bounded query and search, transient state and explicit coverage.
+- [~] **Track 26 — Call summaries and analysis**: [Track](tracks/call_analytics_20261129/index.md) — counts and actual call duration from the same reviewed selection.
+- [~] **Track 27 — Explicit CSV, JSON and ICS exports**: [Track](tracks/call_exports_20261129/index.md) — reviewed document creation with identifiers excluded by default; no restore or delivery authority.
+- [ ] **Track 28 — Notes, tags and call outcomes**: [Track](tracks/call_annotations_20261129/index.md) — durable authored content with independent retention and preserving migrations.
+- [ ] **Track 29 — Portability, restore and privacy controls**: [Track](tracks/portable_privacy_20261129/index.md) — bounded preview and selected transactional restore without implicit calendar writes.
+- [ ] **Track 30 — Callback queue and reminders**: [Track](tracks/callback_workflow_20261129/index.md) — opt-in native reminders and explicit dialer handoff.
+- [ ] **Track 31 — Reviewed routing and privacy rules**: [Track](tracks/routing_rules_20261129/index.md) — deterministic previewed rules through the existing durable writer.
+
+Tracks 25–27 form the first implementation increment; qualification is recorded once in the [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint). Later tracks remain planned until implementation and evidence are recorded. The original productivity research remains historical; these successors own current scope.
 
 ## Deferred: no active implementation or automatic CI
 

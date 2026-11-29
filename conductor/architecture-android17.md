@@ -1,6 +1,6 @@
 # Active architecture — Android 17 only
 
-**Decision (2026-11-24):** This document supersedes the *implementation order* in [the historical future architecture](future-architecture.md); historical evidence and previous authorisations remain audit records, not live work queues. [Active scope](active-scope.json) is the machine-readable scope. [Track registry](tracks.md) names active and deferred owners.
+**Decision (2026-11-29):** Native Android 17 remains the platform boundary. The owner-approved [journal and productivity sequence](product-roadmap-android17.md) extends this architecture through Tracks 25–31. This document supersedes the *implementation order* in [the historical future architecture](future-architecture.md); historical evidence and previous authorisations remain audit records, not live work queues. [Active scope](active-scope.json) is the machine-readable scope. [Track registry](tracks.md) names active and deferred owners.
 
 ## Ponytail decision: native instead of multiplatform
 
@@ -18,7 +18,19 @@ flowchart TD
   R --> L
   UI["Android Compose + system permission controls"] --> M
   UI --> W
+  P --> J["Read-only journal snapshot"]
+  J --> S["Search + actual-duration summaries"]
+  S --> E["Reviewed CSV / JSON / ICS document"]
+  UI --> J
 ```
+
+The journal, summaries and document export are the first approved successor
+increment, currently under implementation. Their provider reads do not enter
+DurableDelivery. Keep the raw snapshot/query in memory and disclose its bound;
+the explicit document action owns only a reviewed export payload. A selected
+document provider may sync that file independently. Later annotations use a
+preserving Room contract, callbacks reuse WorkManager, and routing rules continue
+through the existing writer; these later stages remain planned.
 
 Room owns both existing database files. The preserving migrations retain their filenames, historical rows, source namespaces and atomic receipt ordering. **Never** invoke `fallbackToDestructiveMigration`, clear app data to retry, or replay an unknown calendar insertion.
 
@@ -48,10 +60,11 @@ Keep signed release candidacy, licence/source conveyance, real call and account 
 
 | What | Canonical source | Other documents should do |
 |---|---|---|
-| Runtime platform | `app/build.gradle` | Link, do not copy current versions |
+| Runtime platform | `app/build.gradle.kts` | Link, do not copy current versions |
 | Python interpreter | `.python-version` | Link, do not hardcode historical patch |
 | Dependency pins/trust | Gradle files / `gradle/verification-metadata.xml` | Link to exact graph + SHA |
 | Current work scope | `conductor/active-scope.json` and `conductor/tracks.md` | Link to the owner track |
+| Approved Android product sequence | `conductor/product-roadmap-android17.md` | Link to current scope, acceptance and shared checkpoint |
 | Executable evidence | Source-bound test logs/receipts in ignored `.local/` and GitHub Actions artifacts | Record source SHA, run URL, checksum and one-line disposition |
 | Historical immutable evidence | `conductor/archive/` and prior track evidence | Do not regenerate or copy |
 | Issues and delivery | GitHub issue/PR | Cross-reference the Conductor track, do not maintain a second backlog |

@@ -1,0 +1,16 @@
+{
+  "track_id": "portable_privacy_20261129",
+  "track_number": 29,
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-11-29",
+  "updated_at": "2026-11-29",
+  "depends_on": [
+    "call_annotations_20261129"
+  ],
+  "production_adopted": false,
+  "requirements": [
+    "R32"
+  ],
+  "decision_document": "../../product-roadmap-android17.md"
+}

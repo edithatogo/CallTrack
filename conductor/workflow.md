@@ -55,7 +55,7 @@ does not relax security, functional, packaging, or release acceptance.
 
 Prefer the newest qualified stable Python patch for active development, builds,
 tests, automation and CI. `.python-version` is the repository's single runtime
-selection; it currently selects Python3.15.1. A different version is allowed
+selection; read its value rather than copying a patch version into this document. A different version is allowed
 when a concrete compatibility or task requirement calls for it: choose the
 newest suitable version, record the reason and affected scope in the existing
 Conductor evidence, and qualify its actual repo-local interpreter and relevant

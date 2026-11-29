@@ -1,6 +1,6 @@
 # Development data lifecycle
 
-Observed implementation as of 2026-10-21; this is not a published store privacy
+Source implementation reconciled on 2026-11-29; this is not a published store privacy
 policy or a claim that all planned retention controls exist. See the
 [release readiness track](conductor/tracks/release_20261020/index.md).
 
@@ -18,13 +18,15 @@ members. Private/free event flags do not encrypt content or revoke calendar acce
 | Location | Data and purpose | Retention/deletion behaviour now |
 |---|---|---|
 | Android call-log provider | Source call metadata | Owned by the system; this app does not delete source rows |
-| Private `slice` preferences | Random source namespace, selected calendar ID and versioned automatic activation settings (generation, enabled state, selected source and calendar pairs, calendar identity hashes, timezone, start and type flags) | Retained across restart; no in-app reset workflow |
-| Private `calltrack-ledger.db`, schema6 | Source/destination keys, event IDs, fingerprints, outbox state, operation owner/generation and source instant/actual duration/raw type/presentation | Retained for duplicate prevention and recovery; no age-based expiry |
+| Proto DataStore `calltrack_settings.pb` | Random source namespace, selected calendar ID and versioned automatic activation settings (generation, enabled state, selected source and calendar pairs, calendar identity hashes, timezone, start and type flags) | Preserving migration from private `slice` preferences; retained across restart; no in-app reset workflow |
+| Private `calltrack-ledger.db`, schema7 | Source/destination keys, event IDs, fingerprints, outbox state, operation owner/generation and source instant/actual duration/raw type/presentation | Room 3 owns preserving migrations and transactions; retained for duplicate prevention and recovery; no age-based expiry |
 | Outbox personal payload | Frozen event title/description/time data for interrupted delivery | DurableDelivery clears payload on confirmed/review/suppressed transitions; remaining payload expires seven days after storage, checked on access and in bounded maintenance batches; migration gives existing payloads of unknown age seven days from migration |
 | Private scan checkpoints | Operation owner/generation, source namespace, frozen upper and last processed IDs and hashed source bindings | Retained for recovery; no expiry or automatic cleanup yet; no caller names/numbers stored |
-| Private `calltrack-imports.db`, schema2 | Import ID, destination/timezone/range/type policy, phase/revision, counts, source checkpoints and candidate IDs/keys/hash bindings and per-candidate result codes | Retained across cancellation/completion for progress/review; no expiry or deletion UI yet. No names/numbers or rendered event payload stored in preview rows |
+| Private `calltrack-imports.db`, schema3 | Import ID, selected call source and destination/timezone/range/type policy, phase/revision, counts, source checkpoints and candidate IDs/keys/hash bindings and per-candidate result codes | Room 3 owns preserving migrations; retained across cancellation/completion for progress/review; no expiry or deletion UI yet. No names/numbers or rendered event payload stored in preview rows |
 | WorkManager private database and execution status | Work IDs/class names, activation generation, scheduling/retry metadata and nonpersonal result/timestamp/counts, per-attempt random status token and recorded failure count | Framework-managed work retention; latest status preferences retained until replaced/uninstall. No caller names/numbers in inputs/outputs; an uncertain status commit is hidden in-process until a successful publication or disk reload after restart |
 | Selected calendar provider | Title, description, start/end, timezone and app marker; name/number may be included | Remains after uninstall; calendar/provider controls cloud retention and deletion |
+| Journal screen memory | Up to 10,000 latest source rows, filtered views, cached-name/number search and derived actual-duration summaries | No journal database, saved-state payload or persistent search index. Raw snapshot/results and search text clear on pause and observed permission loss. Read jobs cancel and late results are ignored; discarded memory is not a forensic-erasure guarantee |
+| Explicit document export | CSV, versioned JSON or ICS of all filtered loaded rows; names and numbers are independent opt-ins and presentation restrictions override them | Reviewed encoded bytes may remain only during an explicit picker/save operation; consumed/cancelled buffers are cleared. Process death invalidates pending export. Permission is checked again before/during writing. Files at the selected provider can outlive the app, may sync to cloud and must be managed by the user; failure can leave a partial file |
 | Local developer evidence | Toolchain paths, hashes, synthetic fixture receipts and test output | `.local` excluded from Git; no automated expiry implemented |
 
 The manual latest-call action and automatic worker now share DurableDelivery receipts.
@@ -41,9 +43,11 @@ import must collect matching fresh source data. Inactivity, clock changes and An
 background deferral can delay clearing; this is not a wall-clock erasure guarantee.
 [Track4](conductor/archive/parity_20261020/handoff.md) records selected-emulator
 acceptance; [Track6](conductor/tracks/kotlin_20261020/index.md) separately binds the
-Kotlin migration. Physical calls, cloud synchronization and operational acceptance
-remain pending.
-Schema1–5 receipts and pending rows have preserving migration paths to schema6. Older source facts
+Kotlin migration. The [release verification record](conductor/tracks/release_20261020/verification.md)
+separately records selected signed-candidate physical and Google readback evidence;
+remaining physical and operational acceptance is not inherited by new feature code.
+Schema1–6 receipts and pending rows have preserving migration paths to schema7,
+and import schemas1–2 migrate to schema3. Older source facts
 remain unknown; they are never inferred from event marker length. New source facts
 survive payload clearing and remain potentially sensitive; no age-based expiry is
 implemented for them or operation metadata. Clearing an outbox payload is logical

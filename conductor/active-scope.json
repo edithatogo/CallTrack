@@ -1,13 +1,14 @@
 {
   "schema_version": 1,
-  "effective_date": "2026-11-24",
-  "decision": "Android 17-only native development",
+  "effective_date": "2026-11-29",
+  "decision": "Android 17-only native development with approved journal and productivity successors",
   "source_of_truth": {
     "android_sdk": "app/build.gradle.kts",
     "python": ".python-version",
     "dependency_graph": "Gradle resolution and verification metadata",
     "release_checks": ".github/workflows",
-    "evidence": "immutable Conductor history and source-bound local/hosted receipts"
+    "evidence": "immutable Conductor history and source-bound local/hosted receipts",
+    "product_sequence": "conductor/product-roadmap-android17.md"
   },
   "active_platform": "Android 17 (API 37)",
   "required_android": {
@@ -31,7 +32,19 @@
     "kotlin_20261020",
     "release_20261020",
     "compose_app_20261021",
-    "android17_call_routing_20261125"
+    "android17_call_routing_20261125",
+    "journal_search_20261129",
+    "call_analytics_20261129",
+    "call_exports_20261129"
+  ],
+  "approved_product_sequence": [
+    "journal_search_20261129",
+    "call_analytics_20261129",
+    "call_exports_20261129",
+    "call_annotations_20261129",
+    "portable_privacy_20261129",
+    "callback_workflow_20261129",
+    "routing_rules_20261129"
   ],
   "deferred_tracks": [
     "shared_core_20261021",

@@ -1,0 +1,150 @@
+# Android product roadmap — 29 November 2026
+
+The owner approved the sequence below after reviewing implemented and planned
+features. It extends the native Android 17 product while preserving the release
+and device-qualification work already in progress. The October productivity
+research is provenance for this decision; it no longer means these approved
+Android successors are indefinitely deferred.
+
+[Active scope](active-scope.json) · [Track registry](tracks.md) ·
+[Current feature status](../FEATURES.md) ·
+[Original requirements](requirements.md#approved-android-product-successors--2026-11-29)
+
+## Execution sequence
+
+| Order / track | Deliverable | Current disposition | Requirement |
+|---|---|---|---|
+| A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Implementation in progress | R28 |
+| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Implementation in progress | R29 |
+| C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Implementation in progress | R30 |
+| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Approved next | R31 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Approved next | R32 |
+| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Approved next | R33 |
+| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
+
+Implement and qualify each useful increment before expanding its scope. Tracks
+25–27 share the first read-only journal, summaries and explicit export increment.
+Tracks 28–31 are approved successors; their existence does not establish
+implementation or qualification. Keep one issue/PR thread per bounded change,
+cross-reference its owner track, and update this checkpoint after accepted work.
+
+Track 5 continues to own public release. Track 23 continues to own real
+participating-app and calendar-route acceptance. Development of a read-only
+journal does not wait for a physical test call, and it does not complete those
+external gates. The historical KMP/macOS/iOS sequence and completed research stay
+intact; this decision activates no additional operating system or direct cloud API.
+
+## First increment: journal, summaries and exports
+
+The journal reads at most the newest 10,000 call-history rows into
+memory, ordered by date descending and then row ID descending. Date range, text, direction and source
+filters apply to that frozen snapshot. Show visible results in bounded pages,
+initially 50 rows, and disclose when the read limit is reached. A filter cannot
+establish that there are no older matches outside the loaded window.
+
+Reuse Android's attributed call history and distinguish source records from
+calendar-delivery receipts. Search selects cached names and/or numbers, and a
+separate source filter selects attribution. It must not invent a contact or expose an unattributed app call as a
+qualified integration. Unknown and withheld identities retain their presentation
+semantics. Source call fields and the query remain transient; clear sensitive
+state on permission loss or backgrounding. Browsing never activates scheduling,
+confirms a historical import or writes calendar events.
+
+Counts and duration summaries use the same filtered records shown to the user.
+Report actual call duration, including zero as recorded; the calendar's one-minute
+display marker is not conversation time. Summaries retain their query/window and
+coverage caveats. They do not imply billing, complete device/app coverage or
+successful calendar synchronization.
+
+Save CSV, versioned JSON or ICS only after preview and an explicit action.
+Names and phone numbers are excluded by default and have separate inclusion
+choices. Android's document picker chooses the destination; a chosen document
+provider may sync the file to cloud storage. Explain that choice in the export
+flow. The app adds no network client, automated upload, email sender or calendar
+write. Exports are documents for review and exchange, not a backup, supported
+restore format or transferable delivery authority.
+
+After the user explicitly opens the document picker, the pre-encoded reviewed
+bytes may remain in memory while that picker is open or the activity rotates;
+the raw journal snapshot and search text still clear on pause. Recheck permission
+before and during the file write; denial destroys the pending bytes. Process
+death invalidates the pending export and requires a fresh review. Do not persist
+raw history, pending export content or the sensitive query in saved-state bundles.
+The three file formats have a 5 MiB output limit and a
+[versioned field contract](tracks/call_exports_20261129/formats.md).
+
+## Dependency and simplification decision
+
+The smallest first implementation uses the qualified native stack already in
+the app. This decision authorizes no dependency update solely for freshness.
+
+| Need | Reuse first | Add only if a measured or contractual gap remains |
+|---|---|---|
+| History and attribution | Existing Android CallLog adapter, CallRecord/CallIdentity selection | No second history database or generic source framework |
+| Screen and state | Compose/Material, Navigation 3, Hilt, StateFlow | Paging library only for a demonstrated paging/scale requirement |
+| Summaries and dates | Kotlin collections and java.time | Charting/analytics libraries only for a chosen visual workflow |
+| Export files | Android document APIs, existing JSON/identity helpers and small format encoders | A serializer only after format tests demonstrate that reuse is insufficient |
+| Later authored content | Existing Room 3 compiler, suspend DAOs and preserving migrations | FTS/AppSearch only for demonstrated search requirements |
+| Later reminders | Existing WorkManager and Android notifications | Exact-alarm access only for an independently justified requirement |
+| Later rules | Typed source/calendar rules and existing DataStore/durable writer | No generic scripting, rule engine or competing scheduler |
+
+Inspect the historical CallLogExport prototype before reuse. Its frozen
+cross-platform contract remains historical evidence; a new Android export schema
+must be versioned and must not silently relabel that prototype as a restore engine.
+Room remains the durable data owner; DataStore remains settings owner;
+DurableDelivery remains the sole calendar writer.
+
+## Acceptance and release boundary
+
+- Use synthetic data for source-selection, query, aggregation and export tests.
+  Cover mixed sources, duplicate timestamps, source identity, empty/revoked access,
+  invalid/large durations, local date boundaries, result truncation and query changes.
+- Exercise independent CSV/JSON/ICS format expectations: quoting, Unicode,
+  control characters, spreadsheet formula prefixes, ICS escaping/UTF-8 line folding,
+  valid instants/UIDs and exclusion of names/numbers by default.
+- Verify the journal creates no call-log mutation, calendar insertion, delivery
+  receipt, worker activation or import session. A saved file does not prove a
+  supported import/restore or remote delivery.
+- Qualify Android navigation, permission changes, background/recreation, keyboard,
+  large text, accessibility, document-picker cancellation, save/readback and cleanup.
+  A host test or successful APK build does not replace native acceptance.
+- Reuse strict dependency verification, lint/security checks, existing migrations,
+  and protected GitHub checks. Require independent review of the exact candidate.
+  Keep rejected or incomplete evidence visible.
+- Preserve the existing signed-candidate source and receipts. New application
+  changes require a new release freeze, reproduction, signing and affected device
+  qualification before public promotion.
+
+[Latest signed candidate and retained release gates](tracks/release_20261020/verification.md)
+and [controlled observation](tracks/release_20261020/seven-day-observation.md)
+remain canonical. No live call, account/calendar change, user data export,
+automated message or public release is implied by implementing these tracks.
+
+## Implementation checkpoint
+
+Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
+Tracks 25–27 have an implemented development increment and remain in qualification.
+Tracks 28–31 are planned. The increment adds `CallJournal`, `JournalSummary`,
+`AndroidJournalDataSource`, a Hilt journal ViewModel/Navigation 3 destination,
+CSV/JSON/ICS encoding and document creation, English/German resources, and
+synthetic tests. No production dependency, permission or database schema changed.
+The native settings harness now invokes journal panel/navigation, unified-provider,
+document byte-readback and actual system-picker cancellation tests. The restricted
+FileProvider used for synthetic byte readback exists only in the debug manifest;
+it is absent from the release variant.
+
+Local qualification on 29 November passed the selected Python 3.15.2 runtime
+guard, all 270 host regression tests, ordinary/pre-push hooks, Conductor integrity
+(295 documents, 31 tracks, 25 retained synthetic scenarios), pinned ktfmt and
+detektCore/Compose analysis, resource-key/placeholder parity, and `git diff --check`.
+The Java 21 static-analysis launcher matches the repository's selected analysis
+runtime. The execution workspace disconnected during initial JDK 25 Gradle startup;
+that attempt produced no native compilation or test result. It is not evidence
+of success. New JVM/Android test execution and protected CI remain pending at
+this checkpoint; authored tests are not passing tests.
+
+Record the accepted commit and CI/PR evidence here when qualification completes.
+Keep raw native logs, screenshots and cleanup receipts in Actions artifacts rather
+than copying them into Conductor. Physical call-route qualification, signed-release
+replacement and operational observation remain separate until their actual
+evidence is accepted.

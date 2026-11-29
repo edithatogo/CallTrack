@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.markobl.calllogsync.slice
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.markobl.calllogsync.R
+
+@Composable
+internal fun JournalSummaryPanel(results: JournalResults) {
+    StatusCard {
+        SectionHeading(stringResource(R.string.journal_summary))
+        Text(
+            stringResource(
+                R.string.journal_coverage,
+                results.count,
+                results.loaded,
+                results.captured,
+                results.timezone,
+            ),
+        )
+        if (results.truncated)
+            Text(stringResource(R.string.journal_truncated, CallJournal.MAX_CALLS))
+        val totals = results.summary
+        Text(stringResource(R.string.journal_actual_seconds, totals.seconds.toString()))
+        Text(
+            stringResource(
+                R.string.journal_counts,
+                totals.incoming,
+                totals.outgoing,
+                totals.missed,
+                totals.other,
+            ),
+        )
+        Text(stringResource(R.string.journal_duration_explanation))
+        SectionHeading(stringResource(R.string.journal_by_source))
+        totals.sources.take(SUMMARY_GROUP_LIMIT).forEach {
+            Text(
+                stringResource(
+                    R.string.journal_group,
+                    journalSourceLabel(it.label),
+                    it.count,
+                    it.seconds.toString(),
+                ),
+            )
+        }
+        if (totals.sources.size > SUMMARY_GROUP_LIMIT)
+            Text(stringResource(R.string.journal_more_sources))
+        SectionHeading(stringResource(R.string.journal_by_day, SUMMARY_DAY_LIMIT))
+        totals.days.take(SUMMARY_DAY_LIMIT).forEach {
+            Text(stringResource(R.string.journal_group, it.label, it.count, it.seconds.toString()))
+        }
+    }
+}
+
+@Composable
+internal fun JournalExportPanel(
+    state: JournalUiState,
+    onOptions: (JournalExportOptions) -> Unit,
+    onExport: (JournalExportFormat) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeading(stringResource(R.string.journal_export))
+        Text(stringResource(R.string.journal_export_explanation, state.results?.count ?: 0))
+        val enabled = !state.busy && !state.choosingDocument
+        val options = state.exportOptions
+        CallTypeOption(
+            "journal_export_names",
+            stringResource(R.string.journal_export_names),
+            options.includeNames,
+            { onOptions(options.copy(includeNames = it)) },
+            enabled = enabled,
+        )
+        CallTypeOption(
+            "journal_export_numbers",
+            stringResource(R.string.journal_export_numbers),
+            options.includeNumbers,
+            { onOptions(options.copy(includeNumbers = it)) },
+            enabled = enabled,
+        )
+        Text(stringResource(R.string.journal_export_csv_text))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JournalExportFormat.entries.forEach { format ->
+                ActionButton(
+                    stringResource(R.string.journal_export_format, format.name),
+                    "journal_export_${format.extension}",
+                    state.canExport,
+                    onClick = { onExport(format) },
+                    style = ButtonStyle.Outlined,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun JournalRowsPanel(
+    results: JournalResults,
+    enabled: Boolean,
+    onPage: (Boolean) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeading(stringResource(R.string.journal_calls))
+        Text(stringResource(R.string.journal_page, results.page + 1, results.pages))
+        if (results.count == 0) Text(stringResource(R.string.journal_empty))
+        results.rows.forEachIndexed { index, row ->
+            StatusCard {
+                Text(row.label, Modifier.testTag("journal_row_$index"))
+                if (row.number.isNotBlank()) Text(row.number)
+                Text(row.date)
+                Text(journalSourceLabel(row.source))
+                Text(
+                    stringResource(
+                        R.string.journal_row_duration,
+                        journalTypeLabel(row.type),
+                        row.seconds,
+                    ),
+                )
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActionButton(
+                stringResource(R.string.journal_newer),
+                "journal_newer",
+                enabled && results.page > 0,
+                { onPage(true) },
+                style = ButtonStyle.Outlined,
+            )
+            ActionButton(
+                stringResource(R.string.journal_older),
+                "journal_older",
+                enabled && results.page + 1 < results.pages,
+                { onPage(false) },
+                style = ButtonStyle.Outlined,
+            )
+        }
+    }
+}
+
+@Composable
+private fun journalTypeLabel(type: Int): String =
+    stringResource(
+        when (type) {
+            CallRecord.INCOMING -> R.string.auto_incoming
+            CallRecord.OUTGOING -> R.string.auto_outgoing
+            CallRecord.MISSED -> R.string.auto_missed
+            else -> R.string.journal_other
+        },
+    )
+
+private const val SUMMARY_DAY_LIMIT = 14
+private const val SUMMARY_GROUP_LIMIT = 20
