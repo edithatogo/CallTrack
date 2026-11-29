@@ -144,3 +144,13 @@ metadata. Unknown or altered entries fail closed. See the
 dependencies or regenerating checksums. A cache-generated checksum is not approval.
 The current evidence covers selected macOS scopes; hosted/Linux execution remains
 an independent qualification gate.
+
+## Licence scope
+
+Read [LICENSING.md](LICENSING.md) before changing declarations or copying code.
+Original project contributions use Apache-2.0. Record the origin of new material
+and preserve per-file and third-party notices. Add an Apache-2.0 SPDX declaration
+to new original source where the format supports it; do not apply that declaration
+to another author's material without the necessary authority. Earlier GPL grants,
+historical source and dated qualification records retain their original scope.
+The five documented launcher resources also preserve their existing GPL option.

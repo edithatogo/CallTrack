@@ -1,8 +1,9 @@
 # Runtime third-party notices — development candidate
 
-The application source retains the GPLv3 licence and upstream attribution in
-[LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). Runtime licence texts are included
-with the [packaged notices](app/src/main/assets/open_source/).
+The original application source uses [Apache-2.0](LICENSE), with scope and
+exceptions in [LICENSING.md](LICENSING.md). Upstream attribution and historical
+GPL provenance remain in [NOTICE.md](NOTICE.md). Runtime licence texts are
+included with the [packaged notices](app/src/main/assets/open_source/).
 
 This inventory accompanies the exact-source candidate bundle; it does not
 authorise publication or assert permanent trademark rights. Published source
@@ -26,8 +27,10 @@ the published sources and POMs to their audited runtime binaries.
 
 ## Modified project and assets
 
-The fork and original replacement vector artwork use GPLv3; upstream attribution
-is retained in NOTICE.md. See [asset provenance](ASSET_PROVENANCE.md) and
+The original current implementation uses Apache-2.0. The five original launcher
+resources offer Apache-2.0 OR GPL-3.0-only; third-party resources keep their own
+terms. Upstream attribution and historical GPL provenance remain in NOTICE.md.
+See [asset provenance](ASSET_PROVENANCE.md) and
 [modification notices](MODIFICATIONS.md). Retained notices include earlier
 audited origins and the current runtime dependencies. The APK carries the
 packaged notices and licence texts under `assets/open_source/`. No original CallTrack APK material, upstream launcher bitmap,

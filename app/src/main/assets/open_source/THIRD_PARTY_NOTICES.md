@@ -1,7 +1,8 @@
 # Runtime third-party notices — development candidate
 
-The application source retains the GPLv3 licence and upstream attribution in
-[GPL-3.0](GPL-3.0.txt) and [NOTICE.md](NOTICE.md). The runtime licence texts are
+The original current application source uses [Apache-2.0](Apache-2.0.txt).
+[NOTICE.md](NOTICE.md) records scope, upstream attribution and the retained
+historical [GPL text](GPL-3.0.txt). Dependencies retain their own terms, including
 [Apache-2.0](Apache-2.0.txt) and [Protobuf BSD-3-Clause](Protobuf-BSD-3-Clause.txt).
 
 This inventory accompanies the exact-source candidate bundle; it does not
@@ -138,12 +139,14 @@ original `META-INF/NOTICE.md`.
 
 ## Modified project and assets
 
-The fork and original replacement vector artwork use GPLv3; upstream attribution
-is retained in NOTICE.md. See [asset provenance](ASSET_PROVENANCE.md) and
-[modification notices](MODIFICATIONS.md). Retained notice entries include earlier
+The original current implementation uses Apache-2.0. The five original launcher
+resources offer Apache-2.0 OR GPL-3.0-only; third-party resources keep their own
+terms. Upstream attribution and historical GPL provenance remain in NOTICE.md.
+See ASSET_PROVENANCE.md and MODIFICATIONS.md in the matching source archive. Retained notice entries include earlier
 audited origins and the current runtime dependencies. Metadata-only source
 archives correspond to runtime artifacts with zero JVM class entries.
-[Runtime source coordinates and hashes](../../../../../qualification/release/runtime-sources.json)
+Runtime source coordinates and hashes are in the matching source archive's
+qualification/release/runtime-sources.json.
 
 The APK carries this notice, GPL/Apache texts and retained embedded notices under
 `assets/open_source/`. No original CallTrack APK material, upstream launcher bitmap,

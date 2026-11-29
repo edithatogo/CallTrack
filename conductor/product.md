@@ -6,6 +6,12 @@ On 29 November 2026 the owner approved the [Android product sequence](product-ro
 
 The [release checkpoint](tracks/release_20261020/verification.md) records signed candidates and bounded device/cloud results. Physical acceptance for the chosen candidate, controlled observation and publication remain separate. A new implementation does not inherit a prior candidate's qualification. [Active scope](active-scope.json) and the [track registry](tracks.md) own the current work. Other operating systems, direct cloud APIs, SMS, audio recording and transcription are outside this approved sequence.
 
+The owner also approved the [FOSS comparison and focused refinements](product-review-20261129.md)
+on 29 November: call context and follow-up, portable authored-data recovery,
+small journal conveniences, readable delivery state and a qualified FOSS calendar
+route. Existing tracks own these increments; current PRs retain their qualification
+and merge dependencies.
+
 ## Historical product decisions and checkpoints
 
 The following records retain their October scope. Read current implementation and release status through the links above; dated proposals and partial outcomes do not replace it.

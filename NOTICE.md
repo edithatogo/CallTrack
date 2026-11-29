@@ -1,38 +1,51 @@
 # Source and qualification provenance
 
-This repository's development direction is a GPL-3.0 fork of
+## Current project
+
+The current project-authored CallTrack implementation is available under the Apache License,
+Version 2.0 in [LICENSE](LICENSE). The owner authorised this transition on
+29 November 2026. [LICENSING.md](LICENSING.md) defines the scope and exceptions;
+[the source review](qualification/release/apache-transition-20261129.md) records
+the evidence. Third-party material retains its own terms. Earlier GPL grants
+and historical versions are preserved.
+
+The five original launcher/adaptive XML resources additionally retain their
+GPL-3.0-only option; they are now Apache-2.0 OR GPL-3.0-only.
+The Google Material Symbols vectors remain third-party Apache-2.0 resources.
+See [asset provenance](ASSET_PROVENANCE.md).
+
+## Historical origin
+
+This repository began as a GPLv3 development fork of
 [MarkoBL/AndroidCallLogSync](https://github.com/MarkoBL/AndroidCallLogSync), audited at
-`aaa56443a294aa61bad48b620427e53f9521c5fe`.
+`aaa56443a294aa61bad48b620427e53f9521c5fe`. Attribution to that upstream remains.
+The retained [GPL text](LICENSES/GPL-3.0.txt) applies to the historical upstream
+source and earlier grants; the new root licence does not relicense that history.
 
-The upstream source is preserved in an excluded reference checkout and adopted into
-the root app workspace for Track 3. The new manual slice replaces the launcher,
-disables legacy boot entry, removes network permission and adds local-provider
-source/mapping/calendar/ledger adapters and tests. Preparation scripts
-apply documented build-only changes to a separate copy and add our qualification
-tests. Track6 translates active code to Kotlin, retains a Java bridge for nullable
-calendar-label interoperability and removes unreachable inherited HTTP/UI code.
-The upstream provenance remains here and in the retained reference; current asset replacement and source/notices packaging are recorded in
-[ASSET_PROVENANCE.md](ASSET_PROVENANCE.md) and
-[the bundle procedure](qualification/release/BUNDLE_README.txt). LICENSE contains
-the GPL version 3 text. No original CallTrack APK implementation is incorporated.
+Track 3 introduced independently authored local-provider source, mapping, calendar
+and receipt/ledger adapters. Track 6 migrated owned code to Kotlin and removed
+unreachable inherited HTTP/UI implementation. Later native screens and project
+resources replaced the earlier endpoint interface and assets.
+[MODIFICATIONS.md](MODIFICATIONS.md) records these changes.
 
-Existing CallTrack APKs and extracted implementation remain private evidence. A
-source licence for that original application has not been established.
+Existing historical CallTrack APKs and extracted implementation remain private
+evidence. A source licence for that separate original application has not been
+established; no implementation or artwork from those APKs is incorporated here.
 
-Development APKs use a disposable qualification identity and local debug signing.
-They are not public releases or replacements for the original developer's app.
+## Dependencies and distribution
 
-Runtime dependency declarations and retained licence text are inventoried in
-[third-party notices](THIRD_PARTY_NOTICES.md); build-only tool evidence remains
-separate. The inherited launcher/store artwork and unused endpoint translations have been
-removed. The replacement artwork is original geometric vector source under
-GPLv3. See the [release runbook](RELEASING.md) for the selected distribution
-identity and acceptance gates.
+Runtime dependency declarations, licence texts and retained attribution are
+listed in [third-party notices](THIRD_PARTY_NOTICES.md). Build-only tool evidence
+is separate. Preserve those licences and notices when distributing the project.
 
-The checked-in Gradle wrapper bootstrap is a build tool under Apache-2.0; its
-JAR contains its licence. The current distribution and its checksum are pinned in
-`gradle/wrapper/gradle-wrapper.properties`. Earlier distribution licence and notice copies remain in
-`qualification/release/licences/Gradle-9.7.0-LICENSE.txt` and
-`qualification/release/licences/Gradle-9.7.0-NOTICE.txt`. The older
-`Gradle-wrapper-*` files remain as Gradle 7.0.2 reference evidence. The wrapper
-is not an APK runtime library.
+The checked-in Gradle wrapper is a build tool under Apache-2.0; its JAR contains
+its licence. The distribution and checksum are pinned in
+`gradle/wrapper/gradle-wrapper.properties`. Earlier Gradle 9.7.0 and 7.0.2
+licence/notice copies remain as dated qualification evidence. The wrapper is not
+an APK runtime library.
+
+The [bundle procedure](qualification/release/BUNDLE_README.txt) binds source and
+packaged notices to a new candidate. Existing signed or qualified candidates
+retain their recorded source/licence evidence. This transition does not publish,
+sign or qualify a new binary, or establish trademark rights.
+See [RELEASING.md](RELEASING.md) for the selected identity and acceptance gates.
