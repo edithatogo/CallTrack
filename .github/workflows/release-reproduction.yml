@@ -31,7 +31,9 @@ jobs:
             if (mode !== 'none') core.setFailed('Cold reproduction requires cache-mode none.');
       - name: Install Linux prerequisites
         run: |
-          apt-get update
+          sed -Ei 's#^URIs: https?://(archive|security)\.ubuntu\.com/ubuntu/?$#URIs: https://azure.archive.ubuntu.com/ubuntu/#' \
+            /etc/apt/sources.list.d/ubuntu.sources
+          apt-get --error-on=any update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git unzip ca-certificates
       - name: Checkout qualification tooling
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
