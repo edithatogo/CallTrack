@@ -18,7 +18,7 @@ Android successors are indefinitely deferred.
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Merged and natively qualified · PR #155 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Implemented; Android/schema qualification pending | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Approved next | R32 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored JSON increment implemented; Android qualification pending | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Implemented; authored migration/Android qualification pending | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
 
@@ -318,14 +318,44 @@ schema files and a digest receipt tied to the immutable source/build receipt.
 Retain the actual generated schema-1 identity before the callback schema-2
 migration is accepted; never reconstruct an identity hash by hand.
 
+## Portability increment — Track 29
+
+The bounded first increment transfers authored notes, tags and outcomes through a
+separate versioned JSON envelope. It provides frozen revision review, initially
+empty selections, explicit document selection, strict UTF-8/JSON validation and
+full-content import/conflict preview. Selected new records restore in one Room
+transaction; existing UUIDs/content are retained, including conflicts that arise
+after preview. Imported references and all activation/delivery authority are
+excluded. The file limit is 1,000 annotations and 5 MiB.
+
+The screen is reachable from the launcher and Saved annotations without call-log
+or calendar permission. Temporary review content is cleared on cancellation or
+leaving; an active explicit picker request is one-shot and process death
+invalidates it. Failed writes disclose potentially partial provider files.
+Independent annotation deletion remains in the notes editor. Files are readable,
+not encrypted, and the selected provider may retain or synchronize copies.
+Encrypted archives, settings/callback portability, age-based retention and bulk
+erasure remain outside this bounded increment and are not reported as completed.
+
+The implementation adds no dependency or permission: it reuses SAF, platform
+JSON/JsonReader, Hilt, Navigation 3, Compose/StateFlow and the authored Room
+repository. English/German resources have matching keys and placeholders.
+Independent source review at `e2a82c3` found no material correctness/privacy
+issue. Pinned Kotlin style, host harness tests, Conductor and hooks passed on
+the candidate; a bounded compile probe verified the real codec against Android
+37.1 APIs. Eight codec and nine state tests plus two native document/picker
+journeys are authored. Their Android execution remains pending; authored tests
+and the compile probe are not passing runtime evidence.
+
 ## Callback recovery candidate — Track 30
 
 The isolated recovery candidate starts from notes source `559161fd` and callback
 core snapshot `8fdfbb31`. The original staged implementation was recovered after
 a workspace outage and its UI/native/migration work was reconciled with fresh
 cancellation and dial-lifecycle corrections. Earlier local results are not used
-as qualification for this final source. The notes Cancel-wait correction is
-merged before publication; no existing assertion or protected gate is removed.
+as qualification for this final source. The notes Cancel-wait correction and the
+authored portability increment are merged before publication; both annotation navigation hooks, launcher routes and
+native journeys remain present. No existing assertion or protected gate is removed.
 
 Navigation 3 exposes the queue from the main screen and saved annotations.
 Annotation navigation passes only its authored UUID; creating a callback requires
@@ -358,12 +388,15 @@ build input; new KSP exports retain their separate output receipt. No hand-made
 identity or destructive fallback is used.
 
 The final candidate contains 23 callback JVM cases and eight native methods.
-Fresh source-bound Kotlin 2.4.21/JVM-11 validation passes all 17 pure callback
-policy/coordinator tests with the verified coroutines 1.11.0 runtime. Pinned
-ktfmt 0.65.1, ktlint 1.8.0 and detekt Core with Compose rules pass. The six
-ViewModel cases require hosted Android dependencies. Host checks are recorded
-before publication; complete Android compilation, ViewModel tests,
-generated schema-2 retention and native execution remain required gates. Native
+Fresh source-bound Kotlin 2.4.21/JVM-11 validation passes all 17 callback
+policy/coordinator tests and six ViewModel tests. The latter use actual
+AAPT2-generated resources and pinned Android API 37.1, Lifecycle, Hilt, Compose
+and coroutines dependencies. The compact [JVM checkpoint](tracks/callback_workflow_20261129/jvm-checkpoint.json)
+retains source hashes and both receipt digests; all ten source/resource hashes
+are unchanged after the notes/portability merge. Pinned ktfmt 0.65.1, ktlint 1.8.0
+and detekt Core with Compose rules pass. Host checks are recorded before
+publication; full Android compilation/lint, generated schema-2 retention and
+native execution remain required gates. Native
 coverage includes queue and saved-note navigation, actual schema migration,
 completed cleanup persistence, notification denial/privacy, real WorkManager and
 large-text/RTL/native-IME accessibility. The accessibility fixture uses the

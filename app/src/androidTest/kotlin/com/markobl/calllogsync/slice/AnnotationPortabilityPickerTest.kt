@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.markobl.calllogsync.slice
+
+import android.Manifest
+import android.accessibilityservice.AccessibilityService
+import android.content.Context
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.waitUntilExactlyOneExists
+import androidx.test.platform.app.InstrumentationRegistry
+import com.markobl.calllogsync.R
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class AnnotationPortabilityPickerTest {
+    @get:Rule val compose = createAndroidComposeRule<CalendarSliceActivity>()
+
+    @Test
+    fun nativeImportAndExportPickerCancellationNeedsNoProviderPermissions() {
+        check(Build.HARDWARE == "ranchu") { "Annotation picker fixture requires an emulator" }
+        ParityProviderTest().account()
+        val context = compose.activity
+        assertPermissionsDenied(context)
+        val settings = SettingsTestFixture.snapshot(context)
+        val grants = persistedGrants(context)
+        val room = AnnotationStorage.open(context)
+        val repository = RoomAnnotationRepository(room)
+        val record = fixtureRecord()
+        val before = runBlocking { repository.snapshot() }
+        val ui = RenderedUi(InstrumentationRegistry.getInstrumentation())
+        try {
+            assertTrue(runBlocking { repository.createWithId(record) })
+            assertEquals(record.id, runBlocking { repository.snapshot().first().id })
+            compose.onNodeWithTag("open_annotation_portability").performScrollTo().performClick()
+            compose.waitUntilExactlyOneExists(hasTestTag("portable_import"), timeoutMillis = 10_000)
+            openAndCancel(ui, "portable_import", "import")
+            compose.onNodeWithTag("portable_load").performScrollTo().performClick()
+            compose.waitUntilExactlyOneExists(
+                hasTestTag("portable_select_0"),
+                timeoutMillis = 10_000,
+            )
+            compose.onNodeWithTag("portable_save").assertIsNotEnabled()
+            compose
+                .onNodeWithTag("portable_select_0")
+                .performScrollTo()
+                .assertIsOff()
+                .performClick()
+            openAndCancel(ui, "portable_save", "export")
+            compose.onNodeWithTag("portable_select_0").assertDoesNotExist()
+            assertEquals(record, runBlocking { repository.get(record.id) })
+            assertEquals(grants, persistedGrants(context))
+            assertEquals(settings, SettingsTestFixture.snapshot(context))
+            assertPermissionsDenied(context)
+        } finally {
+            try {
+                if (pickerVisible(ui)) cancelPicker(ui)
+            } finally {
+                runBlocking {
+                    repository.get(record.id)?.let {
+                        assertTrue(repository.delete(it.id, it.revision))
+                    }
+                    assertEquals(before, repository.snapshot())
+                }
+                room.close()
+            }
+        }
+    }
+
+    private fun openAndCancel(ui: RenderedUi, tag: String, kind: String) {
+        compose.onNodeWithTag(tag).performScrollTo().assertIsEnabled()
+        ui.capture("annotation-portability-before-$kind-picker")
+        ui.tapId(tag)
+        ui.await({ pickerVisible(ui) }, "The native annotation document picker did not open")
+        cancelPicker(ui)
+        compose.waitUntilExactlyOneExists(
+            hasTestTag("portable_status") and
+                hasText(compose.activity.getString(R.string.portable_cancelled)),
+            timeoutMillis = 10_000,
+        )
+        compose.onNodeWithTag("portable_status").performScrollTo()
+        ui.capture("annotation-portability-cancelled-$kind")
+    }
+
+    private fun cancelPicker(ui: RenderedUi) {
+        ui.dismissKeyboard()
+        if (pickerVisible(ui)) {
+            assertTrue(ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+        }
+        ui.await(
+            {
+                ui.automation.rootInActiveWindow?.packageName?.toString() ==
+                    compose.activity.packageName
+            },
+            "Cancelling annotation documents did not return to CallTrack",
+        )
+    }
+
+    private fun pickerVisible(ui: RenderedUi): Boolean =
+        ui.automation.rootInActiveWindow?.packageName?.toString().orEmpty().let {
+            it.contains("documentsui") || it.contains("systempicker")
+        }
+
+    private fun assertPermissionsDenied(context: Context) {
+        for (permission in
+            listOf(
+                Manifest.permission.READ_CALL_LOG,
+                Manifest.permission.READ_CALENDAR,
+                Manifest.permission.WRITE_CALENDAR,
+            )) {
+            assertEquals(PackageManager.PERMISSION_DENIED, context.checkSelfPermission(permission))
+        }
+        assertFalse(SettingsTestFixture.snapshot(context).hasAutomatic())
+    }
+
+    private fun persistedGrants(context: Context): Set<Triple<Uri, Boolean, Boolean>> =
+        context.contentResolver.persistedUriPermissions
+            .map { Triple(it.uri, it.isReadPermission, it.isWritePermission) }
+            .toSet()
+
+    private fun fixtureRecord(): AnnotationRecord {
+        val now = System.currentTimeMillis()
+        return AnnotationRecord(
+            UUID.randomUUID().toString(),
+            0,
+            now,
+            now,
+            "Synthetic annotation picker fixture",
+            listOf("Fixture"),
+            AnnotationOutcome.COMPLETED,
+        )
+    }
+}

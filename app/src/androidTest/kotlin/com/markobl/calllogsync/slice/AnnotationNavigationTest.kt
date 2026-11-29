@@ -89,6 +89,7 @@ class AnnotationNavigationTest {
             .performScrollTo()
             .performTextReplacement("Discard this draft")
         compose.onNodeWithTag("annotation_cancel").performScrollTo().performClick()
+        compose.waitUntilExactlyOneExists(hasTestTag("annotations_search"), timeoutMillis = 10_000)
         search(token)
         compose.onNodeWithTag("annotation_note_0").assertTextEquals(token)
     }
