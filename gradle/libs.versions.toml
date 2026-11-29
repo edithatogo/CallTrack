@@ -79,7 +79,7 @@ turbine = "app.cash.turbine:turbine:1.2.1"
 slack-compose-lints = { module = "com.slack.lint.compose:compose-lint-checks", version.ref = "slackComposeLints" }
 # Compose Rules targets this Detekt 2 API. The stable Detekt Gradle task runs detekt-formatting.
 detekt-core-cli = "dev.detekt:detekt-cli:2.0.0-alpha.6"
-ktfmt = "org.jetbrains.kotlinx:ktfmt:0.65"
+ktfmt = "org.jetbrains.kotlinx:ktfmt:0.65.1"
 detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
 detekt-compose = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektCompose" }
 detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detekt" }
