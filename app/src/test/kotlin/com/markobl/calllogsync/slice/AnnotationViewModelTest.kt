@@ -50,6 +50,37 @@ class AnnotationViewModelTest {
     }
 
     @Test
+    fun cancelAfterPauseReloadsSavedAnnotationsWithoutWritingOrProviderAccess() = runTest {
+        val store = Store()
+        val saved = store.create(AnnotationDraft("Saved annotation"))
+        val writes = store.writes
+        listOf(saved.id, null).forEach { id ->
+            withModel(store) { model ->
+                model.search("Saved")
+                runCurrent()
+                assertEquals(listOf(saved), model.uiState.value.records)
+                model.open(id)
+                runCurrent()
+                model.change("Discard this draft", "temporary", AnnotationOutcome.FOLLOW_UP)
+                model.pause()
+                model.refresh()
+                runCurrent()
+                assertTrue(model.uiState.value.records.isEmpty())
+                assertEquals("Discard this draft", model.uiState.value.editor?.note)
+                model.cancel()
+                runCurrent()
+                assertNull(model.uiState.value.editor)
+                assertEquals(listOf(saved), model.uiState.value.records)
+                assertEquals("", model.uiState.value.query)
+                assertEquals(R.string.annotations_cancelled, model.uiState.value.status)
+                assertFalse(model.uiState.value.busy)
+                assertEquals(listOf(saved), store.records.values.toList())
+                assertEquals(writes, store.writes)
+            }
+        }
+    }
+
+    @Test
     fun conflictingEditPreservesTheDraftAndCannotOverwrite() = runTest {
         val store = Store()
         val original = store.create(AnnotationDraft("Original"))
@@ -229,6 +260,7 @@ class AnnotationViewModelTest {
     private class Store : AnnotationRepository {
         val records = linkedMapOf<String, AnnotationRecord>()
         var readPage: (suspend (String) -> AnnotationPage)? = null
+        var writes = 0
 
         override suspend fun snapshot(): List<AnnotationRecord> = records.values.toList()
 
@@ -255,7 +287,10 @@ class AnnotationViewModelTest {
                     draft.outcome,
                     reference,
                 )
-                .also { records[it.id] = it }
+                .also {
+                    records[it.id] = it
+                    writes++
+                }
 
         override suspend fun update(
             id: String,
@@ -270,11 +305,15 @@ class AnnotationViewModelTest {
                     tags = draft.tags,
                     outcome = draft.outcome,
                 )
-                .also { records[id] = it }
+                .also {
+                    records[id] = it
+                    writes++
+                }
         }
 
         override suspend fun delete(id: String, expectedRevision: Long): Boolean {
             if (records[id]?.revision != expectedRevision) return false
+            writes++
             return records.remove(id) != null
         }
 

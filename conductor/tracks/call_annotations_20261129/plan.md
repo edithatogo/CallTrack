@@ -89,3 +89,25 @@ Native acceptance remains pending. The corrected fixture adds draft readback,
 settled native Save/Cancel interactions, and status/revision diagnostics from the
 real store, while preserving all persistence and permission assertions. A fresh
 hosted run must qualify that correction.
+
+### Passing recorded source and lifecycle follow-up
+
+The [native checkpoint](native-checkpoint.json) binds source
+`d631374403f44a209e86b7610908b4aaf9da42df` to its verified hosted artifact:
+184 JVM tests, clean lint, all 69 native invocations including nine annotation
+methods, and 183 UI files passed verification. All four suites verified fixture
+cleanup and package removal; schema 1 remained unchanged. Strict passed after
+one retry of a network-unreachable dependency fetch, without source or gate
+changes. Four emulator benchmark dry-run cases also passed.
+
+That historical pass did not cover cancelling an editor after pausing or
+recreating the activity. [Review finding 4731805529](https://github.com/edithatogo/CallTrack/pull/158#discussion_r4731805529)
+correctly identified that this sequence left the saved list empty until an
+explicit refresh. Cancel now reloads the authored list, retaining the cancelled
+status and discarding unsaved edits. The regression covers existing and new
+drafts without writes or provider access; the native journey recreates while
+editing and checks the returned row without a search that could hide the bug.
+The pinned standalone Kotlin/JVM probe reproduced this regression on the old
+ViewModel as the only failure among ten tests, then passed all ten with the fix,
+using fresh classes and resources generated from the actual annotation strings.
+Fresh source-bound hosted qualification remains pending for this correction.
