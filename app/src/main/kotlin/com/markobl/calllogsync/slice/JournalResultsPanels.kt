@@ -26,8 +26,9 @@ internal fun JournalSummaryPanel(results: JournalResults) {
                 results.timezone,
             ),
         )
-        if (results.truncated)
+        if (results.truncated) {
             Text(stringResource(R.string.journal_truncated, CallJournal.MAX_CALLS))
+        }
         val totals = results.summary
         Text(stringResource(R.string.journal_actual_seconds, totals.seconds.toString()))
         Text(
@@ -51,8 +52,9 @@ internal fun JournalSummaryPanel(results: JournalResults) {
                 ),
             )
         }
-        if (totals.sources.size > SUMMARY_GROUP_LIMIT)
+        if (totals.sources.size > SUMMARY_GROUP_LIMIT) {
             Text(stringResource(R.string.journal_more_sources))
+        }
         SectionHeading(stringResource(R.string.journal_by_day, SUMMARY_DAY_LIMIT))
         totals.days.take(SUMMARY_DAY_LIMIT).forEach {
             Text(stringResource(R.string.journal_group, it.label, it.count, it.seconds.toString()))

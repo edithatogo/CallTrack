@@ -82,8 +82,11 @@ class CallJournalProviderTest {
                         put(Calls.CACHED_NAME, "Journal fixture")
                         put(
                             Calls.NUMBER_PRESENTATION,
-                            if (index == 2) Calls.PRESENTATION_RESTRICTED
-                            else Calls.PRESENTATION_ALLOWED,
+                            if (index == 2) {
+                                Calls.PRESENTATION_RESTRICTED
+                            } else {
+                                Calls.PRESENTATION_ALLOWED
+                            },
                         )
                         if (index > 0) {
                             put(Calls.UUID, UUID.randomUUID().toString())

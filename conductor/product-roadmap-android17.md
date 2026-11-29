@@ -133,15 +133,42 @@ document byte-readback and actual system-picker cancellation tests. The restrict
 FileProvider used for synthetic byte readback exists only in the debug manifest;
 it is absent from the release variant.
 
-Local qualification on 29 November passed the selected Python 3.15.2 runtime
-guard, all 270 host regression tests, ordinary/pre-push hooks, Conductor integrity
-(295 documents, 31 tracks, 25 retained synthetic scenarios), pinned ktfmt and
-detektCore/Compose analysis, resource-key/placeholder parity, and `git diff --check`.
-The Java 21 static-analysis launcher matches the repository's selected analysis
-runtime. The execution workspace disconnected during initial JDK 25 Gradle startup;
-that attempt produced no native compilation or test result. It is not evidence
-of success. New JVM/Android test execution and protected CI remain pending at
-this checkpoint; authored tests are not passing tests.
+The implementation is under review in
+[PR #155](https://github.com/edithatogo/CallTrack/pull/155), based on main
+`9770f1330f51684252024542ce2214a2ec6eec7d`. Initial implementation commit
+`6355e554d51396716c60e98913ac9523d69e730f` has tree
+`fcbf0c704feb10bce212a965b530d1b6db842730`.
+
+Local qualification of that initial tree on 29 November passed the selected
+Python 3.15.2 runtime guard, all 270 host regression tests, ordinary/pre-push hooks,
+Conductor integrity (295 documents, 31 tracks, 25 retained synthetic scenarios),
+pinned ktfmt and detektCore/Compose analysis, resource-key/placeholder parity,
+and `git diff --check`. A fresh Kotlin 2.4.21 compilation with `-jvm-target 11`
+and `-Werror` passed all six `CallJournalTest` contracts using JUnit 4.13.2.
+The Java 21 launcher is a bounded host contract/static-analysis runtime;
+it does not establish the Android/JDK 25 build or native integration.
+
+[Hosted run 46252727606](https://github.com/edithatogo/CallTrack/actions/runs/46252727606)
+compiled and assembled the debug app and instrumentation APKs for that source,
+then failed Android lint with 23 findings. Its emulator journeys did not run.
+[Strict run 46252727589](https://github.com/edithatogo/CallTrack/actions/runs/46252727589)
+stopped on eight multiline-if brace findings. These failed runs remain evidence
+of incomplete qualification. The follow-up fixes the brace findings and the
+reported empty superclass call, preserves a selected source filter when a refresh
+no longer contains that source, and adds the missing journal large-text/RTL,
+accessibility and keyboard journey. The build helper now prints the current
+lint report on failure, and hosted CI retains source-bound build, JVM, lint and
+native evidence for 30 days using the existing pinned artifact action.
+The correction snapshot passes pinned ktlint 1.8.0, ktfmt 0.65.1 and
+detektCore 2.0.0-alpha.6 with Compose 0.6.8 across all 118 Kotlin files,
+with unchanged input hashes; ordinary/pre-push hooks and the 270 host tests
+also pass. These static and host results do not replace the remaining native gates.
+
+The initial local JDK 25 attempt was interrupted by a workspace disconnect;
+subsequent bounded attempts ended when the Gradle daemon disappeared. They
+produced no accepted native result. Remaining lint findings, the final JVM
+suite, native acceptance and protected CI must pass against the corrected source
+before these tracks are completed. Authored tests are not passing tests.
 
 Record the accepted commit and CI/PR evidence here when qualification completes.
 Keep raw native logs, screenshots and cleanup receipts in Actions artifacts rather

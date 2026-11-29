@@ -72,6 +72,45 @@ class CallJournalViewModelTest {
     }
 
     @Test
+    fun refreshedSnapshotPreservesTheSelectedSourceWhenItHasNoRemainingCalls() = runTest {
+        val sourceA = "org.calltrack.fixture.a"
+        val sourceB = "org.calltrack.fixture.b"
+        fun snapshotFor(source: String) =
+            JournalSnapshot(
+                listOf(CallRecord("fixture-namespace", "1", 0, 45, 1, null, null, 1, null, source)),
+                0,
+                "UTC",
+                false,
+            )
+        var current = snapshotFor(sourceA)
+        withModel(Fixture { current }) { model ->
+            load(model)
+            model.changeFilters(JournalFilter(source = sourceA))
+            model.applyFilters()
+            assertEquals(1, model.uiState.value.results?.count)
+            current = snapshotFor(sourceB)
+            model.refresh()
+            runCurrent()
+            val refreshed = requireNotNull(model.uiState.value.results)
+            assertEquals(0, refreshed.count)
+            assertTrue(refreshed.rows.isEmpty())
+            assertEquals(sourceA, model.uiState.value.filters.source)
+            assertEquals(sourceA, refreshed.sources.selectedToken)
+            assertEquals(
+                listOf(CallJournalViewModel.ALL_SOURCES, sourceA, sourceB),
+                refreshed.sources.options.map { it.token },
+            )
+            assertFalse(model.uiState.value.canExport)
+            model.changeFilters(model.uiState.value.filters.copy(source = null))
+            model.applyFilters()
+            val allSources = requireNotNull(model.uiState.value.results)
+            assertEquals(1, allSources.count)
+            assertEquals(sourceB, allSources.rows.single().source)
+            assertEquals(CallJournalViewModel.ALL_SOURCES, allSources.sources.selectedToken)
+        }
+    }
+
+    @Test
     fun grantingAccessOnlyUpdatesPermissionState() = runTest {
         val data = Fixture().apply { access = false }
         withModel(data) { model ->

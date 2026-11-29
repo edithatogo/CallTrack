@@ -37,6 +37,7 @@ def run(jdk, sdk):
     command = ['sh', 'gradlew', '--no-daemon', '--console=plain', ':app:testDebugUnitTest',
                ':app:assembleDebug', ':app:assembleDebugAndroidTest', ':app:lintDebug']
     start = time.monotonic()
+    started_at = time.time_ns()
     with (evidence / 'build.log').open('w') as stream:
         result = subprocess.run(command, cwd=ROOT, env=dict(os.environ, JAVA_HOME=str(jdk),
                                  ANDROID_HOME=str(sdk)), stdout=stream, stderr=subprocess.STDOUT)
@@ -51,6 +52,11 @@ def run(jdk, sdk):
         print('Gradle build failed; final build log lines follow:')
         lines = (evidence / 'build.log').read_text(errors='replace').splitlines()
         print('\n'.join(lines[-100:]))
+        lint_report = (ROOT / 'app/build/intermediates/lint_intermediate_text_report/debug'
+                       / 'lintReportDebug/lint-results-debug.txt')
+        if lint_report.is_file() and lint_report.stat().st_mtime_ns >= started_at:
+            print('Current build Android lint findings (up to 500 lines):')
+            print('\n'.join(lint_report.read_text(errors='replace').splitlines()[:500]))
     return result.returncode if result.returncode else (0 if unchanged else 1)
 
 

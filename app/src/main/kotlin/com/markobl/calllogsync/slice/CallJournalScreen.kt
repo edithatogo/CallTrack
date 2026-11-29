@@ -50,8 +50,11 @@ internal fun CallJournalScreen(model: CallJournalViewModel = hiltViewModel()) {
     CallJournalForm(
         state,
         onRead = {
-            if (state.access) model.refresh()
-            else permission.launch(Manifest.permission.READ_CALL_LOG)
+            if (state.access) {
+                model.refresh()
+            } else {
+                permission.launch(Manifest.permission.READ_CALL_LOG)
+            }
         },
         onFilters = model::changeFilters,
         onApply = model::applyFilters,

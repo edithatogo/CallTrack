@@ -701,6 +701,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                            'changedFiltersBlockExportsAndIdentityChoicesStayIndependent',
                            'visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation'):
                 check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
+            check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
+                  'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
             check('journalNavigationNeedsNoCalendarPermissionAndStartsNoWork',
                   'com.markobl.calllogsync.slice.CallJournalNavigationTest')
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.READ_CALL_LOG')

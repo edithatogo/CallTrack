@@ -243,12 +243,16 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                 bytes?.fill(0)
                 state.value = state.value.copy(status = R.string.journal_export_cancelled)
             }
-            bytes == null ->
+
+            bytes == null -> {
                 state.value = state.value.copy(status = R.string.journal_export_expired)
+            }
+
             !data.hasAccess() -> {
                 bytes.fill(0)
                 revoke()
             }
+
             else -> writeExport(destination, bytes)
         }
     }
@@ -305,9 +309,12 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
             }
         val sources =
             listOf(CalendarDestinationOption(ALL_SOURCES, "All sources")) +
-                loaded.calls.map(CallJournal::source).distinct().sorted().map {
-                    CalendarDestinationOption(it, it)
-                }
+                (loaded.calls.map(CallJournal::source) + listOfNotNull(applied.source))
+                    .distinct()
+                    .sorted()
+                    .map {
+                        CalendarDestinationOption(it, it)
+                    }
         state.value =
             state.value.copy(
                 access = true,
@@ -356,8 +363,11 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                 busy = false,
                 choosingDocument = false,
                 status =
-                    if (partial) R.string.journal_export_permission_partial
-                    else R.string.journal_permission_needed,
+                    if (partial) {
+                        R.string.journal_export_permission_partial
+                    } else {
+                        R.string.journal_permission_needed
+                    },
             )
     }
 
@@ -368,7 +378,6 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
 
     override fun onCleared() {
         discardPending()
-        super.onCleared()
     }
 
     companion object {
