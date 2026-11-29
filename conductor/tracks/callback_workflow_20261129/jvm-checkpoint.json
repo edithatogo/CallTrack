@@ -35,7 +35,7 @@
     "local_source_commit": "7b61e01434a6c9033b4245397e51e22c8c261f03",
     "published_equivalent_commit": "5a016f335ddd7b70b13a1ab5ac7f2feda1c6eb1c"
   },
-  "merge_validation": "All ten current source/resource input hashes match their corresponding fresh core or unchanged ViewModel receipts after merging corrected portability 7c6d11f8",
+  "merge_validation": "All ten current source/resource input hashes match their corresponding fresh core or unchanged ViewModel receipts after merging corrected portability fa7f0cf0",
   "pending": [
     "Full Gradle Android build and lint for the corrected fixture/schema-retention head; source 0b24ccec passed these tasks",
     "Source-bound schema 2 output and unchanged tracked schema baselines for the corrected head; actual 0b24ccec schema 2 is retained separately with provenance",
@@ -43,6 +43,6 @@
     "All eight callback native journeys and the full existing qualification harness for the corrected head"
   ],
   "source_base_commit": "0b24ccec3d715b4567e6950df0912cf74b1d96e7",
-  "merged_dependency_commit": "7c6d11f8c6378ebf55e2204139182fe60e2713d2",
+  "merged_dependency_commit": "fa7f0cf00a23857a9c8e8dcdec5240a3ff01eb29",
   "fixture_correction": "Two all-numeric synthetic annotation UUIDs resembled credit-card values to Presidio; replaced with valid UUIDs containing letters. Scanner rules and test assertions are unchanged; fresh hosted privacy acceptance remains required."
 }

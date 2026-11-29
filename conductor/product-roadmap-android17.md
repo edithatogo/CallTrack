@@ -353,8 +353,8 @@ The isolated recovery candidate starts from notes source `559161fd` and callback
 core snapshot `8fdfbb31`. The original staged implementation was recovered after
 a workspace outage and its UI/native/migration work was reconciled with fresh
 cancellation and dial-lifecycle corrections. Earlier local results are not used
-as qualification for this final source. The notes Cancel-wait correction and the
-authored portability increment are merged before publication; both annotation navigation hooks, launcher routes and
+as qualification for this final source. The reviewed notes interaction corrections
+and authored portability increment are merged before publication; both annotation navigation hooks, launcher routes and
 native journeys remain present. No existing assertion or protected gate is removed.
 
 Navigation 3 exposes the queue from the main screen and saved annotations.
@@ -397,7 +397,7 @@ after two synthetic UUID fixtures triggered a credit-card heuristic; valid UUIDs
 containing letters replace them without changing assertions or scanner rules.
 All seven ViewModel inputs remain unchanged, and all ten current inputs match
 their receipts after merging the corrected notes/portability dependency
-`7c6d11f8`. Pinned ktfmt 0.65.1, ktlint 1.8.0 and detekt Core with Compose rules pass. Host checks are recorded before
+`fa7f0cf0`. Pinned ktfmt 0.65.1, ktlint 1.8.0 and detekt Core with Compose rules pass. Host checks are recorded before
 publication. Source `0b24ccec` subsequently passed 224 hosted JVM tests, both
 debug APK builds and lint. Its [actual generated schema 2 and provenance](tracks/callback_workflow_20261129/plan.md#schema-2-provenance-and-remaining-native-acceptance)
 are retained. The first callback navigation journey passed; the annotation-linked

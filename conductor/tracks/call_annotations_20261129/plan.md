@@ -65,3 +65,27 @@ only by the terminal newline required by the repository hooks. Parsed JSON is
 identical and the compiler-generated Room identity remains
 `4f19d3d8919f97c1ca04585d88a3a7b4`. Future preserving migrations must use this
 retained schema; its identity was not synthesized manually.
+
+### Native navigation checkpoint
+
+[Hosted run 46275522006](https://github.com/edithatogo/CallTrack/actions/runs/46275522006)
+tested source `3089e4e9b982cbef4dab945949a3e8dd0c66143a`.
+[Artifact 15316844490](https://github.com/edithatogo/CallTrack/actions/runs/46275522006/artifacts/15316844490)
+has verified ZIP SHA-256
+`3275f5bb9296ac9a0af64c99b59d490f0aa6cfa7931e31bcb56e2bb834e46873`.
+All 233 recorded inputs match that source; both APKs assembled, 184 JVM tests
+passed, lint found no issues, and all 24 retained UI files match their recorded
+hashes. [Strict checks](https://github.com/edithatogo/CallTrack/actions/runs/46275521987)
+also passed.
+
+The navigation journey returned to the list after Cancel and passed the
+unchanged-note assertion. It then timed out at `AnnotationNavigationTest.kt:118`
+waiting for the list after the edit's Save click. The after-Cancel PNG shows the
+list, while its native text tree still describes the old editor; these sequential
+captures must not be treated as an atomic state snapshot. The fixture did not yet
+read back either edited draft before acting. The settings suite failed, with
+fixture cleanup and package removal verified; later suites did not execute.
+Native acceptance remains pending. The corrected fixture adds draft readback,
+settled native Save/Cancel interactions, and status/revision diagnostics from the
+real store, while preserving all persistence and permission assertions. A fresh
+hosted run must qualify that correction.
