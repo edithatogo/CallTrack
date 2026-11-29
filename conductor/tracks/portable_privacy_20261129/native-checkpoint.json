@@ -27,7 +27,7 @@
     "benchmark": "Hosted dry-run stage passed; no numerical performance claim"
   },
   "generated_schema_1_sha256": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
-  "superseding_changes": "Later source f6b2437d failed the shared notes Cancel journey. Source 7c6d11f8 incorporates the corrected native Cancel interaction; its protected checks and native acceptance remain required.",
+  "superseding_changes": "Later source f6b2437d failed the shared notes Cancel journey. Notes source 3089e4e9 passed Cancel and the unchanged-note assertion, then timed out after edit Save. This candidate merges notes d6313744 with exact editable-value checks for create, Cancel and Save, native Save actions and refreshed accessibility evidence; its protected checks and native acceptance remain required.",
   "scope": "Readable authored annotation JSON only; encryption, settings/callback transfer, age-based retention and bulk erasure remain future work.",
   "production_adopted": false
 }
