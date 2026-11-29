@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   benchmark:
-    if: github.ref == 'refs/heads/main' && github.ref_protected && vars.CALLTRACK_BENCHMARK_SERIAL != ''
+    if: github.ref == 'refs/heads/main' && github.ref_protected && vars.CALLTRACK_BENCHMARK_ENABLED == 'true'
     runs-on: [self-hosted, calltrack-android17-benchmark]
     timeout-minutes: 75
     steps:
@@ -18,10 +18,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify dedicated device and toolchain
-        env:
-          ANDROID_SERIAL: ${{ vars.CALLTRACK_BENCHMARK_SERIAL }}
         run: |
           set -euo pipefail
+          : "${ANDROID_SERIAL:?Set the designated phone on the runner}"
+          printf '::add-mask::%s\n' "$ANDROID_SERIAL"
+          test -d "${CALLTRACK_BENCHMARK_EVIDENCE_ROOT:?Set the private evidence directory on the runner}"
+          test -w "$CALLTRACK_BENCHMARK_EVIDENCE_ROOT"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           # connectedAndroidTest can use every attached device. Require exactly the designated phone.
           test "$(adb devices | awk 'NR > 1 && NF {print $1, $2}')" = "$ANDROID_SERIAL device"
@@ -34,17 +36,21 @@ jobs:
           python3.15 -m venv .venv
           test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"
       - name: Measure cold start and scrolling with and without the packaged Baseline Profile
-        env:
-          ANDROID_SERIAL: ${{ vars.CALLTRACK_BENCHMARK_SERIAL }}
         run: .venv/bin/python scripts/run_android_benchmarks.py
-      - name: Summarize measurements
-        run: .venv/bin/python scripts/report_android_benchmarks.py macrobenchmark/build/outputs/connected_android_test_additional_output >> "$GITHUB_STEP_SUMMARY"
-      - name: Retain measurements and Perfetto traces
+      - name: Retain raw evidence locally and prepare benchmark results
+        run: |
+          set -euo pipefail
+          umask 077
+          .venv/bin/python scripts/report_android_benchmarks.py \
+            macrobenchmark/build/outputs/connected_android_test_additional_output \
+            --retain-to "$CALLTRACK_BENCHMARK_EVIDENCE_ROOT/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT" \
+            --receipt-dir "$RUNNER_TEMP/calltrack-benchmark-evidence" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload benchmark results and trace hashes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android17-performance-${{ github.sha }}
           path: |
-            macrobenchmark/build/outputs/connected_android_test_additional_output/**/*-benchmarkData.json
-            macrobenchmark/build/outputs/connected_android_test_additional_output/**/*.perfetto-trace
+            ${{ runner.temp }}/calltrack-benchmark-evidence/benchmark-results.md
+            ${{ runner.temp }}/calltrack-benchmark-evidence/perfetto-sha256.json
           if-no-files-found: error
           retention-days: 30

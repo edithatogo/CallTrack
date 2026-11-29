@@ -75,18 +75,22 @@ then run `./gradlew verifyRoborazziDebug`. The required GitHub Actions
 The hosted Android 17 acceptance job exercises the cold-start and import-history
 scroll benchmarks in dry-run mode. For performance measurements, connect a
 dedicated, unlocked Android 17 phone to a runner labelled
-`calltrack-android17-benchmark` and set the repository variable
-`CALLTRACK_BENCHMARK_SERIAL` to its ADB serial. This enables the weekly and
-manually dispatched **Android 17 physical-device benchmarks** workflow on
-protected `main`. The runner needs the same Android SDK and build JDK as CI,
-the project Python version and exactly that one connected device.
+`calltrack-android17-benchmark`. Set `ANDROID_SERIAL` and
+`CALLTRACK_BENCHMARK_EVIDENCE_ROOT` in the runner environment. The latter is a
+private local directory for the measurements. The runner needs the same Android
+SDK and build JDK as CI, the project Python version and exactly that one
+connected device. Set the repository variable `CALLTRACK_BENCHMARK_ENABLED` to
+`true` when the runner is ready. This enables the weekly and manually dispatched
+**Android 17 physical-device benchmarks** workflow on protected `main`.
 
 On the dedicated phone, `./gradlew :macrobenchmark:verifyBenchmark`
 compares eight iterations with the packaged Baseline Profile against eight
 without ahead-of-time compilation. It uses a separate app ID and fictional
 import sessions. The Actions summary shows median cold-start time and 95th
-percentile frame overrun. The artifact contains the measurements and Perfetto
-traces for comparing runs on the same device and OS build.
+percentile frame overrun. The GitHub artifact contains those results and
+SHA-256 hashes of the Perfetto traces. The runner retains the raw measurements,
+traces and their checksum manifest in the private evidence directory for the run
+and attempt.
 
 Describe behaviour changes and their regression evidence in the pull request.
 Keep language/UI migrations separate from synchronization behaviour changes.
