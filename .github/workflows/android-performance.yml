@@ -29,13 +29,14 @@ jobs:
           test "$(prop ro.build.version.sdk)" = 37
           test "$(prop ro.kernel.qemu)" != 1
           test "$(prop ro.boot.qemu)" != 1
+          dirname "$(command -v adb)" >> "$GITHUB_PATH"
           "$JAVA_HOME/bin/java" --version | grep -F 'Temurin-25.0.5.1+2'
           python3.15 -m venv .venv
           test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"
       - name: Measure cold start and scrolling with and without the packaged Baseline Profile
         env:
           ANDROID_SERIAL: ${{ vars.CALLTRACK_BENCHMARK_SERIAL }}
-        run: ./gradlew :macrobenchmark:verifyBenchmark --stacktrace
+        run: .venv/bin/python scripts/run_android_benchmarks.py
       - name: Summarize measurements
         run: .venv/bin/python scripts/report_android_benchmarks.py macrobenchmark/build/outputs/connected_android_test_additional_output >> "$GITHUB_STEP_SUMMARY"
       - name: Retain measurements and Perfetto traces

@@ -10,7 +10,6 @@ import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Rule
@@ -62,29 +61,25 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
                 awaitScreen("auto_intro_text")
                 scrollTo("open_imports").click()
                 awaitScreen("import_intro_text")
-                revealFirstHistoryRow()
-                check(!device.hasObject(By.res("import_history_item_9"))) {
-                    "The last session must start outside the viewport to measure a scroll"
-                }
+                positionHistoryStart()
             },
         ) {
-            scrollTo("import_history_item_9")
+            swipeBy(device.displayHeight / 2)
+            scrollTo(LAST_SESSION)
         }
     }
 
-    private fun MacrobenchmarkScope.revealFirstHistoryRow() {
-        val firstRow = "import_history_item_0"
-        val first = By.res(firstRow)
-        val empty = By.res("import_history_empty")
-        val screen = By.res("calltrack_screen").scrollable(true)
-        for (attempt in 1..MAX_SWIPES) {
-            // The placeholder occupies the first row's position while history loads.
-            if (device.hasObject(first) || device.hasObject(empty)) break
-            checkNotNull(device.findObject(screen)) { "Import screen is not scrollable" }
-                .scroll(Direction.DOWN, SETUP_SCROLL_FRACTION)
-            device.waitForIdle()
+    private fun MacrobenchmarkScope.positionHistoryStart() {
+        val first = By.res("import_history_item_0")
+        val last = By.res(LAST_SESSION)
+        val step = device.displayHeight / 8
+        repeat(MAX_POSITION_SWIPES) {
+            val lastVisible = device.hasObject(last)
+            if (!lastVisible && device.hasObject(first)) return
+            // A fling can put both ends of the history on screen on a tall phone.
+            swipeBy(if (lastVisible) -step else step)
         }
-        awaitScreen(firstRow)
+        error("Could not position the first session on screen with the last session off screen")
     }
 
     private fun MacrobenchmarkScope.awaitScreen(tag: String) {
@@ -94,25 +89,30 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
 
     private fun MacrobenchmarkScope.scrollTo(tag: String): UiObject2 {
         val selector = By.res(tag)
-        val x = device.displayWidth / 2
-        val quarter = device.displayHeight / 4
-        // Compose can replace accessibility nodes while scrolling. Each swipe targets the screen.
         repeat(MAX_SWIPES) {
             device.findObject(selector)?.let { node ->
                 return node
             }
-            check(device.swipe(x, device.displayHeight - quarter, x, quarter, SWIPE_STEPS))
-            device.waitForIdle()
+            swipeBy(device.displayHeight / 2)
         }
         return checkNotNull(device.findObject(selector)) { "Could not reach $tag" }
     }
 
+    private fun MacrobenchmarkScope.swipeBy(distance: Int) {
+        val x = device.displayWidth / 2
+        val middle = device.displayHeight / 2
+        // Compose can replace accessibility nodes while scrolling. Each swipe targets the screen.
+        check(device.swipe(x, middle + distance / 2, x, middle - distance / 2, SWIPE_STEPS))
+        device.waitForIdle()
+    }
+
     companion object {
         private const val TARGET = "org.calltrack.community.dev.benchmark"
+        private const val LAST_SESSION = "import_history_item_9"
         private const val ITERATIONS = 8
         private const val TIMEOUT_MS = 10_000L
         private const val MAX_SWIPES = 16
-        private const val SETUP_SCROLL_FRACTION = 0.2f
+        private const val MAX_POSITION_SWIPES = 40
         private const val SWIPE_STEPS = 35
 
         @JvmStatic
