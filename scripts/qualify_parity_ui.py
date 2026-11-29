@@ -722,6 +722,26 @@ def qualify(serial, suite="settings", receipt_dir=None):
             check('systemDocumentPickerCancellationClearsJournalWithoutSaving',
                   'com.markobl.calllogsync.slice.CallJournalPickerTest')
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
+            # Authored callbacks remain usable without source/calendar or notification access.
+            command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
+            check('callbackQueueOpensAndRecreatesWithoutCallCalendarOrNotificationAccess',
+                  'com.markobl.calllogsync.slice.CallbackNavigationTest')
+            check('callbackFromSavedAnnotationKeepsOnlyAuthoredIdentityAndSurvivesNoteDeletion',
+                  'com.markobl.calllogsync.slice.CallbackAnnotationNavigationTest')
+            check('callbackEditorLargeTextRtlKeepsOptInAndSaveExplicit',
+                  'com.markobl.calllogsync.slice.CallbackQueueUiTest')
+            check('schemaOneNotesSurviveMigrationAndCallbacksSurviveNoteDeletionAndReopen',
+                  'com.markobl.calllogsync.slice.CallbackPersistenceTest')
+            check('completedCleanupSurvivesReopenWithoutPermittingAnotherNotification',
+                  'com.markobl.calllogsync.slice.CallbackCleanupStoreTest')
+            check('deniedNotificationPermissionProducesNoReminder',
+                  'com.markobl.calllogsync.slice.CallbackNotificationTest')
+            command('shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
+            check('privateRemindersUseOneGenericNotificationAndCancelExactlyThatCallback',
+                  'com.markobl.calllogsync.slice.CallbackNotificationTest')
+            check('dueReminderRunsThroughWorkManagerAndCompletionCancelsIt',
+                  'com.markobl.calllogsync.slice.CallbackWorkerTest')
+            command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
             check_adaptive_windows(command, check)
             check('systemBackReturnsThroughLauncherNavigationStack',
                   'com.markobl.calllogsync.slice.AutomaticSettingsTest')

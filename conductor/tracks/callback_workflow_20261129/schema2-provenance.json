@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "kind": "room-generated-schema-provenance",
+  "database": "com.markobl.calllogsync.slice.AnnotationRoomDatabase",
+  "database_version": 2,
+  "source_commit": "0b24ccec3d715b4567e6950df0912cf74b1d96e7",
+  "synthetic_checkout": "828696d403234b78787348ef489947b9a004277e",
+  "run_id": 46273014512,
+  "artifact_id": 15315814359,
+  "artifact_sha256": "6d4a5ba8c064c69525985607792caea8fa4955f969c751aa437533c40ec19d8a",
+  "build_receipt_sha256": "ebc151359cde62bd48031e381adef607506194fc437e0311cebab5fcf4e53acd",
+  "source_input_count": 275,
+  "source_inputs_and_complete_key_set_verified": true,
+  "build_exit_code": 0,
+  "build_inputs_unchanged": true,
+  "schema_path": "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/2.json",
+  "generated_schema_sha256": "649d5e70c09d73de0a1f9b60f0bbb81a19d241c8cbbc74684610b18711a512bd",
+  "tracked_schema_sha256": "9d69b914acdf3c0baed52ccd15a38671a237564fb176463a159d539f2e75280b",
+  "normalization": "Only one terminal LF was added for repository hooks; parsed JSON is identical",
+  "room_identity": "a2f986b4cea38efdc780eff5afac6d5c",
+  "unchanged_schema1_sha256": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+  "schema_generating_inputs": {
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationStorage.kt": "69c3e32bfe480b24e36a4069617bd3fc0d1068cf5174fbb6c6a200a726124537",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationDao.kt": "fe28079eb6e1c04cd472c31b73ab4dedc7a78db914f1a6bc13a29e44ee8530c3",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackPersistence.kt": "5027f8e83e3c05154959949f24fcd89b041de7ee45f8c58ca066993f707498ff",
+    "app/build.gradle.kts": "6cadad457b7217db9df7d86c2d5e8bb0e9296617f71a613f196447a13f6fd1bf",
+    "gradle/libs.versions.toml": "ab5019a6f9560ca805c24cb24ace550e06924d87a7ccd4b6435402639cebff8f"
+  },
+  "jvm": {
+    "tests": 224,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": "No issues found.",
+  "native_apk_receipt_binding_verified": true,
+  "verified_ui_files": 40,
+  "native": {
+    "suite": "settings",
+    "result": "failed",
+    "callback_navigation_recreation": "passed",
+    "failed_method": "CallbackAnnotationNavigationTest.callbackFromSavedAnnotationKeepsOnlyAuthoredIdentityAndSurvivesNoteDeletion",
+    "failure": "CallbackAnnotationNavigationTest.kt:60 expected OFF but observed RETRY after the fixture awaited only initial durable row appearance",
+    "preserving_callback_migration_executed": false,
+    "remaining_callback_methods_executed": false,
+    "fixture_cleanup_verified": true,
+    "packages_removed": true
+  },
+  "acceptance_at_retention": "The completed-save fixture boundary and retained schema are changed inputs; exact-head Android/native qualification remains required. This generated schema is not evidence that the preserving migration passed."
+}

@@ -19,7 +19,7 @@ Android successors are indefinitely deferred.
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Implemented; Android/schema qualification pending | R31 |
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored JSON increment implemented; Android qualification pending | R32 |
-| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Approved next | R33 |
+| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Implemented; authored migration/Android qualification pending | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Approved next | R34 |
 
 The owner subsequently authorised implementation of the remaining priorities in
@@ -29,6 +29,11 @@ implemented in isolated branches against shared data contracts; merge their
 qualified increments in dependency order. Their existence does not establish
 implementation or qualification. Keep one issue/PR thread per bounded change,
 cross-reference its owner track, and update this checkpoint after accepted work.
+
+The original product ordering is retained above. Track 30's technical dependency
+is Track 28's authored repository and navigation contract; it does not require
+Track 29's file workflow. Callbacks and reminders are excluded from the initial
+annotation bundle, and restoring that bundle cannot schedule them.
 
 Track 5 continues to own public release. Track 23 continues to own real
 participating-app and calendar-route acceptance. Development of a read-only
@@ -341,3 +346,74 @@ the candidate; a bounded compile probe verified the real codec against Android
 37.1 APIs. Eight codec and nine state tests plus two native document/picker
 journeys are authored. Their Android execution remains pending; authored tests
 and the compile probe are not passing runtime evidence.
+
+## Callback recovery candidate — Track 30
+
+The isolated recovery candidate starts from notes source `559161fd` and callback
+core snapshot `8fdfbb31`. The original staged implementation was recovered after
+a workspace outage and its UI/native/migration work was reconciled with fresh
+cancellation and dial-lifecycle corrections. Earlier local results are not used
+as qualification for this final source. The reviewed notes interaction corrections
+and authored portability increment are merged before publication; both annotation navigation hooks, launcher routes and
+native journeys remain present. No existing assertion or protected gate is removed.
+
+Navigation 3 exposes the queue from the main screen and saved annotations.
+Annotation navigation passes only its authored UUID; creating a callback requires
+explicit input and save, with no automatic number/name copy and reminders off.
+Callbacks have independent retention, revisions and scheduling generations, and
+survive annotation deletion and call/calendar permission denial.
+
+WorkManager schedules deferrable work. Generic private notifications contain no
+label, number, note or annotation UUID. Posting and completion are serialized by
+one app-scoped coordinator; generation checks reject stale work. Stable tags and
+only-alert-once reduce duplicate alerts without promising exactly-once delivery.
+The explicit dialer handoff requires review, clears confirmation on pause and
+rejects a changed reviewed row. Authored-model string representations redact
+private content and identities.
+
+A known durable save is never reported as an unsaved draft merely because
+notification/work cancellation failed. Cleanup intent is committed with the row;
+completed or disabled RETRY rows remain discoverable for cleanup without posting
+or re-enabling reminders. Both cancellation paths are attempted independently.
+Deletion retains the row and reports that deletion has not completed until both
+paths confirm cancellation. Unconfirmed background scheduling still requires
+explicit queue reopening to retry; no exact deadline or recovery guarantee is
+claimed for a failed scheduler.
+
+The real schema-1 asset and unchanged Room identity retain the [Track 28
+provenance](tracks/call_annotations_20261129/plan.md#initial-schema-provenance).
+The native migration fixture executes its entity/index SQL and master setup
+queries before opening the additive schema-2 database. Tracked schema JSON is a
+build input; new KSP exports retain their separate output receipt. No hand-made
+identity or destructive fallback is used.
+
+The final candidate contains 23 callback JVM cases and eight native methods.
+Fresh source-bound Kotlin 2.4.21/JVM-11 validation passes all 17 callback
+policy/coordinator tests and six ViewModel tests. The latter use actual
+AAPT2-generated resources and pinned Android API 37.1, Lifecycle, Hilt, Compose
+and coroutines dependencies. The compact [JVM checkpoint](tracks/callback_workflow_20261129/jvm-checkpoint.json)
+retains source hashes and both receipt digests. The 17 core cases were rerun
+after two synthetic UUID fixtures triggered a credit-card heuristic; valid UUIDs
+containing letters replace them without changing assertions or scanner rules.
+All seven ViewModel inputs remain unchanged, and all ten current inputs match
+their receipts after merging the corrected notes/portability dependency
+`fa7f0cf0`. Pinned ktfmt 0.65.1, ktlint 1.8.0 and detekt Core with Compose rules pass. Host checks are recorded before
+publication. Source `0b24ccec` subsequently passed 224 hosted JVM tests, both
+debug APK builds and lint. Its [actual generated schema 2 and provenance](tracks/callback_workflow_20261129/plan.md#schema-2-provenance-and-remaining-native-acceptance)
+are retained. The first callback navigation journey passed; the annotation-linked
+callback fixture then observed `RETRY` after waiting only for row appearance.
+That wait did not establish completed save or capture the eventual cleanup
+outcome. Its corrected completion/status boundary retains every outcome assertion.
+Remaining callback methods, including the preserving migration, were not reached.
+The new fixture/schema inputs still require exact-head Android/native acceptance. Native
+coverage includes queue and saved-note navigation, actual schema migration,
+completed cleanup persistence, notification denial/privacy, real WorkManager and
+large-text/RTL/native-IME accessibility. The accessibility fixture uses the
+production edge-to-edge and soft-input window configuration while preserving all
+native keyboard, touch and accessibility assertions.
+
+Technical dependency is Track 28; the original product order remains recorded
+above. Annotation portability files exclude callbacks and scheduling authority.
+No dependency, exact-alarm/calling/SMS permission or automatic calendar effect is
+added. POST_NOTIFICATIONS is requested only by an explicit user action. Track 30
+remains in progress until fresh source-bound qualification is accepted.
