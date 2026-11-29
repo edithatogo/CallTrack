@@ -2,7 +2,7 @@
 <resources>
     <string name="journal_title">Call journal</string>
     <string name="journal_open">Call journal, summaries and export</string>
-    <string name="journal_intro">Read up to %1$d newest calls available in Android call history, including attributed app calls. Search and summaries cover the loaded records. Deleted or unavailable history cannot be recovered here. This screen does not write calendar events.</string>
+    <string name="journal_intro">Browse the newest calls available in Android call history, including attributed app calls. Maximum records: %1$d. Search and summaries cover the loaded records. Deleted or unavailable history cannot be recovered here. This screen does not write calendar events.</string>
     <string name="journal_ready">Load history to browse calls. Call history and search text are cleared when this screen pauses.</string>
     <string name="journal_read">Load or refresh history</string>
     <string name="journal_access">Allow call history access</string>
@@ -19,21 +19,20 @@
     <string name="journal_other">Other call types</string>
     <string name="journal_unattributed">Unattributed app</string>
     <string name="journal_all_sources">All sources</string>
-    <string name="journal_source">Call source</string>
     <string name="journal_apply">Apply filters</string>
     <string name="journal_dirty">Filters have changed. Apply them before exporting.</string>
     <string name="journal_summary">Activity summary</string>
-    <string name="journal_coverage">%1$d matching calls out of %2$d loaded. Read at %3$s (%4$s). Dates use this captured timezone.</string>
+    <string name="journal_coverage">Matching calls: %1$d · Loaded calls: %2$d. Read at %3$s (%4$s). Dates use this captured timezone.</string>
     <string name="journal_truncated">The %1$d-call limit was reached. Older available calls are excluded from search, summaries and exports.</string>
     <string name="journal_actual_seconds">Total recorded duration: %1$s seconds</string>
     <string name="journal_counts">Incoming: %1$d · Outgoing: %2$d · Missed: %3$d · Other: %4$d</string>
     <string name="journal_duration_explanation">Each source row counts once. Durations are actual recorded seconds, including zero, with no calendar-marker or billing rounding. Calls belong to the day they started; overlaps are not deducted.</string>
     <string name="journal_by_source">By call source</string>
-    <string name="journal_group">%1$s: %2$d calls · %3$s seconds</string>
+    <string name="journal_group">%1$s · Calls: %2$d · Recorded seconds: %3$s</string>
     <string name="journal_more_sources">Only the first 20 source groups are displayed. Totals include every matching source.</string>
-    <string name="journal_by_day">Most recent %1$d active dates</string>
+    <string name="journal_by_day">Most recent active dates · Maximum shown: %1$d</string>
     <string name="journal_export">Export selected history</string>
-    <string name="journal_export_explanation">Export all %1$d matching calls across every page. Names and numbers are excluded unless selected below; withheld identities stay hidden. Times, durations, call sources and opaque identifiers remain in the file. Choose a document location; its provider may upload to cloud storage. These files are not a backup or a restore operation. ICS creates a file for manual import and does not write a calendar.</string>
+    <string name="journal_export_explanation">Matching calls to export: %1$d. Every result page is included. Names and numbers are excluded unless selected below; withheld identities stay hidden. Times, durations, call sources and opaque identifiers remain in the file. Choose a document location; its provider may upload to cloud storage. These files are not a backup or a restore operation. ICS creates a file for manual import and does not write a calendar.</string>
     <string name="journal_export_names">Include permitted cached names</string>
     <string name="journal_export_numbers">Include permitted numbers</string>
     <string name="journal_export_csv_text">CSV prefixes identity text with an apostrophe to reduce spreadsheet formula interpretation and preserve leading zeros. Use JSON for exact text. Keep exported files private; spreadsheet rewrites can change their handling.</string>
@@ -52,5 +51,5 @@
     <string name="journal_newer">Newer calls</string>
     <string name="journal_older">Older calls</string>
     <string name="journal_empty">No loaded calls match these filters.</string>
-    <string name="journal_row_duration">%1$s · %2$d seconds</string>
+    <string name="journal_row_duration">%1$s · Recorded seconds: %2$d</string>
 </resources>

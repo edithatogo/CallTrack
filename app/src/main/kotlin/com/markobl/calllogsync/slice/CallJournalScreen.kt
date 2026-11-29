@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -42,7 +43,7 @@ internal fun CallJournalScreen(model: CallJournalViewModel = hiltViewModel()) {
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) {
             model.saveExport(it?.toString())
         }
-    LifecycleResumeEffect(model) {
+    LifecycleResumeEffect(model.uiState) {
         model.resume()
         onPauseOrDispose { model.pause() }
     }
@@ -105,7 +106,7 @@ internal fun CallJournalForm(
                                 it.copy(label = journalSourceLabel(it.token))
                             },
                     ),
-                chooseLabel = stringResource(R.string.journal_source),
+                chooseLabel = stringResource(R.string.auto_source_heading),
                 tagPrefix = "journal_source",
                 onSelect = {
                     onFilters(
@@ -221,6 +222,7 @@ private fun JournalSearchFields(
 }
 
 @Composable
+@ReadOnlyComposable
 internal fun journalSourceLabel(source: String): String =
     when (source) {
         CallRecord.PHONE -> stringResource(R.string.auto_source_phone)

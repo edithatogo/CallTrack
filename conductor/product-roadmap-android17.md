@@ -164,10 +164,28 @@ detektCore 2.0.0-alpha.6 with Compose 0.6.8 across all 118 Kotlin files,
 with unchanged input hashes; ordinary/pre-push hooks and the 270 host tests
 also pass. These static and host results do not replace the remaining native gates.
 
+Correction commit `6d60eeb6997a51a7f06b9ea77fe01afb2f11de9a` was then exercised by
+[hosted run 46254817441](https://github.com/edithatogo/CallTrack/actions/runs/46254817441).
+Its retained [build and test artifact](https://github.com/edithatogo/CallTrack/actions/runs/46254817441/artifacts/15307527820)
+has SHA-256 `e3668720b50d847af43fd0e410cba2866f0e685950eb1aeba9269c0d852e6fe7`.
+All 214 recorded source inputs were compared with that immutable commit and
+matched; inputs remained unchanged during the build. All 170 JVM tests passed
+with no failures or skips, including 6 journal-core, 10 encoder, 16 ViewModel
+and 2 query contracts. Both debug APKs assembled. Android lint still reported
+22 findings, so no emulator journey ran. The subsequent correction uses the
+existing lifecycle-state key and URI extension, moves helpers to their owning
+classes, uses count labels that are grammatical for zero/one/many in both locales,
+and reuses the existing source-heading resource. No lint rule is suppressed.
+After that refactor, fresh Kotlin compilation and all six core contracts pass;
+bytecode inspection confirms the affected helper bridges are absent. All 118
+Kotlin files pass the three pinned style/analysis checks, and both journal locales
+have 52 matching resource keys and placeholders. The added mixed-source JSON
+summary reconciliation contract awaits the next hosted JVM run.
+
 The initial local JDK 25 attempt was interrupted by a workspace disconnect;
 subsequent bounded attempts ended when the Gradle daemon disappeared. They
-produced no accepted native result. Remaining lint findings, the final JVM
-suite, native acceptance and protected CI must pass against the corrected source
+produced no accepted native result. Full lint, the final JVM suite, native
+acceptance and protected CI must pass against the corrected source
 before these tracks are completed. Authored tests are not passing tests.
 
 Record the accepted commit and CI/PR evidence here when qualification completes.

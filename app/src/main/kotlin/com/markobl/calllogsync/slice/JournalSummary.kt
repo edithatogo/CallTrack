@@ -20,18 +20,18 @@ internal class JournalSummary private constructor(calls: List<CallRecord>, zone:
             .sortedByDescending { it.label }
     val sources: List<JournalGroup> = groups(calls, CallJournal::source).sortedBy { it.label }
 
+    private fun groups(calls: List<CallRecord>, key: (CallRecord) -> String) =
+        calls.groupBy(key).map { (label, values) ->
+            JournalGroup(label, values.size, totalSeconds(values))
+        }
+
+    private fun totalSeconds(calls: List<CallRecord>): BigInteger =
+        calls.fold(BigInteger.ZERO) { total, call ->
+            total.add(BigInteger.valueOf(call.seconds))
+        }
+
     companion object {
         fun of(calls: List<CallRecord>, timezone: String) =
             JournalSummary(calls, ZoneId.of(timezone))
-
-        private fun groups(calls: List<CallRecord>, key: (CallRecord) -> String) =
-            calls.groupBy(key).map { (label, values) ->
-                JournalGroup(label, values.size, totalSeconds(values))
-            }
-
-        private fun totalSeconds(calls: List<CallRecord>): BigInteger =
-            calls.fold(BigInteger.ZERO) { total, call ->
-                total.add(BigInteger.valueOf(call.seconds))
-            }
     }
 }

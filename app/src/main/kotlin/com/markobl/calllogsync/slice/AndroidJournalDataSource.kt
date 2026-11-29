@@ -5,9 +5,9 @@ import android.Manifest
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.provider.CallLog.Calls
+import androidx.core.net.toUri
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -54,7 +54,7 @@ constructor(@ApplicationContext private val context: Context) : JournalDataSourc
 
     override suspend fun save(destination: String, bytes: ByteArray) =
         withContext(Dispatchers.IO) {
-            val uri = Uri.parse(destination)
+            val uri = destination.toUri()
             require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "Choose a document provider" }
             checkAccess()
             val output =

@@ -31,7 +31,7 @@ internal class JournalSnapshot(
         val to = filter.toDate.dateBoundary(zone)
         require(from == null || to == null || from < to) { "Invalid journal date range" }
         require(filter.text.length <= CallJournal.MAX_QUERY_LENGTH) { "Search is too long" }
-        val needle = searchable(filter.text.trim())
+        val needle = journalSearchText(filter.text.trim())
         return calls.filter { call ->
             (from == null || call.start >= from) &&
                 (to == null || call.start < to) &&
@@ -39,6 +39,14 @@ internal class JournalSnapshot(
                 (filter.source == null || filter.source == CallJournal.source(call)) &&
                 filter.matchesText(call, needle)
         }
+    }
+
+    private fun String.dateBoundary(zone: ZoneId): Long? {
+        if (isBlank()) return null
+        val date = LocalDate.parse(trim())
+        val start = date.atStartOfDay(zone)
+        require(start.toLocalDate() == date) { "Date is unavailable in this timezone" }
+        return start.toInstant().toEpochMilli()
     }
 }
 
@@ -65,8 +73,8 @@ internal data class JournalFilter(
     fun matchesText(call: CallRecord, needle: String): Boolean =
         needle.isEmpty() ||
             (call.identityAllowed &&
-                ((searchNames && searchable(call.name.orEmpty()).contains(needle)) ||
-                    (searchNumbers && searchable(call.number.orEmpty()).contains(needle))))
+                ((searchNames && journalSearchText(call.name.orEmpty()).contains(needle)) ||
+                    (searchNumbers && journalSearchText(call.number.orEmpty()).contains(needle))))
 }
 
 internal object CallJournal {
@@ -111,15 +119,7 @@ internal object CallJournal {
     }
 }
 
-private fun String.dateBoundary(zone: ZoneId): Long? {
-    if (isBlank()) return null
-    val date = LocalDate.parse(trim())
-    val start = date.atStartOfDay(zone)
-    require(start.toLocalDate() == date) { "Date is unavailable in this timezone" }
-    return start.toInstant().toEpochMilli()
-}
-
-private fun searchable(value: String): String =
+internal fun journalSearchText(value: String): String =
     Normalizer.normalize(value, Normalizer.Form.NFD)
         .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
         .uppercase(Locale.ROOT)

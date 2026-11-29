@@ -6,6 +6,7 @@ import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import java.time.Instant
+import java.time.ZoneId
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -84,6 +85,57 @@ class CallJournalExportTest {
         assertEquals("00123456789", row.getString("number"))
         assertEquals(call.start, row.getLong("started_at_ms"))
         assertEquals(45, row.getLong("duration_seconds"))
+    }
+
+    @Test
+    fun jsonRowsReproduceMixedSummaryTotalsAcrossLocalMidnight() {
+        val appSource = "org.calltrack.fixture"
+        val reviewed = mixedSummaryRows(appSource)
+        val summary = JournalSummary.of(reviewed, metadata.timezone)
+        val document = JSONObject(encode(JournalExportFormat.JSON, reviewed))
+        val array = document.getJSONArray("calls")
+        val rows = List(array.length()) { array.getJSONObject(it) }
+        val zone = ZoneId.of(document.getString("timezone"))
+        val sources =
+            summary.sources.associate { it.label to (it.count to it.seconds.longValueExact()) }
+        val days = summary.days.associate { it.label to (it.count to it.seconds.longValueExact()) }
+        assertEquals(4, summary.count)
+        assertEquals(240L.toBigInteger(), summary.seconds)
+        assertEquals(
+            listOf(1, 1, 1, 1),
+            listOf(summary.incoming, summary.outgoing, summary.missed, summary.other),
+        )
+        assertEquals(
+            mapOf("phone" to (2 to 120L), appSource to (1 to 90L), "unattributed" to (1 to 30L)),
+            sources,
+        )
+        assertEquals(mapOf("2026-11-28" to (2 to 210L), "2026-11-29" to (2 to 30L)), days)
+        assertEquals("Australia/Brisbane", zone.id)
+        assertEquals(summary.count, document.getInt("record_count"))
+        assertEquals(summary.count, rows.size)
+        assertEquals(
+            summary.seconds.longValueExact(),
+            rows.sumOf { it.getLong("duration_seconds") },
+        )
+        assertEquals(
+            mapOf(
+                1 to summary.incoming,
+                2 to summary.outgoing,
+                3 to summary.missed,
+                7 to summary.other,
+            ),
+            rows.groupingBy { it.getInt("call_type") }.eachCount(),
+        )
+        assertEquals(sources, exportedGroups(rows) { it.getString("source") })
+        assertEquals(
+            days,
+            exportedGroups(rows) {
+                Instant.ofEpochMilli(it.getLong("started_at_ms"))
+                    .atZone(zone)
+                    .toLocalDate()
+                    .toString()
+            },
+        )
     }
 
     @Test
@@ -226,6 +278,44 @@ class CallJournalExportTest {
         assertThrows(IllegalArgumentException::class.java) {
             encode(JournalExportFormat.CSV, large, JournalExportOptions(true))
         }
+    }
+
+    private fun mixedSummaryRows(appSource: String): List<CallRecord> {
+        val midnight = Instant.parse("2026-11-28T14:00:00Z").toEpochMilli()
+        fun row(id: String, offset: Long, seconds: Long, type: Int, source: String?) =
+            CallRecord(
+                "fixture",
+                id,
+                midnight + offset * 1_000,
+                seconds,
+                type,
+                null,
+                null,
+                1,
+                null,
+                source,
+            )
+        // The first two calls cross midnight and overlap; each duration belongs to its start day.
+        return listOf(
+            row("1", -30, 120, 1, "phone"),
+            row("2", -15, 90, 2, appSource),
+            row("3", 0, 0, 3, "phone"),
+            row("4", 15, 30, 7, null),
+        )
+    }
+
+    private fun exportedGroups(
+        rows: List<JSONObject>,
+        key: (JSONObject) -> String,
+    ): Map<String, Pair<Int, Long>> {
+        val totals = mutableMapOf<String, Pair<Int, Long>>()
+        for (row in rows) {
+            val label = key(row)
+            val previous = totals[label] ?: (0 to 0L)
+            totals[label] =
+                (previous.first + 1) to (previous.second + row.getLong("duration_seconds"))
+        }
+        return totals
     }
 
     private fun call(name: String = "Fixture Person"): CallRecord =

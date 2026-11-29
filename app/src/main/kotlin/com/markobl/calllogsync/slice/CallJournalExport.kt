@@ -57,8 +57,8 @@ internal object CallJournalExport {
         require(calls.size <= MAX_CALLS) { "Too many calls to export" }
         require(metadata.timezone.length <= MAX_TIMEZONE_LENGTH) { "Invalid timezone" }
         ZoneId.of(metadata.timezone)
-        validateTime(metadata.capturedAtMilliseconds)
-        validateTime(metadata.exportedAtMilliseconds)
+        ExportTime.validate(metadata.capturedAtMilliseconds)
+        ExportTime.validate(metadata.exportedAtMilliseconds)
         val identities = HashSet<String>()
         val rows =
             calls.toList().map { call ->
@@ -239,33 +239,15 @@ internal object CallJournalExport {
         output.append("\r\n")
     }
 
-    private fun validateTime(milliseconds: Long) {
-        require(milliseconds >= 0) { "Invalid export time" }
-        require(Instant.ofEpochMilli(milliseconds).atOffset(ZoneOffset.UTC).year <= MAX_ICAL_YEAR) {
-            "Export time is outside the supported calendar range"
-        }
-    }
-
-    private fun selectedText(value: String?): String? {
-        if (value == null) return null
-        require(value.length <= MAX_TEXT_LENGTH) { "Export text exceeds field limit" }
-        var index = 0
-        while (index < value.length) {
-            val character = value[index]
-            require(!character.isISOControl() || character in "\r\n\t") {
-                "Invalid control character in export text"
+    private object ExportTime {
+        fun validate(milliseconds: Long) {
+            require(milliseconds >= 0) { "Invalid export time" }
+            require(
+                Instant.ofEpochMilli(milliseconds).atOffset(ZoneOffset.UTC).year <= MAX_ICAL_YEAR,
+            ) {
+                "Export time is outside the supported calendar range"
             }
-            if (Character.isHighSurrogate(character)) {
-                require(index + 1 < value.length && Character.isLowSurrogate(value[index + 1])) {
-                    "Invalid Unicode in export text"
-                }
-                index++
-            } else {
-                require(!Character.isLowSurrogate(character)) { "Invalid Unicode in export text" }
-            }
-            index++
         }
-        return value
     }
 
     private class ExportRow(call: CallRecord, options: JournalExportOptions) {
@@ -290,8 +272,8 @@ internal object CallJournalExport {
             ) {
                 "Invalid source attribution"
             }
-            validateTime(start)
-            validateTime(end)
+            ExportTime.validate(start)
+            ExportTime.validate(end)
             val material = "journal-export-v1|${call.key()}|$start|$seconds|$type|$source"
             id =
                 MessageDigest.getInstance("SHA-256")
@@ -309,6 +291,32 @@ internal object CallJournalExport {
             if (name != null) append("\nCached name: $name")
             if (number != null) append("\nNumber: $number")
             append("\nExported call history; not a calendar delivery receipt or backup.")
+        }
+
+        private fun selectedText(value: String?): String? {
+            if (value == null) return null
+            require(value.length <= MAX_TEXT_LENGTH) { "Export text exceeds field limit" }
+            var index = 0
+            while (index < value.length) {
+                val character = value[index]
+                require(!character.isISOControl() || character in "\r\n\t") {
+                    "Invalid control character in export text"
+                }
+                if (Character.isHighSurrogate(character)) {
+                    require(
+                        index + 1 < value.length && Character.isLowSurrogate(value[index + 1]),
+                    ) {
+                        "Invalid Unicode in export text"
+                    }
+                    index++
+                } else {
+                    require(!Character.isLowSurrogate(character)) {
+                        "Invalid Unicode in export text"
+                    }
+                }
+                index++
+            }
+            return value
         }
     }
 
