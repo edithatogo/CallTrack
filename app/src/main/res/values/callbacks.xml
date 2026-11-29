@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="callback_title">Callback queue</string>
+    <string name="callback_intro">Save callbacks with a due time, then mark them complete or snooze them. Private reminders are optional and may be delayed by Android or device settings. They never place calls or create calendar events.</string>
+    <string name="callback_ready">Saved callbacks remain available without call-history or calendar access.</string>
+    <string name="callback_add">Add a callback</string>
+    <string name="callback_editor">Callback details</string>
+    <string name="callback_label">Callback label (up to 160 characters)</string>
+    <string name="callback_number">Phone number you have reviewed (optional)</string>
+    <string name="callback_date">Due date (YYYY-MM-DD)</string>
+    <string name="callback_time">Due time (HH:MM, 24-hour)</string>
+    <string name="callback_timezone">Saved time zone: %1$s. Changing the device time zone does not move this due instant. Choose another time if this local time is skipped or repeated by a clock change.</string>
+    <string name="callback_reminder">Remind me with a private notification</string>
+    <string name="callback_draft_privacy">Only saved details are retained after restarting the app. Optional numbers are entered by you; opening the dialer requires a separate review and tap.</string>
+    <string name="callback_annotation_link">Associated with a saved annotation. Deleting that annotation does not delete this callback.</string>
+    <string name="callback_save">Save callback</string>
+    <string name="callback_edit">Edit callback</string>
+    <string name="callback_complete">Mark completed</string>
+    <string name="callback_snooze">Snooze by one hour</string>
+    <string name="callback_delete">Delete callback</string>
+    <string name="callback_delete_review">Delete “%1$s” and cancel its reminder? Notes, call history and calendar events remain available.</string>
+    <string name="callback_dial">Review and open dialer</string>
+    <string name="callback_dial_review">Open the dialer with %1$s? Review this number before continuing. You must start the call in the dialer.</string>
+    <string name="callback_dial_failed">Android could not open the requested screen.</string>
+    <string name="callback_show_completed">Show completed callbacks</string>
+    <string name="callback_count">Callbacks in this view: %1$d. Maximum saved: %2$d.</string>
+    <string name="callback_empty">No callbacks in this view.</string>
+    <string name="callback_saved">Callback change saved.</string>
+    <string name="callback_read_failed">Saved callbacks could not be read. Reopen the queue to try again.</string>
+    <string name="callback_save_failed">The change could not be confirmed. Review the saved queue before trying again.</string>
+    <string name="callback_invalid">Check the label, ordinary phone number, date and time. Use an unambiguous local time.</string>
+    <string name="callback_conflict">The callback changed, or the saved queue is full. Your edit is retained; review the saved queue before trying again.</string>
+    <string name="callback_notifications_blocked">Notifications are unavailable or disabled. Your callback queue still works; due items remain visible here. Allow notifications or enable the callback channel to receive opted-in reminders.</string>
+    <string name="callback_permission">Notification access or settings</string>
+    <string name="callback_reminder_off">Reminder off.</string>
+    <string name="callback_reminder_waiting">Reminder requested. Delivery is best effort and may be late.</string>
+    <string name="callback_reminder_blocked">Reminder blocked by notification settings. Reopen this queue after allowing notifications.</string>
+    <string name="callback_reminder_posted">Reminder submitted to Android. This does not confirm that you saw it.</string>
+    <string name="callback_reminder_retry">Notification cancellation or scheduling is unconfirmed. Reopen this queue to retry outstanding work.</string>
+    <string name="callback_channel">Callback reminders</string>
+    <string name="callback_notification_title">A callback is due</string>
+    <string name="callback_notification_body">Open your saved callback queue to review it.</string>
+    <string name="callback_delete_retry">Deletion has not completed. The callback is still saved and its reminder may remain active. Review it and retry deletion.</string>
+</resources>

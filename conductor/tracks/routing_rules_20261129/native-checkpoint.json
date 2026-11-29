@@ -1,0 +1,40 @@
+{
+  "source": "cbf9da3a808eb7209d472c94bd217304496f3474",
+  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46271621383/artifacts/15315532974",
+  "artifact_sha256": "8dd43cd7130b527d52bb6e16cab9e66e1eb38e0b78f3ce10e1b4d252c4f1309d",
+  "verified_input_keys_and_hashes": 245,
+  "build_exit_code": 0,
+  "junit": {
+    "tests": 195,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": "No issues found.",
+  "strict_ci": "success",
+  "codeql_all_five_languages": "success",
+  "native_suite": "settings",
+  "native_passed": false,
+  "successful_methods": 44,
+  "failure": "RoutingRulesPanelTest#largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview: setTextId post-focus lookup",
+  "notes_methods_passed": 9,
+  "rules_state_methods_passed": 2,
+  "native_apk_hashes_match_build": true,
+  "verified_ui_files": 78,
+  "fixture_cleanup_verified": true,
+  "packages_removed": true,
+  "emulator_restored": true,
+  "remaining_native_suites": "not reached",
+  "benchmark": "skipped",
+  "status": "partial evidence; not native acceptance",
+  "schema_version": 1,
+  "correction": {
+    "scope": "Native fixture only; shared RenderedUi guards and production source unchanged",
+    "file": "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/RoutingRulesPanelTest.kt",
+    "sha256": "a037bb65e075cb951a5be6cb10a6937fbb7ff7161480a95538f4bd227b22e83d",
+    "behavior": "Focus the real native field, await the IME, re-scroll within a bounded budget, require stable fully visible bounds and a 48dp target, then use the existing native text action and verify the draft. Capture the focused state and retain failure capture.",
+    "assertions_retained": "2x text, RTL, invalid/valid draft, privacy, explicit preview tap, native focus/readback and shared permission guards"
+  },
+  "pending": "Fresh complete combined source qualification, remaining native suites, physical/account routes and signed release gates",
+  "production_adopted": false
+}

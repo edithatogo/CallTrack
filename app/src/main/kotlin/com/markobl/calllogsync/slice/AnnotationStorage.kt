@@ -51,12 +51,14 @@ internal data class AnnotationTagEntity(
 )
 
 @Database(
-    entities = [AnnotationEntity::class, AnnotationTagEntity::class],
-    version = 1,
+    entities = [AnnotationEntity::class, AnnotationTagEntity::class, CallbackEntity::class],
+    version = 2,
     exportSchema = true,
 )
 internal abstract class AnnotationRoomDatabase : RoomDatabase() {
     abstract fun annotationDao(): AnnotationDao
+
+    abstract fun callbackDao(): CallbackDao
 }
 
 /** Independent authored-data owner. All future upgrades require preserving migrations. */
@@ -66,6 +68,7 @@ internal object AnnotationStorage {
     fun open(context: Context, name: String = FILE_NAME): AnnotationRoomDatabase =
         Room.databaseBuilder<AnnotationRoomDatabase>(context.applicationContext, name)
             .setDriver(AndroidSQLiteDriver())
+            .addMigrations(CallbackMigration.ONE_TO_TWO)
             .build()
 }
 

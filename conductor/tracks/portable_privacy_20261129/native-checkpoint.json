@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "Accepted native evidence for this source; current dependent head still requires qualification",
+  "source_commit": "08eeb141c8e3dd005ff910493c46ebb1ed12dd1a",
+  "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46267899403",
+  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46267899403/artifacts/15312984539",
+  "artifact_sha256": "bdca6a1355b206e7929de859c77e236d2265a1705895218391e01363f7fb40ef",
+  "verified_complete_build_inputs": 246,
+  "jvm": {
+    "tests": 201,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": "No issues found.",
+  "native": {
+    "suites": [
+      "settings",
+      "imports",
+      "recovery",
+      "accessibility"
+    ],
+    "successful_method_executions": 71,
+    "verified_screenshot_and_tree_files": 178,
+    "fixture_cleanup_verified": true,
+    "packages_removed": true,
+    "benchmark": "Hosted dry-run stage passed; no numerical performance claim"
+  },
+  "generated_schema_1_sha256": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+  "superseding_changes": "Later source f6b2437d failed the shared notes Cancel journey. Notes source 3089e4e9 passed Cancel and the unchanged-note assertion, then timed out after edit Save. This candidate merges notes d6313744 with exact editable-value checks for create, Cancel and Save, native Save actions and refreshed accessibility evidence; its protected checks and native acceptance remain required.",
+  "scope": "Readable authored annotation JSON only; encryption, settings/callback transfer, age-based retention and bulk erasure remain future work.",
+  "production_adopted": false
+}

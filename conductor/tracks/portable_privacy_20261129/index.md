@@ -1,7 +1,13 @@
 # Track 29 — Portability, restore and privacy controls
 
-[Specification](spec.md) · [Plan](plan.md) · [Metadata](metadata.json)
+[Specification](spec.md) · [Plan](plan.md) · [Bundle format](formats.md) · [Metadata](metadata.json)
 
-Extend deliberate export into a versioned, previewed restore and privacy workflow that preserves ownership and never authorizes automatic delivery from an imported file.
+Transfer reviewed authored annotations through a versioned, bounded JSON file.
+Preview and explicit selection precede atomic restoration; imported content never
+authorizes automatic delivery. The first implementation excludes settings,
+callbacks and every source/delivery reference.
 
-Approved as part of the [Android product sequence](../../product-roadmap-android17.md). Shared implementation and qualification results belong in the [current checkpoint](../../product-roadmap-android17.md#implementation-checkpoint). A planned or in-progress track is not a public-release claim.
+Approved as part of the [Android product sequence](../../product-roadmap-android17.md).
+Implementation is in progress. Shared qualification results belong in the
+[current checkpoint](../../product-roadmap-android17.md#implementation-checkpoint);
+authored code and local static/API checks are not a public-release claim.

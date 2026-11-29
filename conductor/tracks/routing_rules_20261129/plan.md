@@ -34,7 +34,19 @@ Source hashes, commands and logs are retained in the branch's ignored
 `.local/rules/receipt.json`. The two existing tests requiring Android-only classes
 are outside this standalone core harness and remain in the unchanged Gradle gate.
 
-Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint)
-for accepted PR/CI source revisions. Retain generated native evidence in Actions,
-including the five newly registered settings journeys. Do not duplicate raw logs
-or inherit release qualification from the preceding signed candidate.
+The [native checkpoint](native-checkpoint.json) retains the exact source, artifact
+digest and partial results for `cbf9da3a`: 195 JVM tests, lint and both APKs pass;
+all 245 immutable build inputs and 78 screenshot/tree files were verified. Both
+new rules state tests and all nine annotation tests pass before the panel test
+fails while locating a field after IME resize. The actual capture shows a normal
+keyboard and a field below the resized viewport. The corrected fixture waits for
+focus and the IME, re-scrolls with bounded attempts, and checks full stable bounds
+before the existing native text action. All original behavioral assertions remain.
+This is partial evidence, not accepted native qualification for the corrected head.
+
+The final candidate integrates notes, annotation portability and callbacks so the
+combined native harness qualifies their shared navigation and migration together.
+The merge sequence is PR #158, PR #159, PR #162, then PR #157; technical track
+dependencies remain Tracks 23 and 25. Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint)
+for accepted PR/CI source revisions. Raw native logs remain in Actions artifacts;
+preceding signed-candidate qualification does not transfer to this source.

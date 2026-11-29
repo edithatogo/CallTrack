@@ -3,6 +3,7 @@ package com.markobl.calllogsync.slice
 
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -23,6 +26,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import org.junit.Assert.assertEquals
@@ -93,6 +98,13 @@ class RoutingRulesPanelTest {
         val field = compose.onNodeWithTag("rules_minimum")
         field.performScrollTo().assertIsDisplayed()
         try {
+            ui.tapId("rules_minimum")
+            field.assertIsFocused()
+            ui.await(ui::keyboardVisible, "The focused rules field must open the native keyboard")
+            field.performScrollTo().assertIsDisplayed().assertIsFocused()
+            awaitMinimumBounds(ui)
+            field.assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+            ui.capture("rules-large-text-rtl-${if (valid) "valid" else "invalid"}-focused")
             ui.setTextId("rules_minimum", value)
             field.assertIsFocused()
             ui.dismissKeyboard()
@@ -106,6 +118,39 @@ class RoutingRulesPanelTest {
         } finally {
             ui.capture("rules-large-text-rtl-${if (valid) "valid" else "invalid"}-input")
         }
+    }
+
+    private fun awaitMinimumBounds(ui: RenderedUi) {
+        val field = compose.onNodeWithTag("rules_minimum")
+        val full = field.getUnclippedBoundsInRoot()
+        val density = compose.activity.resources.displayMetrics.density
+        var previous: Rect? = null
+        var observed = false
+        var repeatScrolls = 0
+        ui.await(
+            {
+                val bounds =
+                    ui.find("rules_minimum", true)?.let { Rect().apply(it::getBoundsInScreen) }
+                val viewport =
+                    ui.find("calltrack_screen", true)?.let { Rect().apply(it::getBoundsInScreen) }
+                val stable = observed && bounds == previous
+                val fullyVisible =
+                    bounds != null &&
+                        viewport?.contains(bounds) == true &&
+                        bounds.width() >= full.width.value * density - 1 &&
+                        bounds.height() >= full.height.value * density - 1
+                previous = bounds
+                observed = true
+                if (stable && !fullyVisible && repeatScrolls < 2) {
+                    repeatScrolls++
+                    field.performScrollTo()
+                    compose.waitForIdle()
+                    observed = false
+                }
+                stable && fullyVisible
+            },
+            "The focused rules field must settle fully inside the keyboard viewport",
+        )
     }
 
     private fun showPanel() {

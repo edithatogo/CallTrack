@@ -38,6 +38,10 @@ internal sealed interface CallTrackRoute : NavKey {
     @Serializable data object Journal : CallTrackRoute
 
     @Serializable data object Annotations : CallTrackRoute
+
+    @Serializable data object AnnotationPortability : CallTrackRoute
+
+    @Serializable data class Callbacks(val annotationId: String? = null) : CallTrackRoute
 }
 
 internal fun MutableList<NavKey>.selectSettingsSection(section: CallTrackRoute) {
@@ -56,6 +60,10 @@ internal fun MutableList<NavKey>.selectSettingsSection(section: CallTrackRoute) 
             }
         }
     }
+}
+
+private fun MutableList<NavKey>.openFrom(expected: CallTrackRoute, next: CallTrackRoute) {
+    if (last() == expected) add(next)
 }
 
 internal fun ComponentActivity.setCallTrackNavigation(root: CallTrackRoute) {
@@ -87,27 +95,29 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
             entryProvider {
                 entry<CallTrackRoute.Manual> {
                     ManualEntry(activity) { section ->
-                        if (stack.last() == CallTrackRoute.Manual) stack.add(section)
+                        stack.openFrom(CallTrackRoute.Manual, section)
                     }
                 }
                 entry<CallTrackRoute.Automatic>(metadata = ListDetailSceneStrategy.listPane()) {
                     SettingsEntry(activity, stack.last(), navigateUp, stack::selectSettingsSection)
                 }
                 entry<CallTrackRoute.Journal> {
-                    CallTrackScaffold(R.string.journal_title, navigateUp) {
-                        CallJournalScreen(
-                            onOpenAnnotations = {
-                                if (stack.last() == CallTrackRoute.Journal) {
-                                    stack.add(CallTrackRoute.Annotations)
-                                }
-                            },
-                        )
+                    JournalEntry(navigateUp) {
+                        stack.openFrom(CallTrackRoute.Journal, CallTrackRoute.Annotations)
                     }
                 }
                 entry<CallTrackRoute.Annotations> {
-                    CallTrackScaffold(R.string.annotations_title, navigateUp) {
-                        AnnotationScreen()
+                    AnnotationEntry(navigateUp) { section ->
+                        stack.openFrom(CallTrackRoute.Annotations, section)
                     }
+                }
+                entry<CallTrackRoute.AnnotationPortability> {
+                    CallTrackScaffold(R.string.portable_title, navigateUp) {
+                        AnnotationPortabilityScreen()
+                    }
+                }
+                entry<CallTrackRoute.Callbacks> { route ->
+                    CallbackEntry(route.annotationId, navigateUp)
                 }
                 entry<CallTrackRoute.Import>(metadata = ListDetailSceneStrategy.detailPane()) {
                     SettingsDetail(R.string.import_open, navigateUp) {
@@ -124,6 +134,30 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
 }
 
 @Composable
+private fun JournalEntry(navigateUp: () -> Unit, onOpenAnnotations: () -> Unit) {
+    CallTrackScaffold(R.string.journal_title, navigateUp) {
+        CallJournalScreen(onOpenAnnotations = onOpenAnnotations)
+    }
+}
+
+@Composable
+private fun AnnotationEntry(navigateUp: () -> Unit, onOpenSection: (CallTrackRoute) -> Unit) {
+    CallTrackScaffold(R.string.annotations_title, navigateUp) {
+        AnnotationScreen(
+            onOpenPortability = { onOpenSection(CallTrackRoute.AnnotationPortability) },
+            onOpenCallbacks = { annotationId ->
+                onOpenSection(CallTrackRoute.Callbacks(annotationId))
+            },
+        )
+    }
+}
+
+@Composable
+private fun CallbackEntry(annotationId: String?, navigateUp: () -> Unit) {
+    CallTrackScaffold(R.string.callback_title, navigateUp) { CallbackQueueScreen(annotationId) }
+}
+
+@Composable
 private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRoute) -> Unit) {
     CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
         NavigationItem(stringResource(R.string.annotations_title), "open_annotations") {
@@ -131,6 +165,12 @@ private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRout
         }
         NavigationItem(stringResource(R.string.journal_open), "open_journal") {
             openSection(CallTrackRoute.Journal)
+        }
+        NavigationItem(stringResource(R.string.portable_open), "open_annotation_portability") {
+            openSection(CallTrackRoute.AnnotationPortability)
+        }
+        NavigationItem(stringResource(R.string.callback_title), "open_callbacks") {
+            openSection(CallTrackRoute.Callbacks())
         }
         ManualLoggingScreen(activity, onOpenAutomatic = { openSection(CallTrackRoute.Automatic) })
     }
