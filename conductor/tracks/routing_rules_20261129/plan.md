@@ -35,14 +35,20 @@ Source hashes, commands and logs are retained in the branch's ignored
 are outside this standalone core harness and remain in the unchanged Gradle gate.
 
 The [native checkpoint](native-checkpoint.json) retains the exact source, artifact
-digest and partial results for `cbf9da3a`: 195 JVM tests, lint and both APKs pass;
-all 245 immutable build inputs and 78 screenshot/tree files were verified. Both
-new rules state tests and all nine annotation tests pass before the panel test
-fails while locating a field after IME resize. The actual capture shows a normal
-keyboard and a field below the resized viewport. The corrected fixture waits for
-focus and the IME, re-scrolls with bounded attempts, and checks full stable bounds
-before the existing native text action. All original behavioral assertions remain.
-This is partial evidence, not accepted native qualification for the corrected head.
+digest and partial results for `34862fff`: 235 JVM tests, lint and both APKs pass;
+all 288 immutable build inputs and 109 screenshot/tree files were verified.
+The settings suite completed 54 method executions, including the notes,
+portability and callback journeys, before the routing panel failed its exact
+native text readback. Both captures show the focused field fully visible and
+still displaying `0`; no permission dialog is visible. The native text action
+returned success. This fixture then polled the native tree without advancing its
+Compose test clock, which is the supported synchronization hypothesis.
+
+The correction retains the native touch, IME and full-bounds gates, performs one
+native text action, settles Compose during bounded native readback, and checks
+both exact `EditableText` and draft/preview state. All behavioral assertions and
+shared permission guards remain. This is partial evidence; the corrected fixture
+and the notes cancel-after-pause correction require fresh complete qualification.
 
 The final candidate integrates notes, annotation portability and callbacks so the
 combined native harness qualifies their shared navigation and migration together.

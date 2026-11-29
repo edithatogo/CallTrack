@@ -4,6 +4,8 @@ package com.markobl.calllogsync.slice
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.graphics.Rect
+import android.os.Bundle
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -105,7 +108,27 @@ class RoutingRulesPanelTest {
             awaitMinimumBounds(ui)
             field.assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
             ui.capture("rules-large-text-rtl-${if (valid) "valid" else "invalid"}-focused")
-            ui.setTextId("rules_minimum", value)
+            val nativeField = checkNotNull(ui.find("rules_minimum", true))
+            val text =
+                Bundle().apply {
+                    putCharSequence(
+                        AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                        value,
+                    )
+                }
+            assertTrue(nativeField.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, text))
+            // Native actions do not advance this fixture's Compose test clock.
+            ui.await(
+                {
+                    compose.waitForIdle()
+                    ui.find("rules_minimum", true)?.text?.toString() == value
+                },
+                "Edited text did not persist: rules_minimum",
+            )
+            assertEquals(
+                value,
+                field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text,
+            )
             field.assertIsFocused()
             ui.dismissKeyboard()
             compose.runOnIdle {
@@ -116,6 +139,7 @@ class RoutingRulesPanelTest {
                 assertEquals(0, previews)
             }
         } finally {
+            compose.waitForIdle()
             ui.capture("rules-large-text-rtl-${if (valid) "valid" else "invalid"}-input")
         }
     }

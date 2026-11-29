@@ -92,8 +92,17 @@ class AnnotationNavigationTest {
             .onNodeWithTag("annotation_note")
             .performScrollTo()
             .performTextReplacement("Discard this draft")
+        assertDraft("Discard this draft")
+        compose.activityRule.scenario.recreate()
+        compose.waitUntilExactlyOneExists(
+            hasTestTag("annotation_note") and isEnabled(),
+            timeoutMillis = 10_000,
+        )
         finishEditing("cancel", "cancel", "Discard this draft")
-        search(token)
+        compose.waitUntilExactlyOneExists(
+            hasTestTag("annotation_edit_0") and isEnabled(),
+            timeoutMillis = 10_000,
+        )
         compose.onNodeWithTag("annotation_note_0").assertTextEquals(token)
     }
 
@@ -107,14 +116,7 @@ class AnnotationNavigationTest {
         try {
             compose.waitForIdle()
             ui.capture("annotations-before-$capture")
-            assertEquals(
-                expectedNote,
-                compose
-                    .onNodeWithTag("annotation_note")
-                    .fetchSemanticsNode()
-                    .config[SemanticsProperties.EditableText]
-                    .text,
-            )
+            assertDraft(expectedNote)
             ui.dismissKeyboard()
             compose.onNodeWithTag("annotation_$action").performScrollTo()
             ui.revealId("annotation_$action")
@@ -129,6 +131,17 @@ class AnnotationNavigationTest {
             ui.capture("annotations-after-$capture")
             afterCapture()
         }
+    }
+
+    private fun assertDraft(expectedNote: String) {
+        assertEquals(
+            expectedNote,
+            compose
+                .onNodeWithTag("annotation_note")
+                .fetchSemanticsNode()
+                .config[SemanticsProperties.EditableText]
+                .text,
+        )
     }
 
     private fun editAndDelete(token: String, repository: AnnotationRepository) {

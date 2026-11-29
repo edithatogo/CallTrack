@@ -17,9 +17,9 @@ Android successors are indefinitely deferred.
 | A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Merged and natively qualified · PR #155 | R28 |
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Merged and natively qualified · PR #155 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
-| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Implemented; Android/schema qualification pending | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored JSON increment implemented; Android qualification pending | R32 |
-| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Implemented; authored migration/Android qualification pending | R33 |
+| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Implemented; native coverage passed; lifecycle correction qualifying | R31 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored JSON increment passed native coverage; corrected dependency qualifying | R32 |
+| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Implemented; preserving migration/native coverage passed; corrected dependency qualifying | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Implemented; native qualification pending | R34 |
 
 The owner subsequently authorised implementation of the remaining priorities in
@@ -320,20 +320,22 @@ CallLog adapter. No application dependency or permission is added. The legacy
 ledger and import schemas remain unchanged. Track 29 and Track 30 consume the
 authored repository and explicit navigation hooks in separate increments.
 
-Independent source review and pinned style/host/Conductor checks pass. The actual
-generated schema 1 is retained with [source/build provenance](tracks/call_annotations_20261129/plan.md#initial-schema-provenance).
-Seven native Room cases and two UI/accessibility journeys are wired. The
-[native navigation checkpoint](tracks/call_annotations_20261129/plan.md#native-navigation-checkpoint)
-records source `3089e4e9`: build/lint and 184 JVM tests passed, as did Cancel and
-its unchanged-note assertion; the journey then timed out after edit Save. Current
-notes source `d6313744` verifies the exact editable draft before create Save,
-Cancel and edit Save, uses settled native actions and retains the ten-second list
-deadline. Edit Save also checks the actual Room revision, note, tags and outcome.
-Before/finally captures retain sanitized status/revision diagnostics; accessibility
-nodes are refreshed before serializing their state. No production defect is
-inferred from the earlier incomplete interaction evidence. The separate keyboard,
-deletion, permission, settings and delivery gates remain intact. Fresh protected
-and native checks must qualify this source and the final combined application.
+The actual generated schema 1 is retained with
+[source/build provenance](tracks/call_annotations_20261129/plan.md#initial-schema-provenance).
+The [native checkpoint](tracks/call_annotations_20261129/native-checkpoint.json)
+records source `d6313744`: both APKs, lint, 184 JVM tests and all four native suites
+passed. All 233 build inputs and 183 UI files were verified. The nine notes
+methods include real Room edit/rollback/reopen/future-schema boundaries and
+large-text/RTL/native-IME access. The revised editor fixture verifies the actual
+draft and saved Room revision rather than relying on action completion alone.
+
+The protected merge then identified an unresolved review finding: pausing or
+recreating with an editor open clears the backing list, and Cancel did not reload
+it. Persisted notes remain intact, but the empty list is misleading. The bounded
+correction reloads after Cancel and adds a regression for the actual lifecycle
+sequence. This new behavior was not covered by the earlier passing run. Its
+source and all dependent increments must pass fresh qualification before merge;
+the review thread remains unresolved until the correction is verified.
 
 ## Portability increment — Track 29
 
@@ -360,13 +362,14 @@ repository. English/German resources have matching keys and placeholders.
 Independent source review found no material correctness/privacy issue. Eight
 codec and nine state tests plus two native document/picker journeys are wired.
 The [native checkpoint](tracks/portable_privacy_20261129/native-checkpoint.json)
-records complete passing Android/native evidence for source `08eeb141`, including
-all four suites, artifact/source binding and cleanup. Later dependency integration
-failed the shared notes Cancel journey. The current candidate includes its
-reviewed native correction and retains the earlier evidence in the track; fresh
-protected checks must qualify the current source and final combined application.
-The broader encryption/retention/erase scope remains in progress even when this
-bounded readable-JSON increment is accepted.
+records complete passing Android/native evidence for source `fa7f0cf0`: 201 JVM
+tests, all four suites and 71 successful native method executions. All 246 build
+inputs and 191 UI files were verified, as were APK binding, unchanged generated
+schemas and fixture cleanup. Both real document/restore and picker-cancellation
+journeys passed. This is exact-source historical evidence; the subsequent shared
+notes lifecycle correction requires fresh checks for the dependent source and
+final combined application. The broader encryption/retention/erase scope remains
+in progress even when this bounded readable-JSON increment is accepted.
 
 ## Callback recovery candidate — Track 30
 
@@ -426,15 +429,23 @@ callback fixture then observed `RETRY` after waiting only for row appearance.
 That wait did not establish completed save or capture the eventual cleanup
 outcome. Its corrected completion/status boundary retains every outcome assertion.
 Remaining callback methods, including the preserving migration, were not reached.
-The new fixture/schema inputs still require exact-head Android/native acceptance. Native
-coverage includes queue and saved-note navigation, actual schema migration,
-completed cleanup persistence, notification denial/privacy, real WorkManager and
-large-text/RTL/native-IME accessibility. The accessibility fixture uses the
-production edge-to-edge and soft-input window configuration while preserving all
-native keyboard, touch and accessibility assertions.
+Source `7d70b63d` subsequently passed all eight callback methods, including the
+actual preserving schema-1-to-2 migration, note-deletion/reopen behavior,
+completed cleanup persistence, notification denial/privacy/exact cancellation,
+real WorkManager delivery/completion and large-text/RTL/native-IME access. The
+[native checkpoint](tracks/callback_workflow_20261129/native-checkpoint.json)
+retains the exact source and artifact digest: 276 complete build inputs, 224 JVM
+tests, all four suites with 79 successful method executions and 199 verified UI
+files. The generated schemas remained byte-identical and every suite's APK
+binding, fixture cleanup and emulator restoration was verified. The hosted
+benchmark step was a dry run, without a numerical performance claim.
+
+These results qualify that immutable source. The later shared-notes lifecycle
+correction requires fresh dependent and final combined qualification. Physical
+notification, reboot/process-death and signed-release gates remain separate.
 
 Technical dependency is Track 28; the original product order remains recorded
 above. Annotation portability files exclude callbacks and scheduling authority.
 No dependency, exact-alarm/calling/SMS permission or automatic calendar effect is
 added. POST_NOTIFICATIONS is requested only by an explicit user action. Track 30
-remains in progress until fresh source-bound qualification is accepted.
+remains in progress through the remaining integration and physical/release gates.

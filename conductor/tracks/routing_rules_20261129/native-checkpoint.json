@@ -1,11 +1,11 @@
 {
-  "source": "cbf9da3a808eb7209d472c94bd217304496f3474",
-  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46271621383/artifacts/15315532974",
-  "artifact_sha256": "8dd43cd7130b527d52bb6e16cab9e66e1eb38e0b78f3ce10e1b4d252c4f1309d",
-  "verified_input_keys_and_hashes": 245,
+  "source": "34862fff025c1158f4ec6871bfdd7e730f9c5479",
+  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46280982116/artifacts/15319485155",
+  "artifact_sha256": "889cdcd288a0fdadb4630b7b86097433ae16636b38923dab3322ade9acef00ac",
+  "verified_input_keys_and_hashes": 288,
   "build_exit_code": 0,
   "junit": {
-    "tests": 195,
+    "tests": 235,
     "failures": 0,
     "errors": 0,
     "skipped": 0
@@ -15,12 +15,12 @@
   "codeql_all_five_languages": "success",
   "native_suite": "settings",
   "native_passed": false,
-  "successful_methods": 44,
-  "failure": "RoutingRulesPanelTest#largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview: setTextId post-focus lookup",
+  "successful_methods": 54,
+  "failure": "RoutingRulesPanelTest#largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview: native ACTION_SET_TEXT accepted, exact text readback timed out",
   "notes_methods_passed": 9,
   "rules_state_methods_passed": 2,
   "native_apk_hashes_match_build": true,
-  "verified_ui_files": 78,
+  "verified_ui_files": 109,
   "fixture_cleanup_verified": true,
   "packages_removed": true,
   "emulator_restored": true,
@@ -29,12 +29,15 @@
   "status": "partial evidence; not native acceptance",
   "schema_version": 1,
   "correction": {
-    "scope": "Native fixture only; shared RenderedUi guards and production source unchanged",
+    "scope": "Native fixture only; shared RenderedUi guards and production routing source unchanged",
     "file": "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/RoutingRulesPanelTest.kt",
-    "sha256": "a037bb65e075cb951a5be6cb10a6937fbb7ff7161480a95538f4bd227b22e83d",
-    "behavior": "Focus the real native field, await the IME, re-scroll within a bounded budget, require stable fully visible bounds and a 48dp target, then use the existing native text action and verify the draft. Capture the focused state and retain failure capture.",
-    "assertions_retained": "2x text, RTL, invalid/valid draft, privacy, explicit preview tap, native focus/readback and shared permission guards"
+    "sha256": "39fbe1c648ebfd7562030b9e6a15b03c9e806be35446127863024b149f33fa00",
+    "observed": "Both refreshed captures show the focused field fully within the keyboard viewport, still displaying 0; no permission dialog is visible. ACTION_SET_TEXT returned true before text readback timed out.",
+    "inference": "The Compose-rule fixture polled native text without advancing its Compose test clock. This explanation remains an inference until the synchronized native run passes.",
+    "behavior": "Retain native touch, focus, IME, stable full bounds and the 48dp target; perform exactly one native text action, settle Compose during bounded native readback, and verify exact EditableText plus the draft and preview state. Settle Compose before the finally capture.",
+    "assertions_retained": "2x text, RTL, invalid/valid draft, privacy, explicit preview tap, native focus/readback and shared permission guards",
+    "reference": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitForIdle()"
   },
-  "pending": "Fresh complete combined source qualification, remaining native suites, physical/account routes and signed release gates",
+  "pending": "Fresh complete combined source qualification including the notes cancel-after-pause correction, remaining native suites, physical/account routes and signed release gates",
   "production_adopted": false
 }
