@@ -5,6 +5,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
@@ -88,8 +89,20 @@ class AnnotationNavigationTest {
             .onNodeWithTag("annotation_note")
             .performScrollTo()
             .performTextReplacement("Discard this draft")
-        compose.onNodeWithTag("annotation_cancel").performScrollTo().performClick()
-        compose.waitUntilExactlyOneExists(hasTestTag("annotations_search"), timeoutMillis = 10_000)
+        val ui = RenderedUi(InstrumentationRegistry.getInstrumentation())
+        try {
+            ui.capture("annotations-before-cancel")
+            ui.dismissKeyboard()
+            ui.revealId("annotation_cancel")
+            compose.onNodeWithTag("annotation_cancel").assertIsDisplayed().assertIsEnabled()
+            ui.tapId("annotation_cancel")
+            compose.waitUntilExactlyOneExists(
+                hasTestTag("annotations_search"),
+                timeoutMillis = 10_000,
+            )
+        } finally {
+            ui.capture("annotations-after-cancel")
+        }
         search(token)
         compose.onNodeWithTag("annotation_note_0").assertTextEquals(token)
     }
