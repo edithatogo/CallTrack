@@ -44,10 +44,14 @@ or identity submission was performed.
 
 ## Licensing and source boundary
 
+This section records the earlier GPL fork baseline. The current original project
+grant changed on 29 November 2026; see [licensing scope](../../../LICENSING.md).
+
 The adopted upstream is pinned to aaa56443a294aa61bad48b620427e53f9521c5fe.
-[NOTICE](../../../NOTICE.md) identifies its GPLv3 source and our changes; the
-[local GPL text](../../../LICENSE), particularly sections4–6, is the release
-baseline. Preserve notices, identify modifications, and make exact corresponding
+[Historical NOTICE](https://github.com/edithatogo/CallTrack/blob/092b6f105662eb15199d50dba75212aa640204b9/NOTICE.md)
+identifies its GPLv3 source and our changes; the
+[historical GPL text](https://github.com/edithatogo/CallTrack/blob/092b6f105662eb15199d50dba75212aa640204b9/LICENSE),
+particularly sections4–6, was that release baseline. Preserve notices, identify modifications, and make exact corresponding
 source/build scripts available with conveyed object code using the selected GPL
 compliance route. Do not infer “or later” solely from a licence appendix example.
 The old CallTrack APK/extracted implementation has no established source licence

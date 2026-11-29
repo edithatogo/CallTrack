@@ -131,10 +131,15 @@ scores. No comparative device execution was performed for this review.
 ## Validation of this incorporation
 
 This change adds planning/licensing documentation, grants and comment cleanup;
-it does not implement the proposed product features. Repository-local Python 3.15.2 and its runtime guard passed before
-the execution environment disconnected. Local pre-commit, full Conductor and host
-regression execution could not complete after that disconnect and are not claimed
-as passing. GitHub checks remain required.
+it does not implement the proposed product features. After the execution environment
+recovered, repository-local Python 3.15.2 and its runtime guard passed, all 272
+host regression tests passed, and Conductor validated 296 documents, 31 tracks
+and 25 synthetic scenarios. Pinned pre-commit hooks passed for the changed files.
+An additional whole-repository hook run found pre-existing formatting issues in
+unrelated historical records and retained third-party licence bytes; its edits
+were restored without changing their recorded hashes or the hook configuration.
+Android builds, native tests and hosted acceptance remain pending. The PR records
+the exact reviewed source and subsequent CI evidence.
 
 Structural checks against the pinned GitHub tree validate the changed relative
 links, final newlines, whitespace/conflict markers, unchanged functional XML

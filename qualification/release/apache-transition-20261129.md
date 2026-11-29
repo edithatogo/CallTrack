@@ -25,7 +25,7 @@ not establish it.
 | First independent slice | [e61e7eb00ed774ac6c64295fd1a2e2edcf4c79ad](https://github.com/edithatogo/CallTrack/commit/e61e7eb00ed774ac6c64295fd1a2e2edcf4c79ad): original AndroidCallLogSource, SliceEngine, CallEvent and SqliteLedger implementations. |
 | Automatic delivery | [4ca32eeaeca8d42789e2fe929d2f007b37200f49](https://github.com/edithatogo/CallTrack/commit/4ca32eeaeca8d42789e2fe929d2f007b37200f49): original AutomaticDelivery implementation. |
 | Ownership and migration record | [Track 6 decisions at the reviewed baseline](https://github.com/edithatogo/CallTrack/blob/092b6f105662eb15199d50dba75212aa640204b9/conductor/tracks/kotlin_20261020/decisions.md) identify existing mapping/identity and adapter code as project-owned. Git authorship agrees with the original introduction record; authorship alone is not treated as rights clearance. |
-| Resource history | [Asset provenance](../../ASSET_PROVENANCE.md), current editable XML and [modification notices](../../MODIFICATIONS.md). The October inventory remains dated evidence; it is not a current-file inventory. |
+| Current resources and history | All 18 active XML files under app/src/main and app/src/community were read: 16 main resources, the main manifest and the community label. Current English/German core strings were compared with upstream; only the ordinary Settings/Einstellungen labels matched. [Asset provenance](../../ASSET_PROVENANCE.md), current editable XML and [modification notices](../../MODIFICATIONS.md). The October inventory remains dated evidence; it is not a current-file inventory. |
 | Dependencies | [Runtime source inventory](runtime-sources.json), [root third-party notices](../../THIRD_PARTY_NOTICES.md) and [packaged notices](../../app/src/main/assets/open_source/THIRD_PARTY_NOTICES.md). Their licence terms and retained attribution are unchanged. |
 
 This review does not grant rights over uninspected future contributions or
@@ -33,6 +33,10 @@ the original private CallTrack APK. The latter remains excluded from source
 and archive inputs.
 
 ## Manual implementation comparison
+
+All 14 upstream Java classes and the five original slice implementations below
+were reviewed manually. All 74 active Java/Kotlin/proto files were loaded for the
+supplemental lexical comparison described after the table.
 
 The upstream implementation posts JSON call records to a configured HTTP endpoint.
 It uses device/token/number settings, Gson-backed status history, preference
@@ -114,7 +118,16 @@ the licence text, relative links, text integrity, unchanged XML after comment
 removal and unchanged active build configuration. The PR records the reviewed
 commit, independent findings and subsequent CI state.
 
-Repository-local Python 3.15.2 and its runtime guard passed before the execution
-environment disconnected. Local pre-commit, full Conductor, host regressions
-and native builds/tests were not executed for this transition. These source
-checks do not replace those gates. No binary was built, signed or published.
+After the execution environment recovered, repository-local Python 3.15.2 and
+its runtime guard passed. All 272 host tests passed. Conductor validated 296
+documents, 31 tracks and 25 synthetic scenarios. Pinned pre-commit hooks passed
+for the changed files, and git diff whitespace validation passed.
+
+An additional whole-repository hook run found pre-existing formatting issues
+in unrelated dated records and retained third-party licence files. Its edits
+were restored verbatim, preserving the recorded dependency hashes. The hook
+configuration and CI gates were not changed.
+
+Android builds, native tests and hosted acceptance remain pending; the host suite
+uses synthetic/mocked harnesses and does not establish device acceptance.
+No binary was built, signed or published.

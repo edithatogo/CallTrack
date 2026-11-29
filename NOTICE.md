@@ -2,7 +2,7 @@
 
 ## Current project
 
-The original CallTrack implementation is available under the Apache License,
+The current project-authored CallTrack implementation is available under the Apache License,
 Version 2.0 in [LICENSE](LICENSE). The owner authorised this transition on
 29 November 2026. [LICENSING.md](LICENSING.md) defines the scope and exceptions;
 [the source review](qualification/release/apache-transition-20261129.md) records
