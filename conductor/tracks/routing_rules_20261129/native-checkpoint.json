@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "kind": "routing-rules-accepted-native-checkpoint",
+  "status": "qualified_and_merged",
+  "track_status": "in_progress",
+  "source": "044590cf513fc9662348ac3406338bdc4a90101b",
+  "source_tree": "c5cf5810b9ae2f11f4990e7bd855ba98a9c65fbf",
+  "actual_checkout_revision": "e791f6e610798feac41b3f54f96fadc7e43eba10",
+  "actual_checkout_tree_equal_source": true,
+  "hosted_run": 46291774771,
+  "hosted_job": 141436759295,
+  "artifact_id": 15322872569,
+  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46291774771/artifacts/15322872569",
+  "artifact_sha256": "ad8c2d5f34db373710300956a51e30764737707f13354023f5fc04d67429cdda",
+  "artifact_bytes": 19100359,
+  "verified_input_keys_and_hashes": 288,
+  "complete_input_keyset_verified": true,
+  "inputs_unchanged": true,
+  "build_exit_code": 0,
+  "build_receipt_sha256": "f93be188881b23c04e2d9a6f863c051910fc65211b1bc762763253fbf04886d2",
+  "junit": {
+    "tests": 236,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": "No issues found.",
+  "both_debug_apks_built": true,
+  "native_apk_receipt_bindings": {
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "1d258523242409e17b81fe3e5f246f52f9af1647851c569d8daba55ede370fa1",
+    "app/build/outputs/apk/debug/app-debug.apk": "645d91771f5e663add9dc6e7fb91eddef2a57302223f48370a21ed4d17529ebc"
+  },
+  "apk_binaries_retained": false,
+  "native": {
+    "passed": true,
+    "method_invocations": 84,
+    "suites": [
+      {
+        "suite": "accessibility",
+        "invocations": 2,
+        "ui_files": 24,
+        "png_files": 12,
+        "receipt_sha256": "fd349c9bb4e381d99c4fe0e7e114e0efe52262791a7a1eff5a32c15c16301409",
+        "all_passed": true,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": {
+          "verified": true,
+          "changed": true,
+          "errors": []
+        }
+      },
+      {
+        "suite": "imports",
+        "invocations": 15,
+        "ui_files": 44,
+        "png_files": 22,
+        "receipt_sha256": "66ead3c4b2f9beb305fd59eb748830dc155270162a5ff01586faaa18890d8346",
+        "all_passed": true,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": {
+          "verified": true,
+          "changed": true,
+          "errors": []
+        }
+      },
+      {
+        "suite": "recovery",
+        "invocations": 10,
+        "ui_files": 26,
+        "png_files": 13,
+        "receipt_sha256": "efce04ebb45bde4a5a83db976ba2a7cd58fe22a50e15f156aee4ce1b8d64ebe3",
+        "all_passed": true,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": {
+          "verified": true,
+          "changed": true,
+          "errors": []
+        }
+      },
+      {
+        "suite": "settings",
+        "invocations": 57,
+        "ui_files": 129,
+        "png_files": 64,
+        "receipt_sha256": "d11424ccaaaec6e463dd69d6f5f3ceb13b2c266aadfbbb7eb48eab969375df01",
+        "all_passed": true,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": {
+          "verified": true,
+          "changed": true,
+          "errors": []
+        }
+      }
+    ],
+    "routing_methods": [
+      "com.markobl.calllogsync.slice.RoutingRulesStateTest#dataStorePreservesRulesAndRejectsUnknownVersionsWithoutChangingLegacyDefaults",
+      "com.markobl.calllogsync.slice.RoutingRulesStateTest#changedRulesRequireAReadOnlyPreviewAndPauseOrRevocationDiscardsIt",
+      "com.markobl.calllogsync.slice.RoutingRulesPanelTest#largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview",
+      "com.markobl.calllogsync.slice.RoutingRulesUiTest#renderedRulesPreviewAndCancelWriteNothingAndConfirmationStartsANewPeriod",
+      "com.markobl.calllogsync.slice.CallRoutingProviderTest#nativeRulesFilterEachCalendarAndPreserveRedactedEventsOnRetry"
+    ],
+    "integrated_notes_portability_callback_journeys_passed": true,
+    "preserving_room_migration_passed": true,
+    "fixture_cleanup_verified": true,
+    "packages_removed": true,
+    "emulator_restored": true
+  },
+  "verified_ui_files": 223,
+  "verified_png_files": 111,
+  "complete_ui_keyset_sizes_and_hashes_verified": true,
+  "visual_review": {
+    "review_dialog_png_and_tree_agree": true,
+    "both_dialog_actions_visible_and_enabled": true,
+    "selected_calendar_rules_timezone_and_counts_visible": true,
+    "explicit_activation_feedback_visible": true,
+    "original_preview_cancel_generation_no_history_replay_assertions_preserved_and_passed": true,
+    "previous_failure_cause_not_established": true
+  },
+  "schemas": {
+    "output_receipt_sha256": "18d41cccbaf9e41d9e6c2f72e2939474b61a34e004e26069942846b31fa05daf",
+    "build_receipt_binding_verified": true,
+    "retained_sha256": {
+      "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+      "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/2.json": "9d69b914acdf3c0baed52ccd15a38671a237564fb176463a159d539f2e75280b",
+      "app/schemas/com.markobl.calllogsync.slice.RoomImportDatabase/3.json": "bea631dc17810b2e03a71a457f5deeea711a6d073907e1d99ca8590fa81dfd18",
+      "app/schemas/com.markobl.calllogsync.slice.RoomLedgerDatabase/7.json": "a6efad35c907c22bbcf76f8f23d3879c75bc54c6f68d77876f081b8352009900"
+    },
+    "all_retained_bytes_equal_tracked_source": true
+  },
+  "strict_ci": {
+    "result": "success",
+    "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46291774874"
+  },
+  "codeql": {
+    "result": "success",
+    "all_five_languages": true,
+    "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46291770429"
+  },
+  "required_checks": {
+    "count": 13,
+    "all_context_and_app_pairs_passed": true,
+    "enforcement": "everyone",
+    "inline_review_threads": 0,
+    "contexts": [
+      {
+        "context": "privacy-and-secrets",
+        "app_id": 15368
+      },
+      {
+        "context": "slice",
+        "app_id": 15368
+      },
+      {
+        "context": "CodeQL",
+        "app_id": 57789
+      },
+      {
+        "context": "qualification",
+        "app_id": 15368
+      },
+      {
+        "context": "hosted-ui (37, calltrack-track14-api37, pixel_6)",
+        "app_id": 15368
+      },
+      {
+        "context": "workflow-lint",
+        "app_id": 15368
+      },
+      {
+        "context": "trufflehog-history",
+        "app_id": 15368
+      },
+      {
+        "context": "jazzer-call-data",
+        "app_id": 15368
+      },
+      {
+        "context": "Analyze (actions)",
+        "app_id": 15368
+      },
+      {
+        "context": "Analyze (java-kotlin)",
+        "app_id": 15368
+      },
+      {
+        "context": "Analyze (python)",
+        "app_id": 15368
+      },
+      {
+        "context": "Analyze (rust)",
+        "app_id": 15368
+      },
+      {
+        "context": "Analyze (swift)",
+        "app_id": 15368
+      }
+    ]
+  },
+  "benchmark": {
+    "mode": "dry-run",
+    "cases": 4,
+    "passed": true,
+    "physical_timing_qualified": false
+  },
+  "merge": {
+    "pull_request": 157,
+    "url": "https://github.com/edithatogo/CallTrack/pull/157",
+    "commit": "8a22b1430ec3be6130ea29881af3c7b4c071c701",
+    "tree": "c5cf5810b9ae2f11f4990e7bd855ba98a9c65fbf",
+    "parents": [
+      "d69ad8c6e94430286fa228d8a12cfe58b2dfde78",
+      "044590cf513fc9662348ac3406338bdc4a90101b"
+    ],
+    "merged_at": "2026-11-29T18:17:17Z",
+    "method": "merge",
+    "normal_protected_merge": true,
+    "qualified_tree_preserved": true
+  },
+  "accepted_fixture": {
+    "file": "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/RoutingRulesUiTest.kt",
+    "sha256": "17f81ae531ca0fb308fa3eca330d5bb2f75e463f45034e6edbdd2d6c27a52687",
+    "behavior": "Capture failures while the ActivityScenario is live and preserve the original failure if evidence capture fails. Reveal and settle the enable action, capture its ready state, make one native tap, and await the tagged review message containing the selected calendar before unchanged strict Cancel or Confirm interactions. On failure retain only classified preview/enable/activation status in the assertion.",
+    "assertions_retained": "Preview/cancel write no events, unchanged generation after cancel, one explicit confirmation starts one new generation after historical rows, caller-detail rule persists, no history replay, app-owned native dialog controls",
+    "source_bound_native_result": "passed",
+    "preceding_failure_cause": "not established"
+  },
+  "historical_checkpoints": [
+    {
+      "schema_version": 1,
+      "source": "667a153200eceb2a06688e0f08da47584d91c3ba",
+      "source_tree": "ef554190b4d52ec37d6c9f69f3930147df4c28bb",
+      "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46287226292/artifacts/15321456327",
+      "artifact_sha256": "28efed93b34c655e37bab73b81a37c0ae2a4866dd7d47de03a3c2d3dc99abedd",
+      "verified_input_keys_and_hashes": 288,
+      "build_exit_code": 0,
+      "junit": {
+        "tests": 236,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lint": "No issues found.",
+      "strict_ci": {
+        "result": "success",
+        "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46287226318",
+        "passing_attempt": 2,
+        "initial_failure": "Unchanged PR-base detekt plugin could not resolve before candidate checks; unchanged-source retry passed"
+      },
+      "codeql_all_five_languages": "success",
+      "native_suite": "settings",
+      "native_passed": false,
+      "successful_methods": 55,
+      "failure": "RoutingRulesUiTest#renderedRulesPreviewAndCancelWriteNothingAndConfirmationStartsANewPeriod: no visible enabled app Cancel action after first auto_enable tap",
+      "notes_methods_passed": 9,
+      "rules_state_methods_passed": 2,
+      "rules_panel_clock_correction_passed": true,
+      "native_apk_hashes_match_build": true,
+      "verified_ui_files": 121,
+      "fixture_cleanup_verified": true,
+      "packages_removed": true,
+      "emulator_restored": true,
+      "remaining_native_suites": "not reached",
+      "benchmark": "skipped",
+      "status": "partial evidence; not native acceptance",
+      "correction": {
+        "scope": "Native fixture only; production routing and shared RenderedUi permission/dialog guards unchanged",
+        "file": "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/RoutingRulesUiTest.kt",
+        "sha256": "17f81ae531ca0fb308fa3eca330d5bb2f75e463f45034e6edbdd2d6c27a52687",
+        "observed": "The preview showed the selected rule and count summary; auto_enable was below the viewport. Live failure diagnostics showed granted access and no visible dialog actions. The failure capture ran after ActivityScenario closed and therefore showed the launcher.",
+        "cause_not_established": "No production defect, permission prompt or dialog-layout cause is established by this evidence.",
+        "behavior": "Capture failures while the ActivityScenario is live and preserve the original failure if evidence capture fails. Reveal and settle the enable action, capture its ready state, make one native tap, and await the tagged review message containing the selected calendar before unchanged strict Cancel or Confirm interactions. On failure retain only classified preview/enable/activation status in the assertion.",
+        "assertions_retained": "Preview/cancel write no events, unchanged generation after cancel, one explicit confirmation starts one new generation after historical rows, caller-detail rule persists, no history replay, app-owned native dialog controls",
+        "status": "Passed on accepted successor 044590cf513fc9662348ac3406338bdc4a90101b; the preceding failure cause remains unestablished"
+      },
+      "production_adopted": false,
+      "pending_at_checkpoint": "Complete combined native qualification of the live review boundary and remaining suites; physical/account routes and signed release gates remain separate",
+      "interpretation": "This historical partial run did not reach the remaining suites or benchmarks; current full acceptance is recorded separately at the top level."
+    },
+    {
+      "source": "34862fff025c1158f4ec6871bfdd7e730f9c5479",
+      "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46280982116/artifacts/15319485155",
+      "artifact_sha256": "889cdcd288a0fdadb4630b7b86097433ae16636b38923dab3322ade9acef00ac",
+      "verified_input_keys_and_hashes": 288,
+      "build_exit_code": 0,
+      "junit": {
+        "tests": 235,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "lint": "No issues found.",
+      "strict_ci": "success",
+      "codeql_all_five_languages": "success",
+      "native_suite": "settings",
+      "native_passed": false,
+      "successful_methods": 54,
+      "failure": "RoutingRulesPanelTest#largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview: native ACTION_SET_TEXT accepted, exact text readback timed out",
+      "notes_methods_passed": 9,
+      "rules_state_methods_passed": 2,
+      "native_apk_hashes_match_build": true,
+      "verified_ui_files": 109,
+      "fixture_cleanup_verified": true,
+      "packages_removed": true,
+      "emulator_restored": true,
+      "remaining_native_suites": "not reached",
+      "benchmark": "skipped",
+      "status": "partial evidence; not native acceptance",
+      "schema_version": 1,
+      "correction": {
+        "scope": "Native fixture only; shared RenderedUi guards and production routing source unchanged",
+        "file": "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/RoutingRulesPanelTest.kt",
+        "sha256": "39fbe1c648ebfd7562030b9e6a15b03c9e806be35446127863024b149f33fa00",
+        "observed": "Both refreshed captures show the focused field fully within the keyboard viewport, still displaying 0; no permission dialog is visible. ACTION_SET_TEXT returned true before text readback timed out.",
+        "inference": "The Compose-rule fixture polled native text without advancing its Compose test clock. This explanation remains an inference until the synchronized native run passes.",
+        "behavior": "Retain native touch, focus, IME, stable full bounds and the 48dp target; perform exactly one native text action, settle Compose during bounded native readback, and verify exact EditableText plus the draft and preview state. Settle Compose before the finally capture.",
+        "assertions_retained": "2x text, RTL, invalid/valid draft, privacy, explicit preview tap, native focus/readback and shared permission guards",
+        "reference": "https://developer.android.com/reference/kotlin/androidx/compose/ui/test/junit4/ComposeTestRule#waitForIdle()",
+        "status": "Passed on successor 667a153200eceb2a06688e0f08da47584d91c3ba"
+      },
+      "pending": "Fresh complete combined source qualification including the notes cancel-after-pause correction, remaining native suites, physical/account routes and signed release gates",
+      "production_adopted": false
+    }
+  ],
+  "remaining_gates": [
+    "Affected physical-device and real-account routes.",
+    "Signed-candidate reproduction and controlled observation before public promotion.",
+    "Material source changes require their own exact-source combined qualification."
+  ],
+  "not_covered": [
+    "Physical-device performance timing: benchmark execution used dry-run mode.",
+    "The separately authored callback process-persistence test is absent from accepted source 044590 and did not execute in this run.",
+    "Broader Track 29 privacy and Track 30 reboot, reminder-crash and physical-notification qualification."
+  ],
+  "production_adopted": false
+}

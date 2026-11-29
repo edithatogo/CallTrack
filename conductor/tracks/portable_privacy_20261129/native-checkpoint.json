@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "status": "Accepted bounded authored-annotation JSON development increment; broader Track29 remains in_progress",
+  "source_commit": "4d52e542c51e2013f965b03d9777610c1238de12",
+  "source_tree": "bc720706a8c0dc9dcbba24cbf64ce3228c968690",
+  "accepted_pr": "https://github.com/edithatogo/CallTrack/pull/159",
+  "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46288772320",
+  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46288772320/artifacts/15321029584",
+  "artifact_sha256": "d16d289c240adecfd958a9dd55236122073c7ddb52beb79659cf3147e1918aaf",
+  "artifact_bytes": 15835087,
+  "strict_run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46288772345",
+  "codeql_run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46288767186",
+  "codeql_languages_passed": [
+    "actions",
+    "java-kotlin",
+    "python",
+    "rust",
+    "swift"
+  ],
+  "verified_complete_build_inputs": 246,
+  "input_keyset_verified": true,
+  "build_receipt_sha256": "c30a896c4f070b146ddab540d2d8eb45ee9400af8fdf168a5824b6c4f5a330cc",
+  "build_checkout_revision": "8ae21214267aec3a6c8546c31a54f0f813ea987a",
+  "build_exit_code": 0,
+  "inputs_unchanged": true,
+  "jvm": {
+    "tests": 202,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "portability_jvm": {
+    "codec_tests": 8,
+    "view_model_tests": 9
+  },
+  "notes_view_model_tests": 10,
+  "lint": "No issues found.",
+  "native": {
+    "suites": {
+      "accessibility": 2,
+      "imports": 15,
+      "recovery": 10,
+      "settings": 44
+    },
+    "successful_method_executions": 71,
+    "invocation_count_includes_fixture_operations": true,
+    "portability_methods": [
+      "com.markobl.calllogsync.slice.AnnotationPortabilityDocumentTest#nativeDocumentsPreviewCancelRestoreAndRollbackWithoutProviderPermissions",
+      "com.markobl.calllogsync.slice.AnnotationPortabilityPickerTest#nativeImportAndExportPickerCancellationNeedsNoProviderPermissions"
+    ],
+    "notes_methods_passed": 9,
+    "verified_screenshot_and_tree_files": 191,
+    "verified_png_files": 95,
+    "native_apk_hashes_match_build": true,
+    "apk_binaries_retained_in_artifact": false,
+    "apk_receipt_sha256": {
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "5954613bd6148269e05ee31de248236e7aa83cfac1717848145d8d582892e0d2",
+      "app/build/outputs/apk/debug/app-debug.apk": "4a1e92cac638c75580ab9769aea4c36a3277eed494d37fae8eea4e16c2a66790"
+    },
+    "fixture_cleanup_verified": true,
+    "packages_removed": true,
+    "emulator_restored": true,
+    "benchmark": "Hosted dry-run stage passed; no numerical performance claim"
+  },
+  "generated_schemas_sha256": {
+    "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+    "app/schemas/com.markobl.calllogsync.slice.RoomImportDatabase/3.json": "bea631dc17810b2e03a71a457f5deeea711a6d073907e1d99ca8590fa81dfd18",
+    "app/schemas/com.markobl.calllogsync.slice.RoomLedgerDatabase/7.json": "a6efad35c907c22bbcf76f8f23d3879c75bc54c6f68d77876f081b8352009900"
+  },
+  "generated_schema_baselines_unchanged": true,
+  "notes_lifecycle_correction": {
+    "notes_source": "bc227efa6a30333b970d74583c9f320288559a7e",
+    "editor_recreation_then_cancel_passed": true,
+    "draft_verified_after_recreation": true,
+    "saved_row_verified_without_search": true,
+    "cancelled_status_and_empty_search_visible": true,
+    "subsequent_save_diagnostics": {
+      "status": "saved",
+      "record_present": "true",
+      "revision_before": "0",
+      "revision_after": "1",
+      "edited_note_persisted": "true",
+      "tags_preserved": "true",
+      "outcome_preserved": "true"
+    },
+    "related_checkpoint": "../call_annotations_20261129/native-checkpoint.json"
+  },
+  "required_checks": {
+    "head_sha": "4d52e542c51e2013f965b03d9777610c1238de12",
+    "passed_context_app_pairs": 13
+  },
+  "merge": {
+    "commit": "3a4657a768fbde385dd029b1e108b221a6d8b749",
+    "url": "https://github.com/edithatogo/CallTrack/commit/3a4657a768fbde385dd029b1e108b221a6d8b749",
+    "tree": "bc720706a8c0dc9dcbba24cbf64ce3228c968690",
+    "parents": [
+      "4be911ab002d79ab95ddccde2c3d810b5b2c859c",
+      "4d52e542c51e2013f965b03d9777610c1238de12"
+    ],
+    "merged_at": "2026-11-29T17:40:43Z",
+    "method": "merge",
+    "tree_matches_qualified_source": true
+  },
+  "history_reconciliation": {
+    "qualified_preceding_source": "6e6083254e92db51638a90edffa0a1dafd47808c",
+    "accepted_main_parent": "4be911ab002d79ab95ddccde2c3d810b5b2c859c",
+    "accepted_main_tree_matches_included_notes_source": true,
+    "changed_files": 0,
+    "entire_tree_unchanged": true,
+    "fresh_required_checks_passed": true
+  },
+  "previous_same_tree_qualification": {
+    "source_commit": "6e6083254e92db51638a90edffa0a1dafd47808c",
+    "source_tree": "bc720706a8c0dc9dcbba24cbf64ce3228c968690",
+    "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46286031675",
+    "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46286031675/artifacts/15321460382",
+    "artifact_sha256": "c8dd8bedf10c16e6ec5d711f91bc7101df230965e964216b072d8edc46b9a692",
+    "jvm_tests": 202,
+    "native_invocations_passed": 71,
+    "verified_ui_files": 191
+  },
+  "scope": "Readable authored notes, tags and outcomes in a separate bounded JSON format, explicit selected export/preview/atomic keep-existing restore, and temporary-preview privacy controls.",
+  "deferred_scope": [
+    "encryption",
+    "settings transfer",
+    "callback transfer",
+    "age-based retention",
+    "bulk erasure"
+  ],
+  "track_status": "in_progress",
+  "production_adopted": false,
+  "historical_fa7_checkpoint": {
+    "schema_version": 1,
+    "status": "Historical passing native evidence for fa7; did not cover the later editor recreation and Cancel correction",
+    "source_commit": "fa7f0cf00a23857a9c8e8dcdec5240a3ff01eb29",
+    "source_tree": "a717b2631dd478e6bcd347ffec462efcd00d0941",
+    "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46280046674",
+    "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46280046674/artifacts/15318644288",
+    "artifact_sha256": "b62706aa927cb6c07a525309ac19d98263217bd96c8bd9ad61f9e43a6dd6b2f6",
+    "strict_run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46280046598",
+    "codeql_run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46280042937",
+    "verified_complete_build_inputs": 246,
+    "build_receipt_sha256": "1fd06306d06205b6605de086b8423b7e18df4b8078eda93b32f07a952ec1a79f",
+    "build_exit_code": 0,
+    "inputs_unchanged": true,
+    "jvm": {
+      "tests": 201,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "portability_jvm": {
+      "codec_tests": 8,
+      "view_model_tests": 9
+    },
+    "lint": "No issues found.",
+    "native": {
+      "suites": [
+        "accessibility",
+        "imports",
+        "recovery",
+        "settings"
+      ],
+      "successful_method_executions": 71,
+      "portability_methods": [
+        "com.markobl.calllogsync.slice.AnnotationPortabilityDocumentTest#nativeDocumentsPreviewCancelRestoreAndRollbackWithoutProviderPermissions",
+        "com.markobl.calllogsync.slice.AnnotationPortabilityPickerTest#nativeImportAndExportPickerCancellationNeedsNoProviderPermissions"
+      ],
+      "verified_screenshot_and_tree_files": 191,
+      "verified_png_files": 95,
+      "native_apk_hashes_match_build": true,
+      "fixture_cleanup_verified": true,
+      "packages_removed": true,
+      "emulator_restored": true,
+      "benchmark": "Hosted dry-run stage passed; no numerical performance claim"
+    },
+    "generated_schemas_sha256": {
+      "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+      "app/schemas/com.markobl.calllogsync.slice.RoomImportDatabase/3.json": "bea631dc17810b2e03a71a457f5deeea711a6d073907e1d99ca8590fa81dfd18",
+      "app/schemas/com.markobl.calllogsync.slice.RoomLedgerDatabase/7.json": "a6efad35c907c22bbcf76f8f23d3879c75bc54c6f68d77876f081b8352009900"
+    },
+    "generated_schema_baselines_unchanged": true,
+    "notes_correction": "Changed draft visibly rendered before Cancel; edited saved row and refreshed text tree agree; real-store status saved, revision 0 to 1, expected note/tags/outcome retained.",
+    "scope": "Readable authored annotation JSON only; encryption, settings/callback transfer, age-based retention and bulk erasure remain future work.",
+    "production_adopted": false,
+    "superseding_review": "PR158 later identified a missing saved-list reload after pause or recreation. Corrected notes bc227 and the primary accepted portability source above now have fresh JVM/native qualification.",
+    "correction_evidence": "../call_annotations_20261129/native-checkpoint.json",
+    "superseding_notes_dependency": "bc227efa6a30333b970d74583c9f320288559a7e"
+  }
+}

@@ -696,6 +696,11 @@ def qualify(serial, suite="settings", receipt_dir=None):
             check('prepareCalendarWithoutCallAccess')
             for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
                 command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.' + permission)
+            # Annotation documents are explicit and independent of provider permissions.
+            check('nativeDocumentsPreviewCancelRestoreAndRollbackWithoutProviderPermissions',
+                  'com.markobl.calllogsync.slice.AnnotationPortabilityDocumentTest')
+            check('nativeImportAndExportPickerCancellationNeedsNoProviderPermissions',
+                  'com.markobl.calllogsync.slice.AnnotationPortabilityPickerTest')
             # Journal browsing and export controls need no calendar permission or delivery work.
             for method in ('journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls',
                            'changedFiltersBlockExportsAndIdentityChoicesStayIndependent',
@@ -705,6 +710,10 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
             check('journalNavigationNeedsNoCalendarPermissionAndStartsNoWork',
                   'com.markobl.calllogsync.slice.CallJournalNavigationTest')
+            check('savedAnnotationsCreateEditCancelAndDeleteWithoutProviderPermission',
+                  'com.markobl.calllogsync.slice.AnnotationNavigationTest')
+            check('annotationLargeTextRtlAndKeyboardPreserveExplicitEditingActions',
+                  'com.markobl.calllogsync.slice.AnnotationAccessibilityTest')
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.READ_CALL_LOG')
             check('unifiedJournalReadsPhoneAndAppCallsWithoutCalendarPermission',
                   'com.markobl.calllogsync.slice.CallJournalProviderTest')
@@ -713,6 +722,29 @@ def qualify(serial, suite="settings", receipt_dir=None):
             check('systemDocumentPickerCancellationClearsJournalWithoutSaving',
                   'com.markobl.calllogsync.slice.CallJournalPickerTest')
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
+            # Authored callbacks remain usable without source/calendar or notification access.
+            command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
+            check('callbackQueueOpensAndRecreatesWithoutCallCalendarOrNotificationAccess',
+                  'com.markobl.calllogsync.slice.CallbackNavigationTest')
+            check('callbackFromSavedAnnotationKeepsOnlyAuthoredIdentityAndSurvivesNoteDeletion',
+                  'com.markobl.calllogsync.slice.CallbackAnnotationNavigationTest')
+            check('savedCallbackSurvivesProcessDeathWithoutRestoringDeleteApproval',
+                  'com.markobl.calllogsync.slice.CallbackProcessRecoveryTest',
+                  runner='com.markobl.calllogsync.slice.ProcessRecoveryRunner')
+            check('callbackEditorLargeTextRtlKeepsOptInAndSaveExplicit',
+                  'com.markobl.calllogsync.slice.CallbackQueueUiTest')
+            check('schemaOneNotesSurviveMigrationAndCallbacksSurviveNoteDeletionAndReopen',
+                  'com.markobl.calllogsync.slice.CallbackPersistenceTest')
+            check('completedCleanupSurvivesReopenWithoutPermittingAnotherNotification',
+                  'com.markobl.calllogsync.slice.CallbackCleanupStoreTest')
+            check('deniedNotificationPermissionProducesNoReminder',
+                  'com.markobl.calllogsync.slice.CallbackNotificationTest')
+            command('shell', 'pm', 'grant', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
+            check('privateRemindersUseOneGenericNotificationAndCancelExactlyThatCallback',
+                  'com.markobl.calllogsync.slice.CallbackNotificationTest')
+            check('dueReminderRunsThroughWorkManagerAndCompletionCancelsIt',
+                  'com.markobl.calllogsync.slice.CallbackWorkerTest')
+            command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
             check_adaptive_windows(command, check)
             check('systemBackReturnsThroughLauncherNavigationStack',
                   'com.markobl.calllogsync.slice.AutomaticSettingsTest')
@@ -723,6 +755,14 @@ def qualify(serial, suite="settings", receipt_dir=None):
             # Synthetic Room3 preserving upgrades, no provider/calendar write authority.
             check('preservesLedgerSixAndImportTwoOnRoomUpgradeWithoutProviderEffects',
                   'com.markobl.calllogsync.slice.Room3MigrationTest')
+            for method in ('authoredEditsAndIndependentDeletionSurviveReopen',
+                           'concurrentEditorsCommitExactlyOneCompleteRevision',
+                           'failedTagEditRollsBackContentRevisionAndTags',
+                           'restoreKeepsExistingAndNeverImportsSourceReferences',
+                           'failedRestoreRollsBackEveryInsertedAnnotationAndTag',
+                           'literalSearchPagesWithoutDroppingOlderAnnotations',
+                           'futureSchemaRefusalPreservesAuthoredRows'):
+                check(method, 'com.markobl.calllogsync.slice.AnnotationStoreTest')
             check('kotlinMappingRecognisesPreservedJavaReceiptWithoutReinsert',
                   'com.markobl.calllogsync.slice.ParityStoreTest')
             check('schemaOneMigrationPreservesAggregateProgressWithoutInventingOutcomes',
@@ -740,6 +780,16 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallRoutingProviderTest')
             check('movesRoutesNamespaceAndWorkerStatusTogether',
                   'com.markobl.calllogsync.slice.SettingsMigrationTest')
+            check('dataStorePreservesRulesAndRejectsUnknownVersionsWithoutChangingLegacyDefaults',
+                  'com.markobl.calllogsync.slice.RoutingRulesStateTest')
+            check('changedRulesRequireAReadOnlyPreviewAndPauseOrRevocationDiscardsIt',
+                  'com.markobl.calllogsync.slice.RoutingRulesStateTest')
+            check('largeTextRtlRulesRemainExplicitAndInvalidDraftBlocksPreview',
+                  'com.markobl.calllogsync.slice.RoutingRulesPanelTest')
+            check('renderedRulesPreviewAndCancelWriteNothingAndConfirmationStartsANewPeriod',
+                  'com.markobl.calllogsync.slice.RoutingRulesUiTest')
+            check('nativeRulesFilterEachCalendarAndPreserveRedactedEventsOnRetry',
+                  'com.markobl.calllogsync.slice.CallRoutingProviderTest')
         elif suite == 'imports':
             check('runActionsRequireEnabledStateAndExplicitTaps',
                   'com.markobl.calllogsync.slice.HistoricalImportActionsPanelTest')

@@ -1,13 +1,159 @@
 # Plan: Callback queue and reminders
 
-Approved planned successor; implementation has not started.
+The callback candidate at `bb54c6c3` passed its recorded Android checks,
+including the shared notes Cancel-after-pause correction from `bc227efa`, through
+portability `6e608325`. The qualified source merged through PR #162 with its exact tree preserved,
+as recorded below. Track status remains in progress, with separate reboot/process-death
+and physical notification evidence still open. Shared account/route and signed
+release gates remain unchanged.
 
-- [ ] Define callback state, reminder policy and permission-denied behavior.
-- [ ] Implement durable queue and native UI reusing annotations, Room and StateFlow.
-- [ ] Implement opt-in notifications with existing WorkManager and safe explicit dialer handoff.
-- [ ] Qualify cancellation, completed items, timezone/reboot, duplicates and permission changes.
-- [ ] Record device notification/accessibility evidence without making live calls or sending messages.
+- [x] Define callback identity, revision, due instant/timezone, reminder policy and permission-denied behavior.
+- [x] Integrate durable queue and Navigation 3 UI using authored notes, Room and StateFlow.
+- [x] Implement opt-in generic notifications, deferrable WorkManager work and reviewed dialer handoff.
+- [x] Preserve durable success across cancellation failures; retain completed/off cleanup without reactivation and failed deletions until cancellation is confirmed.
+- [x] Retain the actual schema-1 JSON with [Track 28 provenance](../call_annotations_20261129/plan.md#initial-schema-provenance).
+- [x] Qualify schema-1-to-2 migration, retention, cancellation/post races, denied permissions, source-independent navigation and native accessibility at the accepted `bb54c6c3` source.
+- [x] Retain the actual generated schema 2 with verified source/build provenance below.
+- [x] Record the accepted `bb54c6c3` Android build, lint, 225 JVM tests and all eight callback native methods with immutable source and artifact binding.
+- [x] Qualify the shared notes lifecycle correction at `bb54c6c3` through its fresh exact-head Android, privacy and full native gates.
+- [x] Merge the qualified increment through PR #162 with the accepted source tree unchanged.
+- [x] Add a native gate for saved-queue persistence and withdrawal of delete approval across actual app-process death, using the existing separate-process runner.
+- [ ] Record reminder crash-window/process-death, reboot scheduling and physical notification acceptance without making live calls or sending messages.
+
+## Additional process-persistence gate
+
+`CallbackProcessRecoveryTest` in
+`app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallbackProcessRecoveryTest.kt`
+adds one journey to the protected settings harness, `scripts/qualify_parity_ui.py`.
+It saves a token-owned callback through the native UI with reminders off, no
+number and no annotation link while call-log, calendar and notification permissions
+are denied. The completed-save boundary requires both the enabled Add action and
+successful-save feedback before a fresh, closed Room snapshot is taken.
+
+With a delete review still unconfirmed, the existing `ProcessRecoveryRunner`
+backgrounds the main app, waits for Android to retain its stopped state, kills its
+PID and returns the original task in a different app process. The separate test
+driver survives. The journey requires the saved row and complete durable record
+to be unchanged, no restored delete approval or editor, and unchanged denied
+permissions. Cleanup requires a new explicit delete review; the failure fallback
+is limited to this token's reminder-disabled, number-free, unlinked record.
+The driver opens and closes Room for each observation and never initializes the
+production callback coordinator or WorkManager.
+
+The accompanying host regression verifies the runner and permission ordering.
+This gate is additional to the accepted `bb54c6c3` evidence below; its execution
+results are retained with the immutable source and artifact of the introducing
+PR. Authored assertions alone are not passing native evidence. Queue persistence
+and withdrawal of confirmation do not establish reminder execution after death,
+recovery after posting but before recording delivery, reboot rescheduling, or
+physical notification delivery. Those remaining gates stay open.
 
 ## Evidence
 
-Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint) for accepted commands/results, source revision and outstanding checks. Do not duplicate raw logs or count authored code as passing qualification.
+Use the [accepted native checkpoint](native-checkpoint.json) and the
+[shared callback checkpoint](../../product-roadmap-android17.md#callback-recovery-candidate--track-30).
+Each result is bound to its immutable source and retained artifact. Prior local
+results and earlier failed runs retain their recorded scope. Existing Android,
+migration and release gates remain intact.
+
+### Accepted callback candidate
+
+[Hosted run 46286707119](https://github.com/edithatogo/CallTrack/actions/runs/46286707119)
+qualified source `bb54c6c3b326a60bc59e4947cb8404398f7e0fb0` and tree
+`eaf4d29a9378b72f557348a841e2be828b6fb039`.
+[Artifact 15320782669](https://github.com/edithatogo/CallTrack/actions/runs/46286707119/artifacts/15320782669)
+was verified against all 276 immutable source hashes and the complete input-key
+set. It records unchanged inputs, both debug APK builds, clean lint and 225
+passing JVM cases, including all 23 callback tests and 10 notes ViewModel cases,
+with no failures, errors or skips.
+
+All four native suites passed: 79 of 79 method invocations, including all eight
+callback methods. These establish queue navigation/recreation without provider
+permissions; annotation ownership and the explicit successful-save boundary;
+2× text, RTL, native IME and accessibility; the actual preserving schema-1-to-2
+Room migration, note deletion independence and database reopen; completed
+cleanup across reopen without reactivation; notification denial; generic private
+notifications with stable identity and exact cancellation; and due delivery
+through WorkManager followed by completion cancellation. The corrected notes
+recreation-with-editor → Cancel → retained-row sequence also passed; its three
+application/test input blobs match reviewed notes source `bc227efa`.
+
+All 199 retained UI files, including 99 PNGs, match their hashes and sizes.
+Every suite verifies fixture cleanup, package removal, emulator restoration and
+the app/test APK receipt bindings. All four generated Room schema outputs match
+the earlier accepted outputs, and both tracked authored schemas remain
+byte-identical after the build. The generated-output receipt binds to the build
+receipt and all five generating input hashes match the retained provenance.
+Strict Compose, CodeQL, privacy/secrets, security, fuzz, Scorecard and build
+qualification also passed. The hosted benchmark smoke step passed without
+establishing physical-device performance.
+
+The [native checkpoint](native-checkpoint.json) retains the exact method names,
+artifact/build hashes, schema identities, generating inputs and remaining gates.
+Activity recreation, Room reopen and emulator notifications do not establish
+real reboot, process-death or physical notification delivery; keep that separate
+plan item open. Private provider account/route and signed-release qualification
+also remain separate. The prior failed runs below remain historical failures.
+
+The [earlier accepted checkpoint](https://github.com/edithatogo/CallTrack/blob/bb54c6c3b326a60bc59e4947cb8404398f7e0fb0/conductor/tracks/callback_workflow_20261129/native-checkpoint.json)
+preserves the `7d70b63d` result: 224 JVM tests and all eight callback native
+methods. The fresh result above additionally qualifies the reviewed notes
+lifecycle correction; it does not relabel an earlier failure.
+
+### Shared notes successor
+
+A subsequent review of shared notes identified the Cancel-after-pause list-reload
+path. The reviewed correction in
+[`bc227efa`](https://github.com/edithatogo/CallTrack/commit/bc227efa6a30333b970d74583c9f320288559a7e)
+arrives through the real merge of portability
+[`6e608325`](https://github.com/edithatogo/CallTrack/commit/6e6083254e92db51638a90edffa0a1dafd47808c).
+Its focused JVM/native regressions accompany the change. Callback runtime,
+callback tests and authored schemas are unchanged. The successor `bb54c6c3`
+passed the fresh qualification recorded above. The dependency sequence
+**#158 notes → #159 portability → #162 callbacks** is complete.
+
+### Confirmed merge
+
+[PR #162](https://github.com/edithatogo/CallTrack/pull/162) merged at
+`2026-11-29T17:41:33Z` through the normal protected merge commit
+[`d69ad8c6`](https://github.com/edithatogo/CallTrack/commit/d69ad8c6e94430286fa228d8a12cfe58b2dfde78).
+The actual tree `eaf4d29a9378b72f557348a841e2be828b6fb039` equals the qualified
+`bb54c6c3` tree. Its parents retain the accepted portability history and callback
+head; their exact identities are recorded in the native checkpoint. No callback
+source change accompanied the merge. The remaining physical, reboot/process-death,
+account/route and release gates stay open, and track metadata remains in progress.
+
+### Schema 2 provenance and remaining native acceptance
+
+This subsection preserves the initial schema-retention record, when migration
+acceptance was still pending. The later accepted run above supplies that proof.
+
+[Hosted run 46273014512](https://github.com/edithatogo/CallTrack/actions/runs/46273014512)
+generated the actual schema 2 for source
+`0b24ccec3d715b4567e6950df0912cf74b1d96e7`.
+[Artifact 15315814359](https://github.com/edithatogo/CallTrack/actions/runs/46273014512/artifacts/15315814359)
+retains the generated schema, build/output receipts and native evidence. All 275
+source inputs and the complete input-key set were verified, as were the schema
+and build-receipt hashes, native APK receipt binding and all 40 retained UI files.
+The [compact provenance record](schema2-provenance.json) holds exact source,
+artifact, raw/normalized schema hashes and the unchanged generating inputs.
+
+The checked-in schema differs from the compiler output only by the terminal LF
+required by hooks. Parsed JSON and the generated Room identity
+`a2f986b4cea38efdc780eff5afac6d5c` are unchanged. Existing schema 1 retains its
+previous recorded digest. The identity was not authored or inferred manually.
+
+That source passed 224 JVM tests, both debug APK builds and lint. Native callback
+queue navigation/recreation passed, then the annotation-linked callback fixture
+observed `RETRY` after waiting only for row appearance. That wait did not establish
+completed save; the artifact does not show whether cleanup was still running or
+had failed. The corrected fixture waits for the enabled queue action, asserts
+the explicit successful-save status, then preserves every
+existing ownership, no-number, opt-out, `OFF`, reopen and permission assertion.
+It also captures the save boundary even on failure. The remaining callback
+methods, including the actual preserving migration, were not reached; fixture
+cleanup and package removal were verified. Those changed fixture/schema inputs
+required fresh qualification, which the later `7d70b63d` run supplied. The shared
+notes successor subsequently passed its own fresh qualification at `bb54c6c3`,
+as recorded above. Final combined routing and the remaining release gates retain
+their separate scope.

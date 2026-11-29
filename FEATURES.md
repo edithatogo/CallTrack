@@ -21,9 +21,13 @@ and [release gates](RELEASING.md). New development features below have their own
 | Android Calendar Provider integration | Implemented | Select writable local or account-backed calendars exposed in Android. The calendar service handles sync. The Outlook cloud route awaits a writable exported test calendar and independent readback. |
 | Debug/privacy hardening | Implemented | No raw call fields in worker input/logs; backup/data extraction exclusions; synthetic tests and code/security workflows |
 | Room 3.0.3 databases | Implemented | Suspend DAOs and preserving migrations for both existing database files. [Track 22](conductor/tracks/room3_android17_20261124/plan.md) |
-| Call journal and search | Implemented in this development increment; qualification pending | Up to the latest 10,000 available unified-history rows, ordered by start and ID; 50-row pages. Name/number search handles accents, case and literal punctuation. Source/type/local-date filters apply to all loaded rows. No calendar permission needed. [Track 25](conductor/tracks/journal_search_20261129/index.md) |
-| Activity and duration summaries | Implemented in this development increment; qualification pending | Counts by type, source and start date; sums actual seconds once per source row, including zero. Coverage limits, timezone and snapshot time are visible. No calendar-marker/billing rounding or overlap deduction. [Track 26](conductor/tracks/call_analytics_20261129/index.md) |
-| CSV, JSON and ICS files | Implemented in this development increment; qualification pending | Explicit export of all filtered loaded rows through the document picker. Names/numbers separately opt-in; withheld identities remain hidden. Frozen review, 5 MiB limit, cancellation/permission checks, partial-file reporting. Files are not portable backups or delivery receipts. [Track 27](conductor/tracks/call_exports_20261129/index.md) |
+| Call journal and search | Implemented; source-bound native acceptance passed in PR #155 | Up to the latest 10,000 available unified-history rows, ordered by start and ID; 50-row pages. Name/number search handles accents, case and literal punctuation. Source/type/local-date filters apply to all loaded rows. No calendar permission needed. [Track 25](conductor/tracks/journal_search_20261129/index.md) |
+| Activity and duration summaries | Implemented; source-bound native acceptance passed in PR #155 | Counts by type, source and start date; sums actual seconds once per source row, including zero. Coverage limits, timezone and snapshot time are visible. No calendar-marker/billing rounding or overlap deduction. [Track 26](conductor/tracks/call_analytics_20261129/index.md) |
+| CSV, JSON and ICS files | Implemented; source-bound native acceptance passed in PR #155 | Explicit export of all filtered loaded rows through the document picker. Names/numbers separately opt-in; withheld identities remain hidden. Frozen review, 5 MiB limit, cancellation/permission checks, partial-file reporting. Files are not portable backups or delivery receipts. [Track 27](conductor/tracks/call_exports_20261129/index.md) |
+| Notes, tags and outcomes | Implemented; accepted and merged in PR #158 | Independent Room store; permission-free saved notes, literal note/tag search, explicit editing and deletion, stable UUIDs and revision conflicts. Editor recreation followed by Cancel is qualified. A fresh check can attach an explicitly historical call reference; source disappearance never deletes authored content. [Track 28](conductor/tracks/call_annotations_20261129/native-checkpoint.json) |
+| Authored annotation portability | Bounded JSON increment accepted and merged in PR #159 | Explicit readable JSON export with frozen selection, strict bounded import preview and selected atomic restore. Existing UUIDs/content are retained on conflict; source references and activation authority are excluded. Files are limited to 1,000 annotations/5 MiB and are not encrypted. Broader encryption, transfer and retention controls remain future scope. [Track 29](conductor/tracks/portable_privacy_20261129/index.md) |
+| Callback queue and private reminders | Bounded native/migration increment accepted and merged in PR #162 | Durable due/completed queue, editing, one-hour snooze and confirmed deletion; 25-row pages and a 1,000-record cap. Saved notes can explicitly open the queue with their authored UUID. Generic notifications are opt-in and use existing WorkManager; denied access leaves the queue usable. An entered number requires separate review before ACTION_DIAL. Physical notification, reboot and release gates remain. [Track 30](conductor/tracks/callback_workflow_20261129/index.md) |
+| Reviewed rules per calendar | Bounded native increment accepted and merged in PR #157 | Source/direction filters plus exact number exclusions, minimum duration, hidden-presentation exclusion, weekday/weekend/work-hour profiles and caller-detail redaction. Count-only preview, Cancel, explicit activation and per-calendar provider filtering passed on source `044590cf`; existing events remain protected. Affected physical/account routes and release gates remain. [Track 31](conductor/tracks/routing_rules_20261129/native-checkpoint.json) |
 
 ## Planned active Android 17 work
 
@@ -31,11 +35,19 @@ and [release gates](RELEASING.md). New development features below have their own
 |---|---|---|
 | P0 | FOSS first release and privacy/legal suitability — [release track](conductor/tracks/release_20261020/index.md) | Production package/signing/key custody, code/source/licence, `READ_CALL_LOG` distribution eligibility, physical/OEM and cloud route acceptance and observation |
 | P1 | Qualify Android 17 call routes — [Track 23](conductor/tracks/android17_call_routing_20261125/plan.md) | A controlled call and provider readback establish coverage for each selected app and nominated calendar |
-| P1 | Journal, summaries and export — [Tracks 25–27](conductor/product-roadmap-android17.md) | Source-bound JVM, native UI/provider, permission and export acceptance; no signed-candidate inheritance |
-| P2 | Notes, outcomes and tags — [Track 28](conductor/tracks/call_annotations_20261129/index.md) | Separate authored-data ownership and immutable source identity; preserving migrations and recovery |
-| P2 | Privacy and portable recovery — [Track 29](conductor/tracks/portable_privacy_20261129/index.md) | Explicit retention/erase scope, encrypted archive and conflict-aware restore; restored evidence cannot cause external writes |
-| P3 | Callback workflow — [Track 30](conductor/tracks/callback_workflow_20261129/index.md) | Deliberate task state and optional private reminders; no automatic call/message |
-| P3 | Advanced routing — [Track 31](conductor/tracks/routing_rules_20261129/index.md) | Deterministic precedence, dry-run explanations and explicit review; existing durable writer remains authoritative |
+| Complete development increment | Journal, summaries and export — [Tracks 25–27](conductor/product-roadmap-android17.md) | Merged PR #155: 171 JVM tests, all four native suites and benchmark stage pass; public release remains separate |
+| Complete development increment | Notes, outcomes and tags — [Track 28](conductor/tracks/call_annotations_20261129/index.md) | PR #158 merged after fresh Android/Room/editor and cancel-after-recreation acceptance; generated schema 1 retained. Public release remains separate |
+| P2 · in progress | Privacy and portable recovery — [Track 29](conductor/tracks/portable_privacy_20261129/index.md) | Authored JSON and conflict-aware restore accepted and merged in PR #159. Encrypted archives, settings/callback transfers and broader retention/erase controls remain future scope |
+| P3 · qualifying | Callback workflow — [Track 30](conductor/tracks/callback_workflow_20261129/index.md) | Preserving 1-to-2 migration and all eight callback native methods accepted and merged in PR #162; physical notification/reboot/release gates remain |
+| P3 · release qualifying | Reviewed routing — [Track 31](conductor/tracks/routing_rules_20261129/index.md) | Source `044590cf` passed all five routing cases and all four native suites, then merged in PR #157. Requalify affected physical/account routes and the signed release candidate; the existing durable writer remains authoritative |
+
+The approved bounded development increments have merged in sequence: journal,
+summaries and exports in PR #155, then notes #158, portability #159, callbacks
+#162 and routing #157. Accepted routing source `044590cf` passed 236 JVM tests
+and 84 native instrumentation executions, including fixture operations. This
+completes that merge sequence; broader Track 29 privacy work, Track 30 recovery
+and physical notification gates, and Track 31 physical/account and release gates
+remain open. Benchmark execution was a dry run and qualifies no performance timing.
 
 Android's attributed history confirms which installed apps share calls. CallTrack
 finds candidates such as Messenger through targeted package visibility and apps
@@ -47,8 +59,9 @@ and the existing preview, confirmation and recovery flow.
 
 SMS support, direct Microsoft Graph/Google/CalDAV APIs, per-provider conflict
 routing, macOS/iOS companions, KMP/Compose Multiplatform, Windows/Linux desktop,
-Rust components and hosted endpoint integrations remain deferred. Notes, tags,
-portable recovery, callback management and richer routing are now approved
-successor tracks in the sequence above, with their acceptance work still pending.
+Rust components and hosted endpoint integrations remain deferred. The approved
+portability, callback and routing increments above retain their individual
+implementation and acceptance records; their broader unfinished scope is not
+included in the completed notes increment.
 
 The active platform contract remains Android 17 only; older Android versions are retained **only as historical upgrade fixtures**, not a development or support matrix. See [requirements](conductor/requirements.md) for original R01–R27 and successor R28–R34 provenance and [historical roadmap](conductor/roadmap.md) for dated research.

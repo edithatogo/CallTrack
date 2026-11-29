@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="callback_title">Rückrufliste</string>
+    <string name="callback_intro">Speichere Rückrufe mit einem Fälligkeitszeitpunkt und markiere sie als erledigt oder verschiebe sie. Private Erinnerungen sind optional und können durch Android oder Geräteeinstellungen verzögert werden. Sie tätigen keine Anrufe und erstellen keine Kalendertermine.</string>
+    <string name="callback_ready">Gespeicherte Rückrufe bleiben ohne Zugriff auf Anrufliste oder Kalender verfügbar.</string>
+    <string name="callback_add">Rückruf hinzufügen</string>
+    <string name="callback_editor">Rückrufdetails</string>
+    <string name="callback_label">Rückrufbezeichnung (bis zu 160 Zeichen)</string>
+    <string name="callback_number">Von dir geprüfte Rufnummer (optional)</string>
+    <string name="callback_date">Fälligkeitsdatum (JJJJ-MM-TT)</string>
+    <string name="callback_time">Fälligkeitszeit (HH:MM, 24 Stunden)</string>
+    <string name="callback_timezone">Gespeicherte Zeitzone: %1$s. Ein Wechsel der Gerätezeitzone verschiebt diesen Zeitpunkt nicht. Wähle eine andere Zeit, wenn diese Ortszeit durch eine Zeitumstellung entfällt oder doppelt vorkommt.</string>
+    <string name="callback_reminder">Mit einer privaten Benachrichtigung erinnern</string>
+    <string name="callback_draft_privacy">Nur gespeicherte Angaben bleiben nach einem Neustart der App erhalten. Optionale Rufnummern gibst du selbst ein; das Öffnen der Telefon-App erfordert eine gesonderte Prüfung und Auswahl.</string>
+    <string name="callback_annotation_link">Mit einer gespeicherten Anmerkung verbunden. Das Löschen dieser Anmerkung löscht diesen Rückruf nicht.</string>
+    <string name="callback_save">Rückruf speichern</string>
+    <string name="callback_edit">Rückruf bearbeiten</string>
+    <string name="callback_complete">Als erledigt markieren</string>
+    <string name="callback_snooze">Um eine Stunde verschieben</string>
+    <string name="callback_delete">Rückruf löschen</string>
+    <string name="callback_delete_review">„%1$s“ löschen und seine Erinnerung abbrechen? Notizen, Anrufliste und Kalendertermine bleiben verfügbar.</string>
+    <string name="callback_dial">Prüfen und Telefon-App öffnen</string>
+    <string name="callback_dial_review">Telefon-App mit %1$s öffnen? Prüfe diese Rufnummer, bevor du fortfährst. Den Anruf musst du in der Telefon-App starten.</string>
+    <string name="callback_dial_failed">Android konnte den angeforderten Bildschirm nicht öffnen.</string>
+    <string name="callback_show_completed">Erledigte Rückrufe anzeigen</string>
+    <string name="callback_count">Rückrufe in dieser Ansicht: %1$d. Höchstzahl gespeicherter Einträge: %2$d.</string>
+    <string name="callback_empty">Keine Rückrufe in dieser Ansicht.</string>
+    <string name="callback_saved">Rückrufänderung gespeichert.</string>
+    <string name="callback_read_failed">Gespeicherte Rückrufe konnten nicht gelesen werden. Öffne die Liste erneut.</string>
+    <string name="callback_save_failed">Die Änderung konnte nicht bestätigt werden. Prüfe die gespeicherte Liste vor einem erneuten Versuch.</string>
+    <string name="callback_invalid">Prüfe Bezeichnung, gewöhnliche Rufnummer, Datum und Zeit. Verwende eine eindeutige Ortszeit.</string>
+    <string name="callback_conflict">Der Rückruf wurde geändert oder die Liste ist voll. Deine Eingabe bleibt erhalten; prüfe die gespeicherte Liste vor einem erneuten Versuch.</string>
+    <string name="callback_notifications_blocked">Benachrichtigungen sind nicht verfügbar oder deaktiviert. Die Rückrufliste funktioniert weiter; fällige Einträge bleiben hier sichtbar. Erlaube Benachrichtigungen oder aktiviere den Rückrufkanal für ausgewählte Erinnerungen.</string>
+    <string name="callback_permission">Benachrichtigungszugriff oder Einstellungen</string>
+    <string name="callback_reminder_off">Erinnerung aus.</string>
+    <string name="callback_reminder_waiting">Erinnerung angefordert. Die Zustellung ist nicht garantiert und kann verspätet sein.</string>
+    <string name="callback_reminder_blocked">Erinnerung durch Benachrichtigungseinstellungen blockiert. Öffne diese Liste nach dem Erlauben erneut.</string>
+    <string name="callback_reminder_posted">Erinnerung an Android übergeben. Dies bestätigt nicht, dass du sie gesehen hast.</string>
+    <string name="callback_reminder_retry">Abbruch oder Planung von Benachrichtigungen ist unbestätigt. Öffne diese Liste erneut, um ausstehende Vorgänge erneut zu versuchen.</string>
+    <string name="callback_channel">Rückruferinnerungen</string>
+    <string name="callback_notification_title">Ein Rückruf ist fällig</string>
+    <string name="callback_notification_body">Öffne deine gespeicherte Rückrufliste, um ihn zu prüfen.</string>
+    <string name="callback_delete_retry">Das Löschen ist nicht abgeschlossen. Der Rückruf bleibt gespeichert und seine Erinnerung kann weiterhin aktiv sein. Prüfe ihn und versuche das Löschen erneut.</string>
+</resources>

@@ -128,6 +128,30 @@ in unrelated dated records and retained third-party licence files. Its edits
 were restored verbatim, preserving the recorded dependency hashes. The hook
 configuration and CI gates were not changed.
 
-Android builds, native tests and hosted acceptance remain pending; the host suite
-uses synthetic/mocked harnesses and does not establish device acceptance.
-No binary was built, signed or published.
+The initial incorporation source
+[6b569a1b7aa15056cd46e4cae80cab4d7021d8b9](https://github.com/edithatogo/CallTrack/commit/6b569a1b7aa15056cd46e4cae80cab4d7021d8b9)
+subsequently passed all 13 required contexts, including
+[build qualification](https://github.com/edithatogo/CallTrack/actions/runs/46269944064),
+[strict Compose](https://github.com/edithatogo/CallTrack/actions/runs/46269943987)
+and [hosted Android UI](https://github.com/edithatogo/CallTrack/actions/runs/46269943887).
+The Python host suite remains synthetic/mocked harness evidence and does not
+substitute for those native checks. No release binary was signed or published.
+
+## Receiving-main reconciliation — 30 November 2026
+
+The licence lane now integrates accepted main
+[460c7304e5ca2144d63991f882736b48bdc90c30](https://github.com/edithatogo/CallTrack/commit/460c7304e5ca2144d63991f882736b48bdc90c30),
+including the later notes, annotation portability, callback and routing work.
+The [product checkpoint](../../conductor/product-roadmap-android17.md#implementation-checkpoint)
+retains their own source-specific acceptance. The earlier 74-file comparison
+above remains bound to its stated baseline; it is not relabelled as an audit
+of all files added later.
+
+The 35 new Kotlin files in those increments declare Apache-2.0; their eight new
+English/German string resources are project-authored controls. This integration
+preserves those implementations and the owner's current-original-work grant.
+Third-party terms, retained legal bytes and provenance inventories remain intact.
+The licence lane adds no runtime feature or dependency to that receiving source.
+
+The refreshed combined tree requires its own normal protected checks and review.
+Earlier successful feature or licence runs do not qualify it automatically.

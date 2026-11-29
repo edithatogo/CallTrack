@@ -1,6 +1,7 @@
 """A debug build receipt must not attest to a leftover release artifact."""
 import sys
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -56,3 +57,36 @@ class BuildArtifactScope(unittest.TestCase):
                 sources_changed = build.inputs()
             self.assertNotEqual(initial[paths[-2]], config_changed[paths[-2]])
             self.assertNotEqual(config_changed[paths[-1]], sources_changed[paths[-1]])
+
+    def test_tracked_schema_baselines_bind_receipt_but_generated_outputs_do_not(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew',
+                         'gradle/libs.versions.toml', 'app/build.gradle.kts', 'app/proguard-rules.pro'):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('fixture')
+            schema = root / 'app/schemas/fixture/1.json'
+            schema.parent.mkdir(parents=True)
+            schema.write_text('{"synthetic_baseline": 1}')
+            documentation = schema.parent / 'README.md'
+            documentation.write_text('Not an input schema')
+            missing = schema.parent / 'removed.json'
+            missing.write_text('{}')
+            subprocess.run(['git', 'init', '--quiet'], cwd=root, check=True)
+            subprocess.run(['git', 'add', '--', 'app/schemas'], cwd=root, check=True)
+            missing.unlink()
+            generated = schema.parent / '2.json'
+            generated.write_text('{"synthetic_output": 2}')
+            with patch.object(build, 'ROOT', root):
+                baseline = build.inputs()
+                self.assertIn('app/schemas/fixture/1.json', baseline)
+                self.assertNotIn('app/schemas/fixture/README.md', baseline)
+                self.assertNotIn('app/schemas/fixture/removed.json', baseline)
+                self.assertNotIn('app/schemas/fixture/2.json', baseline)
+                generated.write_text('{"synthetic_output": 3}')
+                self.assertEqual(baseline, build.inputs())
+                schema.write_text('{"synthetic_baseline": 4}')
+                self.assertNotEqual(baseline, build.inputs())
+                subprocess.run(['git', 'add', '--', 'app/schemas/fixture/2.json'], cwd=root, check=True)
+                self.assertIn('app/schemas/fixture/2.json', build.inputs())

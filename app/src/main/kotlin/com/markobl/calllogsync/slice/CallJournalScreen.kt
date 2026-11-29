@@ -24,30 +24,49 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.markobl.calllogsync.R
 
 @Composable
-internal fun CallJournalScreen(model: CallJournalViewModel = hiltViewModel()) {
+internal fun CallJournalScreen(
+    onOpenAnnotations: (() -> Unit)? = null,
+    model: CallJournalViewModel = hiltViewModel(),
+    annotations: AnnotationViewModel = hiltViewModel(),
+) {
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             model.resume()
         }
-    val csv =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
-            model.saveExport(it?.toString())
-        }
-    val json =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.CreateDocument("application/json"),
-        ) {
-            model.saveExport(it?.toString())
-        }
-    val ics =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) {
-            model.saveExport(it?.toString())
-        }
+    val export = rememberJournalExporter(model::saveExport, model::prepareExport)
     LifecycleResumeEffect(model.uiState) {
         model.resume()
-        onPauseOrDispose { model.pause() }
+        onPauseOrDispose {
+            model.pause()
+            annotations.pause()
+        }
     }
     val state by model.uiState.collectAsStateWithLifecycle()
+    val authored by annotations.uiState.collectAsStateWithLifecycle()
+    if (authored.editor != null) {
+        AnnotationEditorPanel(
+            authored,
+            annotations::change,
+            annotations::save,
+            annotations::cancel,
+            annotations::delete,
+            annotations::detachSource,
+        )
+        return
+    }
+    if (onOpenAnnotations != null) {
+        NavigationItem(
+            stringResource(R.string.annotations_title),
+            "open_annotations",
+            onOpenAnnotations,
+        )
+    }
+    if (
+        authored.status == R.string.annotations_saved ||
+            authored.status == R.string.annotations_cancelled
+    ) {
+        Text(stringResource(authored.status))
+    }
     CallJournalForm(
         state,
         onRead = {
@@ -61,16 +80,39 @@ internal fun CallJournalScreen(model: CallJournalViewModel = hiltViewModel()) {
         onApply = model::applyFilters,
         onPage = model::changePage,
         onExportOptions = model::changeExportOptions,
-        onExport = { format ->
-            model.prepareExport(format) { name ->
-                when (format) {
-                    JournalExportFormat.CSV -> csv.launch(name)
-                    JournalExportFormat.JSON -> json.launch(name)
-                    JournalExportFormat.ICS -> ics.launch(name)
-                }
-            }
-        },
+        onExport = export,
+        onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
     )
+}
+
+@Composable
+private fun rememberJournalExporter(
+    onResult: (String?) -> Unit,
+    onPrepare: (JournalExportFormat, (String) -> Unit) -> Unit,
+): (JournalExportFormat) -> Unit {
+    val csv =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
+            onResult(it?.toString())
+        }
+    val json =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json"),
+        ) {
+            onResult(it?.toString())
+        }
+    val ics =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) {
+            onResult(it?.toString())
+        }
+    return { format ->
+        onPrepare(format) { name ->
+            when (format) {
+                JournalExportFormat.CSV -> csv.launch(name)
+                JournalExportFormat.JSON -> json.launch(name)
+                JournalExportFormat.ICS -> ics.launch(name)
+            }
+        }
+    }
 }
 
 @Composable
@@ -82,6 +124,7 @@ internal fun CallJournalForm(
     onPage: (Boolean) -> Unit,
     onExportOptions: (JournalExportOptions) -> Unit,
     onExport: (JournalExportFormat) -> Unit,
+    onAnnotate: ((String) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.journal_intro, CallJournal.MAX_CALLS))
@@ -132,7 +175,7 @@ internal fun CallJournalForm(
         if (results != null) {
             JournalSummaryPanel(results)
             JournalExportPanel(state, onExportOptions, onExport)
-            JournalRowsPanel(results, enabled && !state.dirty, onPage)
+            JournalRowsPanel(results, enabled && !state.dirty, onAnnotate, onPage)
         }
     }
 }

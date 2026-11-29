@@ -13,19 +13,23 @@ create a second implementation sequence or qualify a public release.
 
 ## Current receiving state
 
-Reviewed main: [092b6f105662eb15199d50dba75212aa640204b9](https://github.com/edithatogo/CallTrack/commit/092b6f105662eb15199d50dba75212aa640204b9).
+Original review baseline: [092b6f105662eb15199d50dba75212aa640204b9](https://github.com/edithatogo/CallTrack/commit/092b6f105662eb15199d50dba75212aa640204b9).
+Receiving state refreshed on 30 November 2026 against
+[460c7304e5ca2144d63991f882736b48bdc90c30](https://github.com/edithatogo/CallTrack/commit/460c7304e5ca2144d63991f882736b48bdc90c30).
 
 | Existing work | Observed state and receiving responsibility |
 |---|---|
-| Journal, summaries and CSV/JSON/ICS — Tracks 25–27 | [#155](https://github.com/edithatogo/CallTrack/pull/155) is merged. Its accepted section binds source 88c84367b3c66b74e74c5d5b971137caa388277a to [hosted acceptance](https://github.com/edithatogo/CallTrack/actions/runs/46262019408). The notes lane already owns reconciliation of the earlier pending checkpoint; retain that accepted evidence rather than duplicate its raw logs here. |
-| Notes, tags and outcomes — Track 28 | [#158](https://github.com/edithatogo/CallTrack/pull/158) is an implemented draft awaiting Android/Room/native qualification. Receive its generated schema and independent authored-data contract before dependent work. |
-| Annotation portability — Track 29 | [#159](https://github.com/edithatogo/CallTrack/pull/159) is stacked on #158. Its first increment is readable, unencrypted JSON for notes, tags and outcomes. Settings, callbacks, reminders, source links, calendar events and delivery/activation state are excluded. |
-| Callbacks — Track 30 | Approved successor. Queue persistence depends on accepted annotation schema and preserving migration; check current owner/PR before starting implementation. |
-| Routing and caller disclosure — Track 31 | [#157](https://github.com/edithatogo/CallTrack/pull/157) owns time profiles, minimum duration, exact-number exclusions and per-calendar caller disclosure. Qualify its existing implementation without starting another rules lane. |
+| Journal, summaries and CSV/JSON/ICS — Tracks 25–27 | [#155](https://github.com/edithatogo/CallTrack/pull/155) is merged and its accepted checkpoint is reconciled. Source 88c84367b3c66b74e74c5d5b971137caa388277a has its own [hosted acceptance](https://github.com/edithatogo/CallTrack/actions/runs/46262019408); retain that evidence when qualifying later journal refinements. |
+| Notes, tags and outcomes — Track 28 | [#158](https://github.com/edithatogo/CallTrack/pull/158) is accepted and merged, including the editor-recreation correction and generated schema. Preserve the independent authored-data contract in dependent work. |
+| Annotation portability — Track 29 | [#159](https://github.com/edithatogo/CallTrack/pull/159) is accepted and merged. Its bounded format is readable, unencrypted JSON for notes, tags and outcomes. Settings, callbacks, reminders, source links, calendar events and delivery/activation state remain excluded. |
+| Callbacks — Track 30 | [#162](https://github.com/edithatogo/CallTrack/pull/162) is accepted and merged with preserving annotation-schema migration. [#163](https://github.com/edithatogo/CallTrack/pull/163) adds process-persistence qualification. Broader physical notification, reboot and release acceptance remain separate. |
+| Routing and caller disclosure — Track 31 | [#157](https://github.com/edithatogo/CallTrack/pull/157) is accepted and merged with time profiles, minimum duration, exact-number exclusions and per-calendar caller disclosure. Affected physical/account routes still need their own qualification. |
 | First release — Track 5 | Current feature commits need their own source-bound candidate acceptance. Preserve physical/OEM/provider, signing, observation and publication gates. |
 
-This is a dated source/PR review. Recheck live heads before integration. PRs own their
-changing implementation evidence; this review does not declare them accepted.
+This is a dated source/PR review. Recheck live heads before integration. The
+[shared implementation checkpoint](product-roadmap-android17.md#implementation-checkpoint)
+retains the source-specific acceptance and merge evidence; this review does not
+extend that acceptance to a later source or a public release.
 A passed source or emulator check is not a side-by-side comparison with another app.
 
 ## FOSS alternatives and the build-or-reuse decision
@@ -52,16 +56,16 @@ not mean importing the companion's source. See [the licensing decision](../LICEN
 
 ## Approved work and acceptance by existing owner
 
-Unchecked work below is approved scope, not an implementation claim. Existing
-owners should incorporate these criteria when their next bounded increment starts.
+The receiving table above distinguishes accepted increments from remaining work.
+The following criteria continue to govern each next bounded increment.
 
 | Priority and owner | Smallest useful increment | Acceptance |
 |---|---|---|
 | P0 — [Tracks 5](tracks/release_20261020/index.md) and [14](tracks/compose_app_20261021/index.md) | Complete the qualified public-release path and a coherent setup/landing screen using existing permission, source, destination and recovery controls. | A new user can understand disclosure, select a writable calendar, inspect a controlled call and reach recovery. Actual device/provider acceptance remains separate from UI checks. |
-| P1 — [Track 28](tracks/call_annotations_20261129/index.md) | Receive notes/tags/outcomes and explicit call-detail editing. Keep saved notes independently accessible. | Preserve UUID/revision ownership, concurrent-edit conflicts, missing-source and permission-loss behaviour. Historical references never silently reattach to current provider rows. A follow-up outcome alone does not schedule anything. |
-| P1 — [Track 29](tracks/portable_privacy_20261129/index.md) | Receive the bounded notes-only transfer, then separately qualify password-protected portable archives and supported preferences/callback data. | Name each format and included fields. Encryption needs an established interoperable design and new-device recovery evidence. Preview, keep-existing conflicts, cancel/rollback and bounded validation are mandatory. Restored data cannot authorise calendar writes or reminders. |
-| P1 — [Track 30](tracks/callback_workflow_20261129/index.md) | Due/overdue/completed/dismissed queue, note, explicit snooze and optional private reminders. | Reuse Room and WorkManager. No automatic completion from a later outgoing call. The queue works without notification permission; reminders are best effort. Explicit phone dialler handoff does not establish a VoIP callback route. |
-| Existing implementation — [Track 31](tracks/routing_rules_20261129/index.md) | Receive #157's bounded rule vocabulary and explain the existing preview. | Saved policy and preview agree; no unreviewed broadening of disclosure. Preserve activation generations, per-destination receipts and the sole durable writer. |
+| Accepted increment — [Track 28](tracks/call_annotations_20261129/index.md) | Retain notes/tags/outcomes, explicit editing and permission-independent saved notes; extend call-detail navigation separately. | Preserve UUID/revision ownership, concurrent-edit conflicts, missing-source and permission-loss behaviour. Historical references never silently reattach to current provider rows. A follow-up outcome alone does not schedule anything. |
+| P1 remaining — [Track 29](tracks/portable_privacy_20261129/index.md) | Preserve accepted notes-only transfer, then separately qualify password-protected portable archives and supported preferences/callback data. | Name each format and included fields. Encryption needs an established interoperable design and new-device recovery evidence. Preview, keep-existing conflicts, cancel/rollback and bounded validation are mandatory. Restored data cannot authorise calendar writes or reminders. |
+| Accepted bounded increment — [Track 30](tracks/callback_workflow_20261129/index.md) | Retain the durable queue, explicit completion, one-hour snooze and optional private reminders; qualify remaining recovery/device scope separately. | Reuse Room and WorkManager. No automatic completion from a later outgoing call. The queue works without notification permission; reminders are best effort. Explicit phone dialler handoff does not establish a VoIP callback route. |
+| Accepted bounded increment — [Track 31](tracks/routing_rules_20261129/index.md) | Retain #157's bounded rule vocabulary and explain the existing preview. | Saved policy and preview agree; no unreviewed broadening of disclosure. Preserve activation generations, per-destination receipts and the sole durable writer. |
 | P2, small — [Track 25](tracks/journal_search_20261129/index.md) and [26](tracks/call_analytics_20261129/index.md) | Today/yesterday/week/month choices, standard date controls, readable durations and explicit non-sensitive date/source/type presets. | Reuse the same frozen snapshot/filter. Preserve timezone and coverage warnings, exact recorded seconds in files and clearing of sensitive query/history on backgrounding. |
 | P2 — [Tracks 25](tracks/journal_search_20261129/index.md) and [28](tracks/call_annotations_20261129/index.md) | Tap a call for details and matching known-number/source history; later link existing delivery review when source identity is verified. | Do not group people by cached name, assume a number proves a person, or join annotations by row position/fact similarity. Distinguish missing, inaccessible and outside-loaded-window. Browsing has no external write. |
 | P2, small — [Track 14](tracks/compose_app_20261021/index.md) | Show existing enabled/paused state, last-run result, access/destination problems and attention counts together; add static Journal/Notes/Callbacks shortcuts as destinations become available. | Reuse existing state and navigation. Generic shortcut labels carry no caller data and do not activate logging/calling. Retain TalkBack, keyboard, 48dp, large-text and RTL acceptance. |
@@ -95,14 +99,16 @@ dependency only when a chosen interaction or measured scale requires it.
 
 ## Execution and comparison sequence
 
-1. Receive #155's accepted-status reconciliation through its existing #158 owner;
-   continue Track 5 release/device acceptance in parallel.
-2. Qualify and receive Track 28, then the dependent Track 29 increment. Keep
-   encrypted/settings/callback portability separately pending.
-3. Qualify callback persistence against the actually retained annotation schema.
-4. Receive the existing Track 31 lane after its own protected checks and review.
-5. Deliver journal conveniences/status/shortcuts in bounded increments using the
-   accepted contracts, then qualify the selected FOSS calendar route.
+1. Retain the accepted merge sequence (#155, #158, #159, #162 and #157) and the
+   #163 callback recovery follow-up; continue Track 5 release/device work.
+2. Deliver journal date shortcuts and readable durations using the accepted
+   snapshot/filter contract. Keep exact seconds in exported files and summaries.
+3. Add call-detail flow, visible status and static shortcuts as separate bounded
+   increments using the current navigation and state owners.
+4. Keep encrypted/settings/callback portability and broader retention controls
+   separately specified and qualified under Track 29.
+5. Qualify the selected FOSS calendar route and remaining callback/routing
+   physical/account behavior before public promotion.
 
 The next product milestone is one coherent workflow: find a call, save context,
 choose a follow-up, understand its calendar delivery, and recover authored content.
@@ -138,8 +144,14 @@ and 25 synthetic scenarios. Pinned pre-commit hooks passed for the changed files
 An additional whole-repository hook run found pre-existing formatting issues in
 unrelated historical records and retained third-party licence bytes; its edits
 were restored without changing their recorded hashes or the hook configuration.
-Android builds, native tests and hosted acceptance remain pending. The PR records
-the exact reviewed source and subsequent CI evidence.
+The initial incorporation source
+[6b569a1b7aa15056cd46e4cae80cab4d7021d8b9](https://github.com/edithatogo/CallTrack/commit/6b569a1b7aa15056cd46e4cae80cab4d7021d8b9)
+subsequently passed all 13 required check contexts, including
+[qualification](https://github.com/edithatogo/CallTrack/actions/runs/46269944064),
+[strict Compose](https://github.com/edithatogo/CallTrack/actions/runs/46269943987)
+and [hosted Android UI](https://github.com/edithatogo/CallTrack/actions/runs/46269943887).
+The 30 November integration with accepted main needs its own checks; the PR binds
+those results to the resulting head rather than carrying forward an earlier pass.
 
 Structural checks against the pinned GitHub tree validate the changed relative
 links, final newlines, whitespace/conflict markers, unchanged functional XML

@@ -1068,6 +1068,10 @@ final class RenderedUi {
 
     private void describe(AccessibilityNodeInfo node, StringBuilder out, int depth) {
         if (node == null) return;
+        if (!node.refresh()) {
+            out.append(depth).append(" obsolete=true\n");
+            return;
+        }
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
         out.append(depth)

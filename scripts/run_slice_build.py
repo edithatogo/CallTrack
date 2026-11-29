@@ -17,6 +17,12 @@ def inputs():
     paths += [p for p in (ROOT / 'gradle/verification-metadata.xml',) if p.is_file()]
     paths += [ROOT / 'gradle/libs.versions.toml', ROOT / 'app/build.gradle.kts', ROOT / 'app/proguard-rules.pro']
     paths += sorted(p for p in (ROOT / 'app/src').rglob('*') if p.is_file())
+    if (ROOT / 'app/schemas').is_dir():
+        # Retained migration baselines are test assets; new KSP exports are outputs,
+        # whose separate generated-schema receipt must not appear as changed inputs.
+        tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', 'app/schemas'], cwd=ROOT)
+        schemas = (ROOT / os.fsdecode(name) for name in tracked.split(b'\0') if name)
+        paths += sorted(p for p in schemas if p.suffix == '.json' and p.is_file())
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
 

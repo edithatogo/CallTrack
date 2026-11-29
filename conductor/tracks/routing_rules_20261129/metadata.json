@@ -2,16 +2,19 @@
   "track_id": "routing_rules_20261129",
   "track_number": 31,
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "created_at": "2026-11-29",
   "updated_at": "2026-11-29",
   "depends_on": [
-    "callback_workflow_20261129",
-    "android17_call_routing_20261125"
+    "android17_call_routing_20261125",
+    "journal_search_20261129"
   ],
   "production_adopted": false,
   "requirements": [
     "R34"
   ],
-  "decision_document": "../../product-roadmap-android17.md"
+  "decision_document": "../../product-roadmap-android17.md",
+  "accepted_source": "044590cf513fc9662348ac3406338bdc4a90101b",
+  "accepted_pr": "https://github.com/edithatogo/CallTrack/pull/157",
+  "accepted_run": "https://github.com/edithatogo/CallTrack/actions/runs/46291774771"
 }

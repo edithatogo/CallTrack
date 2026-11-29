@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.provider.CalendarContract.Events
 import android.provider.CallLog.Calls
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,6 +23,120 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CallRoutingProviderTest {
+    @Test
+    fun nativeRulesFilterEachCalendarAndPreserveRedactedEventsOnRetry() {
+        check(Build.HARDWARE == "ranchu") { "Call provider fixture requires an emulator" }
+        val fixture = ParityProviderTest()
+        val context = fixture.context()
+        val account = fixture.account()
+        val full = fixture.insertCalendar("Full rules fixture")
+        val restricted = fixture.insertCalendar("Restricted rules fixture")
+        val control = ActivationControl(AndroidActivationStore(context))
+        val manager = WorkManager.getInstance(context)
+        val sink = AndroidCalendarSink(context)
+        val now = System.currentTimeMillis()
+        try {
+            val bindings =
+                listOf(full, restricted).associateWith { checkNotNull(sink.writableBinding(it)) }
+            val settings =
+                control.activate(
+                    mapOf(full to setOf(CallRecord.PHONE), restricted to setOf(CallRecord.PHONE)),
+                    "UTC",
+                    now,
+                    true,
+                    true,
+                    true,
+                    bindings,
+                    mapOf(
+                        restricted to
+                            RouteRules(
+                                callerDetails = CallerDetails.NONE,
+                                excludedNumbers = setOf("111111"),
+                            ),
+                    ),
+                )
+            val row = insertRulesHistory(context, account, now)
+            val call = checkNotNull(AndroidCallLogSource(context).at(row))
+            repeat(2) {
+                assertEquals("COMPLETE", runWorker(manager, settings))
+                assertEquals(2, fixture.events(full))
+                assertEquals(1, fixture.events(restricted))
+            }
+            assertRuleRedaction(context, sink, settings, full, restricted, call)
+            assertEquals(1, fixture.events(restricted))
+        } finally {
+            control.pause()
+            manager.cancelAllWorkByTag(AutomaticScheduling.TAG).result.get(15, TimeUnit.SECONDS)
+            clearSharedHistory(context, account)
+            fixture.cleanupFixture()
+        }
+    }
+
+    private fun assertRuleRedaction(
+        context: Context,
+        sink: AndroidCalendarSink,
+        settings: ActivationControl.Settings,
+        full: Long,
+        restricted: Long,
+        call: CallRecord,
+    ) {
+        val event = checkNotNull(sink.find(restricted, CallEvent.from(call, "UTC").marker).single())
+        val redacted = checkNotNull(event.event)
+        assertFalse(redacted.title!!.contains("Synthetic rules person"))
+        assertFalse(redacted.description!!.contains("222222"))
+        assertTrue(
+            sink.find(full, redacted.marker).single()!!.event!!.description!!.contains("222222"),
+        )
+        val values = ContentValues().apply { put(Events.TITLE, "Human-edited rules fixture") }
+        assertEquals(
+            1,
+            context.contentResolver.update(
+                ContentUris.withAppendedId(Events.CONTENT_URI, event.id),
+                values,
+                null,
+                null,
+            ),
+        )
+        SqliteLedger(context).use { ledger ->
+            assertEquals(
+                DurableDelivery.Result.REVIEW_REQUIRED,
+                DurableDelivery(
+                        ledger.outbox(),
+                        AndroidCalendarSink(context, settings.calendarBindings),
+                    )
+                    .deliver(
+                        call,
+                        restricted,
+                        "UTC",
+                        settings.operation(restricted),
+                        { true },
+                        CallerDetails.NONE,
+                    ),
+            )
+        }
+        assertEquals("Human-edited rules fixture", sink.read(event.id)!!.event!!.title)
+    }
+
+    private fun insertRulesHistory(context: Context, account: String, now: Long): Long {
+        var last = -1L
+        FixtureCallLog.asShell {
+            for (number in listOf("111111", "222222")) {
+                val values =
+                    ContentValues().apply {
+                        put(Calls.PHONE_ACCOUNT_ID, account)
+                        put(Calls.TYPE, Calls.INCOMING_TYPE)
+                        put(Calls.DATE, now)
+                        put(Calls.NUMBER, number)
+                        put(Calls.CACHED_NAME, "Synthetic rules person")
+                        put(Calls.NUMBER_PRESENTATION, Calls.PRESENTATION_ALLOWED)
+                        put(Calls.DURATION, 60L)
+                    }
+                last = ContentUris.parseId(checkNotNull(FixtureCallLog.insert(context, values)))
+            }
+        }
+        return last
+    }
+
     @Test
     fun nativeSharedHistoryRoutesIndependentlyAndRetriesWithoutDuplicates() {
         check(Build.HARDWARE == "ranchu") { "Call provider fixture requires an emulator" }

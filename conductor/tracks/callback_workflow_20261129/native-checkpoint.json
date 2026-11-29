@@ -1,0 +1,159 @@
+{
+  "format_version": 1,
+  "kind": "callback-accepted-native-checkpoint",
+  "track": "callback_workflow_20261129",
+  "status": "qualified_and_merged",
+  "source_commit": "bb54c6c3b326a60bc59e4947cb8404398f7e0fb0",
+  "source_tree": "eaf4d29a9378b72f557348a841e2be828b6fb039",
+  "synthetic_checkout": "4be91e4c3a00a2ab563700e381e7d7da19a21f0f",
+  "dependency_source": "6e6083254e92db51638a90edffa0a1dafd47808c",
+  "hosted_run": 46286707119,
+  "hosted_job": 141420870404,
+  "artifact_id": 15320782669,
+  "artifact_sha256": "138bb13dcbb8e697ec56d923196bd7c3b226a3966fb6c50cfc374c7cdd32adea",
+  "artifact_bytes": 16691622,
+  "build_receipt_sha256": "c7cc6d91b872e33b9b7980590da7ea790d0bd6e3a52abdaa2b204822140c3ae1",
+  "source_inputs": {
+    "count": 276,
+    "complete_key_set_and_all_hashes_verified": true,
+    "unchanged_during_build": true
+  },
+  "build": {
+    "exit_code": 0,
+    "both_debug_apks_built": true,
+    "lint": "No issues found.",
+    "native_apk_receipt_bindings": {
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "d19e464baa5c659396315e8facb035797db06f8502021232d7e5f08ca6d4bfcd",
+      "app/build/outputs/apk/debug/app-debug.apk": "9282f1c44c19f16abd0ddeb683fc4723875f5181c5bb41176bead92f859ac310"
+    }
+  },
+  "jvm": {
+    "tests": 225,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "callback_cases": 23,
+    "callback_suites": {
+      "policy": 4,
+      "coordinator": 8,
+      "cleanup": 5,
+      "view_model": 6
+    },
+    "notes_view_model_cases": 10
+  },
+  "native": {
+    "method_invocations": 79,
+    "passed": 79,
+    "suites": {
+      "accessibility": {
+        "method_invocations": 2,
+        "passed": 2
+      },
+      "imports": {
+        "method_invocations": 15,
+        "passed": 15
+      },
+      "recovery": {
+        "method_invocations": 10,
+        "passed": 10
+      },
+      "settings": {
+        "method_invocations": 52,
+        "passed": 52
+      }
+    },
+    "callback_methods": [
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackNavigationTest#callbackQueueOpensAndRecreatesWithoutCallCalendarOrNotificationAccess",
+        "passed": true
+      },
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackAnnotationNavigationTest#callbackFromSavedAnnotationKeepsOnlyAuthoredIdentityAndSurvivesNoteDeletion",
+        "passed": true
+      },
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackQueueUiTest#callbackEditorLargeTextRtlKeepsOptInAndSaveExplicit",
+        "passed": true
+      },
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackPersistenceTest#schemaOneNotesSurviveMigrationAndCallbacksSurviveNoteDeletionAndReopen",
+        "passed": true
+      },
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackCleanupStoreTest#completedCleanupSurvivesReopenWithoutPermittingAnotherNotification",
+        "passed": true
+      },
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackNotificationTest#deniedNotificationPermissionProducesNoReminder",
+        "passed": true
+      },
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackNotificationTest#privateRemindersUseOneGenericNotificationAndCancelExactlyThatCallback",
+        "passed": true
+      },
+      {
+        "method": "com.markobl.calllogsync.slice.CallbackWorkerTest#dueReminderRunsThroughWorkManagerAndCompletionCancelsIt",
+        "passed": true
+      }
+    ],
+    "actual_preserving_schema_1_to_2_migration_passed": true,
+    "all_suites_fixture_cleanup_verified": true,
+    "all_suites_packages_removed": true,
+    "all_suites_emulator_restoration_verified": true,
+    "ui_files_verified": 199,
+    "png_files_verified": 99,
+    "corrected_notes_lifecycle": {
+      "method": "com.markobl.calllogsync.slice.AnnotationNavigationTest#savedAnnotationsCreateEditCancelAndDeleteWithoutProviderPermission",
+      "passed": true,
+      "three_source_blobs_equal_bc227efa": true,
+      "scope": "Includes recreation with editor open followed by Cancel and retained authored row; exact fixture assertions are source-bound."
+    }
+  },
+  "schemas": {
+    "schema_1_sha256": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+    "schema_2_sha256": "9d69b914acdf3c0baed52ccd15a38671a237564fb176463a159d539f2e75280b",
+    "schema_2_identity": "a2f986b4cea38efdc780eff5afac6d5c",
+    "retained_files_byte_identical_after_build": true,
+    "generated_output_receipt_bound_to_build": true,
+    "generating_inputs": {
+      "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationStorage.kt": "69c3e32bfe480b24e36a4069617bd3fc0d1068cf5174fbb6c6a200a726124537",
+      "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationDao.kt": "fe28079eb6e1c04cd472c31b73ab4dedc7a78db914f1a6bc13a29e44ee8530c3",
+      "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackPersistence.kt": "5027f8e83e3c05154959949f24fcd89b041de7ee45f8c58ca066993f707498ff",
+      "app/build.gradle.kts": "6cadad457b7217db9df7d86c2d5e8bb0e9296617f71a613f196447a13f6fd1bf",
+      "gradle/libs.versions.toml": "ab5019a6f9560ca805c24cb24ace550e06924d87a7ccd4b6435402639cebff8f"
+    },
+    "all_four_room_outputs_unchanged_from_previous_accepted_source": true
+  },
+  "other_gates": {
+    "strict_compose_run": 46286707216,
+    "strict_compose_result": "success",
+    "default_codeql_run": 46286703403,
+    "default_codeql_result": "success",
+    "privacy_secrets_run": 46286707177,
+    "privacy_secrets_result": "success",
+    "security_fuzz_scorecard_build_qualification": "success",
+    "hosted_benchmark_smoke_step": "success"
+  },
+  "remaining_gates": [
+    "Preserve this exact accepted source or qualify material changes on their own commit.",
+    "Qualify the final combined routing candidate separately; this receipt does not certify routing changes it did not execute.",
+    "Track 30 still requires recorded reboot/process-death and physical notification acceptance; activity recreation, Room reopen and emulator notification tests do not establish those separate outcomes.",
+    "Signed-release and private real-provider call/calendar account and route qualification remain separate release gates; no exact reminder-timing or physical-device performance guarantee is made."
+  ],
+  "interpretation": "The accepted bb54 source includes the reviewed notes Cancel-after-pause correction. Its fresh source-bound run verifies the corrected lifecycle sequence, actual preserving migration and all eight callback runtime outcomes. Historical failed and accepted runs retain their original scope.",
+  "previous_accepted_source": "7d70b63d8cfea1f56974bab08e6ef3c2e7411483",
+  "notes_fix_commit": "bc227efa6a30333b970d74583c9f320288559a7e",
+  "track_status": "in_progress",
+  "merge": {
+    "pull_request": 162,
+    "commit": "d69ad8c6e94430286fa228d8a12cfe58b2dfde78",
+    "merged_at": "2026-11-29T17:41:33Z",
+    "tree": "eaf4d29a9378b72f557348a841e2be828b6fb039",
+    "parents": [
+      "3a4657a768fbde385dd029b1e108b221a6d8b749",
+      "bb54c6c3b326a60bc59e4947cb8404398f7e0fb0"
+    ],
+    "method": "merge",
+    "qualified_tree_preserved": true
+  }
+}

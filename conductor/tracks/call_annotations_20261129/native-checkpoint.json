@@ -1,0 +1,256 @@
+{
+  "kind": "accepted-native-checkpoint",
+  "source_revision": "bc227efa6a30333b970d74583c9f320288559a7e",
+  "source_tree": "48b9c387dcb29ca0f52e4bd7a2c5be27d88c4cbf",
+  "result": "passed",
+  "scope": "Android 17 API 37 hosted build and native development acceptance, including editor recreation followed by Cancel",
+  "production_adopted": false,
+  "accepted_pr": "https://github.com/edithatogo/CallTrack/pull/158",
+  "hosted_run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46285582949",
+  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46285582949/artifacts/15320652146",
+  "artifact_sha256": "aa513a7482e4adfbac4547144641e4f2da969da554473ed6cd1e18606e521d96",
+  "verified_input_files": 233,
+  "input_keyset_verified": true,
+  "build_exit_code": 0,
+  "jvm_tests": {
+    "tests": 185,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint_issues": 0,
+  "native_invocations": 69,
+  "native_passed": 69,
+  "annotation_methods_passed": 9,
+  "verified_ui_files": 187,
+  "verified_png_files": 93,
+  "suites": [
+    {
+      "suite": "accessibility",
+      "result": "passed",
+      "methods": 2,
+      "fixture_cleanup_verified": true,
+      "packages_removed": true,
+      "apk_bindings_match": true,
+      "emulator_restored": {
+        "verified": true,
+        "changed": true,
+        "errors": []
+      }
+    },
+    {
+      "suite": "imports",
+      "result": "passed",
+      "methods": 15,
+      "fixture_cleanup_verified": true,
+      "packages_removed": true,
+      "apk_bindings_match": true,
+      "emulator_restored": {
+        "verified": true,
+        "changed": true,
+        "errors": []
+      }
+    },
+    {
+      "suite": "recovery",
+      "result": "passed",
+      "methods": 10,
+      "fixture_cleanup_verified": true,
+      "packages_removed": true,
+      "apk_bindings_match": true,
+      "emulator_restored": {
+        "verified": true,
+        "changed": true,
+        "errors": []
+      }
+    },
+    {
+      "suite": "settings",
+      "result": "passed",
+      "methods": 42,
+      "fixture_cleanup_verified": true,
+      "packages_removed": true,
+      "apk_bindings_match": true,
+      "emulator_restored": {
+        "verified": true,
+        "changed": true,
+        "errors": []
+      }
+    }
+  ],
+  "apk_receipt_bindings": {
+    "verified_against_all_native_suites": true,
+    "apk_binaries_retained_in_artifact": false,
+    "sha256": {
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "d86af98178324a822ec37a6beb1ae2e69f21cd514a91ece6883e537eabafa74c",
+      "app/build/outputs/apk/debug/app-debug.apk": "1547979c97d671c3bfdb64ef99249c6ba5aee27d8333578d4dd48651bb57ab60"
+    }
+  },
+  "schema_receipt": {
+    "kind": "room-schema-outputs",
+    "checkout_revision": "d40c578382eee6a4a79f0e8faadcb227bb0d5cf5",
+    "build_receipt_sha256": "148596645cd230a329769853d034a5dbac98c42974a69b65e4e4104a03c12f73",
+    "build_exit_code": 0,
+    "inputs_unchanged": true,
+    "schemas": {
+      "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+      "app/schemas/com.markobl.calllogsync.slice.RoomImportDatabase/3.json": "bea631dc17810b2e03a71a457f5deeea711a6d073907e1d99ca8590fa81dfd18",
+      "app/schemas/com.markobl.calllogsync.slice.RoomLedgerDatabase/7.json": "a6efad35c907c22bbcf76f8f23d3879c75bc54c6f68d77876f081b8352009900"
+    }
+  },
+  "all_schemas_byte_identical_to_tracked_source": true,
+  "annotation_schema_1_unchanged": true,
+  "benchmark_cases": {
+    "mode": "emulator_dry_run",
+    "passed": 4,
+    "physical_measurements": false
+  },
+  "strict": {
+    "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46285582969",
+    "passing_attempt": 1,
+    "failed_jobs_retries": 0
+  },
+  "required_checks": {
+    "head_sha": "bc227efa6a30333b970d74583c9f320288559a7e",
+    "passed_context_app_pairs": 13,
+    "enforcement": "everyone"
+  },
+  "merge": {
+    "commit": "4be911ab002d79ab95ddccde2c3d810b5b2c859c",
+    "url": "https://github.com/edithatogo/CallTrack/commit/4be911ab002d79ab95ddccde2c3d810b5b2c859c",
+    "tree": "48b9c387dcb29ca0f52e4bd7a2c5be27d88c4cbf",
+    "parents": [
+      "092b6f105662eb15199d50dba75212aa640204b9"
+    ],
+    "merged_at": "2026-11-29T17:11:37Z",
+    "method": "squash",
+    "tree_matches_qualified_source": true
+  },
+  "lifecycle_followup": {
+    "review_thread": "PRRT_kwDOVUvJ6s69PEUE",
+    "review_url": "https://github.com/edithatogo/CallTrack/pull/158#discussion_r4731805529",
+    "finding": "Cancel after pause or recreation did not reload the cleared saved list",
+    "covered_by_recorded_native_pass": true,
+    "status": "qualified_and_merged",
+    "local_probe": {
+      "receipt_sha256": "901f7f9ed65dc4e2b958bd0e8078dd43aa2325aa78f750f601e63a7a393db6a7",
+      "scope": "Pinned standalone Kotlin/JVM ViewModel regression; no native Android qualification",
+      "baseline_source": "d631374403f44a209e86b7610908b4aaf9da42df",
+      "baseline_tests": 10,
+      "baseline_failures": 1,
+      "failing_regression": "cancelAfterPauseReloadsSavedAnnotationsWithoutWritingOrProviderAccess",
+      "fixed_tests_passed": 10,
+      "inputs_unchanged": true,
+      "input_sha256": {
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallRecord.kt": "e6497f349b60181865da7ee5beb6dc67814a5ce63943f1b8e48e705727bdedb2",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallIdentity.kt": "8fa227292777bffe02a7d910546df995bf5e2c7737887d4355c12d8b6ef7c2dc",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/PagedCalls.kt": "acb6cd4a1a5b2191ad432c64c4d2317863787753c3f532c9c4bd8fb4e6d47d37",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournal.kt": "78ad057988c56ae39d86d6006034b5f5b5d6831d42d26d77fb42779800d14eaf",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationRecord.kt": "1154b2a0749228f0538314df664098a684442c248dec404c322b21098954a71f",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/HistoricalCallReference.kt": "400ed02039f9ccd905b1864bfa7ca0bb72709c532cf0779f6004a01047d194b9",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationRepository.kt": "299bdd56aa04a0113248dbd21836f508504f2ff752fd932304dd28ed4a27b222",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationCallVerifier.kt": "c77b9ec2216cc57d715ff5c7b0be449f3e697f86281907d65f83f4abf18a3687",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationViewModel.kt": "597ca97650bcd7ec6cae76c700131dd90a67381fb8f1c4926a6d3d64dd6b10c8",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/AnnotationViewModelTest.kt": "491640a327372818f44f6c02d5c7779e01516617b5546da2d08e2db7b30dd7dd",
+        "app/src/main/res/values/annotations.xml": "6e234c711c5484ad47fd463c16cd99940b807d5a0c26e34a0df4e2655afcdab3"
+      },
+      "log_sha256": {
+        "resources-compile": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resources-link": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "red-generated-r": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "red-compile": "7dfdcd9412da1804ae8d3d01b58b4fa93752c627105d15789b5a69df2dff8ba4",
+        "red-tests": "8dd03c54e46d23420dc2f316804d7d1a48b88eaa6e22981b929b46840d57610d",
+        "green-generated-r": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "green-compile": "7dfdcd9412da1804ae8d3d01b58b4fa93752c627105d15789b5a69df2dff8ba4",
+        "green-tests": "a51f90ebe69f646d86ebbbf1d0f7788b20b250a0ca40af5e4e0f243644b32a1a"
+      }
+    },
+    "historical_d631_covered": false,
+    "accepted_source": "bc227efa6a30333b970d74583c9f320288559a7e",
+    "native_method": "com.markobl.calllogsync.slice.AnnotationNavigationTest#savedAnnotationsCreateEditCancelAndDeleteWithoutProviderPermission",
+    "recreated_while_editing": true,
+    "draft_verified_after_recreation": true,
+    "saved_row_verified_without_search": true,
+    "no_writes_or_provider_access_verified_by_local_probe": true
+  },
+  "historical_native_checkpoint": {
+    "kind": "historical-native-checkpoint",
+    "source_revision": "d631374403f44a209e86b7610908b4aaf9da42df",
+    "source_tree": "d046ca9b6be6ec819289c9f174416659237166c1",
+    "result": "passed_for_recorded_source",
+    "scope": "Historical Android 17 API 37 hosted build and native pass; did not cover editor recreation followed by Cancel",
+    "hosted_run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46279659683",
+    "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46279659683/artifacts/15319285092",
+    "artifact_sha256": "774255a9ffd5bd4232e605baedc790416c6c9ebc3322105ec38ea13301538751",
+    "verified_input_files": 233,
+    "input_keyset_verified": true,
+    "build_exit_code": 0,
+    "jvm_tests": {
+      "tests": 184,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lint_issues": 0,
+    "native_invocations": 69,
+    "native_passed": 69,
+    "annotation_methods_passed": 9,
+    "verified_ui_files": 183,
+    "verified_png_files": 91,
+    "suites": [
+      {
+        "suite": "accessibility",
+        "result": "passed",
+        "methods": 2,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true
+      },
+      {
+        "suite": "imports",
+        "result": "passed",
+        "methods": 15,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true
+      },
+      {
+        "suite": "recovery",
+        "result": "passed",
+        "methods": 10,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true
+      },
+      {
+        "suite": "settings",
+        "result": "passed",
+        "methods": 42,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true
+      }
+    ],
+    "schema_receipt": {
+      "kind": "room-schema-outputs",
+      "checkout_revision": "349bb05352563bc29b43cc0ec13bc8c82a482257",
+      "build_receipt_sha256": "72cae1cde4c0ec8a4263ebccc4d7a30342e47cd8ee34124580e3e82b9a829eea",
+      "build_exit_code": 0,
+      "inputs_unchanged": true,
+      "schemas": {
+        "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+        "app/schemas/com.markobl.calllogsync.slice.RoomImportDatabase/3.json": "bea631dc17810b2e03a71a457f5deeea711a6d073907e1d99ca8590fa81dfd18",
+        "app/schemas/com.markobl.calllogsync.slice.RoomLedgerDatabase/7.json": "a6efad35c907c22bbcf76f8f23d3879c75bc54c6f68d77876f081b8352009900"
+      }
+    },
+    "annotation_schema_1_unchanged": true,
+    "benchmark_cases": {
+      "mode": "emulator_dry_run",
+      "passed": 4,
+      "physical_measurements": false
+    },
+    "strict": {
+      "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46279659573",
+      "passing_attempt": 2,
+      "failed_jobs_retries": 1,
+      "initial_failure": "Network is unreachable fetching pinned Hilt compiler POM; no source or gate change"
+    },
+    "lifecycle_correction_covered": false
+  }
+}

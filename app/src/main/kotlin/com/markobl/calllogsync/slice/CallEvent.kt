@@ -30,16 +30,25 @@ class CallEvent(
         private const val PAYPHONE_PRESENTATION = 4
 
         @JvmStatic
-        fun from(call: CallRecord?, timezone: String?): CallEvent {
+        fun from(call: CallRecord?, timezone: String?): CallEvent =
+            from(call, timezone, CallerDetails.FULL)
+
+        @JvmStatic
+        fun from(call: CallRecord?, timezone: String?, details: CallerDetails): CallEvent {
             val source = call!!
-            val person = displayName(source)
+            val person =
+                when {
+                    details == CallerDetails.FULL || !source.identityAllowed -> displayName(source)
+                    details == CallerDetails.NAME_ONLY && present(source.name) -> source.name
+                    else -> "Caller details hidden"
+                }
             var description =
                 "Number: " +
-                    (if (source.identityAllowed && present(source.number)) {
-                        source.number
-                    } else {
-                        "Unavailable"
-                    }) +
+                    when {
+                        details != CallerDetails.FULL -> "Hidden by rule"
+                        source.identityAllowed && present(source.number) -> source.number
+                        else -> "Unavailable"
+                    } +
                     "\nActual duration: ${source.seconds} seconds"
             if (source.source != null && source.source != CallRecord.PHONE) {
                 description += "\nCalling app: ${source.source}"

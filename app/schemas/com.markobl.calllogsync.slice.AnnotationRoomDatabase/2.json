@@ -1,0 +1,256 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "a2f986b4cea38efdc780eff5afac6d5c",
+    "entities": [
+      {
+        "tableName": "annotations",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `revision` INTEGER NOT NULL, `created_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, `note` TEXT NOT NULL, `outcome` TEXT NOT NULL, `search_text` TEXT NOT NULL, `reference_version` INTEGER, `reference_sourceKeyHash` TEXT, `reference_binding` TEXT, `reference_startedAtMilliseconds` INTEGER, `reference_durationSeconds` INTEGER, `reference_type` INTEGER, `reference_source` TEXT, `reference_capturedAtMilliseconds` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "revision",
+            "columnName": "revision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updated_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "outcome",
+            "columnName": "outcome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "searchText",
+            "columnName": "search_text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reference.version",
+            "columnName": "reference_version",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "reference.sourceKeyHash",
+            "columnName": "reference_sourceKeyHash",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reference.binding",
+            "columnName": "reference_binding",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reference.startedAtMilliseconds",
+            "columnName": "reference_startedAtMilliseconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "reference.durationSeconds",
+            "columnName": "reference_durationSeconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "reference.type",
+            "columnName": "reference_type",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "reference.source",
+            "columnName": "reference_source",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reference.capturedAtMilliseconds",
+            "columnName": "reference_capturedAtMilliseconds",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "annotation_tags",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`annotation_id` TEXT NOT NULL, `tag_key` TEXT NOT NULL, `label` TEXT NOT NULL, PRIMARY KEY(`annotation_id`, `tag_key`), FOREIGN KEY(`annotation_id`) REFERENCES `annotations`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "annotationId",
+            "columnName": "annotation_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tagKey",
+            "columnName": "tag_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "label",
+            "columnName": "label",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "annotation_id",
+            "tag_key"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "annotations",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "annotation_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "callbacks",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `annotationId` TEXT, `revision` INTEGER NOT NULL, `createdAtMilliseconds` INTEGER NOT NULL, `updatedAtMilliseconds` INTEGER NOT NULL, `label` TEXT NOT NULL, `number` TEXT, `dueAtMilliseconds` INTEGER NOT NULL, `timezone` TEXT NOT NULL, `completedAtMilliseconds` INTEGER, `reminderEnabled` INTEGER NOT NULL, `generation` INTEGER NOT NULL, `notifiedGeneration` INTEGER NOT NULL, `reminderState` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "annotationId",
+            "columnName": "annotationId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "revision",
+            "columnName": "revision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtMilliseconds",
+            "columnName": "createdAtMilliseconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMilliseconds",
+            "columnName": "updatedAtMilliseconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "label",
+            "columnName": "label",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "number",
+            "columnName": "number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dueAtMilliseconds",
+            "columnName": "dueAtMilliseconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timezone",
+            "columnName": "timezone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "completedAtMilliseconds",
+            "columnName": "completedAtMilliseconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "reminderEnabled",
+            "columnName": "reminderEnabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "generation",
+            "columnName": "generation",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notifiedGeneration",
+            "columnName": "notifiedGeneration",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reminderState",
+            "columnName": "reminderState",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "callback_due",
+            "unique": false,
+            "columnNames": [
+              "completedAtMilliseconds",
+              "dueAtMilliseconds"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `callback_due` ON `${TABLE_NAME}` (`completedAtMilliseconds`, `dueAtMilliseconds`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a2f986b4cea38efdc780eff5afac6d5c')"
+    ]
+  }
+}
