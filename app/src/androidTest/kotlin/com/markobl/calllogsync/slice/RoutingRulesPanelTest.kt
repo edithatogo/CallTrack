@@ -17,7 +17,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -67,27 +66,42 @@ class RoutingRulesPanelTest {
             assertFalse(state.draft.excludeHidden)
             assertEquals(0, previews)
         }
-        compose.onNodeWithTag("rules_minimum").performScrollTo().performClick().assertIsFocused()
-        compose.onNodeWithTag("rules_minimum").performTextReplacement("wrong")
-        ui.dismissKeyboard()
+        replaceMinimum(ui, "wrong", valid = false)
+        compose.onNodeWithTag("rules_preview").performScrollTo()
+        ui.capture("rules-large-text-rtl-invalid-preview")
+        compose.onNodeWithTag("rules_preview").assertIsDisplayed().assertIsNotEnabled()
+        replaceMinimum(ui, "30", valid = true)
+        compose.onNodeWithTag("rules_preview").performScrollTo()
+        ui.capture("rules-large-text-rtl-preview")
         compose
             .onNodeWithTag("rules_preview")
-            .performScrollTo()
             .assertIsDisplayed()
-            .assertIsNotEnabled()
-        compose.onNodeWithTag("rules_minimum").performScrollTo().performTextReplacement("30")
-        ui.dismissKeyboard()
-        compose
-            .onNodeWithTag("rules_preview")
-            .performScrollTo()
             .assertIsEnabled()
             .assertHeightIsAtLeast(48.dp)
         ui.revealId("rules_preview")
-        ui.capture("rules-large-text-rtl-preview")
         ui.tapId("rules_preview")
         compose.runOnIdle {
             assertEquals(1, previews)
             assertTrue(state.valid)
+        }
+    }
+
+    private fun replaceMinimum(ui: RenderedUi, value: String, valid: Boolean) {
+        val field = compose.onNodeWithTag("rules_minimum")
+        field.performScrollTo().assertIsDisplayed()
+        try {
+            ui.setTextId("rules_minimum", value)
+            field.assertIsFocused()
+            ui.dismissKeyboard()
+            compose.runOnIdle {
+                assertEquals(value, state.draft.minimumSeconds)
+                assertEquals(CallerDetails.NONE, state.draft.callerDetails)
+                assertEquals(valid, state.valid)
+                assertEquals(valid, state.previewEnabled)
+                assertEquals(0, previews)
+            }
+        } finally {
+            ui.capture("rules-large-text-rtl-${if (valid) "valid" else "invalid"}-input")
         }
     }
 
