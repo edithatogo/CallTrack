@@ -23,7 +23,10 @@
     <string name="rules_preview">Regeln ohne Schreibvorgang prüfen</string>
     <string name="rules_preview_required">Prüfen Sie die geänderten Regeln vor der Aktivierung.</string>
     <string name="rules_preview_failed">Die Vorschau konnte nicht gelesen werden. Prüfen Sie den Anrufzugriff und versuchen Sie es erneut.</string>
-    <string name="rules_preview_scope">Aktueller Ausschnitt: %1$d Zeilen; Zeitzone: %2$s. Die Zahlen beschreiben geladenen Verlauf, keine zukünftigen Anrufe oder gespeicherten Termine. Mehrere Kalender können denselben Anruf erfassen.</string>
+    <plurals name="rules_preview_scope">
+        <item quantity="one">Aktueller Ausschnitt: %1$d Zeile; Zeitzone: %2$s. Die Zahlen beschreiben geladenen Verlauf, keine zukünftigen Anrufe oder gespeicherten Termine. Mehrere Kalender können denselben Anruf erfassen.</item>
+        <item quantity="other">Aktueller Ausschnitt: %1$d Zeilen; Zeitzone: %2$s. Die Zahlen beschreiben geladenen Verlauf, keine zukünftigen Anrufe oder gespeicherten Termine. Mehrere Kalender können denselben Anruf erfassen.</item>
+    </plurals>
     <string name="rules_preview_limited">Die neuesten 10.000 Zeilen wurden geladen. Ältere Treffer können vorhanden sein.</string>
     <string name="rules_preview_row">%1$s: nach Quelle/Richtung gewählt: %2$d; nach Regeln passend: %3$d.</string>
     <string name="rules_review_row">%1$s: %2$s; %3$s; Mindestsekunden: %4$d; unterdrückte Anzeige ausgeschlossen: %5$s; ausgeschlossene Nummern: %6$d.</string>

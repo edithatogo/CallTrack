@@ -81,15 +81,11 @@ class CallRoutingProviderTest {
         call: CallRecord,
     ) {
         val event = checkNotNull(sink.find(restricted, CallEvent.from(call, "UTC").marker).single())
-        assertFalse(event.event!!.title!!.contains("Synthetic rules person"))
-        assertFalse(event.event!!.description!!.contains("222222"))
+        val redacted = checkNotNull(event.event)
+        assertFalse(redacted.title!!.contains("Synthetic rules person"))
+        assertFalse(redacted.description!!.contains("222222"))
         assertTrue(
-            sink
-                .find(full, event.event!!.marker)
-                .single()!!
-                .event!!
-                .description!!
-                .contains("222222"),
+            sink.find(full, redacted.marker).single()!!.event!!.description!!.contains("222222"),
         )
         val values = ContentValues().apply { put(Events.TITLE, "Human-edited rules fixture") }
         assertEquals(

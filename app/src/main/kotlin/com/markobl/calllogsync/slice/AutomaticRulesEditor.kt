@@ -220,7 +220,14 @@ internal class AutomaticRulesEditor(
         }
 
     private fun previewSummary(value: RoutingPreview): String = buildList {
-        add(context.getString(R.string.rules_preview_scope, value.loaded, value.timezone))
+        add(
+            context.resources.getQuantityString(
+                R.plurals.rules_preview_scope,
+                value.loaded,
+                value.loaded,
+                value.timezone,
+            ),
+        )
         if (value.truncated) add(context.getString(R.string.rules_preview_limited))
         for (destination in value.destinations) {
             add(
