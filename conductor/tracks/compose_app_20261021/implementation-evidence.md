@@ -1448,3 +1448,10 @@ Android 17 emulator completed all four benchmark tests, including a scroll
 from the first fictional session to the initially off-screen tenth. Both APKs
 assembled and the benchmark target contains `assets/dexopt/baseline.prof`.
 All 131 added SHA-256 entries were matched to canonical repository bytes.
+
+The same chat owns the first physical benchmark on the attached Android 17
+phone and the result check on `codex/benchmark-result-validation` in the
+Compose worktree. A USB disconnect during APK installation produced a native
+JUnit report with zero tests while Gradle returned success. The full benchmark
+entry point and both CI jobs now require the four named cases to pass on one
+device. Focused instrumentation remains available for development.

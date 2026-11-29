@@ -154,7 +154,7 @@ jobs:
         env:
           ANDROID_SERIAL: emulator-5554
         run: |
-          ./gradlew :macrobenchmark:connectedBenchmarkAndroidTest \
+          ./gradlew :macrobenchmark:verifyBenchmark \
             -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true
       - name: Stop the job-owned emulator
         if: always()

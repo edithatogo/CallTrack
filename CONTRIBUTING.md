@@ -81,7 +81,7 @@ manually dispatched **Android 17 physical-device benchmarks** workflow on
 protected `main`. The runner needs the same Android SDK and build JDK as CI,
 the project Python version and exactly that one connected device.
 
-On the dedicated phone, `./gradlew :macrobenchmark:connectedBenchmarkAndroidTest`
+On the dedicated phone, `./gradlew :macrobenchmark:verifyBenchmark`
 compares eight iterations with the packaged Baseline Profile against eight
 without ahead-of-time compilation. It uses a separate app ID and fictional
 import sessions. The Actions summary shows median cold-start time and 95th
