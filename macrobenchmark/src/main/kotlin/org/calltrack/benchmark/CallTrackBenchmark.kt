@@ -10,6 +10,7 @@ import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Rule
@@ -61,7 +62,7 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
                 awaitScreen("auto_intro_text")
                 scrollTo("open_imports").click()
                 awaitScreen("import_intro_text")
-                scrollTo("import_history_item_0")
+                revealFirstHistoryRow()
                 check(!device.hasObject(By.res("import_history_item_9"))) {
                     "The last session must start outside the viewport to measure a scroll"
                 }
@@ -69,6 +70,21 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
         ) {
             scrollTo("import_history_item_9")
         }
+    }
+
+    private fun MacrobenchmarkScope.revealFirstHistoryRow() {
+        val firstRow = "import_history_item_0"
+        val first = By.res(firstRow)
+        val empty = By.res("import_history_empty")
+        val screen = By.res("calltrack_screen").scrollable(true)
+        for (attempt in 1..MAX_SWIPES) {
+            // The placeholder occupies the first row's position while history loads.
+            if (device.hasObject(first) || device.hasObject(empty)) break
+            checkNotNull(device.findObject(screen)) { "Import screen is not scrollable" }
+                .scroll(Direction.DOWN, SETUP_SCROLL_FRACTION)
+            device.waitForIdle()
+        }
+        awaitScreen(firstRow)
     }
 
     private fun MacrobenchmarkScope.awaitScreen(tag: String) {
@@ -96,6 +112,7 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
         private const val ITERATIONS = 8
         private const val TIMEOUT_MS = 10_000L
         private const val MAX_SWIPES = 16
+        private const val SETUP_SCROLL_FRACTION = 0.2f
         private const val SWIPE_STEPS = 35
 
         @JvmStatic
