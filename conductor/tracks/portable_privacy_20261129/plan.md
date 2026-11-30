@@ -105,3 +105,10 @@ for combined successor and release gates. This accepted development increment do
 not implement encryption, supported settings or callback transfer, age-based
 retention or bulk erasure. Physical/OEM/cloud acceptance, signing and controlled
 production observation remain separate release gates.
+
+## Encrypted recovery follow-up (candidate)
+
+- [ ] Select and qualify an interoperable encrypted envelope and dependency; see [candidate design and acceptance](encrypted-recovery-proposal.md).
+- [ ] Implement tested bounded encryption/decryption of the accepted authored bundle.
+- [ ] Integrate explicit passphrase/document/review flow and fresh-install native recovery.
+- [ ] Implement supported settings and callback portability separately with explicit reactivation, then retention and erasure controls. Preserve all existing release gates.
