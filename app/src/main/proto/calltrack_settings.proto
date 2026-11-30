@@ -11,6 +11,7 @@ message CallTrackSettings {
   string source_namespace = 2;
   AutomaticSettings automatic = 3;
   ExecutionStatus execution = 4;
+  repeated SavedJournalFilter saved_journal_filters = 5;
 }
 
 message AutomaticSettings {
@@ -48,4 +49,14 @@ message ExecutionStatus {
   int32 delivered = 5;
   int32 review = 6;
   int64 failures = 7;
+}
+
+message SavedJournalFilter {
+  int32 slot = 1;
+  string date_preset = 2;
+  optional string source = 3;
+  bool incoming = 4;
+  bool outgoing = 5;
+  bool missed = 6;
+  bool other = 7;
 }

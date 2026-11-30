@@ -4,6 +4,7 @@ package com.markobl.calllogsync.slice
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -58,19 +59,48 @@ class SettingsMigrationTest {
         )
         SettingsTestFixture(context, name).use { fixture ->
             val settings = checkNotNull(fixture.activation().get())
-            assertEquals(3L, settings.generation)
-            assertFalse(settings.enabled)
-            assertEquals(4000L, settings.start)
-            assertEquals(
-                mapOf(7L to setOf("phone"), 9L to setOf("org.example.calls")),
-                settings.destinations,
-            )
-            assertEquals(mapOf(7L to binding, 9L to binding), settings.calendarBindings)
+            assertMigratedRoutes(settings, binding)
             assertEquals("migration/source", fixture.namespace())
             assertEquals(7L, fixture.disk().selectedCalendar)
             assertEquals(2, checkNotNull(fixture.status().read(3)).delivered)
             assertEquals(1L, checkNotNull(fixture.status().read(3)).failures)
             assertTrue(old.all.isEmpty())
+            assertPresetPersistence(fixture)
+        }
+    }
+
+    private fun assertMigratedRoutes(settings: ActivationControl.Settings, binding: String) {
+        assertEquals(3L, settings.generation)
+        assertFalse(settings.enabled)
+        assertEquals(4000L, settings.start)
+        assertEquals(
+            mapOf(7L to setOf("phone"), 9L to setOf("org.example.calls")),
+            settings.destinations,
+        )
+        assertEquals(mapOf(7L to binding, 9L to binding), settings.calendarBindings)
+    }
+
+    private fun assertPresetPersistence(fixture: SettingsTestFixture) {
+        runBlocking {
+            val before = fixture.disk()
+            val store = fixture.presets()
+            assertTrue(store.read().isEmpty())
+            val preset =
+                JournalSavedPreset(1, JournalDatePreset.WEEK, CallRecord.PHONE, true, false, true, false)
+            store.save(preset)
+            assertEquals(listOf(preset), store.read())
+            assertEquals(1, fixture.disk().savedJournalFiltersCount)
+            assertEquals(before, fixture.disk().toBuilder().clearSavedJournalFilters().build())
+            val replacement = preset.copy(date = JournalDatePreset.MONTH, source = null)
+            store.save(replacement)
+            assertEquals(listOf(replacement), store.read())
+            fixture.failure(SettingsTestFixture.Failure.BEFORE_WRITE)
+            assertTrue(runCatching { store.clear(1) }.isFailure)
+            fixture.failure(null)
+            assertEquals(listOf(replacement), store.read())
+            store.clear(1)
+            assertTrue(store.read().isEmpty())
+            assertEquals(before, fixture.disk())
         }
     }
 }
