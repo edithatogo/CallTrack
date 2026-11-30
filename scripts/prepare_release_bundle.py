@@ -23,6 +23,7 @@ AUDITS = (
     'conductor/tracks/release_20261020/navigation-runtime-audit-20261125.json',
     'conductor/tracks/release_20261020/adaptive-runtime-audit-20261125.json',
     'conductor/tracks/release_20261020/material-adaptive-runtime-audit-20261125.json',
+    'conductor/tracks/release_20261020/nimbus-runtime-audit-20261130.json',
 )
 SOURCES = 'qualification/release/runtime-sources.json'
 
@@ -72,6 +73,25 @@ def validate_inventory(actual, expected):
         return {(r['coordinate'], r['name'], r['sha256']) for r in rows}
     if not actual or keys(actual) != keys(expected):
         raise ValueError('Candidate runtime inventory differs from audited binary set')
+
+
+def validate_source_inventory(sources, audited):
+    expected = {row['coordinate']: row for row in audited}
+    if len(sources) != len(expected) or {row['coordinate'] for row in sources} != set(expected):
+        raise ValueError('Dependency source coverage is incomplete/duplicated')
+    for row in sources:
+        binary = expected[row['coordinate']]
+        if row['runtime_sha256'] != binary['sha256']:
+            raise ValueError('Dependency source row does not bind audited runtime binary')
+        embedded = sorted(item['coordinate'] for item in row.get('embedded_sources', ()))
+        if embedded != sorted(binary.get('embedded_coordinates', ())):
+            raise ValueError('Embedded dependency source coverage differs from audited binary')
+
+
+def source_publications(sources):
+    for row in sources:
+        yield row
+        yield from row.get('embedded_sources', ())
 
 
 def validate_source_zip(data, require_source=True):
@@ -125,7 +145,9 @@ def source_snapshot(revision):
 
 def fetch_sources(cache):
     from audit_release_artifacts import read_publication
-    rows = json.loads((ROOT / SOURCES).read_text())['artifacts']
+    sources = json.loads((ROOT / SOURCES).read_text())['artifacts']
+    validate_source_inventory(sources, audited_inventory(AUDITS))
+    rows = list(source_publications(sources))
     for row in rows:
         for kind in ('source', 'pom'):
             name, expected = row[kind + '_file'], row[kind + '_sha256']
@@ -157,14 +179,10 @@ def run(output, build_receipt, inventory, source_cache):
     audited = audited_inventory(AUDITS)
     validate_inventory(actual, audited)
     sources = json.loads((ROOT / SOURCES).read_text())['artifacts']
-    expected = {r['coordinate']: r['sha256'] for r in audited}
-    if len(sources) != len(expected) or {r['coordinate'] for r in sources} != set(expected):
-        raise ValueError('Dependency source coverage is incomplete/duplicated')
+    validate_source_inventory(sources, audited)
     files = source_snapshot(revision)
     files['SOURCE_REVISION.txt'] = (revision + '\n').encode()
-    for row in sources:
-        if row['runtime_sha256'] != expected[row['coordinate']]:
-            raise ValueError('Dependency source row does not bind audited runtime binary')
+    for row in source_publications(sources):
         data = checked_file(source_cache, row['source_file'], row['source_sha256'])
         has_source = validate_source_zip(data, require_source=False)
         if has_source != row.get('source_code_present', True):

@@ -1,0 +1,42 @@
+{
+  "scope": "Compare runtime inventory with fresh canonical HTTPS repository downloads.\n\nRepository byte agreement and POM declarations are evidence, not legal clearance,\nindependent signatures, build-plugin verification or a complete SBOM.\n",
+  "inventory_sha256": "579d7e63919ad56046c9a7cf7bb7a461ee67ed74f4f367453d042e5a0e174fe6",
+  "resolved_rows": 1,
+  "unique_artifacts": 1,
+  "artifacts": [
+    {
+      "coordinate": "com.nimbusds:nimbus-jose-jwt:10.11",
+      "name": "nimbus-jose-jwt-10.11.jar",
+      "sha256": "4317504f3715f7f89a1352f1414090daee8b050af0e29260dc5cfd6a6ff547f4",
+      "artifact_url": "https://repo.maven.apache.org/maven2/com/nimbusds/nimbus-jose-jwt/10.11/nimbus-jose-jwt-10.11.jar",
+      "artifact_sha256": "4317504f3715f7f89a1352f1414090daee8b050af0e29260dc5cfd6a6ff547f4",
+      "repository_bytes_match": true,
+      "embedded_notices": [],
+      "pom_url": "https://repo.maven.apache.org/maven2/com/nimbusds/nimbus-jose-jwt/10.11/nimbus-jose-jwt-10.11.pom",
+      "pom_sha256": "eac5e93978898f3a26ee059a957623bdafa278695a0008cef5693d0cd3f99d0e",
+      "declared_licences": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "parent_pom_evidence": [],
+      "effective_licences": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_coordinates": [
+        "com.google.code.gson:gson:2.14.0",
+        "com.github.stephenc.jcip:jcip-annotations:1.0-1"
+      ]
+    }
+  ],
+  "all_repository_bytes_match": true,
+  "licence_clearance": false,
+  "build_tool_trust": false,
+  "release_ready": false
+}

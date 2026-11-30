@@ -31,6 +31,12 @@ internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel =
         ) {
             model.saveExport(it?.toString())
         }
+    val encryptedOutput =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument(EncryptedAnnotationBackup.MIME_TYPE),
+        ) {
+            model.saveExport(it?.toString(), AnnotationDocumentFormat.ENCRYPTED)
+        }
     LifecycleResumeEffect(model.uiState) {
         onPauseOrDispose { model.pause() }
     }
@@ -38,27 +44,46 @@ internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel =
     AnnotationPortabilityForm(
         state,
         onLoad = model::loadForExport,
-        onImport = {
-            model.chooseImport { input.launch(arrayOf(AnnotationBundleCodec.MIME_TYPE)) }
+        onImport = { format ->
+            model.chooseImport(format) {
+                val accepted =
+                    if (format == AnnotationDocumentFormat.ENCRYPTED) {
+                        arrayOf(format.mime, "application/octet-stream")
+                    } else {
+                        arrayOf(format.mime)
+                    }
+                input.launch(accepted)
+            }
         },
         onSelection = model::changeSelection,
         onSave = { model.prepareExport { output.launch(it) } },
+        onEncrypt = { model.prepareExport() },
         onRestore = model::restoreSelected,
         onCancel = model::cancel,
     )
+    state.passphraseFor?.let { mode ->
+        AnnotationBackupPassphraseDialog(
+            exporting = mode == PortableReviewMode.EXPORT,
+            onClose = model::cancel,
+            onSubmit = { passphrase ->
+                model.submitPassphrase(passphrase) { encryptedOutput.launch(it) }
+            },
+        )
+    }
 }
 
 @Composable
 internal fun AnnotationPortabilityForm(
     state: AnnotationPortabilityState,
     onLoad: () -> Unit,
-    onImport: () -> Unit,
+    onImport: (AnnotationDocumentFormat) -> Unit,
     onSelection: (Set<String>, Boolean) -> Unit,
     onSave: () -> Unit,
+    onEncrypt: () -> Unit,
     onRestore: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val enabled = !state.busy && !state.choosingDocument
+    val enabled = state.enabled
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.portable_intro))
         Text(stringResource(R.string.portable_sensitive))
@@ -78,21 +103,23 @@ internal fun AnnotationPortabilityForm(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ActionButton(stringResource(R.string.portable_load), "portable_load", enabled, onLoad)
             ActionButton(
+                stringResource(R.string.portable_import_encrypted),
+                "portable_import_encrypted",
+                enabled,
+                { onImport(AnnotationDocumentFormat.ENCRYPTED) },
+                style = ButtonStyle.Tonal,
+            )
+            ActionButton(
                 stringResource(R.string.portable_import),
                 "portable_import",
                 enabled,
-                onImport,
+                { onImport(AnnotationDocumentFormat.JSON) },
+                style = ButtonStyle.Outlined,
             )
         }
         state.review?.let { review ->
             PortableReviewPanel(state, enabled, onSelection)
-            val export = review.mode == PortableReviewMode.EXPORT
-            ActionButton(
-                stringResource(if (export) R.string.portable_save else R.string.portable_restore),
-                if (export) "portable_save" else "portable_restore",
-                state.canProceed,
-                if (export) onSave else onRestore,
-            )
+            PortableCompletionButtons(review.mode, state.canProceed, onSave, onEncrypt, onRestore)
         }
         ActionButton(
             stringResource(R.string.portable_cancel),
@@ -102,5 +129,39 @@ internal fun AnnotationPortabilityForm(
             style = ButtonStyle.Outlined,
         )
         Text(stringResource(R.string.portable_privacy))
+    }
+}
+
+@Composable
+private fun PortableCompletionButtons(
+    mode: PortableReviewMode,
+    enabled: Boolean,
+    onSave: () -> Unit,
+    onEncrypt: () -> Unit,
+    onRestore: () -> Unit,
+) {
+    if (mode == PortableReviewMode.RESTORE) {
+        ActionButton(
+            stringResource(R.string.portable_restore),
+            "portable_restore",
+            enabled,
+            onRestore,
+        )
+    } else {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActionButton(
+                stringResource(R.string.portable_save_encrypted),
+                "portable_save_encrypted",
+                enabled,
+                onEncrypt,
+            )
+            ActionButton(
+                stringResource(R.string.portable_save),
+                "portable_save",
+                enabled,
+                onSave,
+                style = ButtonStyle.Outlined,
+            )
+        }
     }
 }

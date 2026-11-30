@@ -18,9 +18,33 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 internal interface AnnotationDocuments {
-    suspend fun read(source: String): ByteArray
+    suspend fun read(
+        source: String,
+        format: AnnotationDocumentFormat = AnnotationDocumentFormat.JSON,
+    ): ByteArray
 
-    suspend fun write(destination: String, bytes: ByteArray)
+    suspend fun write(
+        destination: String,
+        bytes: ByteArray,
+        format: AnnotationDocumentFormat = AnnotationDocumentFormat.JSON,
+    )
+}
+
+internal enum class AnnotationDocumentFormat(
+    val mime: String,
+    val fileName: String,
+    val maxBytes: Int,
+) {
+    JSON(
+        AnnotationBundleCodec.MIME_TYPE,
+        AnnotationBundleCodec.FILE_NAME,
+        AnnotationBundleCodec.MAX_BYTES,
+    ),
+    ENCRYPTED(
+        EncryptedAnnotationBackup.MIME_TYPE,
+        EncryptedAnnotationBackup.FILE_NAME,
+        EncryptedAnnotationBackup.MAX_DOCUMENT_BYTES,
+    ),
 }
 
 /**
@@ -29,7 +53,7 @@ internal interface AnnotationDocuments {
 internal class AndroidAnnotationDocuments
 @Inject
 constructor(@ApplicationContext private val context: Context) : AnnotationDocuments {
-    override suspend fun read(source: String): ByteArray =
+    override suspend fun read(source: String, format: AnnotationDocumentFormat): ByteArray =
         withContext(Dispatchers.IO) {
             val uri = source.toUri()
             require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "Choose a document provider" }
@@ -42,11 +66,10 @@ constructor(@ApplicationContext private val context: Context) : AnnotationDocume
                 input.use {
                     while (true) {
                         currentCoroutineContext().ensureActive()
-                        val limit =
-                            minOf(buffer.size, AnnotationBundleCodec.MAX_BYTES + 1 - output.size())
+                        val limit = minOf(buffer.size, format.maxBytes + 1 - output.size())
                         val count = it.read(buffer, 0, limit)
                         if (count < 0) break
-                        require(count <= AnnotationBundleCodec.MAX_BYTES - output.size()) {
+                        require(count <= format.maxBytes - output.size()) {
                             "Annotation file exceeds size limit"
                         }
                         output.write(buffer, 0, count)
@@ -60,9 +83,13 @@ constructor(@ApplicationContext private val context: Context) : AnnotationDocume
             }
         }
 
-    override suspend fun write(destination: String, bytes: ByteArray) =
+    override suspend fun write(
+        destination: String,
+        bytes: ByteArray,
+        format: AnnotationDocumentFormat,
+    ) =
         withContext(Dispatchers.IO) {
-            require(bytes.size <= AnnotationBundleCodec.MAX_BYTES) {
+            require(bytes.size <= format.maxBytes) {
                 "Annotation file exceeds size limit"
             }
             val uri = destination.toUri()

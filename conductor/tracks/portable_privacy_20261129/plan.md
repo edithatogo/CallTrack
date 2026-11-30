@@ -3,15 +3,15 @@
 The bounded authored-annotation JSON increment is accepted at source
 `4d52e542c51e2013f965b03d9777610c1238de12` and merged through
 [PR 159](https://github.com/edithatogo/CallTrack/pull/159). The broader Track 29
-remains **in progress**: encryption, settings/callback transfer, age-based
-retention and bulk erasure are not implemented. Production adoption remains false.
+remains **in progress**. Authored encrypted recovery has its own qualification
+below. Settings/callback transfer, age-based retention and bulk erasure remain
+open. Production adoption remains false.
 
 - [x] Define versioned portability fields and privacy controls independently of delivery receipts; see [format and ownership](formats.md).
 - [x] Reuse the existing document/Room boundaries. Platform JSON, strict JsonReader, SAF, Compose, Hilt and the annotation repository suffice; no encryption dependency is added.
 - [x] Implement bounded validation and read-only preview with duplicate, identity, version and conflict handling.
 - [x] Implement explicit selected restoration through the real atomic keep-existing repository. No automatic calendar write or reminder activation is possible.
 - [x] Qualify round trips, malformed/oversized inputs, partial failures, privacy defaults, cancellation and recovery for this bounded increment. The accepted source passed fresh JVM/native checks, including the corrected notes editor recreation and Cancel sequence.
-- [ ] Define and implement the deferred encryption, settings/callback transfer, age-based retention and bulk-erasure contracts before marking the broader track complete.
 
 ## Accepted bounded scope
 
@@ -106,9 +106,17 @@ not implement encryption, supported settings or callback transfer, age-based
 retention or bulk erasure. Physical/OEM/cloud acceptance, signing and controlled
 production observation remain separate release gates.
 
-## Encrypted recovery follow-up (candidate)
+## Encrypted recovery
 
-- [ ] Select and qualify an interoperable encrypted envelope and dependency; see [candidate design and acceptance](encrypted-recovery-proposal.md).
-- [ ] Implement tested bounded encryption/decryption of the accepted authored bundle.
-- [ ] Integrate explicit passphrase/document/review flow and fresh-install native recovery.
+- [x] Select compact JWE and qualify the exact Nimbus 10.11 dependency on Android 17.2 with independent Unicode and maximum-size tests. [Decision and evidence](encrypted-recovery-proposal.md#android-runtime-decision--30-november-2026)
+- [x] Implement bounded authenticated transport of the existing authored bundle and reuse the explicit selection, conflict review and atomic restore. [Format](formats.md#encrypted-annotation-backup)
+- [x] Qualify the app on the Android 17.2 emulator. The resolver test saved an encrypted file and restored into a separately created, empty Room store. The picker and passphrase journey passed with accessibility checks in the phone layout and a 1,067 dp layout at 1.6× text. All 270 debug and 264 release JVM tests, the six screenshot baselines and strict lint passed.
 - [ ] Implement supported settings and callback portability separately with explicit reactivation, then retention and erasure controls. Preserve all existing release gates.
+
+The feature pull request records the exact protected checks and
+[hosted Android acceptance](https://github.com/edithatogo/CallTrack/actions/workflows/track14-hosted-ui.yml).
+The emulator also saved a synthetic note and tag through the system picker,
+uninstalled and reinstalled the app, and verified the new store was empty.
+The same document reopened, required explicit selection, and restored both
+fields with call-log and calendar permissions denied. Signed-candidate and
+external-provider gates apply at release.

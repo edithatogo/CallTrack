@@ -1,8 +1,8 @@
 # Encrypted authored recovery: candidate design and qualification gates
 
-Status: proposed, not implemented or qualified. Preserve the accepted plaintext
-annotation format and Track 29 scope. No dependency, production authority, release
-or credential handling is introduced by this planning increment.
+The Android implementation adopts this design for authored annotations. See the
+[current format](formats.md#encrypted-annotation-backup) and [qualification plan](plan.md#encrypted-recovery).
+Physical-device performance and signed-candidate acceptance follow the existing release gates.
 
 ## Increment and boundaries
 
@@ -119,7 +119,7 @@ must be explicit and verified across implementations.
 
 ### Synthetic known-answer vector
 
-[synthetic-jwe-v1.json](synthetic-jwe-v1.json) is a public, non-secret, empty
+[synthetic-jwe-v1.json](../../../app/src/test/resources/synthetic-jwe-v1.json) is a public, non-secret, empty
 annotation bundle fixture, with a Unicode test passphrase. Git blob
 aa0c363bfd8b4d34f3fcc79285c8492c11c05d39; SHA-256
 1e431a42d140fec3828cee8e687776d3f248b381d4336d47934ef2d584eab5c5.
@@ -157,3 +157,30 @@ envelope at 300,000 iterations. Both rejected a wrong passphrase and one-bit cha
 to the wrapped key, IV, ciphertext and authentication tag.
 The bounded parser, Android 17 provider and actual document restore still need
 qualification before runtime adoption.
+
+### Android runtime decision — 30 November 2026
+
+Adopt [Nimbus JOSE+JWT 10.11](https://repo.maven.apache.org/maven2/com/nimbusds/nimbus-jose-jwt/10.11/).
+10.10 served as the initial reference. Strict freshness lint required 10.11 for
+this manually qualified addition. Renovate retains its three-day age rule.
+Gradle resolves one new runtime binary with the recorded canonical JAR and POM
+hashes. The binary includes relocated Gson 2.14.0 and JCIP annotations 1.0-1.
+Their Apache-2.0 notices and exact source publications accompany the candidate
+source inventory. The exact-version OSV queries returned no advisories for
+these three coordinates at qualification time.
+[Canonical audit](../release_20261020/nimbus-runtime-audit-20261130.json) ·
+[Source inventory](../../../qualification/release/runtime-sources.json)
+
+GitHub's generated CodeQL build received HTTP 429 from Maven Central fetching
+Nimbus. Gradle resolves that module from the
+[Google-hosted Maven Central mirror](https://docs.cloud.google.com/docs/buildpacks/java#google-cloud-hosted-maven-central-mirror).
+The mirror's 10.11 JAR and POM match Maven Central byte for byte and use the
+same strict Gradle verification hashes.
+
+On Android 17.2, the 10.11 probe recovered the Unicode known-answer file in
+Nimbus and jose4j, passed both interchange directions and rejected ten
+wrong-password or tampering cases. A 5 MiB payload round-tripped at 300,000
+iterations using Android's AESWrap and AES-GCM providers. One local emulator
+sample took 618 ms to encrypt and 542 ms to parse and decrypt. jose4j was
+used only in the independent probe. The app uses one JOSE implementation
+on top of Android's existing crypto providers.

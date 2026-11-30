@@ -20,6 +20,7 @@ import java.io.IOException
 import java.io.RandomAccessFile
 import java.nio.charset.StandardCharsets
 import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -70,6 +71,138 @@ class AnnotationPortabilityDocumentTest {
             )
         }
     }
+
+    @Test
+    fun encryptedBackupUsesNativeDocumentsAndRestoresIntoEmptyRoom() = runBlocking {
+        check(Build.HARDWARE == "ranchu") { "Encrypted backup fixture requires an emulator" }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertPermissionsDenied(context)
+        val settings = SettingsTestFixture.snapshot(context)
+        val grants = persistedGrants(context)
+        val token = UUID.randomUUID().toString()
+        val directory = File(context.cacheDir, "journal-export-fixture/$token")
+        check(directory.mkdirs()) { "Fixture directory unavailable" }
+        val file = File(directory, EncryptedAnnotationBackup.FILE_NAME)
+        val uri =
+            FileProvider.getUriForFile(context, context.packageName + ".journal.fixture", file)
+                .toString()
+        val documents = AndroidAnnotationDocuments(context)
+        try {
+            withEmptyRepository(context, "fixture-encrypted-source-$token.db") { source ->
+                assertEquals(1, source.restore(listOf(first)).imported)
+                createEncryptedBackup(source, documents, uri)
+            }
+            assertEquals(5, file.readText().split('.').size)
+            withEmptyRepository(context, "fixture-encrypted-restore-$token.db") { fresh ->
+                verifyEncryptedRestore(fresh, documents, uri)
+            }
+            assertEquals(grants, persistedGrants(context))
+            assertEquals(settings, SettingsTestFixture.snapshot(context))
+            assertPermissionsDenied(context)
+        } finally {
+            assertTrue(!file.exists() || file.delete())
+            assertTrue(directory.delete())
+        }
+    }
+
+    private suspend fun createEncryptedBackup(
+        source: AnnotationRepository,
+        documents: AnnotationDocuments,
+        uri: String,
+    ) =
+        withModel(source, documents) { model ->
+            withContext(Dispatchers.Main) { model.loadForExport() }
+            withTimeout(20_000) { model.uiState.first { !it.busy } }
+            val opened = CompletableDeferred<String>()
+            val passphrase = syntheticPassphrase()
+            withContext(Dispatchers.Main) {
+                model.changeSelection(setOf(first.id), true)
+                model.prepareExport()
+                assertEquals(PortableReviewMode.EXPORT, model.uiState.value.passphraseFor)
+                model.submitPassphrase(passphrase) { opened.complete(it) }
+            }
+            assertEquals(
+                EncryptedAnnotationBackup.FILE_NAME,
+                withTimeout(20_000) { opened.await() },
+            )
+            withTimeout(20_000) { model.uiState.first { !it.busy } }
+            assertTrue(passphrase.all { it == '\u0000' })
+            withContext(Dispatchers.Main) {
+                model.pause()
+                model.saveExport(uri, AnnotationDocumentFormat.ENCRYPTED)
+            }
+            withTimeout(20_000) { model.uiState.first { !it.busy } }
+            assertEquals(R.string.portable_export_saved, model.uiState.value.status)
+        }
+
+    private suspend fun verifyEncryptedRestore(
+        fresh: AnnotationRepository,
+        documents: AnnotationDocuments,
+        uri: String,
+    ) =
+        withModel(fresh, documents) { model ->
+            val wrong = "Synthetic incorrect unlock words".toCharArray()
+            unlock(model, uri, wrong)
+            assertTrue(wrong.all { it == '\u0000' })
+            assertEquals(R.string.portable_unlock_failed, model.uiState.value.status)
+            assertNull(model.uiState.value.review)
+            assertTrue(fresh.snapshot().isEmpty())
+            unlock(model, uri, syntheticPassphrase())
+            val review = checkNotNull(model.uiState.value.review)
+            assertEquals(PortableDisposition.NEW, review.rows.single().disposition)
+            assertTrue(model.uiState.value.selected.isEmpty())
+            assertTrue(fresh.snapshot().isEmpty())
+            withContext(Dispatchers.Main) {
+                model.changeSelection(setOf(first.id), true)
+                model.restoreSelected()
+            }
+            withTimeout(20_000) { model.uiState.first { !it.busy } }
+            assertEquals(AnnotationRestoreResult(1, 0, 0), model.uiState.value.restored)
+            assertEquals(first.note, fresh.get(first.id)?.note)
+            assertNull(fresh.get(first.id)?.reference)
+            unlock(model, uri, syntheticPassphrase())
+            assertEquals(
+                PortableDisposition.UNCHANGED,
+                model.uiState.value.review?.rows?.single()?.disposition,
+            )
+            assertFalse(model.uiState.value.canProceed)
+        }
+
+    private suspend fun unlock(
+        model: AnnotationPortabilityViewModel,
+        uri: String,
+        password: CharArray,
+    ) {
+        withContext(Dispatchers.Main) {
+            model.chooseImport(AnnotationDocumentFormat.ENCRYPTED) {}
+            model.readImport(uri)
+        }
+        withTimeout(20_000) { model.uiState.first { !it.busy } }
+        assertEquals(PortableReviewMode.RESTORE, model.uiState.value.passphraseFor)
+        assertNull(model.uiState.value.review)
+        withContext(Dispatchers.Main) {
+            model.submitPassphrase(password) { error("Restore cannot open a write picker") }
+        }
+        withTimeout(20_000) { model.uiState.first { !it.busy } }
+    }
+
+    private suspend fun withEmptyRepository(
+        context: Context,
+        name: String,
+        verify: suspend (AnnotationRepository) -> Unit,
+    ) {
+        val room = AnnotationStorage.open(context, name)
+        try {
+            val repository = RoomAnnotationRepository(room)
+            assertTrue(repository.snapshot().isEmpty())
+            verify(repository)
+        } finally {
+            room.close()
+            assertTrue(!context.getDatabasePath(name).exists() || context.deleteDatabase(name))
+        }
+    }
+
+    private fun syntheticPassphrase() = "Synthetic only — portable café 🔑".toCharArray()
 
     private suspend fun roundTrip(
         context: Context,
@@ -174,6 +307,12 @@ class AnnotationPortabilityDocumentTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { documents.read(uri) }
+        }
+        RandomAccessFile(file, "rw").use {
+            it.setLength(EncryptedAnnotationBackup.MAX_DOCUMENT_BYTES.toLong() + 1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { documents.read(uri, AnnotationDocumentFormat.ENCRYPTED) }
         }
     }
 

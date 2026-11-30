@@ -73,6 +73,7 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 protobuf-lite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
+nimbus-jose = "com.nimbusds:nimbus-jose-jwt:10.11"
 protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
 junit = "junit:junit:4.13.2"
 turbine = "app.cash.turbine:turbine:1.2.1"

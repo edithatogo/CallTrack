@@ -46,6 +46,16 @@ class BundleBoundaries(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Unknown superseded runtime coordinate'):
                 bundle.audited_inventory(paths)
 
+    def test_shaded_sources_must_cover_the_audited_embedded_coordinates(self):
+        embedded = {'coordinate': 'c:d:2', 'source_file': 'embedded/source.jar'}
+        binary = {'coordinate': 'a:b:1', 'sha256': 'a' * 64, 'embedded_coordinates': ['c:d:2']}
+        source = {'coordinate': 'a:b:1', 'runtime_sha256': binary['sha256']}
+        with self.assertRaisesRegex(ValueError, 'Embedded dependency source coverage'):
+            bundle.validate_source_inventory([source], [binary])
+        complete = dict(source, embedded_sources=[embedded])
+        bundle.validate_source_inventory([complete], [binary])
+        self.assertEqual([complete, embedded], list(bundle.source_publications([complete])))
+
     def test_modified_or_external_source_cache_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

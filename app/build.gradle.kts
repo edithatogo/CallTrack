@@ -134,6 +134,7 @@ dependencies {
     implementation(libs.androidx.window.core)
     implementation(libs.androidx.work)
     implementation(libs.hilt.android)
+    implementation(libs.nimbus.jose)
     implementation(libs.protobuf.lite)
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.compiler)

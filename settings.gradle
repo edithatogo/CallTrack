@@ -20,6 +20,17 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Hosted CodeQL hit Maven Central's rate limit fetching Nimbus.
+        exclusiveContent {
+            forRepository {
+                maven {
+                    url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                }
+            }
+            filter {
+                includeModule('com.nimbusds', 'nimbus-jose-jwt')
+            }
+        }
     }
 }
 rootProject.name = "CallLogSync"

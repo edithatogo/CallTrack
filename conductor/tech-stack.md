@@ -12,6 +12,13 @@ dependency is selected by the planning decision. Later authored data uses Room's
 preserving migration path, reminders use WorkManager/native notifications, and
 rules retain DataStore and the single DurableDelivery writer.
 
+## Authored encrypted recovery — 2026-11-30
+
+Track 29 uses Nimbus JOSE+JWT 10.11 for compact JWE and Android's crypto
+providers for passphrase-derived key wrapping and authenticated encryption.
+The Storage Access Framework and existing Room restore transaction own
+document access and data recovery. [Dependency decision and qualification](tracks/portable_privacy_20261129/encrypted-recovery-proposal.md#android-runtime-decision--30-november-2026)
+
 ## Toolchain and Android dependencies — 2026-11-24
 
 The active app and cold Linux release gate select Temurin JDK 25.0.5.1+2,
