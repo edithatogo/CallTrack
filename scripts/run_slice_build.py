@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def inputs():
     paths = [ROOT / p for p in ('build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew')]
     paths += sorted((ROOT / 'gradle/wrapper').glob('*'))
-    paths += [p for p in (ROOT / 'gradle/verification-metadata.xml',) if p.is_file()]
+    paths += [p for p in (ROOT / 'gradle/verification-metadata.xml', ROOT / 'app/lint.xml') if p.is_file()]
     paths += [ROOT / 'gradle/libs.versions.toml', ROOT / 'app/build.gradle.kts', ROOT / 'app/proguard-rules.pro']
     paths += sorted(p for p in (ROOT / 'app/src').rglob('*') if p.is_file())
     if (ROOT / 'app/schemas').is_dir():

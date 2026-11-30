@@ -77,8 +77,8 @@ protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
 junit = "junit:junit:4.13.2"
 turbine = "app.cash.turbine:turbine:1.2.1"
 slack-compose-lints = { module = "com.slack.lint.compose:compose-lint-checks", version.ref = "slackComposeLints" }
-# Compose Rules targets this Detekt 2 API. The stable Detekt Gradle task runs detekt-formatting.
-detekt-core-cli = "dev.detekt:detekt-cli:2.0.0-alpha.6"
+# Detekt alpha.7 cannot load Compose Rules 0.6.8. See https://github.com/mrmans0n/compose-rules/pull/743.
+detekt-core-cli = { module = "dev.detekt:detekt-cli", version = { require = "2.0.0-alpha.6", reject = ["2.0.0-alpha.7"] } }
 ktfmt = "org.jetbrains.kotlinx:ktfmt:0.65.1"
 detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
 detekt-compose = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektCompose" }
