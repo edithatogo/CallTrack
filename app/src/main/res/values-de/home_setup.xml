@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="home_setup_heading">Nächster Einrichtungsschritt</string>
+    <string name="home_setup_loading">Der nächste Einrichtungsschritt wird geprüft. Die Einsatzbereitschaft ist noch nicht bestätigt.</string>
+    <string name="home_setup_unavailable">Die Einrichtung konnte nicht geprüft werden. Versuche es mit „%1$s“ erneut.</string>
+    <string name="home_setup_calendar_access">Um Anrufe in einem Kalender zu protokollieren, wähle „%1$s“ bei der manuellen Protokollierung. Der Zugriff wird erst nach deiner Auswahl angefordert.</string>
+    <string name="home_setup_choose_calendar">Wähle mit „%1$s“ bei der manuellen Protokollierung einen verfügbaren Kalender. Die Kalenderauswahl protokolliert keinen Anruf.</string>
+    <string name="home_setup_check_calendar">Der ausgewählte Kalender konnte nicht geprüft werden. Wähle „%1$s“ bei der manuellen Protokollierung und anschließend hier „%2$s“, um erneut zu prüfen.</string>
+    <string name="home_setup_replace_calendar">Der ausgewählte Kalender ist nicht verfügbar. Wähle „%1$s“ bei der manuellen Protokollierung und anschließend mit „%2$s“ einen verfügbaren Kalender.</string>
+    <string name="home_setup_call_log_access">Um den letzten Anruf zu protokollieren, wähle „%1$s“ und erlaube auf Nachfrage den Zugriff auf die Anrufliste. Wähle nach der Freigabe erneut „%1$s“, wenn du protokollieren möchtest.</string>
+    <string name="home_setup_ready">Der Zugriff auf die Anrufliste und der ausgewählte Kalender waren bei der letzten Prüfung bereit. Wähle „%1$s“, wenn du den letzten Anruf protokollieren möchtest.</string>
+    <string name="home_setup_review">Einige lokale Übertragungen erfordern deine Aufmerksamkeit. Prüfe sie mit „%1$s“. Das Öffnen dieser Ansicht genehmigt keinen neuen Eintrag.</string>
+    <string name="home_setup_review_unknown">Die Anzahl lokaler Übertragungen konnte nicht geprüft werden. Prüfe mit „%1$s“ erneut; eine unbekannte Anzahl bedeutet nicht, dass keine Übertragungen zu prüfen sind.</string>
+</resources>
