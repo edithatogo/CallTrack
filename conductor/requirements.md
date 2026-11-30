@@ -2,7 +2,9 @@
 
 ## Approved Android product successors — 2026-11-29
 
-The owner approved the [native Android product sequence](product-roadmap-android17.md) after the feature review. These successor requirements refine the earlier R18/R21–R23 candidates without rewriting their research history. Tracks 25–27 are in progress; Tracks 28–31 are planned. The current status comes from the [track registry](tracks.md), not the dated dispositions below.
+The owner approved the [native Android product sequence](product-roadmap-android17.md) after the feature review. These successor requirements refine the earlier R18/R21–R23 candidates without rewriting their research history. The current status comes from the [track registry](tracks.md).
+
+On 30 November the owner also requested a plan for the practical and experimental Android 17 opportunities in Track 32.
 
 | ID | Requirement | Owner | Acceptance |
 |---|---|---|---|
@@ -13,6 +15,7 @@ The owner approved the [native Android product sequence](product-roadmap-android
 | R32 | Controlled portability, selected restore and privacy controls | [Track 29](tracks/portable_privacy_20261129/index.md) | Versioned preview, duplicates/ambiguity/size limits, round trip and transaction rollback; no implicit replay or forensic-erasure claim |
 | R33 | User-managed callback queue and opt-in reminders | [Track 30](tracks/callback_workflow_20261129/index.md) | Permission/reboot/timezone/cancellation behavior; explicit dialer action, no automatic call/message or exact-timing promise |
 | R34 | Deterministic reviewed routing/exclusion/privacy rules | [Track 31](tracks/routing_rules_20261129/index.md) | Dry-run precedence/disclosure preview; explicit activation; existing identity, receipts, edit/deletion and per-destination recovery preserved |
+| R35 | Android 17 reliability, privacy, adaptive interaction and emerging APIs | [Track 32](tracks/android17_frontier_20261130/index.md) | Source-bound qualification for each increment, including provider wake/recovery, permission-limited contact selection, accessible UI and privacy; documented device, model and preview limitations |
 
 ## Original requirement inventory and evidence
 
