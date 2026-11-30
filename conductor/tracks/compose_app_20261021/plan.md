@@ -8,6 +8,35 @@ The four native Compose roots, Material 3 controls, and sole durable writer are 
 
 Production acceptance follows Tracks 5 and 6 under the [existing prerequisite deferral](prerequisite-deferral.md).
 
+## Home and operational-status follow-up — 30 November 2026
+
+The owner approved the remaining execution sequence and retention of the full
+roadmap. The first bounded increment belongs to Track 14, not a new writer or
+track. The manual launcher already offers the journal, notes, portability and
+callback routes. Reuse that navigation and the existing status card rather than
+introducing another activity, database, dependency or scheduler.
+
+- [ ] Qualify the initial read-only home card: saved automatic policy and latest
+  local worker attempt for its exact generation, time and review count. Read one
+  DataStore snapshot; expose no token, source identifiers or calendar labels.
+  Loading, unavailable and absent attempts must not be rendered as successful
+  delivery. A local result is not a cloud-sync claim or a current queue total.
+- [ ] Qualify root navigation, fresh/no-permission state, lifecycle and status
+  accessibility against the existing API 37 settings/navigation journeys.
+  Preserve existing manual logging, settings, permissions and the sole writer.
+- [ ] Next: permission and destination readiness from the existing owners,
+  current attention counts, direct recovery entry and a coherent first-use
+  setup journey. Do not obtain provider access or activate work by rendering.
+- [ ] Keep separate increments for static generic launcher shortcuts, call
+  details and related history, date pickers, saved non-sensitive filter presets,
+  and the remaining analytics in the product review.
+
+The broader home screen, production acceptance, Track 29 encrypted/settings/
+callback portability and retention/erase, Track 30 notification/reboot/crash
+recovery, and Tracks 23/31 physical/account qualification remain open.
+See [approved product refinements](../../product-review-20261129.md).
+No older Android or cross-platform target is reopened.
+
 ## Phase 1: Refresh mapping and requirements
 
 - [x] Task: Read prerequisite evidence and archived research; map behaviour, native APIs, dependencies and code ownership.
