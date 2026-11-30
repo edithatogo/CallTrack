@@ -87,8 +87,11 @@ class CallSourceAttributionTest {
     ): CallRecord {
         val columns =
             AndroidCallLogSource.PROJECTION +
-                if (appColumns) arrayOf(Calls.UUID, Calls.PHONE_ACCOUNT_COMPONENT_NAME)
-                else emptyArray()
+                if (appColumns) {
+                    arrayOf(Calls.UUID, Calls.PHONE_ACCOUNT_COMPONENT_NAME)
+                } else {
+                    emptyArray()
+                }
         return MatrixCursor(columns).use { cursor ->
             val values = cursor.newRow()
             values.add(Calls._ID, 1L)

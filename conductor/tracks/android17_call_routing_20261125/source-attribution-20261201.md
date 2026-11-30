@@ -77,6 +77,19 @@ The source/tool/command receipts and logs are retained under the task's ignored
 `.local/track23-evidence/` directory. The standard Gradle command below is the
 integration gate; the standalone simulation is not a replacement for it.
 
+### Hosted formatting follow-up
+
+[Strict Compose CI job 141928450103](https://github.com/edithatogo/CallTrack/actions/runs/46441776702/job/141928450103)
+on the original published head stopped at ktlint's `standard:multiline-if-else`
+rule in the new test, before the app build/test stage. Add explicit braces to
+both branches of that test-only conditional. The repository-pinned ktlint 1.8.0
+and ktfmt checks now pass for the changed sources, and a fresh run of the same
+bounded Robolectric simulation passes all five methods. Production source is
+unchanged. The updated test SHA-256 is
+`0afe4a136972f2e7a61b71b0c992240951fe23c156aa305e9e65e63009507de0`.
+The original paired regression evidence above remains historical; current-head
+hosted/native results must be checked again after publishing this follow-up.
+
 ## Reproduction and native handoff
 
 The new regression uses Robolectric's API 37 `MatrixCursor` and `ComponentName`;
