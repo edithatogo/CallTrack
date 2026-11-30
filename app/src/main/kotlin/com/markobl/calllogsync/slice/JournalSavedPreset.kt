@@ -16,6 +16,13 @@ internal data class JournalSavedPreset(
         require(source == null || validPresetSource(source)) { "Invalid preset source" }
     }
 
+    private fun validPresetSource(source: String): Boolean {
+        if (source.length > MAX_PRESET_SOURCE_LENGTH) return false
+        return source == CallRecord.PHONE ||
+            source == CallJournal.UNKNOWN_SOURCE ||
+            CallRecord.isAppSource(source)
+    }
+
     fun applyTo(snapshot: JournalSnapshot, draft: JournalFilter): JournalFilter =
         snapshot.dateFilter(
             date,
@@ -30,22 +37,17 @@ internal data class JournalSavedPreset(
 
     companion object {
         val SLOTS = 1..3
-        private const val MAX_SOURCE_LENGTH = 255
-
-        private fun validPresetSource(source: String): Boolean {
-            val known = source == CallRecord.PHONE || source == CallJournal.UNKNOWN_SOURCE
-            return source.length <= MAX_SOURCE_LENGTH && (known || CallRecord.isAppSource(source))
-        }
 
         fun capture(
             slot: Int,
             snapshot: JournalSnapshot,
             filter: JournalFilter,
         ): JournalSavedPreset? {
-            val matching = JournalDatePreset.entries.firstOrNull {
-                val dates = snapshot.dateFilter(it, filter)
-                dates.fromDate == filter.fromDate && dates.toDate == filter.toDate
-            }
+            val matching =
+                JournalDatePreset.entries.firstOrNull {
+                    val dates = snapshot.dateFilter(it, filter)
+                    dates.fromDate == filter.fromDate && dates.toDate == filter.toDate
+                }
             val relative = matching ?: return null
             return JournalSavedPreset(
                 slot,
@@ -59,3 +61,5 @@ internal data class JournalSavedPreset(
         }
     }
 }
+
+private const val MAX_PRESET_SOURCE_LENGTH = 255

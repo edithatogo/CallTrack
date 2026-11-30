@@ -41,13 +41,12 @@ internal fun readHomeReadiness(
         } else {
             null
         }
-    val attention =
-        readHomeValue {
-            SqliteLedger(context).use {
-                val counts = it.counts()
-                HomeAttention(counts.pending, counts.review)
-            }
+    val attention = readHomeValue {
+        SqliteLedger(context).use {
+            val counts = it.counts()
+            HomeAttention(counts.pending, counts.review)
         }
+    }
     val access = homeAccess(context)
     val available = choices.takeIf { access.calendar }
     val bindings = policy?.calendarBindings.orEmpty()
@@ -65,9 +64,8 @@ internal fun readHomeReadiness(
 }
 
 private fun homeAccess(context: Context): HomeAccess {
-    fun granted(permission: String): Boolean {
-        return context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
-    }
+    fun granted(permission: String): Boolean =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     return HomeAccess(
         granted(Manifest.permission.READ_CALL_LOG),

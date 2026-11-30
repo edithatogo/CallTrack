@@ -67,15 +67,13 @@ private fun HomeDestinationDetails(snapshot: HomeReadinessSnapshot) {
             }
         AutomaticStatusLine(stringResource(manual), "home_readiness_manual")
         val destinations = snapshot.destinations
+        val configured = snapshot.automaticConfigured
         val automatic =
             when {
-                snapshot.automaticConfigured == 0 -> stringResource(R.string.home_readiness_auto_none)
+                configured == 0 -> stringResource(R.string.home_readiness_auto_none)
 
                 destinations == null ->
-                    stringResource(
-                        R.string.home_readiness_auto_unknown,
-                        snapshot.automaticConfigured,
-                    )
+                    stringResource(R.string.home_readiness_auto_unknown, configured)
 
                 else ->
                     stringResource(

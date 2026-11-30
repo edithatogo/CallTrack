@@ -140,3 +140,20 @@ isolated Nimbus candidate with bidirectional independent JOSE fixtures,
 native JCA provider verification, strict header/size/KDF caps and the existing
 preview/restore safety tests. Do not integrate runtime crypto until that gate
 passes.
+
+### Host interoperability follow-up — 30 November 2026
+
+[Nimbus 10.10](https://repo.maven.apache.org/maven2/com/nimbusds/nimbus-jose-jwt/10.10/)
+and [jose4j 0.9.7](https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.7/)
+were retrieved with their POMs from Maven Central and checked against the
+catalogue checksums. The respective JAR SHA-256 values were
+`0edd2fbaab79e13f87d145d021f85a5c59956b2b6b5e761c0d664c87f94cda15`
+and `f2da13ca454cb04af926b9d830fd429169e0198adbbbd0bd64f6ae94f7b3d3fb`.
+jose4j ran with its declared SLF4J API 2.0.17.
+
+On Temurin 25, both libraries recovered identical plaintext bytes from the
+Unicode-passphrase fixture. Each also decrypted the other's new library-generated
+envelope at 300,000 iterations. Both rejected a wrong passphrase and one-bit changes
+to the wrapped key, IV, ciphertext and authentication tag.
+The bounded parser, Android 17 provider and actual document restore still need
+qualification before runtime adoption.

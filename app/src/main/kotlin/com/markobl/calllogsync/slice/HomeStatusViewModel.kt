@@ -61,7 +61,7 @@ internal class HomeStatusViewModel @Inject constructor(@ApplicationContext conte
             }
             .stateIn(
                 viewModelScope,
-                SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
+                SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0),
                 HomeStatusUiState.Loading,
             )
 

@@ -86,7 +86,15 @@ class SettingsMigrationTest {
             val store = fixture.presets()
             assertTrue(store.read().isEmpty())
             val preset =
-                JournalSavedPreset(1, JournalDatePreset.WEEK, CallRecord.PHONE, true, false, true, false)
+                JournalSavedPreset(
+                    slot = 1,
+                    date = JournalDatePreset.WEEK,
+                    source = CallRecord.PHONE,
+                    incoming = true,
+                    outgoing = false,
+                    missed = true,
+                    other = false,
+                )
             store.save(preset)
             assertEquals(listOf(preset), store.read())
             assertEquals(1, fixture.disk().savedJournalFiltersCount)

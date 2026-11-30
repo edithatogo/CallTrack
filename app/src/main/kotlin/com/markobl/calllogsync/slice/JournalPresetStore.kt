@@ -33,18 +33,17 @@ internal class JournalPresetStore(private val settings: AndroidSettingsStore) {
 internal fun CallTrackSettings.presets(): List<JournalSavedPreset> {
     val limit = JournalSavedPreset.SLOTS.count()
     require(savedJournalFiltersCount <= limit) { "Too many saved journal filters" }
-    val presets =
-        savedJournalFiltersList.map { saved ->
-            JournalSavedPreset(
-                saved.slot,
-                JournalDatePreset.valueOf(saved.datePreset),
-                if (saved.hasSource()) saved.source else null,
-                saved.incoming,
-                saved.outgoing,
-                saved.missed,
-                saved.other,
-            )
-        }
+    val presets = savedJournalFiltersList.map { saved ->
+        JournalSavedPreset(
+            saved.slot,
+            JournalDatePreset.valueOf(saved.datePreset),
+            if (saved.hasSource()) saved.source else null,
+            saved.incoming,
+            saved.outgoing,
+            saved.missed,
+            saved.other,
+        )
+    }
     require(presets.map { it.slot }.toSet().size == presets.size) { "Duplicate preset slot" }
     return presets.sortedBy { it.slot }
 }
