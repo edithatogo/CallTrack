@@ -22,10 +22,17 @@ class JournalSavedPresetTest {
                 ),
             )
         val preset = requireNotNull(JournalSavedPreset.capture(1, original, selected))
-        assertEquals(
-            JournalSavedPreset(1, JournalDatePreset.WEEK, "org.example.calls", false, true, true, true),
-            preset,
-        )
+        val expected =
+            JournalSavedPreset(
+                1,
+                JournalDatePreset.WEEK,
+                "org.example.calls",
+                false,
+                true,
+                true,
+                true,
+            )
+        assertEquals(expected, preset)
         val draft = JournalFilter(text = "A new transient query", searchNames = false)
         assertEquals(
             draft.copy(
