@@ -11,6 +11,23 @@ physical-call, account-calendar and seven-day observation protocols. Review the
 remaining privacy, platform support and accessibility criteria before closing the
 track.
 
+## Current signed draft — 2026-11-30
+
+The current unpublished 0.1.0 draft targets source commit
+`a2c7a8a2650134c7bb45311efbdd477f22e69a8d`. The signed APK SHA-256 is
+`fb026c2cbaf6f9e9be7c632116d55f8ab5db910f003c53764d73b1f4b08bc8e7`.
+The unsigned cold Linux build matched the release reproduction; the source
+archive and draft assets were checked against the candidate. [Cold Linux run](https://github.com/edithatogo/CallTrack/actions/runs/46352563564)
+The private source-bound receipt is
+`~/.codex/native-evidence/calltrack/release-010-a2c7a8a2.nBEIZh/release-qualification.json`.
+
+The signed candidate was used for the [synthetic Telecom app-call check](../android17_call_routing_20261125/plan.md#development-checkpoint)
+and [emulator reminder reboot check](../callback_workflow_20261129/plan.md#emulator-reboot-and-reminder-delivery).
+These checks do not qualify its Google or Outlook cloud readback, physical
+acceptance, complete release accessibility and recovery gates, or the seven-day
+observation. The physical answered-incoming retest remains deferred. The
+observation has not started and the draft has not been published.
+
 ## Signed replacement checkpoint — 2026-11-29
 
 The signed CallTrack Community 0.1.0 replacement is source commit
@@ -36,9 +53,8 @@ was verified on Android and Google. The private receipt is
 
 The physical answered-incoming retest remains deferred. Physical acceptance
 for the chosen signed APK and the seven-day controlled observation remain
-open. The draft still targets the earlier candidate below. Freeze, reproduce,
-sign and qualify a new candidate before using newer application changes from
-`main` for release.
+open. At that checkpoint the draft targeted the earlier candidate below. The
+current signed draft is recorded above.
 
 ## CallTrack Community 0.1.0 candidate
 

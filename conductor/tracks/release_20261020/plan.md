@@ -4,7 +4,9 @@ Track 5 owns the [active release gates](verification.md#active-release-gates).
 Preparation can progress independently of Track 4. Candidate acceptance requires
 M3 and the original M4 operational evidence.
 
-The [signed replacement checkpoint](verification.md#signed-replacement-checkpoint--2026-11-29)
+The [current signed draft](verification.md#current-signed-draft--2026-11-30)
+targets `a2c7a8a2`; candidate-specific cloud and physical acceptance remain
+open. The [signed replacement checkpoint](verification.md#signed-replacement-checkpoint--2026-11-29)
 records emulator installation, accessibility, recovery and Google Calendar sync
 for `1e43a62d`. The [earlier draft](verification.md#calltrack-community-010-candidate)
 records physical missed and outgoing calls for its own build. The physical

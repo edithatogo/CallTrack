@@ -7,6 +7,9 @@ as recorded below. The normal Android 17 emulator restart check passed. Native
 crash-window recovery, physical notification delivery and release qualification
 remain open.
 
+[Track 32](../android17_frontier_20261130/plan.md) plans selective contact
+picker entry and additional reminder diagnostics using this queue and its gates.
+
 - [x] Define callback identity, revision, due instant/timezone, reminder policy and permission-denied behavior.
 - [x] Integrate durable queue and Navigation 3 UI using authored notes, Room and StateFlow.
 - [x] Implement opt-in generic notifications, deferrable WorkManager work and reviewed dialer handoff.
@@ -65,6 +68,9 @@ a normal restart from Android's power menu. The test observed it four seconds
 after the saved due time. Tapping the notification opened the saved callback
 queue and dismissed the notification. Call-log and calendar permissions were
 denied throughout. The test removed the synthetic callback.
+
+The private source-bound receipt is at
+`~/.codex/native-evidence/calltrack/callback-reboot-20261130.idri6y/qualification.json`.
 
 An earlier ADB reboot after killing the background process also restored the
 pending WorkManager job. Android placed this guest's fresh install in its Never

@@ -157,12 +157,17 @@ in force; no public release or physical-device action is authorised by this plan
 
 ## Deliberate deferrals
 
-- Recording/transcription or AI summaries: revisit after a specific need and a
-  feasible capture/processing/evaluation contract.
+The 30 November follow-up plans selected authored-note AI and a private widget
+in [Track 32](tracks/android17_frontier_20261130/index.md). The other deferrals
+below remain current.
+
+- Recording and transcription remain deferred. Track 32 plans optional on-device
+  summaries of user-selected authored notes, with review before saving.
 - Full CRM, team accounts or a hosted service: revisit when individual authored
   notes and follow-ups cannot meet the intended workflow.
 - Direct Graph/Google/CalDAV clients: revisit only for a demonstrated provider gap.
-- Widgets/dynamic caller shortcuts: first evaluate ordinary static shortcuts.
+- Static generic launcher shortcuts remain first. Track 32 also plans a private
+  generic widget. Dynamic caller shortcuts remain deferred.
 - Interactive sample mode: first use clearly synthetic screenshots/walkthrough;
   demo records must never enter real delivery if a mode is later implemented.
 - Broader platforms, older Android and generic rule languages remain deferred
