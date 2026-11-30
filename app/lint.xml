@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<lint>
+    <!-- Lint recommends this release despite its explicit Gradle rejection. Remove when upgrading the pair. -->
+    <issue id="NewerVersionAvailable">
+        <ignore regexp="^A newer version of dev\.detekt:detekt-cli than 2\.0\.0-alpha\.6 is available: 2\.0\.0-alpha\.7$" />
+    </issue>
+</lint>
