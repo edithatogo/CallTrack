@@ -124,6 +124,8 @@ internal fun journalPageQuery(before: JournalCursor?, limit: Int): Bundle {
 @InstallIn(ViewModelComponent::class)
 internal interface JournalModule {
     @Binds fun dataSource(source: AndroidJournalDataSource): JournalDataSource
+
+    @Binds fun savedFilters(store: AndroidJournalPresetStore): JournalPresetStore
 }
 
 private const val EXPORT_CHUNK_BYTES = 16 * 1024

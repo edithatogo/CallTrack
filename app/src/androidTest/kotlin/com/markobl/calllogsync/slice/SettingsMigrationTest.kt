@@ -95,18 +95,29 @@ class SettingsMigrationTest {
                     missed = true,
                     other = false,
                 )
-            store.save(preset)
+            store.update(1, expected = null, replacement = preset)
             assertEquals(listOf(preset), store.read())
             assertEquals(1, fixture.disk().savedJournalFiltersCount)
             assertEquals(before, fixture.disk().toBuilder().clearSavedJournalFilters().build())
+            val otherSlot = preset.copy(slot = 3)
+            store.update(3, expected = null, replacement = otherSlot)
             val replacement = preset.copy(date = JournalDatePreset.MONTH, source = null)
-            store.save(replacement)
-            assertEquals(listOf(replacement), store.read())
+            store.update(1, expected = preset, replacement = replacement)
+            assertEquals(listOf(replacement, otherSlot), store.read())
+            assertTrue(
+                runCatching { store.update(1, expected = preset, replacement = null) }.isFailure,
+            )
+            assertEquals(listOf(replacement, otherSlot), store.read())
             fixture.failure(SettingsTestFixture.Failure.BEFORE_WRITE)
-            assertTrue(runCatching { store.clear(1) }.isFailure)
+            assertTrue(
+                runCatching { store.update(1, expected = replacement, replacement = null) }
+                    .isFailure,
+            )
             fixture.failure(null)
-            assertEquals(listOf(replacement), store.read())
-            store.clear(1)
+            assertEquals(listOf(replacement, otherSlot), store.read())
+            store.update(1, expected = replacement, replacement = null)
+            assertEquals(listOf(otherSlot), store.read())
+            store.update(3, expected = otherSlot, replacement = null)
             assertTrue(store.read().isEmpty())
             assertEquals(before, fixture.disk())
         }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
-/** A named slot contains filter choices only, never a search query or call record. */
+/** A numbered slot contains filter choices only, never a search query or call record. */
 internal data class JournalSavedPreset(
     val slot: Int,
     val date: JournalDatePreset,

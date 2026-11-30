@@ -106,6 +106,27 @@ or durable navigation identity.
   large text/RTL, cancellation, explicit Apply and unchanged export semantics.
   The picker uses the standard 1900–2100 year range; typed dates retain the
   existing validation contract.
-- [ ] Next saved filters: add explicit local reusable relative-date/source/type
-  presets. Do not persist search text, cached names/numbers, calendar identities
-  or call rows; do not auto-apply a saved preset or activate delivery.
+
+## Saved-filter controls
+
+This increment builds on the journal and typed preset store accepted in
+[PR #174](https://github.com/edithatogo/CallTrack/pull/174).
+
+Use **Saved filters** below **Apply filters** after loading the journal. The
+Material 3 dialog shows three numbered slots and the choices each slot stores.
+Save or replace the current relative date, source and call types, use a slot to
+fill the draft, or clear a slot. Closing the dialog leaves the slots alone.
+
+- [x] Use the existing Proto DataStore field. Compare the reviewed slot inside
+  the atomic write so stale replacements and clears preserve newer selections.
+- [x] Recompute recalled dates against the loaded snapshot and keep current
+  search text and export identity choices in memory. An absent saved source
+  remains selected and is reported. Apply is required before export.
+- [x] Require Apply before refresh or export can use a recalled filter. A pause
+  or loss of access closes the dialog and discards any unapplied recall.
+- [x] Reject arbitrary absolute dates for saving unless their boundaries exactly
+  match a relative shortcut. Keep recall and clear available.
+- [x] Verify save, replace, cancel, recall, Apply and clear on API 37 at 411 dp
+  and 1067 dp with 2× text and RTL. Check 48 dp targets, keyboard regression and
+  preserving migration. The full hosted accessibility and process-recovery
+  qualification runs on the integrating change.

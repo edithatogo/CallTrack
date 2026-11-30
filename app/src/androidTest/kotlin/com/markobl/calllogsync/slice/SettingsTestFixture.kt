@@ -59,7 +59,7 @@ constructor(
 
     fun namespace() = store.namespace()
 
-    fun presets() = JournalPresetStore(store)
+    fun presets() = AndroidJournalPresetStore(store)
 
     fun failure(mode: Failure?) {
         failure = mode

@@ -1,31 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import android.content.Context
 import com.markobl.calllogsync.settings.CallTrackSettings
 import com.markobl.calllogsync.settings.SavedJournalFilter
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 
-/** Explicit slot replacement only; all other typed settings are preserved atomically. */
-internal class JournalPresetStore(private val settings: AndroidSettingsStore) {
-    suspend fun read(): List<JournalSavedPreset> =
-        withContext(Dispatchers.IO) { settings.read().presets() }
+internal interface JournalPresetStore {
+    suspend fun read(): List<JournalSavedPreset>
 
-    suspend fun save(preset: JournalSavedPreset) {
-        withContext(Dispatchers.IO) {
-            settings.update { current ->
-                val revised = current.presets().filterNot { it.slot == preset.slot } + preset
-                current.withPresets(revised)
-            }
-        }
-    }
+    suspend fun update(slot: Int, expected: JournalSavedPreset?, replacement: JournalSavedPreset?)
+}
 
-    suspend fun clear(slot: Int) {
+internal class AndroidJournalPresetStore(private val settings: AndroidSettingsStore) :
+    JournalPresetStore {
+    @Inject constructor(@ApplicationContext context: Context) : this(AndroidSettingsStore(context))
+
+    override suspend fun read(): List<JournalSavedPreset> = settings.data.first().presets()
+
+    /** Keep other settings and slots; refuse a change if the reviewed slot was edited elsewhere. */
+    override suspend fun update(
+        slot: Int,
+        expected: JournalSavedPreset?,
+        replacement: JournalSavedPreset?,
+    ) {
         require(slot in JournalSavedPreset.SLOTS) { "Invalid preset slot" }
-        withContext(Dispatchers.IO) {
-            settings.update { current ->
-                current.withPresets(current.presets().filterNot { it.slot == slot })
-            }
+        require(replacement == null || replacement.slot == slot) { "Mismatched preset slot" }
+        settings.updateData { current ->
+            val slots = current.presets()
+            check(slots.find { it.slot == slot } == expected) { "Saved filter changed" }
+            current.withPresets(slots.filterNot { it.slot == slot } + listOfNotNull(replacement))
         }
     }
 }

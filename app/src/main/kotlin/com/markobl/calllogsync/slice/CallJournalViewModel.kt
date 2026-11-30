@@ -15,6 +15,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -71,8 +72,14 @@ internal data class JournalUiState(
     val results: JournalResults? = null,
     val detail: JournalDetail? = null,
     val exportOptions: JournalExportOptions = JournalExportOptions(),
+    val savedFilters: JournalSavedFiltersUiState? = null,
+    val savedFilterNeedsApply: Boolean = false,
+    @get:StringRes val savedFilterFeedback: Int? = null,
     @get:StringRes val status: Int = R.string.journal_ready,
 ) {
+    val canUseSavedFilters: Boolean
+        get() = access && !busy && !choosingDocument && detail == null && dateReferenceDay != null
+
     val canExport: Boolean
         get() =
             access &&
@@ -80,12 +87,15 @@ internal data class JournalUiState(
                 !choosingDocument &&
                 !dirty &&
                 detail == null &&
+                savedFilters == null &&
                 results?.count?.let { it > 0 } == true
 }
 
 /** Call facts and search text are memory-only; a document result never restores a lost export. */
 @HiltViewModel
-internal class CallJournalViewModel @Inject constructor(private val data: JournalDataSource) :
+internal class CallJournalViewModel
+@Inject
+constructor(private val data: JournalDataSource, private val presets: JournalPresetStore) :
     ViewModel() {
     private val state = MutableStateFlow(JournalUiState())
     val uiState = state.asStateFlow()
@@ -95,12 +105,14 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
     private var summary: JournalSummary? = null
     private var page = 0
     private var loading: Job? = null
+    private var editingPresets: Job? = null
     private var exporting: Job? = null
     private var pending: ByteArray? = null
     private var writing = false
     private var exportGeneration = 0L
 
     val details = JournalDetailActions(::openDetails, ::closeDetails)
+    val editSavedFilters: (JournalSavedFilterAction) -> Unit = ::handleSavedFilterAction
 
     fun annotationCall(token: String): CallRecord? = visibleCall(token)
 
@@ -169,7 +181,8 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
             revoke()
             return
         }
-        if (state.value.busy || state.value.choosingDocument) return
+        val current = state.value
+        if (current.busy || current.choosingDocument || current.savedFilterNeedsApply) return
         clearHistory(clearSearch = false)
         state.value =
             state.value.copy(access = true, busy = true, status = R.string.journal_loading)
@@ -202,9 +215,16 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
 
     @MainThread
     fun changeFilters(filters: JournalFilter) {
-        if (state.value.busy || state.value.choosingDocument) return
+        val current = state.value
+        if (current.busy || current.choosingDocument) return
         if (filters.text.length > CallJournal.MAX_QUERY_LENGTH) return
-        state.value = state.value.copy(filters = filters, dirty = filters != applied, detail = null)
+        state.value =
+            current.copy(
+                filters = filters,
+                dirty = current.savedFilterNeedsApply || filters != applied,
+                detail = null,
+                savedFilterFeedback = null,
+            )
     }
 
     @MainThread
@@ -216,6 +236,123 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
         }
         val loaded = snapshot ?: return
         changeFilters(loaded.dateFilter(preset, state.value.filters))
+    }
+
+    @MainThread
+    private fun handleSavedFilterAction(action: JournalSavedFilterAction) {
+        val current = state.value
+        if (action == JournalSavedFilterAction.Close) {
+            if (current.savedFilters?.writing != true) {
+                editingPresets?.cancel()
+                state.value = current.copy(savedFilters = null)
+            }
+            return
+        }
+        if (!data.hasAccess()) {
+            revoke()
+            return
+        }
+        val loaded = snapshot ?: return
+        if (!current.canUseSavedFilters || current.savedFilters?.writing == true) return
+        when (action) {
+            JournalSavedFilterAction.Open -> openSavedFilters(loaded)
+            is JournalSavedFilterAction.Recall -> recallSavedFilter(loaded, action.slot)
+            is JournalSavedFilterAction.Save -> updateSavedFilter(action.slot, clear = false)
+            is JournalSavedFilterAction.Clear -> updateSavedFilter(action.slot, clear = true)
+            JournalSavedFilterAction.Close -> Unit
+        }
+    }
+
+    private fun openSavedFilters(loaded: JournalSnapshot) {
+        if (state.value.savedFilters != null) return
+        val draft =
+            try {
+                JournalSavedPreset.capture(
+                    JournalSavedPreset.SLOTS.first,
+                    loaded,
+                    state.value.filters,
+                )
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        val controls = JournalSavedFiltersUiState(draft)
+        state.value = state.value.copy(savedFilters = controls, savedFilterFeedback = null)
+        runPresetOperation(R.string.journal_presets_read_failed) {
+            val slots = presets.read()
+            ensureActive()
+            state.value =
+                state.value.copy(savedFilters = controls.copy(slots = slots, status = null))
+        }
+    }
+
+    private fun recallSavedFilter(loaded: JournalSnapshot, slot: Int) {
+        val current = state.value
+        val preset = current.savedFilters?.slots?.find { it.slot == slot } ?: return
+        val source = preset.source
+        val feedback =
+            if (source != null && loaded.calls.none { CallJournal.source(it) == source }) {
+                R.string.journal_preset_source_missing
+            } else {
+                R.string.journal_preset_recalled
+            }
+        state.value =
+            current.copy(
+                filters = preset.applyTo(loaded, current.filters),
+                dirty = true,
+                savedFilters = null,
+                savedFilterNeedsApply = true,
+                savedFilterFeedback = feedback,
+            )
+    }
+
+    private fun updateSavedFilter(slot: Int, clear: Boolean) {
+        if (slot !in JournalSavedPreset.SLOTS) return
+        val controls = state.value.savedFilters ?: return
+        val slots = controls.slots ?: return
+        val existing = slots.find { it.slot == slot }
+        val replacement = if (clear) null else controls.draft?.copy(slot = slot) ?: return
+        if (clear && existing == null) return
+        state.value =
+            state.value.copy(
+                savedFilters =
+                    controls.copy(writing = true, status = R.string.journal_presets_saving),
+            )
+        runPresetOperation(R.string.journal_presets_write_failed) {
+            presets.update(slot, existing, replacement)
+            ensureActive()
+            val feedback =
+                if (clear) R.string.journal_preset_cleared else R.string.journal_preset_saved
+            state.value =
+                state.value.copy(
+                    savedFilters = null,
+                    savedFilterFeedback = feedback,
+                )
+        }
+    }
+
+    private fun runPresetOperation(
+        @StringRes failure: Int,
+        operation: suspend CoroutineScope.() -> Unit,
+    ) {
+        editingPresets = viewModelScope.launch {
+            try {
+                operation()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: IOException) {
+                ensureActive()
+                showPresetFailure(failure)
+            } catch (_: RuntimeException) {
+                ensureActive()
+                showPresetFailure(failure)
+            }
+        }
+    }
+
+    private fun showPresetFailure(@StringRes failure: Int) {
+        val controls = state.value.savedFilters ?: return
+        state.value =
+            state.value.copy(savedFilters = controls.copy(writing = false, status = failure))
     }
 
     @MainThread
@@ -235,7 +372,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
             applied = state.value.filters
             summary = JournalSummary.of(matched, loaded.timezone)
             page = 0
-            present()
+            present(savedFilterNeedsApply = false)
         } catch (_: RuntimeException) {
             matched = emptyList()
             summary = null
@@ -371,7 +508,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
         }
     }
 
-    private fun present() {
+    private fun present(savedFilterNeedsApply: Boolean = state.value.savedFilterNeedsApply) {
         if (!data.hasAccess()) {
             revoke()
             return
@@ -395,8 +532,10 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
             state.value.copy(
                 access = true,
                 busy = false,
-                dirty = state.value.filters != applied,
+                dirty = savedFilterNeedsApply || state.value.filters != applied,
                 detail = null,
+                savedFilterNeedsApply = savedFilterNeedsApply,
+                savedFilterFeedback = null,
                 results =
                     JournalResults(
                         rows,
@@ -430,17 +569,23 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
     private fun lastPage(): Int = ((matched.size - 1).coerceAtLeast(0)) / CallJournal.PAGE_SIZE
 
     private fun clearHistory(clearSearch: Boolean = true) {
+        editingPresets?.cancel()
         snapshot = null
         matched = emptyList()
         summary = null
         page = 0
-        val filters = if (clearSearch) state.value.filters.copy(text = "") else state.value.filters
+        val current = state.value
+        val draft = if (current.savedFilterNeedsApply) applied else current.filters
+        val filters = if (clearSearch) draft.copy(text = "") else draft
         state.value =
             state.value.copy(
                 results = null,
                 detail = null,
                 dateReference = null,
                 dateReferenceDay = null,
+                savedFilters = null,
+                savedFilterNeedsApply = false,
+                savedFilterFeedback = null,
                 filters = filters,
                 dirty = false,
             )
