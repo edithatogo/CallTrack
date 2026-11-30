@@ -173,6 +173,10 @@ private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRout
             openSection(CallTrackRoute.Callbacks())
         }
         ManualLoggingScreen(activity, onOpenAutomatic = { openSection(CallTrackRoute.Automatic) })
+        HomeStatusScreen(
+            onOpenSettings = { openSection(CallTrackRoute.Automatic) },
+            onOpenRecovery = { openSection(CallTrackRoute.Recovery) },
+        )
     }
 }
 

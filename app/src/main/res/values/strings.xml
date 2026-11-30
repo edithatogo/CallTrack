@@ -159,4 +159,28 @@
         <item quantity="one">%1$d expired payload cleared in this pass. More may remain. Receipt metadata and calendar events were retained.</item>
         <item quantity="other">%1$d expired payloads cleared in this pass. More may remain. Receipt metadata and calendar events were retained.</item>
     </plurals>
+    <string name="home_status_heading">Logging status</string>
+    <string name="home_status_loading">Reading saved logging status…</string>
+    <string name="home_status_unavailable">Saved logging status unavailable. Open automatic logging settings to check.</string>
+    <string name="home_status_enabled">Saved automatic logging policy: enabled</string>
+    <string name="home_status_disabled">Saved automatic logging policy: paused or not enabled</string>
+    <string name="home_status_attempt_at">Last recorded attempt: %1$s</string>
+    <string name="home_status_review">Review count in that attempt: %1$d</string>
+    <string name="home_status_scope">Local background status only; not a current queue total or cloud sync confirmation. Check permissions and destinations in automatic logging settings.</string>
+    <string name="home_readiness_heading">Setup and delivery readiness</string>
+    <string name="home_readiness_granted">granted</string>
+    <string name="home_readiness_missing">not granted</string>
+    <string name="home_readiness_permissions">Call log: %1$s; calendar read/write: %2$s; phone-state access for prompt checks: %3$s.</string>
+    <string name="home_readiness_manual_none">No manual calendar selected.</string>
+    <string name="home_readiness_manual_unknown">Selected manual calendar: availability not checked.</string>
+    <string name="home_readiness_manual_ready">Selected manual calendar is writable at this check.</string>
+    <string name="home_readiness_manual_missing">Selected manual calendar is unavailable.</string>
+    <string name="home_readiness_auto_none">No automatic destinations configured.</string>
+    <string name="home_readiness_auto_unknown">Configured automatic destinations: %1$d; availability unknown.</string>
+    <string name="home_readiness_auto_counts">Configured automatic destinations: %1$d; verified binding: %2$d; missing or changed: %3$d; unverified: %4$d.</string>
+    <string name="home_readiness_attention_unknown">Local delivery-review counts unavailable.</string>
+    <string name="home_readiness_attention">Local receipts across all destinations — pending: %1$d; needs review: %2$d.</string>
+    <string name="home_readiness_checked">Local snapshot checked at %1$s. Refresh to check again; this does not confirm cloud sync.</string>
+    <string name="home_readiness_setup">To browse calls, open the journal and allow call-log access. To log calls, choose a writable calendar in the existing controls. Review destinations and disclosure in automatic logging settings before enabling. Use delivery review for unresolved receipts.</string>
+    <string name="home_readiness_refresh">Refresh local readiness</string>
 </resources>

@@ -8,6 +8,69 @@ The four native Compose roots, Material 3 controls, and sole durable writer are 
 
 Production acceptance follows Tracks 5 and 6 under the [existing prerequisite deferral](prerequisite-deferral.md).
 
+## Home and operational-status follow-up — 30 November 2026
+
+The owner approved the remaining execution sequence and retention of the full
+roadmap. The first bounded increment belongs to Track 14, not a new writer or
+track. The manual launcher already offers the journal, notes, portability and
+callback routes. Reuse that navigation and the existing status card rather than
+introducing another activity, database, dependency or scheduler.
+
+- [ ] Qualify the initial read-only home card: saved automatic policy and latest
+  local worker attempt for its exact generation, time and review count. Read one
+  DataStore snapshot; expose no token, source identifiers or calendar labels.
+  Loading, unavailable and absent attempts must not be rendered as successful
+  delivery. A local result is not a cloud-sync claim or a current queue total.
+- [ ] Qualify root navigation, fresh/no-permission state, lifecycle and status
+  accessibility against the existing API 37 settings/navigation journeys.
+  Preserve existing manual logging, settings, permissions and the sole writer.
+- [ ] Next: permission and destination readiness from the existing owners,
+  current attention counts, direct recovery entry and a coherent first-use
+  setup journey. Do not obtain provider access or activate work by rendering.
+- [ ] Keep separate increments for static generic launcher shortcuts, call
+  details and related history, date pickers, saved non-sensitive filter presets,
+  and the remaining analytics in the product review.
+
+The broader home screen, production acceptance, Track 29 encrypted/settings/
+callback portability and retention/erase, Track 30 notification/reboot/crash
+recovery, and Tracks 23/31 physical/account qualification remain open.
+See [approved product refinements](../../product-review-20261129.md).
+No older Android or cross-platform target is reopened.
+
+Native run [46343540243](https://github.com/edithatogo/CallTrack/actions/runs/46343540243)
+on source `e9e357cf` passed settings, imports and recovery but stopped at the
+existing rendered accessibility 48 dp assertion (PositiveUiTest.java:523).
+The retained artifact metadata is available; the failing node's exact ID is
+not established in this execution environment. The status card at the top
+shifted the previous launcher's interactive controls relative to the viewport.
+As a bounded layout correction, retain the previously qualified order of the
+existing actions and put the read-only status immediately after the manual
+form. Extend the existing journal navigation journey to scroll to and verify
+both status lines. This is a candidate correction, not a diagnosed node-level
+fix or a passed accessibility test. Keep the entire existing 48 dp, label and
+keyboard assertion unchanged; rerun on the exact new source. The fuller home
+dashboard still needs separately designed responsive/accessibility acceptance.
+
+### Readiness dashboard successor
+
+- [ ] Qualify the dependent foreground-only readiness snapshot: current
+  permissions, selected manual calendar writability, automatic destination
+  binding counts, and pending/review local receipt counts. Unavailable
+  provider/storage is unknown, not a successful result or zero. Reuse
+  existing calendar choices and ledger counts; never call reconcile, expire
+  payloads, grant permissions or activate logging from this reader.
+- [ ] Preserve existing launcher controls and add the setup explanation,
+  explicit refresh and direct recovery/settings routes after the status card.
+  Keep labels and 48 dp targets, read-only navigation, fresh/no-permission
+  and denied-access acceptance. Verify lifecycle, real provider and receipt
+  readback on synthetic fixtures. A checked local snapshot is not a cloud
+  delivery assertion.
+
+The full dashboard candidate is stacked on the initial status card and is
+not accepted until the parent and its own exact receiving-tree checks pass.
+Further onboarding polish, static shortcuts, persistent presets, broader
+portability and all production gates remain in the roadmap.
+
 ## Phase 1: Refresh mapping and requirements
 
 - [x] Task: Read prerequisite evidence and archived research; map behaviour, native APIs, dependencies and code ownership.

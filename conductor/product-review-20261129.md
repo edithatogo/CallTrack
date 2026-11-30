@@ -121,6 +121,40 @@ accessibility and data correctness; evaluate battery/performance only with a
 defined repeatable method. Keep unsupported tasks explicit rather than inventing
 scores. No comparative device execution was performed for this review.
 
+## Owner-approved continuation — 30 November 2026
+
+Preserve all preceding criteria and deferrals; the date/duration increment
+(#165) is merged, not a replacement for the remaining roadmap. The following
+order is the current work queue, with non-overlapping release preparation
+permitted in parallel:
+
+1. Engineering housekeeping: qualify Detekt compatibility and checksums before
+   changing the deliberately selected Compose Rules/Detekt pair (weekly audit
+   [46334229665](https://github.com/edithatogo/CallTrack/actions/runs/46334229665));
+   review bot-owned [#164](https://github.com/edithatogo/CallTrack/pull/164) against
+   Renovate, self-hosted runners and container execution; investigate the Maven
+   Central rate-limit warning in [#91](https://github.com/edithatogo/CallTrack/issues/91)
+   and the queued optional offline-AI runner. No gate suppression or unverified
+   upgrade.
+2. Track 14: [home/status follow-up](tracks/compose_app_20261021/plan.md#home-and-operational-status-follow-up--30-november-2026).
+   First show saved policy and generation-matched local attempt on the launcher;
+   then permission/destination readiness, current attention counts and coherent
+   onboarding. Neither stored policy nor a local attempt proves remote sync.
+3. Tracks 25/28: call detail, exact known-number/source history, notes/outcomes,
+   callback entry and verified delivery-review links.
+4. Tracks 25/26/14: standard date controls, non-sensitive saved filter presets,
+   static generic launcher shortcuts and narrowly defined additional analytics.
+5. Tracks 29/30: encrypted authored backup, settings/callback transfer, selective
+   restore, explicit deletion/retention, reminder crash/reboot/device qualification.
+6. Tracks 5/6/23/31: release candidate freeze, reproducibility, signing, physical
+   calls, account routes (including DAVx5), observation, and approved distribution.
+   Keep the older signed draft and its exact evidence separate until replacement
+   qualification. F-Droid and comparative device testing remain planned.
+
+The initial home status implementation is a development candidate until its own
+exact-head and native checks pass. All earlier milestones and limitations remain
+in force; no public release or physical-device action is authorised by this plan.
+
 ## Deliberate deferrals
 
 - Recording/transcription or AI summaries: revisit after a specific need and a
