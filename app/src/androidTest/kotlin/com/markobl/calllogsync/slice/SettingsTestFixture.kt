@@ -59,6 +59,8 @@ constructor(
 
     fun namespace() = store.namespace()
 
+    fun presets() = JournalPresetStore(store)
+
     fun failure(mode: Failure?) {
         failure = mode
     }
