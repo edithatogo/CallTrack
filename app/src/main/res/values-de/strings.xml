@@ -144,4 +144,20 @@
     <string name="home_status_attempt_at">Letzter erfasster Versuch: %1$s</string>
     <string name="home_status_review">In diesem Versuch zu prüfen: %1$d</string>
     <string name="home_status_scope">Nur lokaler Hintergrundstatus; weder aktuelle Gesamtzahl ausstehender Vorgänge noch Bestätigung der Cloud-Synchronisierung. Prüfe Berechtigungen und Zielkalender in den Einstellungen.</string>
+    <string name="home_readiness_heading">Einrichtung und Übertragungsbereitschaft</string>
+    <string name="home_readiness_granted">erteilt</string>
+    <string name="home_readiness_missing">nicht erteilt</string>
+    <string name="home_readiness_permissions">Anrufliste: %1$s; Kalender lesen/schreiben: %2$s; Telefonstatus für zeitnahe Prüfungen: %3$s.</string>
+    <string name="home_readiness_manual_none">Kein Kalender für die manuelle Protokollierung ausgewählt.</string>
+    <string name="home_readiness_manual_unknown">Ausgewählter manueller Kalender: Verfügbarkeit nicht geprüft.</string>
+    <string name="home_readiness_manual_ready">Der ausgewählte manuelle Kalender ist bei dieser Prüfung beschreibbar.</string>
+    <string name="home_readiness_manual_missing">Der ausgewählte manuelle Kalender ist nicht verfügbar.</string>
+    <string name="home_readiness_auto_none">Keine automatischen Zielkalender eingerichtet.</string>
+    <string name="home_readiness_auto_unknown">Eingerichtete automatische Zielkalender: %1$d; Verfügbarkeit unbekannt.</string>
+    <string name="home_readiness_auto_counts">Eingerichtete automatische Zielkalender: %1$d; geprüfte Bindung: %2$d; fehlend oder geändert: %3$d; ungeprüft: %4$d.</string>
+    <string name="home_readiness_attention_unknown">Lokale Übertragungszahlen nicht verfügbar.</string>
+    <string name="home_readiness_attention">Lokale Belege aller Zielkalender — ausstehend: %1$d; zu prüfen: %2$d.</string>
+    <string name="home_readiness_checked">Lokaler Stand geprüft um %1$s. Erneut aktualisieren; dies bestätigt keine Cloud-Synchronisierung.</string>
+    <string name="home_readiness_setup">Öffne das Anrufjournal und erlaube den Zugriff auf die Anrufliste. Wähle für die Protokollierung einen beschreibbaren Kalender in den vorhandenen Steuerelementen. Prüfe Zielkalender und Datenfreigabe in den Einstellungen, bevor du die automatische Protokollierung aktivierst. Prüfe offene Übertragungsbelege in der Wiederherstellung.</string>
+    <string name="home_readiness_refresh">Lokale Bereitschaft aktualisieren</string>
 </resources>

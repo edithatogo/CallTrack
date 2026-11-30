@@ -1,20 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.markobl.calllogsync.R
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
-internal fun HomeStatusScreen(model: HomeStatusViewModel = hiltViewModel()) {
+internal fun HomeStatusScreen(
+    onOpenSettings: () -> Unit,
+    onOpenRecovery: () -> Unit,
+    model: HomeStatusViewModel = hiltViewModel(),
+) {
+    LifecycleResumeEffect(model.uiState) {
+        model.setResumed(true)
+        onPauseOrDispose { model.setResumed(false) }
+    }
     val state by model.uiState.collectAsStateWithLifecycle()
-    HomeStatusPanel(state)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        HomeStatusPanel(state)
+        HomeReadinessActions(model::refresh, onOpenSettings, onOpenRecovery)
+    }
 }
 
 @Composable
@@ -35,7 +52,10 @@ internal fun HomeStatusPanel(state: HomeStatusUiState) {
                     announceChanges = true,
                 )
 
-            is HomeStatusUiState.Available -> HomeStatusDetails(state.status)
+            is HomeStatusUiState.Available -> {
+                HomeStatusDetails(state.status)
+                HomeReadinessDetails(state.readiness)
+            }
         }
     }
 }
