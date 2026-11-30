@@ -59,14 +59,7 @@ class SettingsMigrationTest {
         )
         SettingsTestFixture(context, name).use { fixture ->
             val settings = checkNotNull(fixture.activation().get())
-            assertEquals(3L, settings.generation)
-            assertFalse(settings.enabled)
-            assertEquals(4000L, settings.start)
-            assertEquals(
-                mapOf(7L to setOf("phone"), 9L to setOf("org.example.calls")),
-                settings.destinations,
-            )
-            assertEquals(mapOf(7L to binding, 9L to binding), settings.calendarBindings)
+            assertMigratedRoutes(settings, binding)
             assertEquals("migration/source", fixture.namespace())
             assertEquals(7L, fixture.disk().selectedCalendar)
             assertEquals(2, checkNotNull(fixture.status().read(3)).delivered)
@@ -74,6 +67,17 @@ class SettingsMigrationTest {
             assertTrue(old.all.isEmpty())
             assertPresetPersistence(fixture)
         }
+    }
+
+    private fun assertMigratedRoutes(settings: ActivationControl.Settings, binding: String) {
+        assertEquals(3L, settings.generation)
+        assertFalse(settings.enabled)
+        assertEquals(4000L, settings.start)
+        assertEquals(
+            mapOf(7L to setOf("phone"), 9L to setOf("org.example.calls")),
+            settings.destinations,
+        )
+        assertEquals(mapOf(7L to binding, 9L to binding), settings.calendarBindings)
     }
 
     private fun assertPresetPersistence(fixture: SettingsTestFixture) = runBlocking {
