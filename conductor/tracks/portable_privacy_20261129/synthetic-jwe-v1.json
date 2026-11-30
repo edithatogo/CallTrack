@@ -1,0 +1,20 @@
+{
+  "scope": "synthetic reference vector only; never reuse fixed salt, content key or nonce in an export",
+  "password": "CallTrack fixture only — café 🔑",
+  "protected_header": {
+    "alg": "PBES2-HS512+A256KW",
+    "enc": "A256GCM",
+    "typ": "calltrack-annotations-v1+jwe",
+    "cty": "application/json",
+    "p2s": "AAECAwQFBgcICQoLDA0ODw",
+    "p2c": 300000
+  },
+  "plaintext": {
+    "schema": "io.github.edithatogo.calltrack.annotations",
+    "version": 1,
+    "exported_at_ms": 0,
+    "record_count": 0,
+    "annotations": []
+  },
+  "compact_jwe": "eyJhbGciOiJQQkVTMi1IUzUxMitBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIiwidHlwIjoiY2FsbHRyYWNrLWFubm90YXRpb25zLXYxK2p3ZSIsImN0eSI6ImFwcGxpY2F0aW9uL2pzb24iLCJwMnMiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R3IiwicDJjIjozMDAwMDB9.01Pv75TyiytCctLaLk1CJDDWbYnZbMFU9L7Kp1oLtEmbBVusm3NXRw.QEFCQ0RFRkdISUpL.uXbO4jgTqGpwCHJB6mQ2G2fm6OHbJcO3Gpb1dA-NoCypcnNyQq7ARSa5XOrzv8eOqvGGXs7I_N8IgbsTT8o6Mw_RhKpwW0xtmGg0QG_jEjhlNwHUhZ_a4SRSSeJEBwcYpXxhsAbLs72C8JI4dSR7IaMtnXSshluE.Dbv4fiOjYiidRRJUrPxbwA"
+}
