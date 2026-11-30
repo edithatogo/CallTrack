@@ -41,6 +41,14 @@ class CallJournalNavigationTest {
         val before = deliveryCounts()
         val imports = SqliteImportStore(context).use { it.sessions(-1, 10).size }
         assertFalse(SettingsTestFixture.snapshot(context).hasAutomatic())
+        compose.waitUntilExactlyOneExists(hasTestTag("home_status_policy"), timeoutMillis = 10_000)
+        compose
+            .onNodeWithTag("home_status_policy")
+            .assertTextEquals(context.getString(R.string.home_status_disabled))
+        compose
+            .onNodeWithTag("home_status_attempt")
+            .assertTextEquals(context.getString(R.string.auto_not_run))
+        compose.onNodeWithTag("home_status_review_count").assertDoesNotExist()
 
         compose.onNodeWithTag("open_journal").performScrollTo().assertIsEnabled().performClick()
         compose.waitUntilExactlyOneExists(hasTestTag("journal_read"), timeoutMillis = 10_000)

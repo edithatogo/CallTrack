@@ -33,9 +33,10 @@ class AndroidWorkStatusStore internal constructor(private val storage: AndroidSe
         return true
     }
 
-    private fun ExecutionStatus.toStatus() =
-        WorkStatus(generation, at, token, WorkStatus.Code.parse(code), delivered, review, failures)
 }
+
+internal fun ExecutionStatus.toStatus() =
+    WorkStatus(generation, at, token, WorkStatus.Code.parse(code), delivered, review, failures)
 
 internal fun WorkStatus.toProto(): ExecutionStatus =
     ExecutionStatus.newBuilder()

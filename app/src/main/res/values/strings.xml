@@ -159,4 +159,12 @@
         <item quantity="one">%1$d expired payload cleared in this pass. More may remain. Receipt metadata and calendar events were retained.</item>
         <item quantity="other">%1$d expired payloads cleared in this pass. More may remain. Receipt metadata and calendar events were retained.</item>
     </plurals>
+    <string name="home_status_heading">Logging status</string>
+    <string name="home_status_loading">Reading saved logging status…</string>
+    <string name="home_status_unavailable">Saved logging status unavailable. Open automatic logging settings to check.</string>
+    <string name="home_status_enabled">Saved automatic logging policy: enabled</string>
+    <string name="home_status_disabled">Saved automatic logging policy: paused or not enabled</string>
+    <string name="home_status_attempt_at">Last recorded attempt: %1$s</string>
+    <string name="home_status_review">Review count in that attempt: %1$d</string>
+    <string name="home_status_scope">Local background status only; not a current queue total or cloud sync confirmation. Check permissions and destinations in automatic logging settings.</string>
 </resources>

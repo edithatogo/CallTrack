@@ -160,6 +160,7 @@ private fun CallbackEntry(annotationId: String?, navigateUp: () -> Unit) {
 @Composable
 private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRoute) -> Unit) {
     CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
+        HomeStatusScreen()
         NavigationItem(stringResource(R.string.annotations_title), "open_annotations") {
             openSection(CallTrackRoute.Annotations)
         }
