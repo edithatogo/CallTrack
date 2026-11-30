@@ -52,6 +52,17 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".slice.AutomaticSettingsActivity" android:exported="false" />
         <activity
+            android:name=".slice.LauncherShortcutActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".slice.JournalShortcutActivity"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.journal-shortcut"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".slice.CalendarSliceActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
@@ -59,6 +70,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/launcher_shortcuts" />
         </activity>
     </application>
 

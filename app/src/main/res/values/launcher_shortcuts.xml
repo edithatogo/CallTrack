@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_journal_short">Journal</string>
+    <string name="shortcut_journal_long">Open call journal</string>
+</resources>
