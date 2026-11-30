@@ -44,6 +44,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val HOME_ACTION_COUNT = 3
+
 @RunWith(RobolectricTestRunner::class)
 @Config(
     sdk = [37],
@@ -60,7 +62,7 @@ class HomeSetupGuidancePanelTest {
             mutableStateOf<HomeStatusUiState>(
                 available(access = HomeAccess(false, false, false), selected = false),
             )
-        val actions = IntArray(3)
+        val actions = IntArray(HOME_ACTION_COUNT)
         compose.setContent { TestHome(state.value, actions) }
         assertStep(R.string.home_setup_calendar_access, R.string.slice_calendar_access)
         compose.runOnIdle {
@@ -71,13 +73,13 @@ class HomeSetupGuidancePanelTest {
         assertStep(R.string.home_setup_call_log_access, R.string.slice_log_latest)
         compose.runOnIdle { state.value = available() }
         assertStep(R.string.home_setup_ready, R.string.slice_log_latest)
-        compose.runOnIdle { assertArrayEquals(IntArray(3), actions) }
+        compose.runOnIdle { assertArrayEquals(IntArray(HOME_ACTION_COUNT), actions) }
     }
 
     @Test
     fun unknownCalendarAvailabilityReplacesPreviouslyReadyGuidance() {
         val state = mutableStateOf<HomeStatusUiState>(available())
-        val actions = IntArray(3)
+        val actions = IntArray(HOME_ACTION_COUNT)
         compose.setContent { TestHome(state.value, actions) }
         assertStep(R.string.home_setup_ready, R.string.slice_log_latest)
         compose.runOnIdle { state.value = available(writable = null) }
@@ -92,13 +94,13 @@ class HomeSetupGuidancePanelTest {
             R.string.slice_calendar_refresh,
             R.string.slice_choose,
         )
-        compose.runOnIdle { assertArrayEquals(IntArray(3), actions) }
+        compose.runOnIdle { assertArrayEquals(IntArray(HOME_ACTION_COUNT), actions) }
     }
 
     @Test
     fun loadingAndUnavailableRemoveStaleSetupAndRecoveryGuidance() {
         val state = mutableStateOf<HomeStatusUiState>(available(attention = HomeAttention(0, 1)))
-        val actions = IntArray(3)
+        val actions = IntArray(HOME_ACTION_COUNT)
         compose.setContent { TestHome(state.value, actions) }
         assertStep(R.string.home_setup_ready, R.string.slice_log_latest)
         compose
@@ -110,13 +112,13 @@ class HomeSetupGuidancePanelTest {
         compose.runOnIdle { state.value = HomeStatusUiState.Unavailable }
         assertStep(R.string.home_setup_unavailable, R.string.home_readiness_refresh)
         compose.onNodeWithTag("home_setup_recovery").assertDoesNotExist()
-        compose.runOnIdle { assertArrayEquals(IntArray(3), actions) }
+        compose.runOnIdle { assertArrayEquals(IntArray(HOME_ACTION_COUNT), actions) }
     }
 
     @Test
     fun unknownReceiptCountsStayDistinctFromNoReceipts() {
         val state = mutableStateOf<HomeStatusUiState>(available(attention = null))
-        val actions = IntArray(3)
+        val actions = IntArray(HOME_ACTION_COUNT)
         compose.setContent { TestHome(state.value, actions) }
         compose
             .onNodeWithTag("home_setup_recovery")
@@ -129,25 +131,25 @@ class HomeSetupGuidancePanelTest {
             .assertTextEquals(text(R.string.home_setup_review, R.string.recovery_open))
         compose.runOnIdle { state.value = available() }
         compose.onNodeWithTag("home_setup_recovery").assertDoesNotExist()
-        compose.runOnIdle { assertArrayEquals(IntArray(3), actions) }
+        compose.runOnIdle { assertArrayEquals(IntArray(HOME_ACTION_COUNT), actions) }
     }
 
     @Test
     fun compositionRestorationDoesNotDispatchActions() {
-        val actions = IntArray(3)
+        val actions = IntArray(HOME_ACTION_COUNT)
         val restoration = StateRestorationTester(compose)
         restoration.setContent { TestHome(available(), actions) }
         compose.onNodeWithTag("home_open_recovery").performScrollTo()
         restoration.emulateSavedInstanceStateRestore()
         assertStep(R.string.home_setup_ready, R.string.slice_log_latest)
-        compose.runOnIdle { assertArrayEquals(IntArray(3), actions) }
+        compose.runOnIdle { assertArrayEquals(IntArray(HOME_ACTION_COUNT), actions) }
     }
 
     @Test
     fun actionsDispatchOnlyTheirOwnExplicitCallback() {
-        val actions = IntArray(3)
+        val actions = IntArray(HOME_ACTION_COUNT)
         compose.setContent { TestHome(HomeStatusUiState.Unavailable, actions) }
-        compose.runOnIdle { assertArrayEquals(IntArray(3), actions) }
+        compose.runOnIdle { assertArrayEquals(IntArray(HOME_ACTION_COUNT), actions) }
         compose.onNodeWithTag("home_refresh_readiness").performScrollTo().performClick()
         compose.runOnIdle { assertArrayEquals(intArrayOf(1, 0, 0), actions) }
         compose.onNodeWithTag("home_open_settings").performScrollTo().performClick()
@@ -159,7 +161,7 @@ class HomeSetupGuidancePanelTest {
     @Test
     @Config(qualifiers = "en-rUS-w320dp-h640dp-notnight-mdpi")
     fun narrowLargeTextAndRtlKeepLabeledActionsReachable() {
-        compose.setContent { TestHome(available(), IntArray(3), largeRtl = true) }
+        compose.setContent { TestHome(available(), IntArray(HOME_ACTION_COUNT), largeRtl = true) }
         compose.onNodeWithTag("home_setup_heading").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("home_setup_step").performScrollTo().assertIsDisplayed()
         assertAccessibleActions()
@@ -168,7 +170,7 @@ class HomeSetupGuidancePanelTest {
     @Test
     @Config(qualifiers = "en-rUS-w1024dp-h800dp-land-notnight-mdpi")
     fun expandedWindowRetainsAdaptiveWidthAndKeyboardActionOrder() {
-        val actions = IntArray(3)
+        val actions = IntArray(HOME_ACTION_COUNT)
         lateinit var inputMode: InputModeManager
         compose.setContent {
             inputMode = LocalInputModeManager.current
@@ -184,7 +186,7 @@ class HomeSetupGuidancePanelTest {
             pressKey(Key.Tab)
         }
         val recovery = compose.onNodeWithTag("home_open_recovery").assertIsFocused()
-        compose.runOnIdle { assertArrayEquals(IntArray(3), actions) }
+        compose.runOnIdle { assertArrayEquals(IntArray(HOME_ACTION_COUNT), actions) }
         recovery.performKeyInput { pressKey(Key.Enter) }
         compose.runOnIdle { assertArrayEquals(intArrayOf(0, 0, 1), actions) }
     }
