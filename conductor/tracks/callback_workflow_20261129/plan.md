@@ -5,7 +5,8 @@ including the shared notes Cancel-after-pause correction from `bc227efa`, throug
 portability `6e608325`. The qualified source merged through PR #162 with its exact tree preserved,
 as recorded below. The normal Android 17 emulator restart check passed. Native
 crash-window recovery, physical notification delivery and release qualification
-remain open.
+remain open for the integrated release. The later crash-window candidate has a
+separate hosted result recorded below.
 
 [Track 32](../android17_frontier_20261130/plan.md) plans selective contact
 picker entry and additional reminder diagnostics using this queue and its gates.
@@ -59,6 +60,19 @@ Use the [accepted native checkpoint](native-checkpoint.json) and the
 Each result is bound to its immutable source and retained artifact. Prior local
 results and earlier failed runs retain their recorded scope. Existing Android,
 migration and release gates remain intact.
+
+### Crash-window candidate on Android 17
+
+[Hosted run 46505850163](https://github.com/edithatogo/CallTrack/actions/runs/46505850163)
+passed the saved, scheduled and submitted-before-marker process-death cases at
+PR #188 head `4146bfa5e956558ed0c5d27c92917fa14a902329`.
+The [retained synthetic artifact](https://github.com/edithatogo/CallTrack/actions/runs/46505850163/artifacts/15421850500)
+contains the source/APK, checkpoint, process and cleanup receipts. Its archive
+SHA-256 is `bf3aee9def8ee706f46a2c795db75935fe5882921a6e8b4c52b362fc968b2595`.
+The separate workflow repeats the unchanged harness on the integrating source.
+This controlled replay does not qualify autonomous worker timing or physical
+notification delivery. The earlier [development checkpoint](crash-window-checkpoint.json)
+records the preceding state before native execution.
 
 ### Emulator reboot and reminder delivery
 

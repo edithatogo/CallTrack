@@ -5,6 +5,12 @@ proceed in focused increments using the existing owner tracks. Hardware, model o
 preview access limitations affect the relevant qualification only. Existing
 release, accessibility and recovery checks remain in force.
 
+The 1 December 2026 [execution ledger](opportunity-plan.md) scopes all ten
+opportunities. The [first shortcut decision](shortcut-decision.md) and
+[handoff](handoff.md) distinguish implemented source from pending Android
+qualification. The [four experiments](experiments.md) record current official
+availability, proposed paths, selectors and unresolved prerequisites.
+
 ## 1. Responsiveness, diagnosis and privacy
 
 - [ ] Add and qualify a WorkManager content-URI-triggered scan for eligible
@@ -31,9 +37,14 @@ release, accessibility and recovery checks remain in force.
   compact, tablet, foldable, desktop and small app-bubble windows. Qualify
   keyboard focus, pointer input, edge-to-edge insets, screen reader navigation,
   and predictive-back completion and cancellation with unsaved drafts.
-- [ ] Implement the generic static shortcuts already planned by
-  [Track 14](../compose_app_20261021/plan.md), with focused native tests.
-  Add a Glance widget with generic status and screen entry points. Verify
+- [~] Implement and qualify the first generic static Journal shortcut already
+  planned by [Track 14](../compose_app_20261021/plan.md), with focused host,
+  Robolectric and native tests. Source is implemented; native evidence is pending.
+- [ ] Add callback and delivery-review shortcuts only after owner handoffs
+  qualify entry without implicit reminder reconciliation or payload expiry;
+  retain their existing recovery and retention behavior.
+- [ ] Add a separately scoped Glance widget with generic status and screen
+  entry points after dependency review. Verify
   launcher updates, resize, accessibility, permission denial, process restart,
   cleanup and absence of private call details in launcher-visible content.
 
