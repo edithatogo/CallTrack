@@ -38,6 +38,17 @@ Strict mode and finding failures are enabled. The runner prints rule IDs,
 paths and line numbers while keeping raw scanner output out of CI logs.
 [OpenGrep 2.0.0](https://github.com/opengrep/opengrep/releases/tag/v2.0.0)
 
+The existing `workflow-lint` job also runs a supplementary Python check using
+68 Qodana rules pinned at `ef50bd41b9200455901676fa816c9597e5b3b3a0`.
+It reuses that verified OpenGrep 2.0.0 executable and scans only tracked Python
+tooling under `scripts/`. The new findings are advisory; changed rule bytes,
+scanner/parser failures or incomplete rule/target receipts fail the step.
+The original Android and Python rules retain their blocking behaviour, and
+the separate offline scanner retains its existing policy. This supplement
+does not add Kotlin/Java coverage or change the local runner command above.
+The [qualification record](conductor/tracks/release_20261020/qodana-python-supplement-20261130.md)
+records exact source, licensing, local results and remaining acceptance gates.
+
 The local fuzz runner and shared privacy documentation provide setup commands
 and describe the Gitleaks and Presidio scan scopes. The shared action runs
 the pinned Presidio 2.2.366 compatibility build on isolated Python 3.15.2.
