@@ -51,6 +51,26 @@ fix or a passed accessibility test. Keep the entire existing 48 dp, label and
 keyboard assertion unchanged; rerun on the exact new source. The fuller home
 dashboard still needs separately designed responsive/accessibility acceptance.
 
+### Readiness dashboard successor
+
+- [ ] Qualify the dependent foreground-only readiness snapshot: current
+  permissions, selected manual calendar writability, automatic destination
+  binding counts, and pending/review local receipt counts. Unavailable
+  provider/storage is unknown, not a successful result or zero. Reuse
+  existing calendar choices and ledger counts; never call reconcile, expire
+  payloads, grant permissions or activate logging from this reader.
+- [ ] Preserve existing launcher controls and add the setup explanation,
+  explicit refresh and direct recovery/settings routes after the status card.
+  Keep labels and 48 dp targets, read-only navigation, fresh/no-permission
+  and denied-access acceptance. Verify lifecycle, real provider and receipt
+  readback on synthetic fixtures. A checked local snapshot is not a cloud
+  delivery assertion.
+
+The full dashboard candidate is stacked on the initial status card and is
+not accepted until the parent and its own exact receiving-tree checks pass.
+Further onboarding polish, static shortcuts, persistent presets, broader
+portability and all production gates remain in the roadmap.
+
 ## Phase 1: Refresh mapping and requirements
 
 - [x] Task: Read prerequisite evidence and archived research; map behaviour, native APIs, dependencies and code ownership.
