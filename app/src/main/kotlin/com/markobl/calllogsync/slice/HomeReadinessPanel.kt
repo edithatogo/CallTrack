@@ -28,14 +28,17 @@ internal fun HomeReadinessDetails(snapshot: HomeReadinessSnapshot) {
         )
         HomeDestinationDetails(snapshot)
         val attention = snapshot.attention
-        AutomaticStatusLine(
+        val attentionLabel =
             if (attention == null) {
                 stringResource(R.string.home_readiness_attention_unknown)
             } else {
-                stringResource(R.string.home_readiness_attention, attention.pending, attention.review)
-            },
-            "home_readiness_attention",
-        )
+                stringResource(
+                    R.string.home_readiness_attention,
+                    attention.pending,
+                    attention.review,
+                )
+            }
+        AutomaticStatusLine(attentionLabel, "home_readiness_attention")
         AutomaticStatusLine(
             stringResource(
                 R.string.home_readiness_checked,
@@ -47,10 +50,10 @@ internal fun HomeReadinessDetails(snapshot: HomeReadinessSnapshot) {
 }
 
 @Composable
-private fun accessLabel(granted: Boolean): String =
-    stringResource(
-        if (granted) R.string.home_readiness_granted else R.string.home_readiness_missing,
-    )
+private fun accessLabel(granted: Boolean): String {
+    val label = if (granted) R.string.home_readiness_granted else R.string.home_readiness_missing
+    return stringResource(label)
+}
 
 @Composable
 private fun HomeDestinationDetails(snapshot: HomeReadinessSnapshot) {
@@ -68,9 +71,11 @@ private fun HomeDestinationDetails(snapshot: HomeReadinessSnapshot) {
             when {
                 snapshot.automaticConfigured == 0 -> stringResource(R.string.home_readiness_auto_none)
 
-                destinations == null -> {
-                    stringResource(R.string.home_readiness_auto_unknown, snapshot.automaticConfigured)
-                }
+                destinations == null ->
+                    stringResource(
+                        R.string.home_readiness_auto_unknown,
+                        snapshot.automaticConfigured,
+                    )
 
                 else ->
                     stringResource(
