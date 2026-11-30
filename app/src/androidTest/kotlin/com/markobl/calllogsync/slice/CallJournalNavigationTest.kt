@@ -44,9 +44,13 @@ class CallJournalNavigationTest {
         compose.waitUntilExactlyOneExists(hasTestTag("home_status_policy"), timeoutMillis = 10_000)
         compose
             .onNodeWithTag("home_status_policy")
+            .performScrollTo()
+            .assertIsDisplayed()
             .assertTextEquals(context.getString(R.string.home_status_disabled))
         compose
             .onNodeWithTag("home_status_attempt")
+            .performScrollTo()
+            .assertIsDisplayed()
             .assertTextEquals(context.getString(R.string.auto_not_run))
         compose.onNodeWithTag("home_status_review_count").assertDoesNotExist()
 

@@ -37,6 +37,20 @@ recovery, and Tracks 23/31 physical/account qualification remain open.
 See [approved product refinements](../../product-review-20261129.md).
 No older Android or cross-platform target is reopened.
 
+Native run [46343540243](https://github.com/edithatogo/CallTrack/actions/runs/46343540243)
+on source `e9e357cf` passed settings, imports and recovery but stopped at the
+existing rendered accessibility 48 dp assertion (PositiveUiTest.java:523).
+The retained artifact metadata is available; the failing node's exact ID is
+not established in this execution environment. The status card at the top
+shifted the previous launcher's interactive controls relative to the viewport.
+As a bounded layout correction, retain the previously qualified order of the
+existing actions and put the read-only status immediately after the manual
+form. Extend the existing journal navigation journey to scroll to and verify
+both status lines. This is a candidate correction, not a diagnosed node-level
+fix or a passed accessibility test. Keep the entire existing 48 dp, label and
+keyboard assertion unchanged; rerun on the exact new source. The fuller home
+dashboard still needs separately designed responsive/accessibility acceptance.
+
 ## Phase 1: Refresh mapping and requirements
 
 - [x] Task: Read prerequisite evidence and archived research; map behaviour, native APIs, dependencies and code ownership.
