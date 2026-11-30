@@ -238,6 +238,7 @@ constructor(
                 picker = PortableDocumentRequest(PortableReviewMode.EXPORT, format)
                 state.value =
                     AnnotationPortabilityState(
+                        busy = true,
                         choosingDocument = true,
                         status =
                             if (format == AnnotationDocumentFormat.ENCRYPTED) {
@@ -299,7 +300,11 @@ constructor(
             val result = repository.restore(records)
             currentCoroutineContext().ensureActive()
             state.value =
-                AnnotationPortabilityState(restored = result, status = R.string.portable_restored)
+                AnnotationPortabilityState(
+                    busy = true,
+                    restored = result,
+                    status = R.string.portable_restored,
+                )
         }
     }
 
@@ -360,6 +365,7 @@ constructor(
                 currentCoroutineContext().ensureActive()
                 fail(failure)
             } finally {
+                // Completion is observable only after transient buffers are cleared.
                 cleanup()
                 if (generation == ticket) {
                     writing = false
@@ -373,7 +379,7 @@ constructor(
 
     private fun fail(@StringRes message: Int) {
         discardPending()
-        state.value = state.value.copy(busy = false, choosingDocument = false, status = message)
+        state.value = state.value.copy(choosingDocument = false, status = message)
     }
 
     private fun discardPending() {

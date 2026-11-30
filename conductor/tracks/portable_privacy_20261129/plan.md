@@ -120,3 +120,13 @@ uninstalled and reinstalled the app, and verified the new store was empty.
 The same document reopened, required explicit selection, and restored both
 fields with call-log and calendar permissions denied. Signed-candidate and
 external-provider gates apply at release.
+
+### Passphrase cleanup before completion
+
+The post-merge Android run saw a wrong-passphrase failure reach observers
+before the temporary passphrase buffer was cleared. The local emulator
+reproduced the same ordering as export entered the file picker. Both paths
+now keep the operation busy until cleanup finishes. The regression checks
+the buffer at the moment an unlock failure becomes idle, and the original
+Android assertions still exercise both paths.
+[Post-merge Android run](https://github.com/edithatogo/CallTrack/actions/runs/46399139880)
