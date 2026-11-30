@@ -219,27 +219,6 @@ class HomeSetupGuidancePanelTest {
         return context.getString(resource, *arguments.map(context::getString).toTypedArray())
     }
 
-    @Composable
-    private fun TestHome(state: HomeStatusUiState, actions: IntArray, largeRtl: Boolean = false) {
-        val density = LocalDensity.current
-        CompositionLocalProvider(
-            LocalDensity provides Density(density.density, if (largeRtl) 2f else density.fontScale),
-            LocalLayoutDirection provides
-                if (largeRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-        ) {
-            CallTrackTheme {
-                CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
-                    HomeReadinessActions(
-                        state,
-                        { actions[0]++ },
-                        { actions[1]++ },
-                        { actions[2]++ },
-                    )
-                }
-            }
-        }
-    }
-
     private fun available(
         writable: Boolean? = true,
         attention: HomeAttention? = HomeAttention(0, 0),
@@ -258,4 +237,24 @@ class HomeSetupGuidancePanelTest {
                 checkedAt = 0,
             ),
         )
+}
+
+@Composable
+private fun TestHome(state: HomeStatusUiState, actions: IntArray, largeRtl: Boolean = false) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, if (largeRtl) 2f else density.fontScale),
+        LocalLayoutDirection provides if (largeRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+    ) {
+        CallTrackTheme {
+            CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
+                HomeReadinessActions(
+                    state,
+                    { actions[0]++ },
+                    { actions[1]++ },
+                    { actions[2]++ },
+                )
+            }
+        }
+    }
 }
