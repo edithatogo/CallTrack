@@ -109,10 +109,11 @@ jobs:
           fi
           .venv/bin/python scripts/verify_python_runtime.py
           printf '%s\n' "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
-      - name: Run pinned Qodana Python supplement (advisory findings)
-        uses: edithatogo/repository-standards/.github/actions/opengrep-qodana@1a07bac74f4d7bfbc3933eff1f127ff445363a2c
+      - name: Run pinned Qodana source profiles (advisory findings)
+        uses: edithatogo/repository-standards/.github/actions/opengrep-qodana-profiles@4057d1a05f862b62abba308c4eced9e0018ac180
         with:
           engine_path: ${{ github.workspace }}/.local/security-tools/opengrep-v2.0.0/opengrep_linux_x86
           engine_version: '2.0.0'
           engine_sha256: 37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0
-          source_path: scripts
+          source_path: .
+          profiles: auto
