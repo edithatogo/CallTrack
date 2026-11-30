@@ -62,6 +62,15 @@ internal data class JournalDetail(
 )
 
 @Immutable
+internal data class JournalDeliveryUiState(
+    val busy: Boolean = false,
+    val states: List<DurableDelivery.State> = emptyList(),
+    val excluded: Int = 0,
+    val truncated: Boolean = false,
+    @get:StringRes val status: Int = R.string.journal_delivery_ready,
+)
+
+@Immutable
 internal data class JournalUiState(
     val access: Boolean = false,
     val busy: Boolean = false,
@@ -231,13 +240,8 @@ constructor(
             return null
         }
         val current = state.value
-        if (
-            current.busy ||
-                current.dirty ||
-                current.choosingDocument ||
-                current.savedFilters != null
-        )
-            return null
+        val blocked = current.busy || current.dirty || current.choosingDocument
+        if (blocked || current.savedFilters != null) return null
         return matched.drop(page * CallJournal.PAGE_SIZE).take(CallJournal.PAGE_SIZE).singleOrNull {
             HistoricalCallReference.fingerprint(it) == token
         }
@@ -596,13 +600,13 @@ constructor(
     }
 
     private fun present(savedFilterNeedsApply: Boolean = state.value.savedFilterNeedsApply) {
-        cancelDeliveryReview()
         if (!data.hasAccess()) {
             revoke()
             return
         }
         val loaded = snapshot ?: return
         val totals = summary ?: return
+        cancelDeliveryReview()
         val formatter = DATE_TIME.withZone(ZoneId.of(loaded.timezone))
         val rows =
             matched.drop(page * CallJournal.PAGE_SIZE).take(CallJournal.PAGE_SIZE).map {

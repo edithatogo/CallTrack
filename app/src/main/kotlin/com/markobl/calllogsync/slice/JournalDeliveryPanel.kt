@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -17,15 +16,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
 
-@Immutable
-internal data class JournalDeliveryUiState(
-    val busy: Boolean = false,
-    val states: List<DurableDelivery.State> = emptyList(),
-    val excluded: Int = 0,
-    val truncated: Boolean = false,
-    @get:StringRes val status: Int = R.string.journal_delivery_ready,
-)
-
 internal fun JournalDeliveryReview.presentation(): JournalDeliveryUiState =
     JournalDeliveryUiState(
         states = if (problem == null) records.map { it.state } else emptyList(),
@@ -34,8 +24,11 @@ internal fun JournalDeliveryReview.presentation(): JournalDeliveryUiState =
         status =
             when (problem) {
                 JournalDeliveryProblem.UNKNOWN_SOURCE -> R.string.journal_delivery_unknown
+
                 JournalDeliveryProblem.SOURCE_MISSING -> R.string.journal_delivery_missing
+
                 JournalDeliveryProblem.SOURCE_CHANGED -> R.string.journal_delivery_changed
+
                 null ->
                     when {
                         records.isNotEmpty() -> R.string.journal_delivery_matched

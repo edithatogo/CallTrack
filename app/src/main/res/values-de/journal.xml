@@ -96,7 +96,7 @@
     <string name="journal_delivery_failed">Zustellnachweise konnten nicht geprüft werden. Bitte erneut versuchen.</string>
     <string name="journal_delivery_record">Lokaler Nachweis %1$d · %2$s</string>
     <string name="journal_delivery_excluded">Nicht verifizierte Nachweise ausgelassen: %1$d. Ihre Quellidentität konnte nicht festgestellt werden.</string>
-    <string name="journal_delivery_truncated">Nur die ersten %1$d gespeicherten Nachweise für diesen Anruf wurden geprüft. Weitere Nachweise liegen außerhalb dieser Prüfung.</string>
+    <string name="journal_delivery_truncated">Höchstzahl geprüfter Zustellnachweise: %1$d. Weitere Nachweise liegen außerhalb dieser Prüfung.</string>
     <string name="journal_delivery_pending">Zur Zustellung gespeichert; kein Versuch erfasst</string>
     <string name="journal_delivery_inflight">Zustellung möglicherweise begonnen; Ergebnis nicht verifiziert</string>
     <string name="journal_delivery_attempted">Zustellung versucht; Ergebnis nicht verifiziert</string>

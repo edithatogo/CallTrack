@@ -178,30 +178,12 @@ class CallJournalPanelTest {
 
     @Test
     fun detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction() {
-        val selected =
-            JournalRow(
-                "Selected fixture",
-                "00123",
-                "Synthetic timestamp",
-                20,
-                1,
-                CallRecord.PHONE,
-                "fixture-token",
-            )
-        val related =
-            JournalRow(
-                "Related fixture",
-                "00123",
-                "Earlier synthetic timestamp",
-                30,
-                2,
-                CallRecord.PHONE,
-            )
+        val detail = detailFixture()
         var opened by mutableStateOf<String?>(null)
         var annotated by mutableStateOf<String?>(null)
         var delivery by mutableStateOf(JournalDeliveryUiState())
         var deliveryChecks = 0
-        val result = results(1).copy(rows = listOf(selected))
+        val result = results(1).copy(rows = listOf(detail.selected))
         compose.setContent {
             CallTrackTheme {
                 CallTrackScaffold(R.string.journal_title, null) {
@@ -214,7 +196,7 @@ class CallJournalPanelTest {
                         )
                     } else {
                         JournalDetailPanel(
-                            JournalDetail(selected, listOf(related), 1, 2, false, delivery),
+                            detail.copy(delivery = delivery),
                             onClose = { opened = null },
                             onAnnotate = { annotated = it },
                             onCheckDelivery = {
@@ -247,6 +229,29 @@ class CallJournalPanelTest {
         compose.runOnIdle { assertEquals(null, opened) }
     }
 
+    private fun detailFixture(): JournalDetail {
+        val selected =
+            JournalRow(
+                "Selected fixture",
+                "00123",
+                "Synthetic timestamp",
+                20,
+                1,
+                CallRecord.PHONE,
+                "fixture-token",
+            )
+        val related =
+            JournalRow(
+                "Related fixture",
+                "00123",
+                "Earlier synthetic timestamp",
+                30,
+                2,
+                CallRecord.PHONE,
+            )
+        return JournalDetail(selected, listOf(related), 1, 2, false)
+    }
+
     private fun assertDeliveryReviewStates(update: (JournalDeliveryUiState) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
@@ -271,6 +276,24 @@ class CallJournalPanelTest {
                 ),
             )
         }
+        assertMatchedDeliveryRecords()
+
+        compose.onNodeWithTag("journal_delivery_check").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
+        compose.runOnIdle {
+            update(
+                JournalDeliveryUiState(excluded = 1, status = R.string.journal_delivery_unverified),
+            )
+        }
+        compose
+            .onNodeWithTag("journal_delivery_status")
+            .assertTextEquals(context.getString(R.string.journal_delivery_unverified))
+        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
+        compose.onNodeWithTag("journal_delivery_check").assertIsEnabled()
+    }
+
+    private fun assertMatchedDeliveryRecords() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose
             .onNodeWithTag("journal_delivery_record_0")
             .performScrollTo()
@@ -305,19 +328,6 @@ class CallJournalPanelTest {
         compose.onNodeWithTag("recovery_refresh_action").assertDoesNotExist()
         compose.onNodeWithTag("recovery_retention_action").assertDoesNotExist()
         compose.onNodeWithTag("slice_calendar_access").assertDoesNotExist()
-
-        compose.onNodeWithTag("journal_delivery_check").performScrollTo().performClick()
-        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
-        compose.runOnIdle {
-            update(
-                JournalDeliveryUiState(excluded = 1, status = R.string.journal_delivery_unverified),
-            )
-        }
-        compose
-            .onNodeWithTag("journal_delivery_status")
-            .assertTextEquals(context.getString(R.string.journal_delivery_unverified))
-        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
-        compose.onNodeWithTag("journal_delivery_check").assertIsEnabled()
     }
 
     @Test

@@ -42,10 +42,13 @@ internal fun matchJournalDeliveries(
         when {
             source == null || (source != CallRecord.PHONE && !CallRecord.isAppSource(source)) ->
                 JournalDeliveryProblem.UNKNOWN_SOURCE
+
             current == null -> JournalDeliveryProblem.SOURCE_MISSING
+
             HistoricalCallReference.fingerprint(selected) !=
                 HistoricalCallReference.fingerprint(current) ->
                 JournalDeliveryProblem.SOURCE_CHANGED
+
             else -> null
         }
     if (problem != null) return JournalDeliveryReview(emptyList(), problem = problem)

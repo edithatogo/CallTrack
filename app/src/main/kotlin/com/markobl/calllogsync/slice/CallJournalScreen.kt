@@ -69,12 +69,9 @@ internal fun CallJournalScreen(
                 )
 
             detail != null ->
-                JournalDetailPanel(
-                    detail,
-                    onClose = model.details.close,
-                    onAnnotate = annotate,
-                    onCheckDelivery = { model.reviewDelivery(detail.selected.annotationToken) },
-                )
+                JournalDetailPanel(detail, onClose = model.details.close, onAnnotate = annotate) {
+                    model.reviewDelivery(detail.selected.annotationToken)
+                }
 
             else -> {
                 JournalAnnotationHeader(onOpenAnnotations, authored.status)

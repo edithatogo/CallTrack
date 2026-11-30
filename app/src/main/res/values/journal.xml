@@ -96,7 +96,7 @@
     <string name="journal_delivery_failed">Delivery records could not be checked. Try again.</string>
     <string name="journal_delivery_record">Local record %1$d · %2$s</string>
     <string name="journal_delivery_excluded">Unverified records omitted: %1$d. Their source identity could not be established.</string>
-    <string name="journal_delivery_truncated">Only the first %1$d stored records for this call were checked. Other records are outside this review.</string>
+    <string name="journal_delivery_truncated">Maximum stored records checked: %1$d. Further records are outside this review.</string>
     <string name="journal_delivery_pending">Saved for delivery; no attempt recorded</string>
     <string name="journal_delivery_inflight">Delivery may have started; outcome not verified</string>
     <string name="journal_delivery_attempted">Delivery attempted; outcome not verified</string>

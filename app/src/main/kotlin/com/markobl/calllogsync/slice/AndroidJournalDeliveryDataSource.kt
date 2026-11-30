@@ -75,17 +75,23 @@ internal suspend fun readJournalDeliveryRecords(
     connection.usePrepared(JOURNAL_DELIVERY_QUERY) { statement ->
         statement.bindText(1, sourceKey)
         statement.bindText(2, sourceKey)
-        statement.bindLong(3, JOURNAL_DELIVERY_LIMIT.toLong() + 1)
+        statement.bindLong(JOURNAL_LIMIT_PARAMETER, JOURNAL_DELIVERY_LIMIT.toLong() + 1)
         buildList {
             while (statement.step()) {
                 running.ensureActive()
                 check(size <= JOURNAL_DELIVERY_LIMIT) { "Delivery review bound exceeded" }
                 add(
                     JournalDeliveryRecord(
-                        statement.getText(0),
-                        statement.getLong(1),
-                        DurableDelivery.State.valueOf(statement.getText(2)),
-                        if (statement.isNull(3)) null else statement.getText(3),
+                        statement.getText(JournalDeliveryColumns.SOURCE),
+                        statement.getLong(JournalDeliveryColumns.CALENDAR),
+                        DurableDelivery.State.valueOf(
+                            statement.getText(JournalDeliveryColumns.STATE),
+                        ),
+                        if (statement.isNull(JournalDeliveryColumns.SIGNATURE)) {
+                            null
+                        } else {
+                            statement.getText(JournalDeliveryColumns.SIGNATURE)
+                        },
                         statement.journalSourceFacts(),
                     ),
                 )
@@ -95,14 +101,25 @@ internal suspend fun readJournalDeliveryRecords(
 }
 
 private fun SQLiteStatement.journalSourceFacts(): DurableDelivery.SourceFacts? {
-    if (listOf(4, 5, 6, 8).any(::isNull)) return null
-    val supplied = getLong(8)
+    val required =
+        listOf(
+            JournalDeliveryColumns.START,
+            JournalDeliveryColumns.SECONDS,
+            JournalDeliveryColumns.TYPE,
+            JournalDeliveryColumns.PRESENTATION_SUPPLIED,
+        )
+    if (required.any(::isNull)) return null
+    val supplied = getLong(JournalDeliveryColumns.PRESENTATION_SUPPLIED)
     if (supplied !in 0L..1L) return null
     return DurableDelivery.SourceFacts(
-        getLong(4),
-        getLong(5),
-        journalInt(6),
-        if (isNull(7)) null else journalInt(7),
+        getLong(JournalDeliveryColumns.START),
+        getLong(JournalDeliveryColumns.SECONDS),
+        journalInt(JournalDeliveryColumns.TYPE),
+        if (isNull(JournalDeliveryColumns.PRESENTATION)) {
+            null
+        } else {
+            journalInt(JournalDeliveryColumns.PRESENTATION)
+        },
         supplied == 1L,
     )
 }
@@ -112,6 +129,20 @@ private fun SQLiteStatement.journalInt(column: Int): Int {
     check(value in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) { "Invalid source fact" }
     return value.toInt()
 }
+
+private object JournalDeliveryColumns {
+    const val SOURCE = 0
+    const val CALENDAR = 1
+    const val STATE = 2
+    const val SIGNATURE = 3
+    const val START = 4
+    const val SECONDS = 5
+    const val TYPE = 6
+    const val PRESENTATION = 7
+    const val PRESENTATION_SUPPLIED = 8
+}
+
+private const val JOURNAL_LIMIT_PARAMETER = 3
 
 private const val JOURNAL_DELIVERY_QUERY =
     """

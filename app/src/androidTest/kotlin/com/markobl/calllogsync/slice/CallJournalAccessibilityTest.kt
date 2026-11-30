@@ -124,7 +124,10 @@ class CallJournalAccessibilityTest {
             ui.tapId(tag)
         }
         compose.runOnIdle { assertEquals(JournalExportFormat.entries.toList(), exports) }
+        assertDeliveryReviewKeyboard(ui) { deliveryChecks }
+    }
 
+    private fun assertDeliveryReviewKeyboard(ui: RenderedUi, deliveryChecks: () -> Int) {
         compose.runOnIdle {
             state =
                 state.copy(
@@ -137,7 +140,7 @@ class CallJournalAccessibilityTest {
                             false,
                         ),
                 )
-            assertEquals(0, deliveryChecks)
+            assertEquals(0, deliveryChecks())
         }
         assertRenderedControl(ui, "journal_delivery_check")
         val check = compose.onNodeWithTag("journal_delivery_check")
@@ -157,7 +160,7 @@ class CallJournalAccessibilityTest {
         )
         check.assertIsFocused()
         ui.pressKeyboardKey(KeyEvent.KEYCODE_ENTER)
-        compose.runOnIdle { assertEquals(1, deliveryChecks) }
+        compose.runOnIdle { assertEquals(1, deliveryChecks()) }
         compose.onNodeWithTag("journal_delivery_record_0").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("recovery_retention_action").assertDoesNotExist()
         ui.capture("journal-delivery-review-large-text-rtl-keyboard")

@@ -161,8 +161,8 @@ class CallJournalProviderTest {
 
     private fun storedDeliveryRows(ledger: SqliteLedger): List<List<List<String?>>> =
         listOf("outbox", "receipts", "scan_cursors").map { table ->
-            RoomFixtures.query(ledger, "SELECT rowid, * FROM $table ORDER BY rowid", null).use {
-                cursor ->
+            val query = "SELECT rowid, * FROM $table ORDER BY rowid"
+            RoomFixtures.query(ledger, query, null).use { cursor ->
                 buildList {
                     while (cursor.moveToNext()) {
                         add(
