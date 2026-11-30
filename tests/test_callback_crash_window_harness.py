@@ -18,6 +18,8 @@ import qualify_callback_crash_windows as device
 class SyntheticEmulator:
     """Model only the owned packages and protocol needed by the host safety gates."""
     def __init__(self, root):
+        # The production ROOT is resolved; macOS temporary paths may include /var -> /private/var.
+        root = root.resolve()
         self.root = root
         self.sdk = root / 'sdk'
         self.sources = {'synthetic-source': 'source-digest'}
