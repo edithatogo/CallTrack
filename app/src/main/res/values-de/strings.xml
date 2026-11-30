@@ -136,4 +136,10 @@
         <item quantity="one">%1$d abgelaufener Nutzdatensatz in diesem Lauf entfernt. Weitere können verbleiben. Nachweismetadaten und Termine bleiben erhalten.</item>
         <item quantity="other">%1$d abgelaufene Nutzdatensätze in diesem Lauf entfernt. Weitere können verbleiben. Nachweismetadaten und Termine bleiben erhalten.</item>
     </plurals>
+    <string name="journal_details_open">Anrufdetails</string>
+    <string name="journal_details_close">Zurück zum Anrufjournal</string>
+    <string name="journal_related_heading">Weitere Anrufe mit derselben erfassten Nummer und Quelle</string>
+    <string name="journal_related_scope">Innerhalb der %1$d geladenen Anrufe, unabhängig von den aktuellen Filtern. Eine übereinstimmende Nummer beweist nicht dieselbe Person.</string>
+    <string name="journal_related_unavailable">Der Verlauf zur Nummer ist für diesen Anruf nicht verfügbar.</string>
+    <string name="journal_related_count">%1$d von %2$d weiteren Treffern im geladenen Verlauf werden angezeigt.</string>
 </resources>

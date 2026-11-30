@@ -48,6 +48,15 @@ internal data class JournalResults(
 )
 
 @Immutable
+internal data class JournalDetail(
+    val selected: JournalRow,
+    val related: List<JournalRow>,
+    val relatedCount: Int?,
+    val loaded: Int,
+    val truncated: Boolean,
+)
+
+@Immutable
 internal data class JournalUiState(
     val access: Boolean = false,
     val busy: Boolean = false,
@@ -56,12 +65,18 @@ internal data class JournalUiState(
     val dateReference: String? = null,
     val dirty: Boolean = false,
     val results: JournalResults? = null,
+    val detail: JournalDetail? = null,
     val exportOptions: JournalExportOptions = JournalExportOptions(),
     @get:StringRes val status: Int = R.string.journal_ready,
 ) {
     val canExport: Boolean
         get() =
-            access && !busy && !choosingDocument && !dirty && results?.count?.let { it > 0 } == true
+            access &&
+                !busy &&
+                !choosingDocument &&
+                !dirty &&
+                detail == null &&
+                results?.count?.let { it > 0 } == true
 }
 
 /** Call facts and search text are memory-only; a document result never restores a lost export. */
@@ -81,9 +96,48 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
     private var writing = false
     private var exportGeneration = 0L
 
-    fun annotationCall(token: String): CallRecord? {
-        if (!data.hasAccess() || state.value.busy || state.value.dirty) return null
-        return matched.firstOrNull { HistoricalCallReference.fingerprint(it) == token }
+    fun annotationCall(token: String): CallRecord? = visibleCall(token)
+
+    @MainThread
+    fun openDetails(token: String) {
+        val selected = visibleCall(token) ?: return
+        val loaded = snapshot ?: return
+        val related = relatedJournalCalls(selected, loaded.calls)
+        val formatter = DATE_TIME.withZone(ZoneId.of(loaded.timezone))
+        state.value =
+            state.value.copy(
+                detail =
+                    JournalDetail(
+                        journalRow(selected, formatter),
+                        related.orEmpty().take(CallJournal.PAGE_SIZE).map {
+                            journalRow(it, formatter).copy(annotationToken = "")
+                        },
+                        related?.size,
+                        loaded.calls.size,
+                        loaded.truncated,
+                    ),
+            )
+    }
+
+    @MainThread
+    fun closeDetails() {
+        if (!data.hasAccess()) {
+            revoke()
+            return
+        }
+        state.value = state.value.copy(detail = null)
+    }
+
+    private fun visibleCall(token: String): CallRecord? {
+        if (!data.hasAccess()) {
+            revoke()
+            return null
+        }
+        val current = state.value
+        if (current.busy || current.dirty || current.choosingDocument) return null
+        return matched.drop(page * CallJournal.PAGE_SIZE).take(CallJournal.PAGE_SIZE).singleOrNull {
+            HistoricalCallReference.fingerprint(it) == token
+        }
     }
 
     @MainThread
@@ -141,7 +195,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
     fun changeFilters(filters: JournalFilter) {
         if (state.value.busy || state.value.choosingDocument) return
         if (filters.text.length > CallJournal.MAX_QUERY_LENGTH) return
-        state.value = state.value.copy(filters = filters, dirty = filters != applied)
+        state.value = state.value.copy(filters = filters, dirty = filters != applied, detail = null)
     }
 
     @MainThread
@@ -181,6 +235,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                     busy = false,
                     dirty = true,
                     results = null,
+                    detail = null,
                     status = R.string.journal_filter_invalid,
                 )
         }
@@ -317,16 +372,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
         val formatter = DATE_TIME.withZone(ZoneId.of(loaded.timezone))
         val rows =
             matched.drop(page * CallJournal.PAGE_SIZE).take(CallJournal.PAGE_SIZE).map {
-                val label = CallEvent.displayName(it).orEmpty()
-                JournalRow(
-                    label,
-                    if (it.identityAllowed && it.number != label) it.number.orEmpty() else "",
-                    formatter.format(Instant.ofEpochMilli(it.start)),
-                    it.seconds,
-                    it.type,
-                    CallJournal.source(it),
-                    HistoricalCallReference.fingerprint(it),
-                )
+                journalRow(it, formatter)
             }
         val sources =
             listOf(CalendarDestinationOption(ALL_SOURCES, "All sources")) +
@@ -341,6 +387,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                 access = true,
                 busy = false,
                 dirty = state.value.filters != applied,
+                detail = null,
                 results =
                     JournalResults(
                         rows,
@@ -358,6 +405,19 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
             )
     }
 
+    private fun journalRow(call: CallRecord, formatter: DateTimeFormatter): JournalRow {
+        val label = CallEvent.displayName(call).orEmpty()
+        return JournalRow(
+            label,
+            if (call.identityAllowed && call.number != label) call.number.orEmpty() else "",
+            formatter.format(Instant.ofEpochMilli(call.start)),
+            call.seconds,
+            call.type,
+            CallJournal.source(call),
+            HistoricalCallReference.fingerprint(call),
+        )
+    }
+
     private fun lastPage(): Int = ((matched.size - 1).coerceAtLeast(0)) / CallJournal.PAGE_SIZE
 
     private fun clearHistory(clearSearch: Boolean = true) {
@@ -367,7 +427,13 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
         page = 0
         val filters = if (clearSearch) state.value.filters.copy(text = "") else state.value.filters
         state.value =
-            state.value.copy(results = null, dateReference = null, filters = filters, dirty = false)
+            state.value.copy(
+                results = null,
+                detail = null,
+                dateReference = null,
+                filters = filters,
+                dirty = false,
+            )
         applied = filters
     }
 

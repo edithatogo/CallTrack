@@ -2,6 +2,7 @@
 package com.markobl.calllogsync.slice
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ internal fun CallJournalScreen(
     }
     val state by model.uiState.collectAsStateWithLifecycle()
     val authored by annotations.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = state.detail != null && authored.editor == null, onBack = model::closeDetails)
     if (authored.editor != null) {
         AnnotationEditorPanel(
             authored,
@@ -51,6 +53,15 @@ internal fun CallJournalScreen(
             annotations::cancel,
             annotations::delete,
             annotations::detachSource,
+        )
+        return
+    }
+    val detail = state.detail
+    if (detail != null) {
+        JournalDetailPanel(
+            detail,
+            onClose = model::closeDetails,
+            onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
         )
         return
     }
@@ -83,6 +94,7 @@ internal fun CallJournalScreen(
         onExportOptions = model::changeExportOptions,
         onExport = export,
         onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
+        onDetails = model::openDetails,
     )
 }
 
@@ -127,6 +139,7 @@ internal fun CallJournalForm(
     onExportOptions: (JournalExportOptions) -> Unit,
     onExport: (JournalExportFormat) -> Unit,
     onAnnotate: ((String) -> Unit)? = null,
+    onDetails: ((String) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.journal_intro, CallJournal.MAX_CALLS))
@@ -177,7 +190,13 @@ internal fun CallJournalForm(
         if (results != null) {
             JournalSummaryPanel(results)
             JournalExportPanel(state, onExportOptions, onExport)
-            JournalRowsPanel(results, enabled && !state.dirty, onAnnotate, onPage)
+            JournalRowsPanel(
+                results,
+                enabled && !state.dirty,
+                onAnnotate,
+                onDetails,
+                onPage,
+            )
         }
     }
 }

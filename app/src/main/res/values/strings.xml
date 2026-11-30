@@ -159,4 +159,10 @@
         <item quantity="one">%1$d expired payload cleared in this pass. More may remain. Receipt metadata and calendar events were retained.</item>
         <item quantity="other">%1$d expired payloads cleared in this pass. More may remain. Receipt metadata and calendar events were retained.</item>
     </plurals>
+    <string name="journal_details_open">Call details</string>
+    <string name="journal_details_close">Back to journal</string>
+    <string name="journal_related_heading">Other calls with the same recorded number and source</string>
+    <string name="journal_related_scope">Within the %1$d loaded calls, regardless of current filters. A matching number is not proof of the same person.</string>
+    <string name="journal_related_unavailable">Related-number history is unavailable for this call.</string>
+    <string name="journal_related_count">Showing %1$d of %2$d other matches in the loaded history.</string>
 </resources>
