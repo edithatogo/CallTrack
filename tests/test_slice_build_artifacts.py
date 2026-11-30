@@ -1,4 +1,5 @@
 """A debug build receipt must not attest to a leftover release artifact."""
+import os
 import sys
 from pathlib import Path
 import subprocess
@@ -44,13 +45,16 @@ class BuildArtifactScope(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             paths = ('build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew',
-                     'gradle/libs.versions.toml', 'app/build.gradle.kts', 'app/proguard-rules.pro', 'app/src/main/kotlin/Core.kt')
+                     'gradle/libs.versions.toml', 'app/build.gradle.kts', 'app/lint.xml',
+                     'app/proguard-rules.pro', 'app/src/main/kotlin/Core.kt')
             for name in paths:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('initial')
             with patch.object(build, 'ROOT', root):
                 initial = build.inputs()
+                (root / 'app/lint.xml').write_text('updated lint configuration')
+                self.assertNotEqual(initial['app/lint.xml'], build.inputs()['app/lint.xml'])
                 (root / paths[-2]).write_text('updated build configuration')
                 config_changed = build.inputs()
                 (root / paths[-1]).write_text('updated native source')
@@ -73,12 +77,15 @@ class BuildArtifactScope(unittest.TestCase):
             documentation.write_text('Not an input schema')
             missing = schema.parent / 'removed.json'
             missing.write_text('{}')
-            subprocess.run(['git', 'init', '--quiet'], cwd=root, check=True)
-            subprocess.run(['git', 'add', '--', 'app/schemas'], cwd=root, check=True)
-            missing.unlink()
-            generated = schema.parent / '2.json'
-            generated.write_text('{"synthetic_output": 2}')
-            with patch.object(build, 'ROOT', root):
+            # Git hooks export repository-local variables. Keep fixture Git commands in the fixture.
+            git_variables = subprocess.check_output(['git', 'rev-parse', '--local-env-vars'], text=True).splitlines()
+            fixture_env = {name: value for name, value in os.environ.items() if name not in git_variables}
+            with patch.dict(os.environ, fixture_env, clear=True), patch.object(build, 'ROOT', root):
+                subprocess.run(['git', 'init', '--quiet'], cwd=root, check=True)
+                subprocess.run(['git', 'add', '--', 'app/schemas'], cwd=root, check=True)
+                missing.unlink()
+                generated = schema.parent / '2.json'
+                generated.write_text('{"synthetic_output": 2}')
                 baseline = build.inputs()
                 self.assertIn('app/schemas/fixture/1.json', baseline)
                 self.assertNotIn('app/schemas/fixture/README.md', baseline)
