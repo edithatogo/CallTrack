@@ -2,6 +2,7 @@
 package com.markobl.calllogsync.slice
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.ui.test.assertIsDisplayed
@@ -34,6 +35,7 @@ class CallJournalNavigationTest {
                 Manifest.permission.READ_CALL_LOG,
                 Manifest.permission.READ_CALENDAR,
                 Manifest.permission.WRITE_CALENDAR,
+                Manifest.permission.READ_PHONE_STATE,
             )
         permissions.forEach {
             assertEquals(PackageManager.PERMISSION_DENIED, context.checkSelfPermission(it))
@@ -87,7 +89,7 @@ class CallJournalNavigationTest {
         assertEquals(imports, SqliteImportStore(compose.activity).use { it.sessions(-1, 10).size })
     }
 
-    private fun assertReadinessAndRecovery(context: android.content.Context) {
+    private fun assertReadinessAndRecovery(context: Context) {
         val missing = context.getString(R.string.home_readiness_missing)
         compose
             .onNodeWithTag("home_readiness_permissions")
@@ -101,7 +103,10 @@ class CallJournalNavigationTest {
             .assertTextEquals(context.getString(R.string.home_readiness_auto_none))
         compose.onNodeWithTag("home_readiness_attention").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("home_open_recovery").performScrollTo().assertIsEnabled().performClick()
-        compose.waitUntilExactlyOneExists(hasTestTag("recovery_refresh_action"), timeoutMillis = 10_000)
+        compose.waitUntilExactlyOneExists(
+            hasTestTag("recovery_refresh_action"),
+            timeoutMillis = 10_000,
+        )
         compose.onNodeWithTag("navigate_up").performClick()
         compose.waitUntilExactlyOneExists(hasTestTag("home_open_recovery"), timeoutMillis = 10_000)
     }
