@@ -71,3 +71,41 @@ in the PR; it does not require a new self-referential checkpoint commit. Date-pi
 controls, saved non-sensitive presets and call-detail/context flow remain separately
 scoped recommendations in the product review. Public-release and affected
 physical/account gates remain open.
+
+## Call detail and related history follow-up
+
+The owner authorised the next bounded journal increment on 30 November.
+Keep the accepted #165 checkpoint and the remaining date picker, saved-filter,
+annotation, delivery-review and portability roadmap. This candidate uses the
+existing read-only journal and does not introduce a new provider query, database
+or durable navigation identity.
+
+- [ ] Qualify detail navigation for one visible, applied snapshot row; refuse
+  stale/unknown tokens, dirty filters, denied access and active export work.
+- [ ] Show related calls only for an exact visible, nonblank number, known source
+  and same namespace. The newest 50 other matches and their bounded-snapshot
+  count are context, not evidence of a person's identity. Hidden or unattributed
+  calls have no related-number search. No normalization or cached-name grouping.
+- [ ] Preserve explicit annotation editing; no new receipt, calendar write,
+  call, reminder or automatic activation. Detail state is memory-only and clears
+  on pause, refresh, filter change, page change or access loss.
+- [ ] Qualify JVM, native selection/back/accessibility and retained evidence.
+  Standard date controls and saved non-sensitive presets are separate increments.
+  Verified delivery-review links and broader authored-content integration remain
+  pending rather than inferring delivery from the presence of a source row.
+
+## Calendar-date controls follow-up
+
+- [ ] Qualify standard Material 3 date dialogs beside the existing ISO fields.
+  Confirm writes only the selected date field; Cancel/Back must not change
+  filters. Picker dates use UTC day encoding, then the existing snapshot zone
+  and inclusive-start/exclusive-end semantics at Apply. Keep typed dates and
+  all five existing relative shortcuts. A missing snapshot or busy/picker
+  state cannot open this dialog; losing the loaded reference discards it.
+- [ ] Verify English/German, date boundaries and actual dialog interaction,
+  large text/RTL, cancellation, explicit Apply and unchanged export semantics.
+  The picker uses the standard 1900–2100 year range; typed dates retain the
+  existing validation contract.
+- [ ] Next saved filters: add explicit local reusable relative-date/source/type
+  presets. Do not persist search text, cached names/numbers, calendar identities
+  or call rows; do not auto-apply a saved preset or activate delivery.

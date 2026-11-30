@@ -160,4 +160,13 @@
     <string name="home_readiness_checked">Lokaler Stand geprüft um %1$s. Erneut aktualisieren; dies bestätigt keine Cloud-Synchronisierung.</string>
     <string name="home_readiness_setup">Öffne das Anrufjournal und erlaube den Zugriff auf die Anrufliste. Wähle für die Protokollierung einen beschreibbaren Kalender in den vorhandenen Steuerelementen. Prüfe Zielkalender und Datenfreigabe in den Einstellungen, bevor du die automatische Protokollierung aktivierst. Prüfe offene Übertragungsbelege in der Wiederherstellung.</string>
     <string name="home_readiness_refresh">Lokale Bereitschaft aktualisieren</string>
+    <string name="journal_details_open">Anrufdetails</string>
+    <string name="journal_details_close">Zurück zum Anrufjournal</string>
+    <string name="journal_related_heading">Weitere Anrufe mit derselben erfassten Nummer und Quelle</string>
+    <string name="journal_related_scope">Geladene Anrufe: %1$d. Treffer sind unabhängig von den aktuellen Filtern. Eine übereinstimmende Nummer beweist nicht dieselbe Person.</string>
+    <string name="journal_related_unavailable">Der Verlauf zur Nummer ist für diesen Anruf nicht verfügbar.</string>
+    <string name="journal_related_count">Weitere Treffer im geladenen Verlauf: %2$d; angezeigt: %1$d.</string>
+    <string name="journal_picker_start">Startdatum auswählen (einschließlich)</string>
+    <string name="journal_picker_end">Enddatum auswählen (ausschließlich)</string>
+    <string name="journal_picker_choose">Ausgewähltes Datum übernehmen</string>
 </resources>

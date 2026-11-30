@@ -2,6 +2,7 @@
 package com.markobl.calllogsync.slice
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -43,47 +44,68 @@ internal fun CallJournalScreen(
     }
     val state by model.uiState.collectAsStateWithLifecycle()
     val authored by annotations.uiState.collectAsStateWithLifecycle()
-    if (authored.editor != null) {
-        AnnotationEditorPanel(
-            authored,
-            annotations::change,
-            annotations::save,
-            annotations::cancel,
-            annotations::delete,
-            annotations::detachSource,
-        )
-        return
-    }
-    if (onOpenAnnotations != null) {
-        NavigationItem(
-            stringResource(R.string.annotations_title),
-            "open_annotations",
-            onOpenAnnotations,
-        )
-    }
-    if (
-        authored.status == R.string.annotations_saved ||
-            authored.status == R.string.annotations_cancelled
-    ) {
-        Text(stringResource(authored.status))
-    }
-    CallJournalForm(
-        state,
-        onRead = {
-            if (state.access) {
-                model.refresh()
-            } else {
-                permission.launch(Manifest.permission.READ_CALL_LOG)
-            }
-        },
-        onFilters = model::changeFilters,
-        onDatePreset = model::selectDatePreset,
-        onApply = model::applyFilters,
-        onPage = model::changePage,
-        onExportOptions = model::changeExportOptions,
-        onExport = export,
-        onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
+    BackHandler(
+        enabled = state.detail != null && authored.editor == null,
+        onBack = model.details.close,
     )
+    val annotate: (String) -> Unit = { token ->
+        model.annotationCall(token)?.let { annotations.open(call = it) }
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val detail = state.detail
+        when {
+            authored.editor != null ->
+                AnnotationEditorPanel(
+                    authored,
+                    annotations::change,
+                    annotations::save,
+                    annotations::cancel,
+                    annotations::delete,
+                    annotations::detachSource,
+                )
+
+            detail != null ->
+                JournalDetailPanel(detail, onClose = model.details.close, onAnnotate = annotate)
+
+            else -> {
+                JournalAnnotationHeader(onOpenAnnotations, authored.status)
+                CallJournalForm(
+                    state,
+                    onRead = {
+                        if (state.access) {
+                            model.refresh()
+                        } else {
+                            permission.launch(Manifest.permission.READ_CALL_LOG)
+                        }
+                    },
+                    onFilters = model::changeFilters,
+                    onDatePreset = model::selectDatePreset,
+                    onApply = model::applyFilters,
+                    onPage = model::changePage,
+                    onExportOptions = model::changeExportOptions,
+                    onExport = export,
+                    onAnnotate = annotate,
+                    onDetails = model.details.open,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun JournalAnnotationHeader(onOpenAnnotations: (() -> Unit)?, status: Int) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (onOpenAnnotations != null) {
+            NavigationItem(
+                stringResource(R.string.annotations_title),
+                "open_annotations",
+                onOpenAnnotations,
+            )
+        }
+        if (status == R.string.annotations_saved || status == R.string.annotations_cancelled) {
+            Text(stringResource(status))
+        }
+    }
 }
 
 @Composable
@@ -127,6 +149,7 @@ internal fun CallJournalForm(
     onExportOptions: (JournalExportOptions) -> Unit,
     onExport: (JournalExportFormat) -> Unit,
     onAnnotate: ((String) -> Unit)? = null,
+    onDetails: ((String) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.journal_intro, CallJournal.MAX_CALLS))
@@ -177,7 +200,13 @@ internal fun CallJournalForm(
         if (results != null) {
             JournalSummaryPanel(results)
             JournalExportPanel(state, onExportOptions, onExport)
-            JournalRowsPanel(results, enabled && !state.dirty, onAnnotate, onPage)
+            JournalRowsPanel(
+                results,
+                enabled && !state.dirty,
+                onAnnotate,
+                onDetails,
+                onPage,
+            )
         }
     }
 }
@@ -201,23 +230,23 @@ private fun JournalFiltersPanel(
         )
         JournalSearchFields(filters, enabled, onChange)
         JournalDateShortcuts(state.dateReference, enabled, onDatePreset)
-        OutlinedTextField(
-            value = filters.fromDate,
-            onValueChange = { onChange(filters.copy(fromDate = it)) },
-            modifier = Modifier.fillMaxWidth().testTag("journal_from"),
-            enabled = enabled,
-            singleLine = true,
-            label = { Text(stringResource(R.string.journal_from)) },
-            placeholder = { Text("YYYY-MM-DD") },
+        JournalDateField(
+            filters.fromDate,
+            R.string.journal_from,
+            R.string.journal_picker_start,
+            "journal_from",
+            enabled,
+            state.dateReferenceDay,
+            { onChange(filters.copy(fromDate = it)) },
         )
-        OutlinedTextField(
-            value = filters.toDate,
-            onValueChange = { onChange(filters.copy(toDate = it)) },
-            modifier = Modifier.fillMaxWidth().testTag("journal_to"),
-            enabled = enabled,
-            singleLine = true,
-            label = { Text(stringResource(R.string.journal_to)) },
-            placeholder = { Text("YYYY-MM-DD") },
+        JournalDateField(
+            filters.toDate,
+            R.string.journal_to,
+            R.string.journal_picker_end,
+            "journal_to",
+            enabled,
+            state.dateReferenceDay,
+            { onChange(filters.copy(toDate = it)) },
         )
         AutomaticCallTypesPanel(
             state = AutomaticCallTypesUiState(filters.incoming, filters.outgoing, filters.missed),
