@@ -123,3 +123,12 @@ Technical track dependencies remain Tracks 23 and 25. Use the
 for the integration sequence. Raw native logs remain in the linked Actions
 artifact; this record does not claim production adoption or public-release
 qualification.
+
+## Synthetic qualification handoff — 2026-12-01
+
+The [scoped host evidence packet](synthetic-qualification-20261201.md) records
+57 passing synthetic JVM tests: 51 existing tests and six new composed
+policy/privacy/recovery cases. No production defect was demonstrated or production
+code changed. The single integrator owns receiving-source qualification and
+merging; native, affected physical/account routes and release acceptance remain
+open, with the task above unchecked and `production_adopted: false` unchanged.
