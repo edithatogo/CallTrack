@@ -29,10 +29,10 @@ public class RoutingRulesQualificationTest {
                     public long insert(long calendar, CallEvent event) {
                         CallRecord original =
                                 source.rows.values().stream()
-                                        .filter(
-                                                row ->
-                                                        CallEvent.from(row, "UTC")
-                                                                .marker.equals(event.marker))
+                                        .filter(row ->
+                                                CallEvent.from(row, "UTC")
+                                                        .marker
+                                                        .equals(event.marker))
                                         .findFirst()
                                         .orElseThrow();
                         DurableDelivery.Intent intent = receipts.get(original.key(), calendar);
@@ -164,7 +164,8 @@ public class RoutingRulesQualificationTest {
 
             assertEquals(
                     DurableDelivery.Result.SAVED,
-                    delivery.deliver(call, 9, "UTC", operation(9, 1), () -> true, CallerDetails.FULL));
+                    delivery.deliver(
+                            call, 9, "UTC", operation(9, 1), () -> true, CallerDetails.FULL));
             assertSame(pending, receipts.get(call.key(), 7));
             assertTrue(sink.rows.get(2L).event.description.contains(call.number));
             DurableDelivery restarted = new DurableDelivery(receipts, sink);
@@ -200,7 +201,12 @@ public class RoutingRulesQualificationTest {
                     DurableDeliveryTest.Crash.class,
                     () ->
                             delivery.deliver(
-                                    call, 7, "UTC", operation(7, 1), () -> true, CallerDetails.NONE));
+                                    call,
+                                    7,
+                                    "UTC",
+                                    operation(7, 1),
+                                    () -> true,
+                                    CallerDetails.NONE));
             DurableDelivery.Intent original = receipts.get(call.key(), 7);
             assertEquals(boundary, original.state);
             assertHidden(original.payload, call.number);
@@ -246,7 +252,8 @@ public class RoutingRulesQualificationTest {
                                 assertEquals(1, found.size());
                                 return List.of(
                                         found.get(0),
-                                        new SliceEngine.StoredEvent(999, calendar, found.get(0).event));
+                                        new SliceEngine.StoredEvent(
+                                                999, calendar, found.get(0).event));
                             }
                             return found;
                         }
@@ -265,10 +272,16 @@ public class RoutingRulesQualificationTest {
                     DurableDeliveryTest.Crash.class,
                     () ->
                             delivery.deliver(
-                                    call, 7, "UTC", operation(7, 1), () -> true, CallerDetails.NONE));
+                                    call,
+                                    7,
+                                    "UTC",
+                                    operation(7, 1),
+                                    () -> true,
+                                    CallerDetails.NONE));
             assertEquals(
                     DurableDelivery.Result.SAVED,
-                    delivery.deliver(call, 9, "UTC", operation(9, 1), () -> true, CallerDetails.FULL));
+                    delivery.deliver(
+                            call, 9, "UTC", operation(9, 1), () -> true, CallerDetails.FULL));
             assertEquals(
                     DurableDelivery.Result.REVIEW_REQUIRED,
                     new DurableDelivery(receipts, sink)
@@ -277,7 +290,8 @@ public class RoutingRulesQualificationTest {
             assertNull(receipts.get(call.key(), 7).payload);
             assertEquals(
                     DurableDelivery.Result.REVIEW_REQUIRED,
-                    delivery.deliver(call, 7, "UTC", operation(7, 2), () -> true, CallerDetails.FULL));
+                    delivery.deliver(
+                            call, 7, "UTC", operation(7, 2), () -> true, CallerDetails.FULL));
             assertEquals(DurableDelivery.State.CONFIRMED, receipts.get(call.key(), 9).state);
             assertHidden(sink.rows.get(1L).event, call.number);
             assertEquals(2, sink.inserts);
@@ -296,7 +310,8 @@ public class RoutingRulesQualificationTest {
                 delivery.deliver(call, 7, "UTC", operation(7, 1), () -> true, CallerDetails.NONE));
         assertEquals(
                 DurableDelivery.Result.SAVED,
-                delivery.deliver(call, 8, "UTC", operation(8, 1), () -> true, CallerDetails.NAME_ONLY));
+                delivery.deliver(
+                        call, 8, "UTC", operation(8, 1), () -> true, CallerDetails.NAME_ONLY));
         assertEquals(
                 DurableDelivery.Result.SAVED,
                 delivery.deliver(call, 9, "UTC", operation(9, 1), () -> true, CallerDetails.FULL));
@@ -317,7 +332,12 @@ public class RoutingRulesQualificationTest {
             assertEquals(
                     DurableDelivery.Result.REVIEW_REQUIRED,
                     delivery.deliver(
-                            call, calendar, "UTC", operation(calendar, 2), () -> true, CallerDetails.FULL));
+                            call,
+                            calendar,
+                            "UTC",
+                            operation(calendar, 2),
+                            () -> true,
+                            CallerDetails.FULL));
             assertEquals(DurableDelivery.State.REVIEW, receipts.get(call.key(), calendar).state);
         }
         assertEquals(
@@ -368,13 +388,18 @@ public class RoutingRulesQualificationTest {
         ActivationControl restarted = new ActivationControl(settingsStore);
         AutomaticDeliveryTest.Progress progress = new AutomaticDeliveryTest.Progress();
         AutomaticDelivery runner = new AutomaticDelivery(restarted, source, progress, delivery);
-        assertEquals(DurableDelivery.Result.PAUSED, runner.runForCalendar(old, 7, 4, () -> true).stopped);
+        assertEquals(
+                DurableDelivery.Result.PAUSED,
+                runner.runForCalendar(old, 7, 4, () -> true).stopped);
         assertNull(progress.value);
         assertEquals(0, sink.inserts);
 
-        ActivationControl.Settings current = restarted.activate(routes, "UTC", 2000, true, true, true);
+        ActivationControl.Settings current =
+                restarted.activate(routes, "UTC", 2000, true, true, true);
         assertEquals(old.generation + 1, current.generation);
-        assertEquals(DurableDelivery.Result.PAUSED, runner.runForCalendar(old, 7, 4, () -> true).stopped);
+        assertEquals(
+                DurableDelivery.Result.PAUSED,
+                runner.runForCalendar(old, 7, 4, () -> true).stopped);
         source.rows.put(2L, call(2, "22222", 60, 2001, CallRecord.PHONE));
         ScanDelivery.Batch result = runner.runForCalendar(current, 7, 4, () -> true);
         assertTrue(result.complete);
@@ -394,7 +419,8 @@ public class RoutingRulesQualificationTest {
         assertEquals(1, sink.inserts);
     }
 
-    private static RouteRules rules(CallerDetails details, long minimumSeconds, Set<String> excluded) {
+    private static RouteRules rules(
+            CallerDetails details, long minimumSeconds, Set<String> excluded) {
         return new RouteRules(RouteSchedule.ALL, details, minimumSeconds, false, excluded);
     }
 
@@ -406,7 +432,8 @@ public class RoutingRulesQualificationTest {
         return call(id, number, seconds, 1000 + id, CallRecord.PHONE);
     }
 
-    private static CallRecord call(long id, String number, long seconds, long start, String source) {
+    private static CallRecord call(
+            long id, String number, long seconds, long start, String source) {
         return new CallRecord(
                 "fixture",
                 Long.toString(id),
@@ -447,7 +474,8 @@ public class RoutingRulesQualificationTest {
         public List<SliceEngine.StoredEvent> find(long calendar, String marker) {
             List<SliceEngine.StoredEvent> found = new ArrayList<>();
             for (SliceEngine.StoredEvent stored : rows.values()) {
-                if (stored.calendar == calendar && marker.equals(stored.event.marker)) found.add(stored);
+                if (stored.calendar == calendar && marker.equals(stored.event.marker))
+                    found.add(stored);
             }
             return found;
         }
