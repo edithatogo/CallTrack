@@ -21,11 +21,14 @@ saves/replaces/clears a slot. Saving a custom absolute range is unsupported in
 this first contract unless it exactly matches a relative shortcut; explain the
 relative semantics before save. Recall recomputes the relative bounds against
 the currently loaded snapshot, preserves transient query/identity choices and
-requires the existing Apply action. No automatic query, export or delivery.
+requires the existing Apply action before refresh or export. A source with zero loaded calls
+stays selected and gets an explanatory message. Closing the dialog abandons
+its unsaved review. A stale slot update leaves newer values intact. No automatic
+query, export or delivery.
 
-- [ ] Qualify typed slot capture/recall, validation and atomic DataStore
+- [x] Qualify typed slot capture/recall, validation and atomic DataStore
   save/replace/clear, preserving unrelated settings and failed-write recovery.
-- [ ] Integrate explicit UI actions after the journal detail and date picker
+- [x] Integrate explicit UI actions after the journal detail and date picker
   branches qualify; test dirty-state/export blocking, cancellation, lifecycle,
   source availability, localization and accessibility. No preset content enters
-  a durable navigation key. Full feature acceptance remains pending.
+  a durable navigation key. The protected Android 17 suite includes this journey.

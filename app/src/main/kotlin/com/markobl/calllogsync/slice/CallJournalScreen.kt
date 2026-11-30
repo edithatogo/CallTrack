@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
-import android.Manifest
+import android.Manifest.permission.READ_CALL_LOG
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -18,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -72,11 +76,7 @@ internal fun CallJournalScreen(
                 CallJournalForm(
                     state,
                     onRead = {
-                        if (state.access) {
-                            model.refresh()
-                        } else {
-                            permission.launch(Manifest.permission.READ_CALL_LOG)
-                        }
+                        if (state.access) model.refresh() else permission.launch(READ_CALL_LOG)
                     },
                     onFilters = model::changeFilters,
                     onDatePreset = model::selectDatePreset,
@@ -86,6 +86,7 @@ internal fun CallJournalScreen(
                     onExport = export,
                     onAnnotate = annotate,
                     onDetails = model.details.open,
+                    onSavedFilters = model.editSavedFilters,
                 )
             }
         }
@@ -150,6 +151,7 @@ internal fun CallJournalForm(
     onExport: (JournalExportFormat) -> Unit,
     onAnnotate: ((String) -> Unit)? = null,
     onDetails: ((String) -> Unit)? = null,
+    onSavedFilters: ((JournalSavedFilterAction) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.journal_intro, CallJournal.MAX_CALLS))
@@ -158,19 +160,27 @@ internal fun CallJournalForm(
         ActionButton(
             stringResource(if (state.access) R.string.journal_read else R.string.journal_access),
             "journal_read",
-            enabled,
+            enabled && !state.savedFilterNeedsApply,
             onRead,
         )
         JournalFiltersPanel(state, enabled, onFilters, onDatePreset)
         val results = state.results
         if (results != null) {
+            val source = state.filters.source ?: CallJournalViewModel.ALL_SOURCES
+            val observed = results.sources.options
+            val choices =
+                if (observed.any { it.token == source }) {
+                    observed
+                } else {
+                    observed + CalendarDestinationOption(source, source)
+                }
             CalendarDestinationPicker(
                 state =
                     results.sources.copy(
-                        selectedToken = state.filters.source ?: CallJournalViewModel.ALL_SOURCES,
+                        selectedToken = source,
                         enabled = enabled,
                         options =
-                            results.sources.options.map {
+                            choices.map {
                                 it.copy(label = journalSourceLabel(it.token))
                             },
                     ),
@@ -185,17 +195,7 @@ internal fun CallJournalForm(
                 },
             )
         }
-        val focus = LocalFocusManager.current
-        ActionButton(
-            stringResource(R.string.journal_apply),
-            "journal_apply",
-            enabled && state.access,
-            onClick = {
-                focus.clearFocus()
-                onApply()
-            },
-            style = ButtonStyle.Outlined,
-        )
+        JournalFilterActions(state, enabled, onApply, onSavedFilters)
         if (state.dirty) Text(stringResource(R.string.journal_dirty))
         if (results != null) {
             JournalSummaryPanel(results)
@@ -208,6 +208,46 @@ internal fun CallJournalForm(
                 onPage,
             )
         }
+    }
+}
+
+@Composable
+private fun JournalFilterActions(
+    state: JournalUiState,
+    enabled: Boolean,
+    onApply: () -> Unit,
+    onSavedFilters: ((JournalSavedFilterAction) -> Unit)?,
+) {
+    val focus = LocalFocusManager.current
+    ActionButton(
+        stringResource(R.string.journal_apply),
+        "journal_apply",
+        enabled && state.access,
+        onClick = {
+            focus.clearFocus()
+            onApply()
+        },
+        style = ButtonStyle.Outlined,
+    )
+    if (onSavedFilters == null) return
+    ActionButton(
+        stringResource(R.string.journal_saved_filters),
+        "journal_saved_filters",
+        state.canUseSavedFilters,
+        onClick = {
+            focus.clearFocus()
+            onSavedFilters(JournalSavedFilterAction.Open)
+        },
+        style = ButtonStyle.Outlined,
+    )
+    state.savedFilters?.let { JournalSavedFiltersDialog(it, onSavedFilters) }
+    state.savedFilterFeedback?.let {
+        Text(
+            stringResource(it),
+            Modifier.testTag("journal_saved_filter_feedback").semantics {
+                liveRegion = LiveRegionMode.Polite
+            },
+        )
     }
 }
 
@@ -291,15 +331,7 @@ private fun JournalDateShortcuts(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             JournalDatePreset.entries.forEach { preset ->
                 ActionButton(
-                    stringResource(
-                        when (preset) {
-                            JournalDatePreset.TODAY -> R.string.journal_date_today
-                            JournalDatePreset.YESTERDAY -> R.string.journal_date_yesterday
-                            JournalDatePreset.WEEK -> R.string.journal_date_week
-                            JournalDatePreset.MONTH -> R.string.journal_date_month
-                            JournalDatePreset.ALL -> R.string.journal_date_all
-                        },
-                    ),
+                    stringResource(preset.label()),
                     "journal_date_${preset.name.lowercase()}",
                     enabled && reference != null,
                     { onSelect(preset) },
@@ -309,6 +341,16 @@ private fun JournalDateShortcuts(
         }
     }
 }
+
+@StringRes
+internal fun JournalDatePreset.label(): Int =
+    when (this) {
+        JournalDatePreset.TODAY -> R.string.journal_date_today
+        JournalDatePreset.YESTERDAY -> R.string.journal_date_yesterday
+        JournalDatePreset.WEEK -> R.string.journal_date_week
+        JournalDatePreset.MONTH -> R.string.journal_date_month
+        JournalDatePreset.ALL -> R.string.journal_date_all
+    }
 
 @Composable
 private fun JournalSearchFields(

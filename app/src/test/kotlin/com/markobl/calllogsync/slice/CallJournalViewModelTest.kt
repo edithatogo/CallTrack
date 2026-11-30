@@ -1,23 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.markobl.calllogsync.R
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,17 +23,17 @@ class CallJournalViewModelTest {
     fun staleReadCannotRestoreResultsAfterPermissionRevocation() = runTest {
         val started = CompletableDeferred<Unit>()
         val result = CompletableDeferred<JournalSnapshot>()
-        val data = Fixture {
+        val data = JournalTestFixture {
             started.complete(Unit)
             // A provider read may finish after the caller has cancelled its request.
             withContext(NonCancellable) { result.await() }
         }
-        withModel(data) { model ->
+        withJournalModel(data) { model ->
             model.refresh()
             started.await()
             data.access = false
             model.resume()
-            result.complete(snapshot)
+            result.complete(journalTestSnapshot)
             runCurrent()
             assertFalse(model.uiState.value.access)
             assertFalse(model.uiState.value.busy)
@@ -54,9 +45,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun pauseDropsHistoryAndSearchAndResumeDoesNotReadAgain() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             model.changeFilters(JournalFilter(text = "First"))
             model.applyFilters()
             assertEquals(1, model.uiState.value.results?.count)
@@ -74,12 +65,12 @@ class CallJournalViewModelTest {
 
     @Test
     fun dateShortcutsRequireApplyAndRecoverInvalidDatesWithoutLosingOtherChoices() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
             model.selectDatePreset(JournalDatePreset.TODAY)
             assertNull(model.uiState.value.dateReference)
             assertEquals(JournalFilter(), model.uiState.value.filters)
-            load(model)
+            loadJournal(model)
             val selected =
                 JournalFilter(text = "First", source = CallRecord.PHONE, searchNumbers = false)
             model.changeFilters(selected)
@@ -132,8 +123,8 @@ class CallJournalViewModelTest {
                 false,
             )
         var current = snapshotFor(sourceA)
-        withModel(Fixture { current }) { model ->
-            load(model)
+        withJournalModel(JournalTestFixture { current }) { model ->
+            loadJournal(model)
             model.changeFilters(JournalFilter(source = sourceA))
             model.applyFilters()
             assertEquals(1, model.uiState.value.results?.count)
@@ -161,8 +152,8 @@ class CallJournalViewModelTest {
 
     @Test
     fun grantingAccessOnlyUpdatesPermissionState() = runTest {
-        val data = Fixture().apply { access = false }
-        withModel(data) { model ->
+        val data = JournalTestFixture().apply { access = false }
+        withJournalModel(data) { model ->
             model.resume()
             assertFalse(model.uiState.value.access)
             data.access = true
@@ -180,9 +171,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun defaultExportExcludesIdentityFieldsAndClearsTheConsumedBuffer() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             assertEquals("calltrack-journal.csv", prepare(model))
             model.saveExport(DESTINATION)
             runCurrent()
@@ -203,9 +194,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun documentPickerUsesTheFrozenFilteredExportAfterPause() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             model.changeFilters(JournalFilter(text = "First"))
             model.applyFilters()
             model.changeExportOptions(JournalExportOptions(true, true))
@@ -233,9 +224,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun revokingPermissionBeforeThePickerReturnsBlocksTheSave() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             prepare(model)
             data.access = false
             model.saveExport(DESTINATION)
@@ -251,9 +242,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun cancelledPickerNeverWritesAndAnOldResultCannotRetry() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             prepare(model)
             model.saveExport(null)
             runCurrent()
@@ -268,13 +259,13 @@ class CallJournalViewModelTest {
 
     @Test
     fun aNewViewModelCannotRestoreAnExportFromADocumentResult() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             prepare(model)
         }
         // A replacement screen/process receives no persisted raw calls or encoded document.
-        withModel(data) { replacement ->
+        withJournalModel(data) { replacement ->
             replacement.resume()
             replacement.saveExport(DESTINATION)
             runCurrent()
@@ -286,9 +277,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun failedSaveNeverReportsSuccessAndDiscardsTheConsumedBytes() = runTest {
-        val data = Fixture().apply { failSave = true }
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture().apply { failSave = true }
+        withJournalModel(data) { model ->
+            loadJournal(model)
             prepare(model)
             model.saveExport(DESTINATION)
             runCurrent()
@@ -302,8 +293,8 @@ class CallJournalViewModelTest {
 
     @Test
     fun failedReadLeavesNoExportableRows() = runTest {
-        val data = Fixture { throw IOException("Synthetic provider failure") }
-        withModel(data) { model ->
+        val data = JournalTestFixture { throw IOException("Synthetic provider failure") }
+        withJournalModel(data) { model ->
             model.refresh()
             runCurrent()
             assertFalse(model.uiState.value.busy)
@@ -329,9 +320,11 @@ class CallJournalViewModelTest {
                     null,
                 )
             }
-        val data = Fixture { JournalSnapshot(calls, snapshot.capturedAt, "UTC", false) }
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture {
+            JournalSnapshot(calls, journalTestSnapshot.capturedAt, "UTC", false)
+        }
+        withJournalModel(data) { model ->
+            loadJournal(model)
             assertEquals(2, model.uiState.value.results?.pages)
             data.access = false
             model.changePage(newer = false)
@@ -344,9 +337,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun applyingFiltersCannotUnlockAnExportDuringPreparationOrThePicker() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             val opened = CompletableDeferred<String>()
             var secondPickerOpened = false
             model.prepareExport(JournalExportFormat.CSV) { opened.complete(it) }
@@ -376,7 +369,7 @@ class CallJournalViewModelTest {
         val oldReadStarted = CompletableDeferred<Unit>()
         val failOldRead = CompletableDeferred<Unit>()
         var reads = 0
-        val data = Fixture {
+        val data = JournalTestFixture {
             reads++
             if (reads == 1) {
                 oldReadStarted.complete(Unit)
@@ -385,10 +378,10 @@ class CallJournalViewModelTest {
                     throw IOException("Synthetic late provider failure")
                 }
             } else {
-                snapshot
+                journalTestSnapshot
             }
         }
-        withModel(data) { model ->
+        withJournalModel(data) { model ->
             try {
                 model.refresh()
                 oldReadStarted.await()
@@ -412,10 +405,10 @@ class CallJournalViewModelTest {
 
     @Test
     fun saveTimeSecurityFailureClearsHistoryAndWarnsAboutAPartialFile() = runTest {
-        val data = Fixture()
+        val data = JournalTestFixture()
         data.saveAction = { throw SecurityException("Synthetic access loss during save") }
-        withModel(data) { model ->
-            load(model)
+        withJournalModel(data) { model ->
+            loadJournal(model)
             prepare(model)
             model.saveExport(DESTINATION)
             runCurrent()
@@ -436,10 +429,10 @@ class CallJournalViewModelTest {
         val readStarted = CompletableDeferred<Unit>()
         val finishNewRead = CompletableDeferred<JournalSnapshot>()
         var reads = 0
-        val data = Fixture {
+        val data = JournalTestFixture {
             reads++
             if (reads == 1) {
-                snapshot
+                journalTestSnapshot
             } else {
                 readStarted.complete(Unit)
                 finishNewRead.await()
@@ -449,9 +442,9 @@ class CallJournalViewModelTest {
             writeStarted.complete(Unit)
             withContext(NonCancellable) { finishOldWrite.await() }
         }
-        withModel(data) { model ->
+        withJournalModel(data) { model ->
             try {
-                load(model)
+                loadJournal(model)
                 prepare(model)
                 model.saveExport(DESTINATION)
                 writeStarted.await()
@@ -474,14 +467,14 @@ class CallJournalViewModelTest {
                 assertEquals(R.string.journal_loading, model.uiState.value.status)
                 assertNull(model.uiState.value.results)
                 assertTrue(data.received.single().all { it == 0.toByte() })
-                finishNewRead.complete(snapshot)
+                finishNewRead.complete(journalTestSnapshot)
                 runCurrent()
                 assertFalse(model.uiState.value.busy)
                 assertEquals(R.string.journal_loaded, model.uiState.value.status)
                 assertNotNull(model.uiState.value.results)
             } finally {
                 finishOldWrite.complete(Unit)
-                finishNewRead.complete(snapshot)
+                finishNewRead.complete(journalTestSnapshot)
                 runCurrent()
             }
         }
@@ -489,9 +482,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun callDetailIsMemoryOnlyAndCannotAuthorizeAnExport() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             val token = model.uiState.value.results!!.rows.first().annotationToken
             model.details.open("not-a-visible-token")
             assertNull(model.uiState.value.detail)
@@ -515,9 +508,9 @@ class CallJournalViewModelTest {
 
     @Test
     fun callDetailRejectsDirtyFiltersAndClearsWhenAccessIsRevoked() = runTest {
-        val data = Fixture()
-        withModel(data) { model ->
-            load(model)
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
             val token = model.uiState.value.results!!.rows.first().annotationToken
             model.changeFilters(JournalFilter(text = "First"))
             model.details.open(token)
@@ -539,88 +532,7 @@ class CallJournalViewModelTest {
         return opened.await()
     }
 
-    private fun TestScope.load(model: CallJournalViewModel) {
-        model.resume()
-        model.refresh()
-        runCurrent()
-        assertNotNull(model.uiState.value.results)
-        assertTrue(model.uiState.value.canExport)
-    }
-
-    private suspend fun TestScope.withModel(
-        data: JournalDataSource,
-        verify: suspend (CallJournalViewModel) -> Unit,
-    ) {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        val store = ViewModelStore()
-        val factory = viewModelFactory { initializer { CallJournalViewModel(data) } }
-        try {
-            verify(ViewModelProvider.create(store, factory)[CallJournalViewModel::class])
-        } finally {
-            store.clear()
-            runCurrent()
-            Dispatchers.resetMain()
-        }
-    }
-
-    private class Fixture(
-        private val load: suspend () -> JournalSnapshot = { snapshot },
-    ) : JournalDataSource {
-        var access = true
-        var failSave = false
-        var saveAction: suspend () -> Unit = {}
-        var reads = 0
-        var attempts = 0
-        val saved = mutableListOf<Pair<String, ByteArray>>()
-        val received = mutableListOf<ByteArray>()
-
-        override fun hasAccess(): Boolean = access
-
-        override suspend fun read(): JournalSnapshot {
-            reads++
-            return load()
-        }
-
-        override suspend fun save(destination: String, bytes: ByteArray) {
-            attempts++
-            received.add(bytes)
-            if (failSave) throw IOException("Synthetic destination failure")
-            saveAction()
-            saved.add(destination to bytes.copyOf())
-        }
-    }
-
     private companion object {
         const val DESTINATION = "content://fixture.documents/export.csv"
-        val snapshot =
-            JournalSnapshot(
-                listOf(
-                    CallRecord(
-                        "fixture-namespace",
-                        "2",
-                        1_700_000_000_000,
-                        45,
-                        1,
-                        "Fixture First",
-                        "00123456789",
-                        1,
-                        null,
-                    ),
-                    CallRecord(
-                        "fixture-namespace",
-                        "1",
-                        1_699_999_000_000,
-                        90,
-                        2,
-                        "Fixture Second",
-                        "00987654321",
-                        1,
-                        null,
-                    ),
-                ),
-                1_700_000_001_000,
-                "UTC",
-                false,
-            )
     }
 }

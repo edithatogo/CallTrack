@@ -95,8 +95,11 @@ internal class AndroidSettingsStore(private val store: DataStore<CallTrackSettin
 
     fun update(transform: (CallTrackSettings) -> CallTrackSettings): CallTrackSettings =
         backgroundRead {
-            store.updateData(transform)
+            updateData(transform)
         }
+
+    suspend fun updateData(transform: (CallTrackSettings) -> CallTrackSettings): CallTrackSettings =
+        store.updateData(transform)
 
     fun selectedCalendar(): Long =
         read().let { if (it.hasSelectedCalendar()) it.selectedCalendar else -1 }
