@@ -3,9 +3,9 @@
 The callback candidate at `bb54c6c3` passed its recorded Android checks,
 including the shared notes Cancel-after-pause correction from `bc227efa`, through
 portability `6e608325`. The qualified source merged through PR #162 with its exact tree preserved,
-as recorded below. Track status remains in progress, with separate reboot/process-death
-and physical notification evidence still open. Shared account/route and signed
-release gates remain unchanged.
+as recorded below. The normal Android 17 emulator restart check passed. Native
+crash-window recovery, physical notification delivery and release qualification
+remain open.
 
 - [x] Define callback identity, revision, due instant/timezone, reminder policy and permission-denied behavior.
 - [x] Integrate durable queue and Navigation 3 UI using authored notes, Room and StateFlow.
@@ -18,7 +18,9 @@ release gates remain unchanged.
 - [x] Qualify the shared notes lifecycle correction at `bb54c6c3` through its fresh exact-head Android, privacy and full native gates.
 - [x] Merge the qualified increment through PR #162 with the accepted source tree unchanged.
 - [x] Add a native gate for saved-queue persistence and withdrawal of delete approval across actual app-process death, using the existing separate-process runner.
-- [ ] Record reminder crash-window/process-death, reboot scheduling and physical notification acceptance without making live calls or sending messages.
+- [x] Verify reminder rescheduling and notification delivery after a normal Android 17 emulator restart, before reopening CallTrack.
+- [ ] Record native process-death recovery in the reminder scheduling and delivery crash windows, including the interval between notification submission and the durable marker.
+- [ ] Verify physical notification delivery and navigation to the saved queue using a synthetic callback with no number.
 
 ## Additional process-persistence gate
 
@@ -43,10 +45,9 @@ production callback coordinator or WorkManager.
 The accompanying host regression verifies the runner and permission ordering.
 This gate is additional to the accepted `bb54c6c3` evidence below; its execution
 results are retained with the immutable source and artifact of the introducing
-PR. Authored assertions alone are not passing native evidence. Queue persistence
-and withdrawal of confirmation do not establish reminder execution after death,
-recovery after posting but before recording delivery, reboot rescheduling, or
-physical notification delivery. Those remaining gates stay open.
+PR. This check covers the saved queue and withdrawal of delete confirmation
+after process death. The reboot test below covers reminder rescheduling and
+notification delivery on the emulator.
 
 ## Evidence
 
@@ -55,6 +56,20 @@ Use the [accepted native checkpoint](native-checkpoint.json) and the
 Each result is bound to its immutable source and retained artifact. Prior local
 results and earlier failed runs retain their recorded scope. Existing Android,
 migration and release gates remain intact.
+
+### Emulator reboot and reminder delivery
+
+On 30 November 2026 the signed `a2c7a8a2` candidate on the Android 17 ARM64
+emulator delivered one generic private reminder before CallTrack reopened after
+a normal restart from Android's power menu. The test observed it four seconds
+after the saved due time. Tapping the notification opened the saved callback
+queue and dismissed the notification. Call-log and calendar permissions were
+denied throughout. The test removed the synthetic callback.
+
+An earlier ADB reboot after killing the background process also restored the
+pending WorkManager job. Android placed this guest's fresh install in its Never
+standby bucket and held delivery until CallTrack reopened. It then delivered one
+reminder, and completing that callback removed the notification.
 
 ### Accepted callback candidate
 
@@ -90,10 +105,10 @@ establishing physical-device performance.
 
 The [native checkpoint](native-checkpoint.json) retains the exact method names,
 artifact/build hashes, schema identities, generating inputs and remaining gates.
-Activity recreation, Room reopen and emulator notifications do not establish
-real reboot, process-death or physical notification delivery; keep that separate
-plan item open. Private provider account/route and signed-release qualification
-also remain separate. The prior failed runs below remain historical failures.
+This hosted run covered activity recreation, Room reopen and emulator
+notifications. The later reboot test above used the signed candidate. Native
+reminder crash-window, physical notification, private provider account/route
+and signed-release qualification remain open.
 
 The [earlier accepted checkpoint](https://github.com/edithatogo/CallTrack/blob/bb54c6c3b326a60bc59e4947cb8404398f7e0fb0/conductor/tracks/callback_workflow_20261129/native-checkpoint.json)
 preserves the `7d70b63d` result: 224 JVM tests and all eight callback native
@@ -119,9 +134,9 @@ passed the fresh qualification recorded above. The dependency sequence
 [`d69ad8c6`](https://github.com/edithatogo/CallTrack/commit/d69ad8c6e94430286fa228d8a12cfe58b2dfde78).
 The actual tree `eaf4d29a9378b72f557348a841e2be828b6fb039` equals the qualified
 `bb54c6c3` tree. Its parents retain the accepted portability history and callback
-head; their exact identities are recorded in the native checkpoint. No callback
-source change accompanied the merge. The remaining physical, reboot/process-death,
-account/route and release gates stay open, and track metadata remains in progress.
+head; their exact identities are recorded in the native checkpoint. The callback
+source tree matched the accepted candidate. At the merge, the physical,
+reboot/process-death, account/route and release gates were open.
 
 ### Schema 2 provenance and remaining native acceptance
 
