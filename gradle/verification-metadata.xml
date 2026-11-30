@@ -8995,12 +8995,34 @@
             <sha256 value="5b3f3a58c1165f964ea02032e1f3dfadd506d1a4f830c970707a14b3fe21e075" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
       </component>
+      <component group="io.nlopez.compose.rules" name="common-detekt" version="0.6.9">
+         <artifact name="common-detekt-0.6.9.jar">
+            <sha256 value="70a367aa55d25dc0bdb98ed403097910fca5607d4c8a1024490b23f3fcd6b7b1" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="common-detekt-0.6.9.module">
+            <sha256 value="15343548e6134a6dc9fc949eaf75e5492b1c75126723b2df3b3056e12e35ceb3" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="common-detekt-0.6.9.pom">
+            <sha256 value="cece5f0dddb20a1690dc3d27dfeee4e9403ccc59aac1f9ac3fec802969d24dce" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+      </component>
       <component group="io.nlopez.compose.rules" name="detekt" version="0.6.8">
          <artifact name="detekt-0.6.8.jar">
             <sha256 value="9119e4517f673bac3f511a489bbb073479dbd5bddd044b331547a9e3b07339fb" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
          <artifact name="detekt-0.6.8.module">
             <sha256 value="0c0dcbcfc1390dda40e7f4cdd62afad6cb52bcb4db7cece24049d6ee7e3b1bbc" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
+         </artifact>
+      </component>
+      <component group="io.nlopez.compose.rules" name="detekt" version="0.6.9">
+         <artifact name="detekt-0.6.9.jar">
+            <sha256 value="dde53c0c37acd183f5b16cc85987b548c910fd476a8bad5568502870ce47d7f4" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="detekt-0.6.9.module">
+            <sha256 value="f90105e97e7d19a8bf0cbfd053b723203d0ce2bfc82a908a28cc7408222fc78f" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="detekt-0.6.9.pom">
+            <sha256 value="cd868415ebd08dea3d2ea287316e24f061019443d174d5fc46831497c47c94d7" origin="Canonical Maven Central 2026-11-30"/>
          </artifact>
       </component>
       <component group="org.bouncycastle" name="bc-jdk18on-bom" version="1.86.2">
