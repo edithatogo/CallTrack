@@ -12,7 +12,8 @@ pass.
 The [K07 host qualification checkpoint](k07-qualification-20261201.md) repairs the
 standalone lifecycle observer for Proto DataStore, verifies its host contracts
 and reuses source-equivalent Android 17 migration/UI recovery evidence. The
-affected native lifecycle execution and candidate-bound release gates remain open.
+affected native lifecycle journey passed on its recorded PR candidate; final
+integrating-source qualification and candidate-bound release gates remain open.
 
 ## Phase 1: Discovery and mapping
 

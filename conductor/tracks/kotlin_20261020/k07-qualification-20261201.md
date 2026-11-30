@@ -1,9 +1,25 @@
 # K07 host recovery qualification — 2026-12-01
 
-**K07 and full M5 remain open.** This checkpoint repairs the lifecycle harness's
-passive observation of migrated settings and records reusable evidence. No new
-Android execution, production update, physical call, remote-calendar readback,
-signing or observation period is claimed.
+The later hosted lifecycle result below supersedes the original statement that
+no new Android execution was available; the earlier host checkpoint is retained
+as a record of its original scope.
+
+**K07 and full M5 remain open.** The original host checkpoint repairs the
+lifecycle harness's passive observation of migrated settings and records
+reusable evidence. It did not claim new Android execution, a production update,
+physical call, remote-calendar readback, signing or observation period.
+
+## Hosted lifecycle candidate
+
+[Hosted run 46506608195](https://github.com/edithatogo/CallTrack/actions/runs/46506608195)
+passed the standalone Android 17 lifecycle journey at PR #187 head
+`d930c6659c1399643f2bb15cd73fa46177e8c10b`: held-process termination,
+reboot, offline recovery, Doze deferral and verified fixture/environment cleanup.
+The [retained synthetic artifact](https://github.com/edithatogo/CallTrack/actions/runs/46506608195/artifacts/15421203761)
+has archive SHA-256 `bd36f2871afdb60a102c3fe46bdc7b5a5ea2dc5d2dbb2b2a75582369da04a77b`.
+The workflow repeats the journey on the integrating source. Interrupted initial
+settings migration, supported signed update and physical/release acceptance
+remain separate gates.
 
 Audited main: 4d964fe16eb4fd29a174169e27fb08bff374ae8f.
 The [machine-readable evidence](k07-evidence-20261201.json) records source hashes,
@@ -133,9 +149,10 @@ October API 36 and Room/Compose checkpoints retain their original dated scope.
 
 ### Affected native lifecycle path
 
-This host has no discovered Android SDK, ADB, emulator or qualified JDK 25.
-The available Java runtime is OpenJDK 21.0.13.1 without a discovered compiler.
-No Android build, new JVM test run or device command was attempted.
+At the original host checkpoint, that host had no discovered Android SDK, ADB,
+emulator or qualified JDK 25. The later hosted run above executed this path.
+The available Java runtime was OpenJDK 21.0.13.1 without a discovered compiler.
+That checkpoint attempted no Android build, new JVM test run or device command.
 
 Use an owned, isolated, empty API 37 AVD named **calltrack-qualification-api37**,
 which the existing lifecycle allowlist accepts. The local and Track 14 UI guests
