@@ -44,40 +44,24 @@ internal fun CallJournalScreen(
     }
     val state by model.uiState.collectAsStateWithLifecycle()
     val authored by annotations.uiState.collectAsStateWithLifecycle()
-    BackHandler(enabled = state.detail != null && authored.editor == null, onBack = model::closeDetails)
+    BackHandler(
+        enabled = state.detail != null && authored.editor == null,
+        onBack = model.details.close,
+    )
     if (authored.editor != null) {
-        AnnotationEditorPanel(
-            authored,
-            annotations::change,
-            annotations::save,
-            annotations::cancel,
-            annotations::delete,
-            annotations::detachSource,
-        )
+        JournalAnnotationEditor(authored, annotations)
         return
     }
     val detail = state.detail
     if (detail != null) {
         JournalDetailPanel(
             detail,
-            onClose = model::closeDetails,
+            onClose = model.details.close,
             onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
         )
         return
     }
-    if (onOpenAnnotations != null) {
-        NavigationItem(
-            stringResource(R.string.annotations_title),
-            "open_annotations",
-            onOpenAnnotations,
-        )
-    }
-    if (
-        authored.status == R.string.annotations_saved ||
-            authored.status == R.string.annotations_cancelled
-    ) {
-        Text(stringResource(authored.status))
-    }
+    JournalAnnotationHeader(onOpenAnnotations, authored.status)
     CallJournalForm(
         state,
         onRead = {
@@ -94,8 +78,36 @@ internal fun CallJournalScreen(
         onExportOptions = model::changeExportOptions,
         onExport = export,
         onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
-        onDetails = model::openDetails,
+        onDetails = model.details.open,
     )
+}
+
+@Composable
+private fun JournalAnnotationEditor(state: AnnotationUiState, annotations: AnnotationViewModel) {
+    AnnotationEditorPanel(
+        state,
+        annotations::change,
+        annotations::save,
+        annotations::cancel,
+        annotations::delete,
+        annotations::detachSource,
+    )
+}
+
+@Composable
+private fun JournalAnnotationHeader(onOpenAnnotations: (() -> Unit)?, status: Int) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (onOpenAnnotations != null) {
+            NavigationItem(
+                stringResource(R.string.annotations_title),
+                "open_annotations",
+                onOpenAnnotations,
+            )
+        }
+        if (status == R.string.annotations_saved || status == R.string.annotations_cancelled) {
+            Text(stringResource(status))
+        }
+    }
 }
 
 @Composable

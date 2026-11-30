@@ -47,6 +47,8 @@ internal data class JournalResults(
     val sources: CalendarDestinationUiState,
 )
 
+internal class JournalDetailActions(val open: (String) -> Unit, val close: () -> Unit)
+
 @Immutable
 internal data class JournalDetail(
     val selected: JournalRow,
@@ -96,10 +98,12 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
     private var writing = false
     private var exportGeneration = 0L
 
+    val details = JournalDetailActions(::openDetails, ::closeDetails)
+
     fun annotationCall(token: String): CallRecord? = visibleCall(token)
 
     @MainThread
-    fun openDetails(token: String) {
+    private fun openDetails(token: String) {
         val selected = visibleCall(token) ?: return
         val loaded = snapshot ?: return
         val related = relatedJournalCalls(selected, loaded.calls)
@@ -120,7 +124,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
     }
 
     @MainThread
-    fun closeDetails() {
+    private fun closeDetails() {
         if (!data.hasAccess()) {
             revoke()
             return
