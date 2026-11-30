@@ -35,6 +35,7 @@ internal enum class CallbackDelivery {
     IGNORED,
     BLOCKED,
     EARLY,
+    RECOVERY_REQUIRED,
 }
 
 /** Serialize UI mutations and notification posting; the persisted generation rejects stale work. */
@@ -122,6 +123,11 @@ internal class CallbackCoordinator(
         if (row.generation != generation || !row.needsReminder()) {
             return@withLock CallbackDelivery.IGNORED
         }
+        // A saved edit may still own effects from the previous generation. Recovery must
+        // confirm their cancellation before a worker can submit the new generation.
+        if (row.reminderState == CallbackReminderState.RETRY) {
+            return@withLock CallbackDelivery.RECOVERY_REQUIRED
+        }
         if (row.dueAtMilliseconds > clock()) return@withLock CallbackDelivery.EARLY
         checkActive()
         if (!notifications.permitted() || !notifications.post(id)) {
@@ -163,7 +169,16 @@ internal class CallbackCoordinator(
             scheduler.cancelRecovery()
         } else {
             scheduler.ensureRecovery()
-            for (row in rows) reschedule(row)
+            for (row in rows) {
+                if (row.reminderState == CallbackReminderState.RETRY) {
+                    reschedule(row)
+                } else {
+                    // Preserve current-generation work and any post whose marker was lost.
+                    // KEEP deduplicates work; cancelling here defeats onlyAlertOnce.
+                    // Let failures reach the caller without reclassifying this as cleanup.
+                    schedulePending(row)
+                }
+            }
         }
     }
 
@@ -171,15 +186,7 @@ internal class CallbackCoordinator(
         if (!cancelEffects(row.id)) return retry(row)
         return try {
             if (row.needsReminder()) {
-                scheduler.ensureRecovery()
-                val state =
-                    if (notifications.permitted()) {
-                        scheduler.schedule(row)
-                        CallbackReminderState.WAITING
-                    } else {
-                        CallbackReminderState.BLOCKED
-                    }
-                check(store.mark(row.id, row.generation, state, false))
+                schedulePending(row)
             } else {
                 val state =
                     if (row.pending && row.reminderEnabled) {
@@ -196,6 +203,16 @@ internal class CallbackCoordinator(
         } catch (_: RuntimeException) {
             retry(row)
         }
+    }
+
+    private suspend fun schedulePending(row: CallbackRecord) {
+        scheduler.ensureRecovery()
+        val permitted = notifications.permitted()
+        val state = if (permitted) CallbackReminderState.WAITING else CallbackReminderState.BLOCKED
+        // Commit cleanup completion before enqueue can resume in another process. A crash
+        // on either side of enqueue is repaired by the already-durable periodic recovery.
+        check(store.mark(row.id, row.generation, state, false))
+        if (permitted) scheduler.schedule(row)
     }
 
     private suspend fun cancelEffects(id: String): Boolean {
