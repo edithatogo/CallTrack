@@ -3,6 +3,10 @@ package com.markobl.calllogsync.slice
 
 import android.graphics.Rect
 import android.os.Build
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,6 +24,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -26,6 +32,7 @@ import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
@@ -68,8 +75,13 @@ class CallJournalAccessibilityTest {
         }
         compose.enableAccessibilityChecks()
         var applications = 0
+        var deliveryChecks = 0
         val exports = mutableListOf<JournalExportFormat>()
-        showJournal(onApply = { applications++ }, onExport = { exports.add(it) })
+        showJournal(
+            onApply = { applications++ },
+            onExport = { exports.add(it) },
+            onCheckDelivery = { deliveryChecks++ },
+        )
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val ui = RenderedUi(instrumentation)
         ui.await({ !ui.keyboardVisible() }, "Journal must not open the keyboard without a tap")
@@ -112,9 +124,50 @@ class CallJournalAccessibilityTest {
             ui.tapId(tag)
         }
         compose.runOnIdle { assertEquals(JournalExportFormat.entries.toList(), exports) }
+
+        compose.runOnIdle {
+            state =
+                state.copy(
+                    detail =
+                        JournalDetail(
+                            fixtureResults().rows.single().copy(annotationToken = "fixture-token"),
+                            emptyList(),
+                            0,
+                            1,
+                            false,
+                        ),
+                )
+            assertEquals(0, deliveryChecks)
+        }
+        assertRenderedControl(ui, "journal_delivery_check")
+        val check = compose.onNodeWithTag("journal_delivery_check")
+        check.assertTextEquals(compose.activity.getString(R.string.journal_delivery_check))
+        assertEquals(Role.Button, check.fetchSemanticsNode().config[SemanticsProperties.Role])
+        ui.await(
+            { compose.runOnUiThread { compose.activity.hasWindowFocus() } },
+            "The delivery review must receive keyboard focus",
+        )
+        ui.pressKeyboardKey(KeyEvent.KEYCODE_TAB)
+        check.performSemanticsAction(SemanticsActions.RequestFocus) { requestFocus ->
+            assertTrue("The delivery check must accept keyboard focus", requestFocus())
+        }
+        assertTrue(
+            "Android must be in keyboard mode",
+            compose.runOnUiThread { !compose.activity.window.decorView.isInTouchMode },
+        )
+        check.assertIsFocused()
+        ui.pressKeyboardKey(KeyEvent.KEYCODE_ENTER)
+        compose.runOnIdle { assertEquals(1, deliveryChecks) }
+        compose.onNodeWithTag("journal_delivery_record_0").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("recovery_retention_action").assertDoesNotExist()
+        ui.capture("journal-delivery-review-large-text-rtl-keyboard")
     }
 
-    private fun showJournal(onApply: () -> Unit, onExport: (JournalExportFormat) -> Unit) {
+    private fun showJournal(
+        onApply: () -> Unit,
+        onExport: (JournalExportFormat) -> Unit,
+        onCheckDelivery: () -> Unit,
+    ) {
         compose.setContent {
             val density = LocalDensity.current.density
             CompositionLocalProvider(
@@ -123,29 +176,78 @@ class CallJournalAccessibilityTest {
             ) {
                 CallTrackTheme {
                     CallTrackScaffold(R.string.journal_title, null) {
-                        CallJournalForm(
-                            state,
-                            onRead = { error("The synthetic snapshot is already loaded") },
-                            onFilters = { state = state.copy(filters = it, dirty = true) },
-                            onDatePreset = {
-                                state =
-                                    state.copy(
-                                        filters = snapshot.dateFilter(it, state.filters),
-                                        dirty = true,
-                                    )
-                            },
-                            onApply = {
-                                state = state.copy(dirty = false)
-                                onApply()
-                            },
-                            onPage = { error("The synthetic snapshot has one page") },
-                            onExportOptions = { state = state.copy(exportOptions = it) },
-                            onExport = onExport,
-                        )
+                        val detail = state.detail
+                        if (detail != null) {
+                            JournalDetailPanel(
+                                detail,
+                                onClose = { state = state.copy(detail = null) },
+                                onAnnotate = { error("No note was requested") },
+                                onCheckDelivery = {
+                                    onCheckDelivery()
+                                    state =
+                                        state.copy(
+                                            detail =
+                                                detail.copy(
+                                                    delivery =
+                                                        JournalDeliveryUiState(
+                                                            states =
+                                                                listOf(
+                                                                    DurableDelivery.State.CONFIRMED,
+                                                                ),
+                                                            status =
+                                                                R.string.journal_delivery_matched,
+                                                        ),
+                                                ),
+                                        )
+                                },
+                            )
+                        } else {
+                            CallJournalForm(
+                                state,
+                                onRead = { error("The synthetic snapshot is already loaded") },
+                                onFilters = { state = state.copy(filters = it, dirty = true) },
+                                onDatePreset = {
+                                    state =
+                                        state.copy(
+                                            filters = snapshot.dateFilter(it, state.filters),
+                                            dirty = true,
+                                        )
+                                },
+                                onApply = {
+                                    state = state.copy(dirty = false)
+                                    onApply()
+                                },
+                                onPage = { error("The synthetic snapshot has one page") },
+                                onExportOptions = { state = state.copy(exportOptions = it) },
+                                onExport = onExport,
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+
+    private fun RenderedUi.pressKeyboardKey(keyCode: Int) {
+        val now = SystemClock.uptimeMillis()
+        val down =
+            KeyEvent(
+                now,
+                now,
+                KeyEvent.ACTION_DOWN,
+                keyCode,
+                0,
+                0,
+                KeyCharacterMap.VIRTUAL_KEYBOARD,
+                0,
+                0,
+                InputDevice.SOURCE_KEYBOARD,
+            )
+        assertTrue("Android must accept keyboard down", automation.injectInputEvent(down, true))
+        assertTrue(
+            "Android must accept keyboard up",
+            automation.injectInputEvent(KeyEvent.changeAction(down, KeyEvent.ACTION_UP), true),
+        )
     }
 
     private fun assertIdentifierChoice(ui: RenderedUi, tag: String, @StringRes label: Int) {

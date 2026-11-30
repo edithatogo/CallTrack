@@ -82,4 +82,26 @@
     <string name="journal_row_duration">%1$s · Erfasste Dauer: %2$s</string>
     <string name="journal_newer">Neuere Anrufe</string>
     <string name="journal_older">Ältere Anrufe</string>
+    <string name="journal_delivery_heading">Lokale Zustellprüfung</string>
+    <string name="journal_delivery_scope">Gespeicherte Zustellnachweise für diesen ausgewählten Anruf prüfen. Kalenderereignisse und die entfernte Synchronisierung werden nicht geprüft. Diese Prüfung stellt nichts zu, wiederholt keinen Vorgang und ändert nichts.</string>
+    <string name="journal_delivery_check">Lokale Zustellnachweise prüfen</string>
+    <string name="journal_delivery_ready">Zustellnachweise werden nur angezeigt, wenn ihre Quellidentität diesem Anruf zugeordnet werden kann.</string>
+    <string name="journal_delivery_checking">Ausgewählten Anruf und gespeicherte Zustellnachweise prüfen…</string>
+    <string name="journal_delivery_matched">Diese gespeicherten Nachweise stimmen mit dem ausgewählten Anruf überein. Jeder Nachweis steht für ein separat gespeichertes Kalenderziel. Aktuelle Kalendernamen und Ereignisse wurden nicht geprüft.</string>
+    <string name="journal_delivery_none">Für diesen Anruf wurde kein gespeicherter Zustellnachweis gefunden. Das beweist nicht, dass nichts zugestellt wurde.</string>
+    <string name="journal_delivery_unverified">Gespeicherte Nachweise konnten diesem Anruf nicht zugeordnet werden. Es werden keine Zustelldetails angezeigt.</string>
+    <string name="journal_delivery_unknown">Die Anrufquelle ist nicht zugeordnet. Ihre Zustellnachweise können nicht verifiziert werden.</string>
+    <string name="journal_delivery_missing">Der ursprüngliche Anruf ist nicht mehr verfügbar. Den Verlauf vor der Zustellprüfung erneut laden.</string>
+    <string name="journal_delivery_changed">Der ursprüngliche Anruf hat sich geändert. Den Verlauf vor der Zustellprüfung erneut laden.</string>
+    <string name="journal_delivery_failed">Zustellnachweise konnten nicht geprüft werden. Bitte erneut versuchen.</string>
+    <string name="journal_delivery_record">Lokaler Nachweis %1$d · %2$s</string>
+    <string name="journal_delivery_excluded">Nicht verifizierte Nachweise ausgelassen: %1$d. Ihre Quellidentität konnte nicht festgestellt werden.</string>
+    <string name="journal_delivery_truncated">Nur die ersten %1$d gespeicherten Nachweise für diesen Anruf wurden geprüft. Weitere Nachweise liegen außerhalb dieser Prüfung.</string>
+    <string name="journal_delivery_pending">Zur Zustellung gespeichert; kein Versuch erfasst</string>
+    <string name="journal_delivery_inflight">Zustellung möglicherweise begonnen; Ergebnis nicht verifiziert</string>
+    <string name="journal_delivery_attempted">Zustellung versucht; Ergebnis nicht verifiziert</string>
+    <string name="journal_delivery_confirmed">Bei der letzten lokalen Kalenderprüfung bestätigt</string>
+    <string name="journal_delivery_needs_review">Wiederherstellungsprüfung erforderlich</string>
+    <string name="journal_delivery_suppressed">Weitere Zustellung unterdrückt</string>
+    <string name="journal_delivery_expired">Gespeicherte Zustelldaten abgelaufen</string>
 </resources>

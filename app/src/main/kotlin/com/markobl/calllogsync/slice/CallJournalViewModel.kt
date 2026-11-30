@@ -58,6 +58,7 @@ internal data class JournalDetail(
     val relatedCount: Int?,
     val loaded: Int,
     val truncated: Boolean,
+    val delivery: JournalDeliveryUiState = JournalDeliveryUiState(),
 )
 
 @Immutable
@@ -95,8 +96,11 @@ internal data class JournalUiState(
 @HiltViewModel
 internal class CallJournalViewModel
 @Inject
-constructor(private val data: JournalDataSource, private val presets: JournalPresetStore) :
-    ViewModel() {
+constructor(
+    private val data: JournalDataSource,
+    private val presets: JournalPresetStore,
+    private val deliveries: JournalDeliveryDataSource,
+) : ViewModel() {
     private val state = MutableStateFlow(JournalUiState())
     val uiState = state.asStateFlow()
     private var snapshot: JournalSnapshot? = null
@@ -110,9 +114,12 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
     private var pending: ByteArray? = null
     private var writing = false
     private var exportGeneration = 0L
+    private var checkingDelivery: Job? = null
+    private var deliveryGeneration = 0L
 
     val details = JournalDetailActions(::openDetails, ::closeDetails)
     val editSavedFilters: (JournalSavedFilterAction) -> Unit = ::handleSavedFilterAction
+    val reviewDelivery: (String) -> Unit = ::checkDelivery
 
     fun annotationCall(token: String): CallRecord? = visibleCall(token)
 
@@ -120,6 +127,7 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
     private fun openDetails(token: String) {
         val selected = visibleCall(token) ?: return
         val loaded = snapshot ?: return
+        cancelDeliveryReview()
         val related = relatedJournalCalls(selected, loaded.calls)
         val formatter = DATE_TIME.withZone(ZoneId.of(loaded.timezone))
         state.value =
@@ -143,7 +151,78 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
             revoke()
             return
         }
+        cancelDeliveryReview()
         state.value = state.value.copy(detail = null)
+    }
+
+    @MainThread
+    private fun checkDelivery(token: String) {
+        val selected = visibleCall(token) ?: return
+        val detail = state.value.detail ?: return
+        if (detail.selected.annotationToken != token || detail.delivery.busy) return
+        cancelDeliveryReview()
+        val generation = deliveryGeneration
+        state.value =
+            state.value.copy(
+                detail =
+                    detail.copy(
+                        delivery =
+                            JournalDeliveryUiState(
+                                busy = true,
+                                status = R.string.journal_delivery_checking,
+                            ),
+                    ),
+            )
+        checkingDelivery = viewModelScope.launch {
+            try {
+                val reviewed = deliveries.read(selected)
+                ensureActive()
+                if (!data.hasAccess()) {
+                    revoke()
+                    return@launch
+                }
+                publishDeliveryReview(generation, token, reviewed.presentation())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: SecurityException) {
+                ensureActive()
+                if (generation == deliveryGeneration) revoke()
+            } catch (_: RuntimeException) {
+                ensureActive()
+                deliveryReviewFailed(generation, token)
+            } catch (_: IOException) {
+                ensureActive()
+                deliveryReviewFailed(generation, token)
+            }
+        }
+    }
+
+    private fun deliveryReviewFailed(generation: Long, token: String) {
+        if (!data.hasAccess()) {
+            revoke()
+            return
+        }
+        publishDeliveryReview(
+            generation,
+            token,
+            JournalDeliveryUiState(status = R.string.journal_delivery_failed),
+        )
+    }
+
+    private fun publishDeliveryReview(
+        generation: Long,
+        token: String,
+        review: JournalDeliveryUiState,
+    ) {
+        val detail = state.value.detail ?: return
+        if (generation != deliveryGeneration || detail.selected.annotationToken != token) return
+        state.value = state.value.copy(detail = detail.copy(delivery = review))
+    }
+
+    private fun cancelDeliveryReview() {
+        deliveryGeneration++
+        checkingDelivery?.cancel()
+        checkingDelivery = null
     }
 
     private fun visibleCall(token: String): CallRecord? {
@@ -152,7 +231,13 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
             return null
         }
         val current = state.value
-        if (current.busy || current.dirty || current.choosingDocument) return null
+        if (
+            current.busy ||
+                current.dirty ||
+                current.choosingDocument ||
+                current.savedFilters != null
+        )
+            return null
         return matched.drop(page * CallJournal.PAGE_SIZE).take(CallJournal.PAGE_SIZE).singleOrNull {
             HistoricalCallReference.fingerprint(it) == token
         }
@@ -218,6 +303,7 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
         val current = state.value
         if (current.busy || current.choosingDocument) return
         if (filters.text.length > CallJournal.MAX_QUERY_LENGTH) return
+        cancelDeliveryReview()
         state.value =
             current.copy(
                 filters = filters,
@@ -363,6 +449,7 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
 
     private fun applySnapshotFilters() {
         val loaded = snapshot ?: return
+        cancelDeliveryReview()
         if (!data.hasAccess()) {
             revoke()
             return
@@ -509,6 +596,7 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
     }
 
     private fun present(savedFilterNeedsApply: Boolean = state.value.savedFilterNeedsApply) {
+        cancelDeliveryReview()
         if (!data.hasAccess()) {
             revoke()
             return
@@ -569,6 +657,7 @@ constructor(private val data: JournalDataSource, private val presets: JournalPre
     private fun lastPage(): Int = ((matched.size - 1).coerceAtLeast(0)) / CallJournal.PAGE_SIZE
 
     private fun clearHistory(clearSearch: Boolean = true) {
+        cancelDeliveryReview()
         editingPresets?.cancel()
         snapshot = null
         matched = emptyList()
