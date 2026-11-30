@@ -64,6 +64,9 @@ class LauncherShortcutNavigationTest {
         assertFalse(settings.hasAutomatic())
         val counts = deliveryCounts()
         assertJournalNeedsExplicitRead()
+        val ui = RenderedUi(InstrumentationRegistry.getInstrumentation())
+        assertEquals(context.packageName, ui.automation.rootInActiveWindow?.packageName?.toString())
+        ui.capture("launcher-shortcut-journal")
 
         reopenShortcut()
         assertJournalNeedsExplicitRead()
