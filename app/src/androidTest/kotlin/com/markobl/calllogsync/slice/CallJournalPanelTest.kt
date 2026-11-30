@@ -175,6 +175,63 @@ class CallJournalPanelTest {
         }
     }
 
+    @Test
+    fun detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction() {
+        val selected =
+            JournalRow(
+                "Selected fixture",
+                "00123",
+                "Synthetic timestamp",
+                20,
+                1,
+                CallRecord.PHONE,
+                "fixture-token",
+            )
+        val related =
+            JournalRow(
+                "Related fixture",
+                "00123",
+                "Earlier synthetic timestamp",
+                30,
+                2,
+                CallRecord.PHONE,
+            )
+        var opened by mutableStateOf<String?>(null)
+        var annotated by mutableStateOf<String?>(null)
+        val result = results(1).copy(rows = listOf(selected))
+        compose.setContent {
+            CallTrackTheme {
+                CallTrackScaffold(R.string.journal_title, null) {
+                    if (opened == null) {
+                        JournalRowsPanel(
+                            result,
+                            true,
+                            onDetails = { opened = it },
+                            onPage = { error("No second page") },
+                        )
+                    } else {
+                        JournalDetailPanel(
+                            JournalDetail(selected, listOf(related), 1, 2, false),
+                            onClose = { opened = null },
+                            onAnnotate = { annotated = it },
+                        )
+                    }
+                }
+            }
+        }
+
+        compose.onNodeWithTag("journal_details_0").performScrollTo().performClick()
+        compose.onNodeWithText("Related fixture").performScrollTo().assertExists()
+        compose.onNodeWithTag("journal_details_annotate").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals("fixture-token", opened)
+            assertEquals("fixture-token", annotated)
+        }
+        compose.onNodeWithTag("journal_details_close").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_row_0").assertTextEquals("Selected fixture")
+        compose.runOnIdle { assertEquals(null, opened) }
+    }
+
     private fun assertUnappliedFiltersKeepIdentityChoices(
         readState: () -> JournalUiState,
         exported: List<Pair<JournalExportFormat, JournalExportOptions>>,

@@ -704,7 +704,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
             # Journal browsing and export controls need no calendar permission or delivery work.
             for method in ('journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls',
                            'changedFiltersBlockExportsAndIdentityChoicesStayIndependent',
-                           'visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation'):
+                           'visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation',
+                           'detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction'):
                 check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
             check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
