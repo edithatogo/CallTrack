@@ -93,3 +93,19 @@ or durable navigation identity.
   Standard date controls and saved non-sensitive presets are separate increments.
   Verified delivery-review links and broader authored-content integration remain
   pending rather than inferring delivery from the presence of a source row.
+
+## Calendar-date controls follow-up
+
+- [ ] Qualify standard Material 3 date dialogs beside the existing ISO fields.
+  Confirm writes only the selected date field; Cancel/Back must not change
+  filters. Picker dates use UTC day encoding, then the existing snapshot zone
+  and inclusive-start/exclusive-end semantics at Apply. Keep typed dates and
+  all five existing relative shortcuts. A missing snapshot or busy/picker
+  state cannot open this dialog; losing the loaded reference discards it.
+- [ ] Verify English/German, date boundaries and actual dialog interaction,
+  large text/RTL, cancellation, explicit Apply and unchanged export semantics.
+  The picker uses the standard 1900–2100 year range; typed dates retain the
+  existing validation contract.
+- [ ] Next saved filters: add explicit local reusable relative-date/source/type
+  presets. Do not persist search text, cached names/numbers, calendar identities
+  or call rows; do not auto-apply a saved preset or activate delivery.
