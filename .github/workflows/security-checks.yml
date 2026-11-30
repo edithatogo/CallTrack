@@ -98,3 +98,21 @@ jobs:
         run: shellcheck scripts/*.sh fuzz/*.sh
       - name: Scan application and tooling with OpenGrep
         run: sh scripts/run-opengrep.sh
+      - name: Set up selected Python for supplemental rule verification
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Verify the repo-local Python environment
+        run: |
+          if [ ! -e .venv ]; then
+            python -m venv .venv
+          fi
+          .venv/bin/python scripts/verify_python_runtime.py
+          printf '%s\n' "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Run pinned Qodana Python supplement (advisory findings)
+        uses: edithatogo/repository-standards/.github/actions/opengrep-qodana@1a07bac74f4d7bfbc3933eff1f127ff445363a2c
+        with:
+          engine_path: ${{ github.workspace }}/.local/security-tools/opengrep-v2.0.0/opengrep_linux_x86
+          engine_version: '2.0.0'
+          engine_sha256: 37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0
+          source_path: scripts
