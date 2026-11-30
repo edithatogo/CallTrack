@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -172,6 +173,99 @@ class CallJournalPanelTest {
             assertEquals(51, current.count)
             assertEquals(1, current.rows.size)
             assertEquals(listOf(false), directions)
+        }
+    }
+
+    @Test
+    fun detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction() {
+        val selected =
+            JournalRow(
+                "Selected fixture",
+                "00123",
+                "Synthetic timestamp",
+                20,
+                1,
+                CallRecord.PHONE,
+                "fixture-token",
+            )
+        val related =
+            JournalRow(
+                "Related fixture",
+                "00123",
+                "Earlier synthetic timestamp",
+                30,
+                2,
+                CallRecord.PHONE,
+            )
+        var opened by mutableStateOf<String?>(null)
+        var annotated by mutableStateOf<String?>(null)
+        val result = results(1).copy(rows = listOf(selected))
+        compose.setContent {
+            CallTrackTheme {
+                CallTrackScaffold(R.string.journal_title, null) {
+                    if (opened == null) {
+                        JournalRowsPanel(
+                            result,
+                            true,
+                            onDetails = { opened = it },
+                            onPage = { error("No second page") },
+                        )
+                    } else {
+                        JournalDetailPanel(
+                            JournalDetail(selected, listOf(related), 1, 2, false),
+                            onClose = { opened = null },
+                            onAnnotate = { annotated = it },
+                        )
+                    }
+                }
+            }
+        }
+
+        compose.onNodeWithTag("journal_details_0").performScrollTo().performClick()
+        compose.onNodeWithText("Related fixture").performScrollTo().assertExists()
+        compose.onNodeWithTag("journal_details_annotate").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals("fixture-token", opened)
+            assertEquals("fixture-token", annotated)
+        }
+        compose.onNodeWithTag("journal_details_close").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_row_0").assertTextEquals("Selected fixture")
+        compose.runOnIdle { assertEquals(null, opened) }
+    }
+
+    @Test
+    fun calendarPickerRequiresConfirmationAndLeavesOtherDateBoundaryUnchanged() {
+        var value by mutableStateOf("2026-11-29")
+        var changes = 0
+        compose.setContent {
+            CallTrackTheme {
+                CallTrackScaffold(R.string.journal_title, null) {
+                    JournalDateField(
+                        value,
+                        R.string.journal_from,
+                        R.string.journal_picker_start,
+                        "journal_from",
+                        true,
+                        LocalDate.parse("2026-11-30"),
+                        {
+                            value = it
+                            changes++
+                        },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag("journal_from_picker").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_picker_cancel").performClick()
+        compose.runOnIdle {
+            assertEquals("2026-11-29", value)
+            assertEquals(0, changes)
+        }
+        compose.onNodeWithTag("journal_from_picker").performClick()
+        compose.onNodeWithTag("journal_picker_confirm").performClick()
+        compose.runOnIdle {
+            assertEquals("2026-11-29", value)
+            assertEquals(1, changes)
         }
     }
 

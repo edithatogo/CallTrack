@@ -136,4 +136,37 @@
         <item quantity="one">%1$d abgelaufener Nutzdatensatz in diesem Lauf entfernt. Weitere können verbleiben. Nachweismetadaten und Termine bleiben erhalten.</item>
         <item quantity="other">%1$d abgelaufene Nutzdatensätze in diesem Lauf entfernt. Weitere können verbleiben. Nachweismetadaten und Termine bleiben erhalten.</item>
     </plurals>
+    <string name="home_status_heading">Protokollierungsstatus</string>
+    <string name="home_status_loading">Gespeicherten Protokollierungsstatus lesen…</string>
+    <string name="home_status_unavailable">Gespeicherter Protokollierungsstatus nicht verfügbar. Prüfe die Einstellungen zur automatischen Protokollierung.</string>
+    <string name="home_status_enabled">Gespeicherte automatische Protokollierung: aktiviert</string>
+    <string name="home_status_disabled">Gespeicherte automatische Protokollierung: pausiert oder nicht aktiviert</string>
+    <string name="home_status_attempt_at">Letzter erfasster Versuch: %1$s</string>
+    <string name="home_status_review">In diesem Versuch zu prüfen: %1$d</string>
+    <string name="home_status_scope">Nur lokaler Hintergrundstatus; weder aktuelle Gesamtzahl ausstehender Vorgänge noch Bestätigung der Cloud-Synchronisierung. Prüfe Berechtigungen und Zielkalender in den Einstellungen.</string>
+    <string name="home_readiness_heading">Einrichtung und Übertragungsbereitschaft</string>
+    <string name="home_readiness_granted">erteilt</string>
+    <string name="home_readiness_missing">nicht erteilt</string>
+    <string name="home_readiness_permissions">Anrufliste: %1$s; Kalender lesen/schreiben: %2$s; Telefonstatus für zeitnahe Prüfungen: %3$s.</string>
+    <string name="home_readiness_manual_none">Kein Kalender für die manuelle Protokollierung ausgewählt.</string>
+    <string name="home_readiness_manual_unknown">Ausgewählter manueller Kalender: Verfügbarkeit nicht geprüft.</string>
+    <string name="home_readiness_manual_ready">Der ausgewählte manuelle Kalender ist bei dieser Prüfung beschreibbar.</string>
+    <string name="home_readiness_manual_missing">Der ausgewählte manuelle Kalender ist nicht verfügbar.</string>
+    <string name="home_readiness_auto_none">Keine automatischen Zielkalender eingerichtet.</string>
+    <string name="home_readiness_auto_unknown">Eingerichtete automatische Zielkalender: %1$d; Verfügbarkeit unbekannt.</string>
+    <string name="home_readiness_auto_counts">Eingerichtete automatische Zielkalender: %1$d; geprüfte Bindung: %2$d; fehlend oder geändert: %3$d; ungeprüft: %4$d.</string>
+    <string name="home_readiness_attention_unknown">Lokale Übertragungszahlen nicht verfügbar.</string>
+    <string name="home_readiness_attention">Lokale Belege aller Zielkalender — ausstehend: %1$d; zu prüfen: %2$d.</string>
+    <string name="home_readiness_checked">Lokaler Stand geprüft um %1$s. Erneut aktualisieren; dies bestätigt keine Cloud-Synchronisierung.</string>
+    <string name="home_readiness_setup">Öffne das Anrufjournal und erlaube den Zugriff auf die Anrufliste. Wähle für die Protokollierung einen beschreibbaren Kalender in den vorhandenen Steuerelementen. Prüfe Zielkalender und Datenfreigabe in den Einstellungen, bevor du die automatische Protokollierung aktivierst. Prüfe offene Übertragungsbelege in der Wiederherstellung.</string>
+    <string name="home_readiness_refresh">Lokale Bereitschaft aktualisieren</string>
+    <string name="journal_details_open">Anrufdetails</string>
+    <string name="journal_details_close">Zurück zum Anrufjournal</string>
+    <string name="journal_related_heading">Weitere Anrufe mit derselben erfassten Nummer und Quelle</string>
+    <string name="journal_related_scope">Geladene Anrufe: %1$d. Treffer sind unabhängig von den aktuellen Filtern. Eine übereinstimmende Nummer beweist nicht dieselbe Person.</string>
+    <string name="journal_related_unavailable">Der Verlauf zur Nummer ist für diesen Anruf nicht verfügbar.</string>
+    <string name="journal_related_count">Weitere Treffer im geladenen Verlauf: %2$d; angezeigt: %1$d.</string>
+    <string name="journal_picker_start">Startdatum auswählen (einschließlich)</string>
+    <string name="journal_picker_end">Enddatum auswählen (ausschließlich)</string>
+    <string name="journal_picker_choose">Ausgewähltes Datum übernehmen</string>
 </resources>

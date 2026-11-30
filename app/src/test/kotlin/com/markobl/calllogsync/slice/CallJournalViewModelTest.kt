@@ -487,6 +487,52 @@ class CallJournalViewModelTest {
         }
     }
 
+    @Test
+    fun callDetailIsMemoryOnlyAndCannotAuthorizeAnExport() = runTest {
+        val data = Fixture()
+        withModel(data) { model ->
+            load(model)
+            val token = model.uiState.value.results!!.rows.first().annotationToken
+            model.details.open("not-a-visible-token")
+            assertNull(model.uiState.value.detail)
+            model.details.open(token)
+            val detail = requireNotNull(model.uiState.value.detail)
+            assertEquals("Fixture First", detail.selected.label)
+            assertEquals(0, detail.relatedCount)
+            assertFalse(model.uiState.value.canExport)
+            assertNotNull(model.annotationCall(token))
+            model.details.close()
+            assertNull(model.uiState.value.detail)
+            assertTrue(model.uiState.value.canExport)
+            model.details.open(token)
+            model.pause()
+            assertNull(model.uiState.value.detail)
+            assertNull(model.uiState.value.results)
+            assertNull(model.annotationCall(token))
+            assertEquals(0, data.attempts)
+        }
+    }
+
+    @Test
+    fun callDetailRejectsDirtyFiltersAndClearsWhenAccessIsRevoked() = runTest {
+        val data = Fixture()
+        withModel(data) { model ->
+            load(model)
+            val token = model.uiState.value.results!!.rows.first().annotationToken
+            model.changeFilters(JournalFilter(text = "First"))
+            model.details.open(token)
+            assertNull(model.uiState.value.detail)
+            model.applyFilters()
+            model.details.open(token)
+            assertNotNull(model.uiState.value.detail)
+            data.access = false
+            model.resume()
+            assertNull(model.uiState.value.detail)
+            assertNull(model.uiState.value.results)
+            assertFalse(model.uiState.value.canExport)
+        }
+    }
+
     private suspend fun prepare(model: CallJournalViewModel): String {
         val opened = CompletableDeferred<String>()
         model.prepareExport(JournalExportFormat.CSV) { opened.complete(it) }

@@ -121,6 +121,7 @@ internal fun JournalRowsPanel(
     results: JournalResults,
     enabled: Boolean,
     onAnnotate: ((String) -> Unit)? = null,
+    onDetails: ((String) -> Unit)? = null,
     onPage: (Boolean) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -141,6 +142,15 @@ internal fun JournalRowsPanel(
                     ),
                     Modifier.testTag("journal_row_duration_$index"),
                 )
+                if (onDetails != null && row.annotationToken.isNotEmpty()) {
+                    ActionButton(
+                        stringResource(R.string.journal_details_open),
+                        "journal_details_$index",
+                        enabled,
+                        { onDetails(row.annotationToken) },
+                        style = ButtonStyle.Outlined,
+                    )
+                }
                 if (onAnnotate != null && row.annotationToken.isNotEmpty()) {
                     ActionButton(
                         stringResource(R.string.annotations_add_to_call),
@@ -168,6 +178,63 @@ internal fun JournalRowsPanel(
                 style = ButtonStyle.Outlined,
             )
         }
+    }
+}
+
+@Composable
+internal fun JournalDetailPanel(
+    detail: JournalDetail,
+    onClose: () -> Unit,
+    onAnnotate: (String) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ActionButton(
+            stringResource(R.string.journal_details_close),
+            "journal_details_close",
+            true,
+            onClose,
+            style = ButtonStyle.Outlined,
+        )
+        SectionHeading(stringResource(R.string.journal_details_open))
+        StatusCard {
+            JournalDetailFacts(detail.selected)
+            ActionButton(
+                stringResource(R.string.annotations_add_to_call),
+                "journal_details_annotate",
+                true,
+                { onAnnotate(detail.selected.annotationToken) },
+                style = ButtonStyle.Outlined,
+            )
+        }
+        SectionHeading(stringResource(R.string.journal_related_heading))
+        Text(stringResource(R.string.journal_related_scope, detail.loaded))
+        if (detail.truncated) {
+            Text(stringResource(R.string.journal_truncated, CallJournal.MAX_CALLS))
+        }
+        val count = detail.relatedCount
+        if (count == null) {
+            Text(stringResource(R.string.journal_related_unavailable))
+        } else {
+            Text(stringResource(R.string.journal_related_count, detail.related.size, count))
+            detail.related.forEach { row -> StatusCard { JournalDetailFacts(row) } }
+        }
+    }
+}
+
+@Composable
+private fun JournalDetailFacts(row: JournalRow) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(row.label)
+        if (row.number.isNotBlank()) Text(row.number)
+        Text(row.date)
+        Text(journalSourceLabel(row.source))
+        Text(
+            stringResource(
+                R.string.journal_row_duration,
+                journalTypeLabel(row.type),
+                journalDuration(BigInteger.valueOf(row.seconds)),
+            ),
+        )
     }
 }
 
