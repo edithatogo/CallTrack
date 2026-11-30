@@ -1,0 +1,648 @@
+{
+  "user_local_date": "2026-12-01",
+  "repository": "edithatogo/CallTrack",
+  "base_revision": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+  "base_tree": "c3e69c5d9ca3123213476ecdd525f59b1643f79e",
+  "candidate_revision": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+  "candidate_tree": "cb4e2a5d7900ff3dbf5f88d77e57c2ba256537a8",
+  "source_difference": {
+    "commits_ahead": 51,
+    "commits_behind": 0,
+    "changed_paths": 92
+  },
+  "release": {
+    "id": 459251950,
+    "url": "https://github.com/edithatogo/CallTrack/releases/tag/untagged-5c549649f0f43cf857d6",
+    "api_url": "https://api.github.com/repos/edithatogo/CallTrack/releases/459251950",
+    "intended_tag": "v0.1.0",
+    "target_commitish": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+    "draft": true,
+    "prerelease": false,
+    "created_at": "2026-11-26T10:23:33Z",
+    "updated_at": "2026-11-30T04:43:16Z",
+    "published_at": null,
+    "intended_tag_ref_http_status": 404,
+    "draft_metadata_access": "Authorised GitHub connector; unauthenticated public download not established.",
+    "signer_sha256_recorded_in_release_body": "8afa1f6256d889f24e63233c8e982980c152cc690ba49fc873df63d46839c669",
+    "signer_certificate_reverified_this_turn": false,
+    "assets": [
+      {
+        "id": 811107377,
+        "name": "CallTrack-Community-0.1.0-corresponding-source.tar",
+        "bytes": 57344000,
+        "state": "uploaded",
+        "digest": "sha256:f4c956512ba624a0c5cc12d793d6d16370235360d262da1f71efbb4aca08120e",
+        "created_at": "2026-11-30T04:27:36Z",
+        "updated_at": "2026-11-30T04:42:18Z",
+        "downloaded_this_turn": false
+      },
+      {
+        "id": 811107375,
+        "name": "CallTrack-Community-0.1.0.apk",
+        "bytes": 31437132,
+        "state": "uploaded",
+        "digest": "sha256:fb026c2cbaf6f9e9be7c632116d55f8ab5db910f003c53764d73b1f4b08bc8e7",
+        "created_at": "2026-11-30T04:27:36Z",
+        "updated_at": "2026-11-30T04:42:19Z",
+        "downloaded_this_turn": false
+      },
+      {
+        "id": 811107376,
+        "name": "SHA256SUMS",
+        "bytes": 213,
+        "state": "uploaded",
+        "digest": "sha256:e31991982efef8982ae808de500638afe58ffe98141d6a44c9d593d492567030",
+        "created_at": "2026-11-30T04:27:36Z",
+        "updated_at": "2026-11-30T04:42:20Z",
+        "downloaded_this_turn": false
+      }
+    ]
+  },
+  "cold_run": {
+    "id": 46352563564,
+    "url": "https://github.com/edithatogo/CallTrack/actions/runs/46352563564",
+    "event": "workflow_dispatch",
+    "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-30T04:19:52Z",
+    "updated_at": "2026-11-30T04:24:51Z",
+    "job_id": 141629197788
+  },
+  "cold_artifact": {
+    "id": 15346957766,
+    "name": "cold-linux-release-evidence",
+    "bytes": 11281370,
+    "digest": "sha256:7b241bc477acdcf2de8515490e6cfb554ce7f7a38a2736606b6ac73110e17836",
+    "expired": false,
+    "expires_at": "2026-12-14T04:24:45Z",
+    "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d"
+  },
+  "hosted_checks": {
+    "candidate_checks": {
+      "total_count": 16,
+      "returned_count": 16,
+      "checks": [
+        {
+          "id": 141629197788,
+          "name": "cold-linux",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46352563564/job/141629197788",
+          "completed_at": "2026-11-30T04:24:51Z"
+        },
+        {
+          "id": 141616627901,
+          "name": "Analyze (java-kotlin)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588322/job/141616627901",
+          "completed_at": "2026-11-30T03:54:20Z"
+        },
+        {
+          "id": 141616627833,
+          "name": "Analyze (rust)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588322/job/141616627833",
+          "completed_at": "2026-11-30T03:49:43Z"
+        },
+        {
+          "id": 141616627823,
+          "name": "Analyze (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588322/job/141616627823",
+          "completed_at": "2026-11-30T03:49:44Z"
+        },
+        {
+          "id": 141616627811,
+          "name": "Analyze (swift)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588322/job/141616627811",
+          "completed_at": "2026-11-30T04:01:22Z"
+        },
+        {
+          "id": 141616627543,
+          "name": "Analyze (actions)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588322/job/141616627543",
+          "completed_at": "2026-11-30T03:46:08Z"
+        },
+        {
+          "id": 141616624637,
+          "name": "privacy-and-secrets",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588666/job/141616624637",
+          "completed_at": "2026-11-30T03:47:52Z"
+        },
+        {
+          "id": 141616624546,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588786/job/141616624546",
+          "completed_at": "2026-11-30T03:44:18Z"
+        },
+        {
+          "id": 141616623749,
+          "name": "jazzer-call-data",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588607/job/141616623749",
+          "completed_at": "2026-11-30T03:47:44Z"
+        },
+        {
+          "id": 141616623634,
+          "name": "slice",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588490/job/141616623634",
+          "completed_at": "2026-11-30T03:59:18Z"
+        },
+        {
+          "id": 141616623611,
+          "name": "workflow-lint",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588419/job/141616623611",
+          "completed_at": "2026-11-30T03:48:23Z"
+        },
+        {
+          "id": 141616623383,
+          "name": "scorecard",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588470/job/141616623383",
+          "completed_at": "2026-11-30T03:44:47Z"
+        },
+        {
+          "id": 141616623381,
+          "name": "qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588405/job/141616623381",
+          "completed_at": "2026-11-30T03:42:00Z"
+        },
+        {
+          "id": 141616623298,
+          "name": "hosted-ui (37, calltrack-track14-api37, pixel_6)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588413/job/141616623298",
+          "completed_at": "2026-11-30T04:08:46Z"
+        },
+        {
+          "id": 141616623258,
+          "name": "trufflehog-history",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588419/job/141616623258",
+          "completed_at": "2026-11-30T03:44:20Z"
+        },
+        {
+          "id": 141616623078,
+          "name": "audit",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46348588397/job/141616623078",
+          "completed_at": "2026-11-30T03:48:37Z"
+        }
+      ]
+    },
+    "main_checks": {
+      "total_count": 13,
+      "returned_count": 13,
+      "checks": [
+        {
+          "id": 141904048383,
+          "name": "Analyze (java-kotlin)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868250/job/141904048383",
+          "completed_at": "2026-11-30T14:11:19Z"
+        },
+        {
+          "id": 141904048283,
+          "name": "Analyze (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868250/job/141904048283",
+          "completed_at": "2026-11-30T14:05:15Z"
+        },
+        {
+          "id": 141904048258,
+          "name": "Analyze (swift)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868250/job/141904048258",
+          "completed_at": "2026-11-30T14:19:16Z"
+        },
+        {
+          "id": 141904048254,
+          "name": "Analyze (rust)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868250/job/141904048254",
+          "completed_at": "2026-11-30T14:06:37Z"
+        },
+        {
+          "id": 141904047830,
+          "name": "Analyze (actions)",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868250/job/141904047830",
+          "completed_at": "2026-11-30T14:04:58Z"
+        },
+        {
+          "id": 141904047709,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434870738/job/141904047709",
+          "completed_at": "2026-11-30T14:08:13Z"
+        },
+        {
+          "id": 141904043821,
+          "name": "slice",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434869069/job/141904043821",
+          "completed_at": "2026-11-30T14:15:03Z"
+        },
+        {
+          "id": 141904043768,
+          "name": "privacy-and-secrets",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434869034/job/141904043768",
+          "completed_at": "2026-11-30T14:04:31Z"
+        },
+        {
+          "id": 141904043640,
+          "name": "workflow-lint",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868953/job/141904043640",
+          "completed_at": "2026-11-30T14:05:02Z"
+        },
+        {
+          "id": 141904043383,
+          "name": "scorecard",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868924/job/141904043383",
+          "completed_at": "2026-11-30T14:04:39Z"
+        },
+        {
+          "id": 141904043274,
+          "name": "jazzer-call-data",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434869165/job/141904043274",
+          "completed_at": "2026-11-30T14:06:39Z"
+        },
+        {
+          "id": 141904042817,
+          "name": "trufflehog-history",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434868953/job/141904042817",
+          "completed_at": "2026-11-30T14:04:28Z"
+        },
+        {
+          "id": 141904042783,
+          "name": "qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+          "details_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434869040/job/141904042783",
+          "completed_at": "2026-11-30T14:04:43Z"
+        }
+      ]
+    }
+  },
+  "actions_this_turn": {
+    "private_keys_accessed": false,
+    "signing_performed": false,
+    "release_assets_modified": false,
+    "release_published": false,
+    "workflow_dispatched": false,
+    "new_android_build_executed": false,
+    "device_or_account_access": false,
+    "physical_calls": false,
+    "observation_started": false,
+    "merged": false
+  },
+  "release_ready": false,
+  "snapshot_recorded_at_utc": "2026-11-30T14:36:47Z",
+  "artifact_readback": {
+    "source_revision": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+    "main_revision": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+    "archive_sha256": "7b241bc477acdcf2de8515490e6cfb554ce7f7a38a2736606b6ac73110e17836",
+    "archive_bytes": 11281370,
+    "member_sha256": {
+      "build.log": "518540d5f37ef7f0f79766941d105d95fd0056aa18e4da1685adf5def4924f99",
+      "receipt.json": "f16b1b129c55d40de15ca429594f24e55a969230bbaee0e48e7999a88b3a0364",
+      "app-release-unsigned.apk": "35855b4a9c2f309d9151a8012c87720f44c7a72d32f6667fa85176804e4d674e",
+      "runtime-inventory.json": "ce4197de96c0bb7b717c0685edc9a7fbc5f74325724abdfd3de2c86d008e118c"
+    },
+    "member_bytes": {
+      "build.log": 4936,
+      "receipt.json": 3999,
+      "app-release-unsigned.apk": 31427996,
+      "runtime-inventory.json": 24579
+    },
+    "archive_crc_readback": true,
+    "unsigned_apk_sha256": "35855b4a9c2f309d9151a8012c87720f44c7a72d32f6667fa85176804e4d674e",
+    "unsigned_apk_zip_crc_readback": true,
+    "receipt_source_tool_bindings": {
+      "scripts/qualify_linux_build.py": "86308f946fc22b02d8672bd648bfc070ec23448e49d60d87df0864c6d6b01bbf",
+      "scripts/redirect_validation.py": "6b9fae6ff1634d5fb206647840f0a62c63e14ac0643e3c2082a67e87ea2db6aa",
+      "scripts/xml_safety.py": "2a6fb27ce811dde887b03cda5f480fef3c15d82401ca92bf30671a297d159f74",
+      "qualification/release/linux-sdk-inputs.json": "d02ce7e7ff29541c980069c3f1c456185ae36d9b2c949ec4c4b518b94bbab6f8"
+    },
+    "runtime_source_records": 104,
+    "candidate_inventory_matches": true,
+    "current_main_inventory_rejected": "Candidate runtime inventory differs from audited binary set",
+    "candidate_notice_files_matched": 13,
+    "candidate_notice_sha256": {
+      "assets/open_source/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "assets/open_source/GPL-3.0.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "assets/open_source/NOTICE.md": "76ecd1ae823c68e457b324b0d98e7c18d88780ef660ff04a61b1367e1cbb4a42",
+      "assets/open_source/Protobuf-BSD-3-Clause.txt": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+      "assets/open_source/THIRD_PARTY_NOTICES.md": "a3dda2614d9622578fe7e4d5c46bcc5244a9b84ac041294bb4527ef617d05f60",
+      "assets/open_source/retained-index.json": "bfeca15a73e45c6afcd203beefe42e7885446f7f64cce8b23308dac826acd8a4",
+      "assets/open_source/retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+      "assets/open_source/retained/41-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+      "assets/open_source/retained/42-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+      "assets/open_source/retained/44-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+      "assets/open_source/retained/45-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+      "assets/open_source/retained/55-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+      "assets/open_source/retained/56-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "apk_version_control_info": {
+      "META-INF/version-control-info.textproto": "repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"a2c7a8a2650134c7bb45311efbdd477f22e69a8d\"\n}\n"
+    },
+    "recorded_jvm": {
+      "tests": 235,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "recorded_lint": {},
+    "recorded_hosted_ci": false,
+    "recorded_physical_host_independence": false,
+    "apksigner_executed_this_turn": false,
+    "signed_release_assets_downloaded_this_turn": false,
+    "new_android_build_executed": false,
+    "release_ready": false,
+    "runtime_inventory_rows": 106,
+    "runtime_unique_coordinates": 104,
+    "runtime_unique_binary_records": 104,
+    "identical_duplicate_runtime_rows": 2,
+    "archive_members_regular": true
+  },
+  "source_static_audit": {
+    "draft": {
+      "revision": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+      "audit_documents": 6,
+      "runtime_binary_coordinates": 104,
+      "source_rows": 104,
+      "source_publications": 104,
+      "metadata_only_publications": 9,
+      "embedded_coordinates": [],
+      "verification_entries": 2407,
+      "runtime_hashes_covered": 104,
+      "retained_index_rows": 188,
+      "retained_unique_assets": 8,
+      "source_snapshot_safe_files": 930,
+      "licence_payload_files": 13,
+      "schema_snapshot_and_fixture_hashes_verified": 6,
+      "original_schema_commits_available": 0,
+      "original_schema_commits_unavailable": [
+        "b2e105dfdb36301d89dad4984bcb1c3d4a842b42",
+        "9fc24666f798a50a6716842cf517467779a8a79b",
+        "8c2dd0f8910089af2501494f0fd650513f174fa0",
+        "f9faf56506b9ea507abfd2cbd764bcb3d06450d0",
+        "a3c7724a3e5462a36f94036d30a553ba01c04101",
+        "3f30abd1e48ad8d98febda55ce98b5659e259988"
+      ],
+      "source_manifest_sha256": "2b124d3720be1fdba922a1158eb6649c3c5745da1e5fea427c9d5240909027ac"
+    },
+    "main": {
+      "revision": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+      "audit_documents": 7,
+      "runtime_binary_coordinates": 105,
+      "source_rows": 105,
+      "source_publications": 107,
+      "metadata_only_publications": 9,
+      "embedded_coordinates": [
+        "com.github.stephenc.jcip:jcip-annotations:1.0-1",
+        "com.google.code.gson:gson:2.14.0"
+      ],
+      "verification_entries": 2430,
+      "runtime_hashes_covered": 105,
+      "retained_index_rows": 188,
+      "retained_unique_assets": 8,
+      "source_snapshot_safe_files": 960,
+      "licence_payload_files": 13,
+      "schema_snapshot_and_fixture_hashes_verified": 6,
+      "original_schema_commits_available": 0,
+      "original_schema_commits_unavailable": [
+        "b2e105dfdb36301d89dad4984bcb1c3d4a842b42",
+        "9fc24666f798a50a6716842cf517467779a8a79b",
+        "8c2dd0f8910089af2501494f0fd650513f174fa0",
+        "f9faf56506b9ea507abfd2cbd764bcb3d06450d0",
+        "a3c7724a3e5462a36f94036d30a553ba01c04101",
+        "3f30abd1e48ad8d98febda55ce98b5659e259988"
+      ],
+      "source_manifest_sha256": "7f3bdf7fc655377ce8faa436d81f2a50c7ac729b665c073f0e9cb1429b637c09"
+    },
+    "added_runtime_coordinates": [
+      "com.nimbusds:nimbus-jose-jwt:10.11"
+    ],
+    "removed_runtime_coordinates": [],
+    "changed_existing_source_records": [],
+    "source_provenance_files": [
+      {
+        "path": "LICENSE",
+        "unchanged": true,
+        "draft_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "main_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "path": "LICENSING.md",
+        "unchanged": true,
+        "draft_sha256": "13a15c58b941d3eb3030c5e0dd9e2cdd024425a37ef5b15d61c84ffb10f60bf8",
+        "main_sha256": "13a15c58b941d3eb3030c5e0dd9e2cdd024425a37ef5b15d61c84ffb10f60bf8"
+      },
+      {
+        "path": "NOTICE.md",
+        "unchanged": true,
+        "draft_sha256": "f6fdddaa60ad41e2894bab9ac381e9d00b5307ea994c9078584769b9591f5ac9",
+        "main_sha256": "f6fdddaa60ad41e2894bab9ac381e9d00b5307ea994c9078584769b9591f5ac9"
+      },
+      {
+        "path": "THIRD_PARTY_NOTICES.md",
+        "unchanged": true,
+        "draft_sha256": "ea974ab512f15956b9b0adf6068927be1f4057442eb60b11dcaabf84ffd79eda",
+        "main_sha256": "ea974ab512f15956b9b0adf6068927be1f4057442eb60b11dcaabf84ffd79eda"
+      },
+      {
+        "path": "ASSET_PROVENANCE.md",
+        "unchanged": true,
+        "draft_sha256": "eb33bbecff34ccff5ffa424b768a3863a737cea2097c1f3e99e13b76b4f8ed11",
+        "main_sha256": "eb33bbecff34ccff5ffa424b768a3863a737cea2097c1f3e99e13b76b4f8ed11"
+      },
+      {
+        "path": "qualification/release/apache-transition-20261129.md",
+        "unchanged": true,
+        "draft_sha256": "6379009fa92de7156bda884a829cb2f07c3ce14e3ef8051c35545e023a4841c8",
+        "main_sha256": "6379009fa92de7156bda884a829cb2f07c3ce14e3ef8051c35545e023a4841c8"
+      },
+      {
+        "path": "qualification/release/assets-provenance.json",
+        "unchanged": true,
+        "draft_sha256": "ab97b272317c14e87f2e1ce0ac7006edf1de5b18898c7fb39913130767227b19",
+        "main_sha256": "ab97b272317c14e87f2e1ce0ac7006edf1de5b18898c7fb39913130767227b19"
+      },
+      {
+        "path": "qualification/release/schema-provenance.json",
+        "unchanged": true,
+        "draft_sha256": "3cd65463af3c2ddde4f25581b4e6d9321913ef744f4dedb588b21ccd9b046f4d",
+        "main_sha256": "3cd65463af3c2ddde4f25581b4e6d9321913ef744f4dedb588b21ccd9b046f4d"
+      },
+      {
+        "path": "qualification/release/import-schema-provenance.json",
+        "unchanged": true,
+        "draft_sha256": "4d1182b6ff847cd6e2c524c375d0f538fb6c8046152684c748ddb83732f367bc",
+        "main_sha256": "4d1182b6ff847cd6e2c524c375d0f538fb6c8046152684c748ddb83732f367bc"
+      },
+      {
+        "path": "app/src/main/assets/open_source/NOTICE.md",
+        "unchanged": true,
+        "draft_sha256": "76ecd1ae823c68e457b324b0d98e7c18d88780ef660ff04a61b1367e1cbb4a42",
+        "main_sha256": "76ecd1ae823c68e457b324b0d98e7c18d88780ef660ff04a61b1367e1cbb4a42"
+      },
+      {
+        "path": "app/src/main/assets/open_source/THIRD_PARTY_NOTICES.md",
+        "unchanged": false,
+        "draft_sha256": "a3dda2614d9622578fe7e4d5c46bcc5244a9b84ac041294bb4527ef617d05f60",
+        "main_sha256": "d27c7a4ebbd2ebe694c9fec9802cbb2bbee679885a4e1d3668ecd132e83607cb"
+      },
+      {
+        "path": "app/src/main/assets/open_source/retained-index.json",
+        "unchanged": true,
+        "draft_sha256": "bfeca15a73e45c6afcd203beefe42e7885446f7f64cce8b23308dac826acd8a4",
+        "main_sha256": "bfeca15a73e45c6afcd203beefe42e7885446f7f64cce8b23308dac826acd8a4"
+      }
+    ]
+  },
+  "source_static_audit_program_sha256": "bd40e0d2a802a9b7af9245e43b59115d436c2c778b74b3212eccf7b2bf96ac71",
+  "source_static_audit_result_sha256": "2a5dc903d111094451d7c37c11d188797d908b297dbae5adf5d0710e9573e4f7",
+  "local_checks": {
+    "runtime_guard": {
+      "command": ".venv/bin/python scripts/verify_python_runtime.py",
+      "version": "3.15.2",
+      "repository_local": true,
+      "exit_code": 0
+    },
+    "focused_tests": {
+      "command": ".venv/bin/python -m unittest -v tests.test_release_audit tests.test_release_build tests.test_release_bundle tests.test_release_schema_provenance tests.test_release_toolchain tests.test_release_upgrade tests.test_linux_reproduction tests.test_gradle_verification_policy tests.test_python_runtime",
+      "tests": 102,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit_code": 0
+    },
+    "initial_conductor": {
+      "documents": 302,
+      "tracks": 32,
+      "synthetic_scenarios": 25,
+      "private_inputs_checked": false,
+      "exit_code": 0
+    },
+    "initial_diff_check": {
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    "declared_hook_stages": {
+      "pre_commit_version": "4.7.0",
+      "pre_commit": {
+        "command": "PATH=\"$PWD/.venv/bin:$PATH\" PRE_COMMIT_HOME=\"$PWD/.local/pre-commit\" .venv/bin/pre-commit run --hook-stage pre-commit --files RELEASING.md conductor/tracks/release_20261020/verification.md conductor/tracks/release_20261020/handoff-20261201.md conductor/tracks/release_20261020/readback-20261201.json",
+        "exit_code": 0,
+        "yaml_hook_disposition": "No changed YAML files; skipped"
+      },
+      "pre_push": {
+        "command": "PATH=\"$PWD/.venv/bin:$PATH\" PRE_COMMIT_HOME=\"$PWD/.local/pre-commit\" .venv/bin/pre-commit run --hook-stage pre-push --verbose --files RELEASING.md conductor/tracks/release_20261020/verification.md conductor/tracks/release_20261020/handoff-20261201.md conductor/tracks/release_20261020/readback-20261201.json",
+        "exit_code": 0,
+        "host_tests": 275,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "includes_focused_102": true,
+        "log_sha256": "edcd62b6a62f1492ed0f155c9bcb21a4394962ab9aacf38d1b3d20012ce6d3a2"
+      },
+      "hook_installation_changed": false,
+      "synthetic_failure_receipts_expected": true,
+      "native_operations_mocked": true
+    },
+    "conductor_after_documentation": {
+      "documents": 303,
+      "tracks": 32,
+      "synthetic_scenarios": 25,
+      "private_inputs_checked": false,
+      "exit_code": 0
+    },
+    "documented_command_checks": {
+      "current_source_inventory": "105 105 107",
+      "retained_archive_and_apk": "PASS: retained archive, source-bound unsigned APK, log and 13 notices",
+      "exit_code": 0
+    }
+  },
+  "metadata_checksum_reconstruction": {
+    "bytes": 213,
+    "sha256": "e31991982efef8982ae808de500638afe58ffe98141d6a44c9d593d492567030",
+    "matches_asset_metadata": true,
+    "actual_checksum_file_downloaded": false
+  },
+  "review": {
+    "scope": "Independent source/evidence review of working four-file diff",
+    "material_findings": 0,
+    "hosted_exact_head_approval": false,
+    "reviewed_by": "separate read-only release-gates agent"
+  }
+}
