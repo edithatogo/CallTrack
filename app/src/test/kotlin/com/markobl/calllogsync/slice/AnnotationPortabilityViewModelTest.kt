@@ -53,6 +53,47 @@ class AnnotationPortabilityViewModelTest {
     }
 
     @Test
+    fun selectingEncryptedImportRejectsReadableJsonWithoutPreviewOrRestore() = runTest {
+        val repository = Repository()
+        val documents = Documents()
+        withModel(repository, documents) { model ->
+            model.chooseImport(AnnotationDocumentFormat.ENCRYPTED) {}
+            model.readImport(DESTINATION)
+            idle(model)
+            assertEquals(AnnotationDocumentFormat.ENCRYPTED, documents.readFormat)
+            assertEquals(R.string.portable_import_failed, model.uiState.value.status)
+            assertNull(model.uiState.value.passphraseFor)
+            assertNull(model.uiState.value.review)
+            assertEquals(0, repository.reads)
+            assertEquals(0, repository.restores)
+            assertTrue(checkNotNull(documents.readBuffer).all { it == 0.toByte() })
+        }
+    }
+
+    @Test
+    fun cancelledEncryptionWipesThePassphraseBeforeAQueuedJobCanOpenThePicker() = runTest {
+        val repository = Repository(listOf(first))
+        val documents = Documents()
+        val secret = "Synthetic test passphrase words".toCharArray()
+        withModel(repository, documents) { model ->
+            load(model)
+            model.changeSelection(setOf(first.id), true)
+            model.prepareExport()
+            assertEquals(PortableReviewMode.EXPORT, model.uiState.value.passphraseFor)
+            model.submitPassphrase(secret) {
+                error("A cancelled job cannot open a document picker")
+            }
+            model.pause()
+            runCurrent()
+            assertTrue(secret.all { it == '\u0000' })
+            assertNull(model.uiState.value.passphraseFor)
+            assertFalse(model.uiState.value.choosingDocument)
+            assertEquals(0, documents.writes)
+            assertEquals(0, repository.restores)
+        }
+    }
+
+    @Test
     fun explicitExportUsesTheReviewedRevisionAcrossTheSystemPickerPause() = runTest {
         val repository = Repository(listOf(first, second))
         val documents = Documents()
@@ -278,17 +319,23 @@ class AnnotationPortabilityViewModelTest {
         var writes = 0
         var failWrite = false
         var readAction: suspend () -> Unit = {}
+        var readFormat: AnnotationDocumentFormat? = null
         var readBuffer: ByteArray? = null
         var received: ByteArray? = null
         val saved = mutableListOf<ByteArray>()
 
-        override suspend fun read(source: String): ByteArray {
+        override suspend fun read(source: String, format: AnnotationDocumentFormat): ByteArray {
             reads++
+            readFormat = format
             readAction()
             return input.copyOf().also { readBuffer = it }
         }
 
-        override suspend fun write(destination: String, bytes: ByteArray) {
+        override suspend fun write(
+            destination: String,
+            bytes: ByteArray,
+            format: AnnotationDocumentFormat,
+        ) {
             writes++
             received = bytes
             if (failWrite) throw IOException("Synthetic write failure")

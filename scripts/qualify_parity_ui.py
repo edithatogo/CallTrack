@@ -699,6 +699,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
             # Annotation documents are explicit and independent of provider permissions.
             check('nativeDocumentsPreviewCancelRestoreAndRollbackWithoutProviderPermissions',
                   'com.markobl.calllogsync.slice.AnnotationPortabilityDocumentTest')
+            check('encryptedBackupUsesNativeDocumentsAndRestoresIntoEmptyRoom',
+                  'com.markobl.calllogsync.slice.AnnotationPortabilityDocumentTest')
             check('nativeImportAndExportPickerCancellationNeedsNoProviderPermissions',
                   'com.markobl.calllogsync.slice.AnnotationPortabilityPickerTest')
             # Journal browsing and export controls need no calendar permission or delivery work.

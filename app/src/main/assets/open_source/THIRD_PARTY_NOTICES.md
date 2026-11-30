@@ -30,6 +30,11 @@ source. The published JSR-330 source headers record the Apache-2.0 licence of
 The APK and the published source archive retain Jakarta Inject's
 original `META-INF/NOTICE.md`.
 
+Nimbus JOSE+JWT includes work by Connect2id Ltd. and contains relocated copies of
+Gson (copyright Google Inc.) and JCIP annotations (copyright 2013 Stephen Connolly).
+All three use [Apache-2.0](Apache-2.0.txt). The corresponding sources retain their
+original copyright headers and are included in the source bundle.
+
 | Runtime coordinate | Licence declaration |
 |---|---|
 | androidx.activity:activity-compose:1.13.0 | Apache-2.0 |
@@ -127,6 +132,7 @@ original `META-INF/NOTICE.md`.
 | com.google.dagger:hilt-core:2.60.1 | Apache-2.0 |
 | com.google.guava:listenablefuture:1.0 | Apache-2.0 (parent POM and source header) |
 | com.google.protobuf:protobuf-javalite:4.36.2 | BSD-3-Clause |
+| com.nimbusds:nimbus-jose-jwt:10.11 | Apache-2.0 |
 | com.squareup.okio:okio-jvm:3.17.0 | Apache-2.0 |
 | jakarta.inject:jakarta.inject-api:2.0.1 | Apache-2.0 |
 | javax.inject:javax.inject:1 | Apache-2.0 |

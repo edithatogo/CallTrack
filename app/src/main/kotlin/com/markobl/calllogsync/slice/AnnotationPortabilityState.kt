@@ -2,6 +2,7 @@
 package com.markobl.calllogsync.slice
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import com.markobl.calllogsync.R
 import java.util.Collections
 
@@ -35,14 +36,19 @@ internal class PortableReview(
     val rows: List<PortableAnnotationRow> = Collections.unmodifiableList(ArrayList(rows))
 }
 
+@Immutable
 internal data class AnnotationPortabilityState(
     val busy: Boolean = false,
     val choosingDocument: Boolean = false,
+    val passphraseFor: PortableReviewMode? = null,
     val review: PortableReview? = null,
     val selected: Set<String> = emptySet(),
     val restored: AnnotationRestoreResult? = null,
     @get:StringRes val status: Int = R.string.portable_ready,
 ) {
+    val enabled: Boolean
+        get() = !busy && !choosingDocument && passphraseFor == null
+
     val canProceed: Boolean
-        get() = !busy && !choosingDocument && review != null && selected.isNotEmpty()
+        get() = enabled && review != null && selected.isNotEmpty()
 }
