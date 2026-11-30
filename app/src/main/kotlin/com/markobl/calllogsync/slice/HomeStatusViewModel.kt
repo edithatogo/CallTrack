@@ -74,7 +74,7 @@ internal class HomeStatusViewModel @Inject constructor(@ApplicationContext conte
     }
 }
 
-private fun presentHomeStatus(
+internal fun presentHomeStatus(
     context: Context,
     settings: CallTrackSettings,
 ): HomeStatusUiState {

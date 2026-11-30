@@ -34,9 +34,7 @@ internal fun readHomeReadiness(
     val before = homeAccess(context)
     val choices =
         if (before.calendar) {
-            readHomeValue {
-                AndroidCalendarSink(context).choices().associate { it.id to it.binding }
-            }
+            readHomeValue { AndroidCalendarSink(context).choices().associate { it.id to it.binding } }
         } else {
             null
         }
@@ -49,9 +47,8 @@ internal fun readHomeReadiness(
         }
     val access = homeAccess(context)
     val available = choices.takeIf { access.calendar }
-    val expected = policy?.destinations.orEmpty().keys.associateWith {
-        policy?.calendarBindings?.get(it)
-    }
+    val expected =
+        policy?.destinations.orEmpty().keys.associateWith { policy?.calendarBindings?.get(it) }
     val selected = settings.hasSelectedCalendar() && settings.selectedCalendar >= 0
     return HomeReadinessSnapshot(
         access,

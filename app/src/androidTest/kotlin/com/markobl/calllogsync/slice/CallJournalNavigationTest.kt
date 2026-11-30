@@ -102,7 +102,11 @@ class CallJournalNavigationTest {
             .performScrollTo()
             .assertTextEquals(context.getString(R.string.home_readiness_auto_none))
         compose.onNodeWithTag("home_readiness_attention").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("home_open_recovery").performScrollTo().assertIsEnabled().performClick()
+        compose
+            .onNodeWithTag("home_open_recovery")
+            .performScrollTo()
+            .assertIsEnabled()
+            .performClick()
         compose.waitUntilExactlyOneExists(
             hasTestTag("recovery_refresh_action"),
             timeoutMillis = 10_000,

@@ -48,7 +48,9 @@ internal fun HomeReadinessDetails(snapshot: HomeReadinessSnapshot) {
 
 @Composable
 private fun accessLabel(granted: Boolean): String =
-    stringResource(if (granted) R.string.home_readiness_granted else R.string.home_readiness_missing)
+    stringResource(
+        if (granted) R.string.home_readiness_granted else R.string.home_readiness_missing,
+    )
 
 @Composable
 private fun HomeDestinationDetails(snapshot: HomeReadinessSnapshot) {
@@ -64,11 +66,11 @@ private fun HomeDestinationDetails(snapshot: HomeReadinessSnapshot) {
         val destinations = snapshot.destinations
         val automatic =
             when {
-                snapshot.automaticConfigured == 0 ->
-                    stringResource(R.string.home_readiness_auto_none)
+                snapshot.automaticConfigured == 0 -> stringResource(R.string.home_readiness_auto_none)
 
-                destinations == null ->
+                destinations == null -> {
                     stringResource(R.string.home_readiness_auto_unknown, snapshot.automaticConfigured)
+                }
 
                 else ->
                     stringResource(
