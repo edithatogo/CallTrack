@@ -13,11 +13,8 @@ internal fun homeLoggingStatus(
     policyGeneration: Long?,
     policyEnabled: Boolean,
     attempt: WorkStatus?,
-): HomeLoggingStatus =
-    HomeLoggingStatus(
-        policyEnabled = policyGeneration != null && policyEnabled,
-        lastAttempt =
-            attempt?.takeIf { it.generation == policyGeneration }?.let {
-                HomeLoggingAttempt(it.code, it.at, it.review)
-            },
-    )
+): HomeLoggingStatus {
+    val matching = attempt?.takeIf { it.generation == policyGeneration }
+    val lastAttempt = matching?.let { HomeLoggingAttempt(it.code, it.at, it.review) }
+    return HomeLoggingStatus(policyGeneration != null && policyEnabled, lastAttempt)
+}

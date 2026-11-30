@@ -29,23 +29,11 @@ internal sealed interface HomeStatusUiState {
 @HiltViewModel
 internal class HomeStatusViewModel
 @Inject
-constructor(@param:ApplicationContext context: Context) : ViewModel() {
+constructor(@ApplicationContext context: Context) : ViewModel() {
     val uiState: StateFlow<HomeStatusUiState> =
         AndroidSettingsStore(context)
             .data
-            .map<CallTrackSettings, HomeStatusUiState> { settings ->
-                val policy =
-                    settings.automatic.takeIf { settings.hasAutomatic() }?.let {
-                        AndroidActivationStore.decode(it)
-                    }
-                val attempt =
-                    settings.execution
-                        .takeIf { settings.hasExecution() && it.generation == policy?.generation }
-                        ?.toStatus()
-                HomeStatusUiState.Available(
-                    homeLoggingStatus(policy?.generation, policy?.enabled == true, attempt),
-                )
-            }
+            .map<CallTrackSettings, HomeStatusUiState>(::presentHomeStatus)
             .catch { error ->
                 if (error is CancellationException) throw error
                 if (error !is IOException && error !is RuntimeException) throw error
@@ -56,4 +44,16 @@ constructor(@param:ApplicationContext context: Context) : ViewModel() {
                 SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
                 HomeStatusUiState.Loading,
             )
+}
+
+private fun presentHomeStatus(settings: CallTrackSettings): HomeStatusUiState {
+    val policy = settings.automatic.takeIf { settings.hasAutomatic() }
+    val decoded = policy?.let(AndroidActivationStore::decode)
+    val execution = settings.execution
+    val attempt =
+        execution.takeIf { settings.hasExecution() && it.generation == decoded?.generation }
+            ?.toStatus()
+    return HomeStatusUiState.Available(
+        homeLoggingStatus(decoded?.generation, decoded?.enabled == true, attempt),
+    )
 }

@@ -23,7 +23,10 @@ internal fun HomeStatusPanel(state: HomeStatusUiState) {
         SectionHeading(stringResource(R.string.home_status_heading))
         when (state) {
             HomeStatusUiState.Loading ->
-                AutomaticStatusLine(stringResource(R.string.home_status_loading), "home_status_loading")
+                AutomaticStatusLine(
+                    stringResource(R.string.home_status_loading),
+                    "home_status_loading",
+                )
 
             HomeStatusUiState.Unavailable ->
                 AutomaticStatusLine(
@@ -41,16 +44,9 @@ internal fun HomeStatusPanel(state: HomeStatusUiState) {
 private fun ColumnScope.HomeStatusDetails(status: HomeLoggingStatus) {
     val policyLabel =
         if (status.policyEnabled) R.string.home_status_enabled else R.string.home_status_disabled
-    AutomaticStatusLine(
-        stringResource(policyLabel),
-        "home_status_policy",
-        announceChanges = true,
-    )
+    AutomaticStatusLine(stringResource(policyLabel), "home_status_policy", announceChanges = true)
     val attempt = status.lastAttempt
-    AutomaticStatusLine(
-        stringResource(workerMessage(attempt?.code?.name)),
-        "home_status_attempt",
-    )
+    AutomaticStatusLine(stringResource(workerMessage(attempt?.code?.name)), "home_status_attempt")
     if (attempt != null) {
         if (attempt.at > 0) {
             AutomaticStatusLine(
