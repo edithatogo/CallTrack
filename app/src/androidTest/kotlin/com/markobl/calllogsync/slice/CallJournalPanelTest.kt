@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,9 +18,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -34,6 +40,7 @@ class CallJournalPanelTest {
                         JournalUiState(),
                         onRead = { reads++ },
                         onFilters = { error("No filter was changed") },
+                        onDatePreset = { error("No source snapshot exists") },
                         onApply = { error("No source snapshot exists") },
                         onPage = { error("No source snapshot exists") },
                         onExportOptions = { error("No export was reviewed") },
@@ -47,6 +54,9 @@ class CallJournalPanelTest {
         compose.onNodeWithTag("slice_calendar_access").assertDoesNotExist()
         compose.onNodeWithTag("slice_calendar_picker").assertDoesNotExist()
         compose.onNodeWithTag("journal_export_csv").assertDoesNotExist()
+        JournalDatePreset.entries.forEach { preset ->
+            compose.onNodeWithTag("journal_date_${preset.name.lowercase()}").assertIsNotEnabled()
+        }
         compose.onNodeWithTag("journal_apply").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("journal_read").performScrollTo().assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(1, reads) }
@@ -54,7 +64,21 @@ class CallJournalPanelTest {
 
     @Test
     fun changedFiltersBlockExportsAndIdentityChoicesStayIndependent() {
-        var state by mutableStateOf(JournalUiState(access = true, results = results(3)))
+        val snapshot =
+            JournalSnapshot(
+                emptyList(),
+                Instant.parse("2026-11-29T12:00:00Z").toEpochMilli(),
+                "UTC",
+                false,
+            )
+        var state by
+            mutableStateOf(
+                JournalUiState(
+                    access = true,
+                    results = results(3),
+                    dateReference = "2026-11-29 (UTC)",
+                ),
+            )
         val exported = mutableListOf<Pair<JournalExportFormat, JournalExportOptions>>()
         compose.setContent {
             CallTrackTheme {
@@ -63,6 +87,13 @@ class CallJournalPanelTest {
                         state,
                         onRead = { error("The reviewed fixture is already loaded") },
                         onFilters = { state = state.copy(filters = it, dirty = true) },
+                        onDatePreset = {
+                            state =
+                                state.copy(
+                                    filters = snapshot.dateFilter(it, state.filters),
+                                    dirty = true,
+                                )
+                        },
                         onApply = { state = state.copy(dirty = false) },
                         onPage = { error("The fixture has one visible page") },
                         onExportOptions = { state = state.copy(exportOptions = it) },
@@ -72,21 +103,7 @@ class CallJournalPanelTest {
             }
         }
 
-        compose.onNodeWithTag("journal_export_names").performScrollTo().assertIsOff()
-        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
-        compose.onNodeWithTag("journal_export_names").performScrollTo().performClick().assertIsOn()
-        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
-        compose.onNodeWithTag("journal_search").performScrollTo().performTextReplacement("Fixture")
-        for (format in JournalExportFormat.entries) {
-            compose
-                .onNodeWithTag("journal_export_${format.extension}")
-                .performScrollTo()
-                .assertIsNotEnabled()
-        }
-        compose.runOnIdle {
-            assertEquals(emptyList<Pair<JournalExportFormat, JournalExportOptions>>(), exported)
-            assertFalse(state.exportOptions.includeNumbers)
-        }
+        assertUnappliedFiltersKeepIdentityChoices({ state }, exported)
 
         compose.onNodeWithTag("journal_apply").performScrollTo().performClick()
         for (format in JournalExportFormat.entries) {
@@ -120,6 +137,22 @@ class CallJournalPanelTest {
         }
 
         compose.onNodeWithTag("journal_row_0").assertTextEquals("Fixture call 1")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locale = context.resources.configuration.locales[0]
+        val readable =
+            MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT)
+                .formatMeasures(
+                    Measure(1, MeasureUnit.HOUR),
+                    Measure(1, MeasureUnit.MINUTE),
+                    Measure(1, MeasureUnit.SECOND),
+                )
+        val expectedRow =
+            context.getString(
+                R.string.journal_row_duration,
+                context.getString(R.string.auto_incoming),
+                readable,
+            )
+        compose.onNodeWithTag("journal_row_duration_0").assertTextEquals(expectedRow)
         compose.onNodeWithTag("journal_row_49").assertTextEquals("Fixture call 50")
         compose.onNodeWithTag("journal_row_50").assertDoesNotExist()
         compose.onNodeWithText("Fixture call 51").assertDoesNotExist()
@@ -142,6 +175,55 @@ class CallJournalPanelTest {
         }
     }
 
+    private fun assertUnappliedFiltersKeepIdentityChoices(
+        readState: () -> JournalUiState,
+        exported: List<Pair<JournalExportFormat, JournalExportOptions>>,
+    ) {
+        compose.onNodeWithTag("journal_export_names").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("journal_export_names").performScrollTo().performClick().assertIsOn()
+        compose.onNodeWithTag("journal_export_numbers").performScrollTo().assertIsOff()
+        val dates =
+            mapOf(
+                JournalDatePreset.TODAY to ("2026-11-29" to "2026-11-30"),
+                JournalDatePreset.YESTERDAY to ("2026-11-28" to "2026-11-29"),
+                JournalDatePreset.WEEK to ("2026-11-23" to "2026-11-30"),
+                JournalDatePreset.MONTH to ("2026-11-01" to "2026-12-01"),
+            )
+        for ((preset, expected) in dates) {
+            compose
+                .onNodeWithTag("journal_date_${preset.name.lowercase()}")
+                .performScrollTo()
+                .assertIsEnabled()
+                .performClick()
+            compose.runOnIdle {
+                val state = readState()
+                assertEquals(expected, state.filters.fromDate to state.filters.toDate)
+                assertFalse(state.canExport)
+                assertEquals(JournalExportOptions(true, false), state.exportOptions)
+                assertTrue(exported.isEmpty())
+            }
+        }
+        compose.onNodeWithTag("journal_from").performScrollTo().performTextReplacement("2026-11-15")
+        compose.runOnIdle { assertEquals("2026-11-15", readState().filters.fromDate) }
+        compose.onNodeWithTag("journal_date_all").performScrollTo().performClick()
+        compose.runOnIdle {
+            val filters = readState().filters
+            assertEquals("" to "", filters.fromDate to filters.toDate)
+        }
+        compose.onNodeWithTag("journal_search").performScrollTo().performTextReplacement("Fixture")
+        for (format in JournalExportFormat.entries) {
+            compose
+                .onNodeWithTag("journal_export_${format.extension}")
+                .performScrollTo()
+                .assertIsNotEnabled()
+        }
+        compose.runOnIdle {
+            assertEquals(emptyList<Pair<JournalExportFormat, JournalExportOptions>>(), exported)
+            assertFalse(readState().exportOptions.includeNumbers)
+        }
+    }
+
     private fun results(count: Int, page: Int = 0): JournalResults {
         val calls =
             (1..count).map { index ->
@@ -149,7 +231,7 @@ class CallJournalPanelTest {
                     "journal-panel-fixture",
                     index.toString(),
                     1_795_910_400_000L - index * 1_000,
-                    3,
+                    if (index == 1) 3_661L else 3L,
                     CallRecord.INCOMING,
                     "Fixture call $index",
                     null,

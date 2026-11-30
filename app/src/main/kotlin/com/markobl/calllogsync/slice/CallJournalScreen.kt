@@ -77,6 +77,7 @@ internal fun CallJournalScreen(
             }
         },
         onFilters = model::changeFilters,
+        onDatePreset = model::selectDatePreset,
         onApply = model::applyFilters,
         onPage = model::changePage,
         onExportOptions = model::changeExportOptions,
@@ -120,6 +121,7 @@ internal fun CallJournalForm(
     state: JournalUiState,
     onRead: () -> Unit,
     onFilters: (JournalFilter) -> Unit,
+    onDatePreset: (JournalDatePreset) -> Unit,
     onApply: () -> Unit,
     onPage: (Boolean) -> Unit,
     onExportOptions: (JournalExportOptions) -> Unit,
@@ -136,7 +138,7 @@ internal fun CallJournalForm(
             enabled,
             onRead,
         )
-        JournalFiltersPanel(state.filters, enabled, onFilters)
+        JournalFiltersPanel(state, enabled, onFilters, onDatePreset)
         val results = state.results
         if (results != null) {
             CalendarDestinationPicker(
@@ -182,10 +184,12 @@ internal fun CallJournalForm(
 
 @Composable
 private fun JournalFiltersPanel(
-    filters: JournalFilter,
+    state: JournalUiState,
     enabled: Boolean,
     onChange: (JournalFilter) -> Unit,
+    onDatePreset: (JournalDatePreset) -> Unit,
 ) {
+    val filters = state.filters
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = filters.text,
@@ -196,6 +200,7 @@ private fun JournalFiltersPanel(
             label = { Text(stringResource(R.string.journal_search)) },
         )
         JournalSearchFields(filters, enabled, onChange)
+        JournalDateShortcuts(state.dateReference, enabled, onDatePreset)
         OutlinedTextField(
             value = filters.fromDate,
             onValueChange = { onChange(filters.copy(fromDate = it)) },
@@ -237,6 +242,42 @@ private fun JournalFiltersPanel(
             { onChange(filters.copy(other = it)) },
             enabled = enabled,
         )
+    }
+}
+
+@Composable
+private fun JournalDateShortcuts(
+    reference: String?,
+    enabled: Boolean,
+    onSelect: (JournalDatePreset) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            if (reference == null) {
+                stringResource(R.string.journal_date_shortcuts_load)
+            } else {
+                stringResource(R.string.journal_date_shortcuts_reference, reference)
+            },
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JournalDatePreset.entries.forEach { preset ->
+                ActionButton(
+                    stringResource(
+                        when (preset) {
+                            JournalDatePreset.TODAY -> R.string.journal_date_today
+                            JournalDatePreset.YESTERDAY -> R.string.journal_date_yesterday
+                            JournalDatePreset.WEEK -> R.string.journal_date_week
+                            JournalDatePreset.MONTH -> R.string.journal_date_month
+                            JournalDatePreset.ALL -> R.string.journal_date_all
+                        },
+                    ),
+                    "journal_date_${preset.name.lowercase()}",
+                    enabled && reference != null,
+                    { onSelect(preset) },
+                    style = ButtonStyle.Outlined,
+                )
+            }
+        }
     }
 }
 

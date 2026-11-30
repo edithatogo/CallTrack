@@ -1,6 +1,6 @@
 # Plan: Call summaries and analysis
 
-Development increment natively qualified and merged in [PR #155](https://github.com/edithatogo/CallTrack/pull/155). Public release and affected physical/account acceptance remain separate.
+The initial increment was natively qualified and merged in [PR #155](https://github.com/edithatogo/CallTrack/pull/155). The readable-duration follow-up below has its own acceptance boundary. Public release and affected physical/account acceptance remain separate.
 
 - [x] Define denominators, duration units, timezone boundaries and incomplete-coverage labels.
 - [x] Implement summaries over the journal selection without an additional persistence or analytics dependency; source-bound qualification passes at the shared checkpoint.
@@ -11,3 +11,13 @@ Development increment natively qualified and merged in [PR #155](https://github.
 ## Evidence
 
 Use the [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint) for accepted commands/results, source revision and outstanding checks. Do not duplicate raw logs or count authored code as passing qualification.
+
+## Readable-duration follow-up
+
+The 30 November increment uses platform-localized hours/minutes/seconds in rows,
+totals and groups. Recorded seconds, BigInteger totals, selection semantics and
+CSV/JSON/ICS serialization are unchanged. Implementation, tests and qualification
+are recorded once in the [journal usability plan](../journal_search_20261129/plan.md#journal-usability-increment).
+The shared [native checkpoint](../journal_search_20261129/native-checkpoint.json)
+records this follow-up's accepted source and artifact. Metadata identifies that
+source; PR #155's original checkpoint retains the baseline evidence.

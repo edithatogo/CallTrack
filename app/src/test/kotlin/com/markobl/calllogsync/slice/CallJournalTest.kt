@@ -76,6 +76,77 @@ class CallJournalTest {
     }
 
     @Test
+    fun dateShortcutsUseTheCapturedZoneAndCalendarBoundariesWithoutChangingOtherFilters() {
+        val selected =
+            JournalFilter(
+                text = "Fixture",
+                fromDate = "invalid",
+                toDate = "invalid",
+                incoming = false,
+                source = "org.calltrack.fixture",
+                searchNumbers = false,
+            )
+        val snapshot =
+            JournalSnapshot(
+                emptyList(),
+                Instant.parse("2026-11-29T15:00:00Z").toEpochMilli(),
+                "Australia/Brisbane",
+                false,
+            )
+        val expected =
+            mapOf(
+                JournalDatePreset.TODAY to ("2026-11-30" to "2026-12-01"),
+                JournalDatePreset.YESTERDAY to ("2026-11-29" to "2026-11-30"),
+                JournalDatePreset.WEEK to ("2026-11-30" to "2026-12-07"),
+                JournalDatePreset.MONTH to ("2026-11-01" to "2026-12-01"),
+                JournalDatePreset.ALL to ("" to ""),
+            )
+        for ((preset, dates) in expected) {
+            assertEquals(
+                selected.copy(fromDate = dates.first, toDate = dates.second),
+                snapshot.dateFilter(preset, selected),
+            )
+        }
+        fun dates(at: String, preset: JournalDatePreset): Pair<String, String> {
+            val loaded =
+                JournalSnapshot(emptyList(), Instant.parse(at).toEpochMilli(), "UTC", false)
+            val filter = loaded.dateFilter(preset, JournalFilter())
+            return filter.fromDate to filter.toDate
+        }
+        assertEquals(
+            "2024-02-01" to "2024-03-01",
+            dates("2024-02-29T12:00:00Z", JournalDatePreset.MONTH),
+        )
+        assertEquals(
+            "2026-12-31" to "2027-01-01",
+            dates("2027-01-01T12:00:00Z", JournalDatePreset.YESTERDAY),
+        )
+        assertEquals(
+            "2026-12-28" to "2027-01-04",
+            dates("2027-01-03T12:00:00Z", JournalDatePreset.WEEK),
+        )
+    }
+
+    @Test
+    fun dateShortcutsKeepBothDstDayLengthsAndTheExclusiveEnd() {
+        for ((start, end) in
+            listOf(
+                "2026-03-08T05:00:00Z" to "2026-03-09T04:00:00Z",
+                "2026-11-01T04:00:00Z" to "2026-11-02T05:00:00Z",
+            )) {
+            val first = Instant.parse(start).toEpochMilli()
+            val after = Instant.parse(end).toEpochMilli()
+            val calls =
+                listOf(call(4, after), call(3, after - 1), call(2, first), call(1, first - 1))
+            val snapshot = JournalSnapshot(calls, first, "America/New_York", false)
+            val today = snapshot.dateFilter(JournalDatePreset.TODAY, JournalFilter())
+            assertEquals(listOf("3", "2"), snapshot.matching(today).map { it.id })
+            val all = snapshot.dateFilter(JournalDatePreset.ALL, today)
+            assertEquals(calls, snapshot.matching(all))
+        }
+    }
+
+    @Test
     fun summaryUsesEachSourceCallOnceAndNeverRoundsZeroOrOverflows() {
         val calls =
             listOf(call(3, seconds = Long.MAX_VALUE), call(2, seconds = 2), call(1, seconds = 0))

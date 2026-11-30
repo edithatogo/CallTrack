@@ -53,6 +53,7 @@ internal data class JournalUiState(
     val busy: Boolean = false,
     val choosingDocument: Boolean = false,
     val filters: JournalFilter = JournalFilter(),
+    val dateReference: String? = null,
     val dirty: Boolean = false,
     val results: JournalResults? = null,
     val exportOptions: JournalExportOptions = JournalExportOptions(),
@@ -118,6 +119,8 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                 ensureActive()
                 if (!data.hasAccess()) throw SecurityException("Call access changed")
                 snapshot = loaded
+                state.value =
+                    state.value.copy(dateReference = "${loaded.localDate} (${loaded.timezone})")
                 applySnapshotFilters()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -139,6 +142,17 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
         if (state.value.busy || state.value.choosingDocument) return
         if (filters.text.length > CallJournal.MAX_QUERY_LENGTH) return
         state.value = state.value.copy(filters = filters, dirty = filters != applied)
+    }
+
+    @MainThread
+    fun selectDatePreset(preset: JournalDatePreset) {
+        if (state.value.busy || state.value.choosingDocument) return
+        if (!data.hasAccess()) {
+            revoke()
+            return
+        }
+        val loaded = snapshot ?: return
+        changeFilters(loaded.dateFilter(preset, state.value.filters))
     }
 
     @MainThread
@@ -352,7 +366,8 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
         summary = null
         page = 0
         val filters = if (clearSearch) state.value.filters.copy(text = "") else state.value.filters
-        state.value = state.value.copy(results = null, filters = filters, dirty = false)
+        state.value =
+            state.value.copy(results = null, dateReference = null, filters = filters, dirty = false)
         applied = filters
     }
 

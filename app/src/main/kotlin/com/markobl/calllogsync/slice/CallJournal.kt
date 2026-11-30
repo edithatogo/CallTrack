@@ -2,8 +2,11 @@
 package com.markobl.calllogsync.slice
 
 import java.text.Normalizer
+import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 import java.util.Collections
 import java.util.Locale
 
@@ -24,6 +27,31 @@ internal class JournalSnapshot(
     val truncated: Boolean,
 ) {
     val calls: List<CallRecord> = Collections.unmodifiableList(ArrayList(calls))
+    val localDate: LocalDate =
+        Instant.ofEpochMilli(capturedAt).atZone(ZoneId.of(timezone)).toLocalDate()
+
+    fun dateFilter(preset: JournalDatePreset, filter: JournalFilter): JournalFilter {
+        val from =
+            when (preset) {
+                JournalDatePreset.TODAY -> localDate
+
+                JournalDatePreset.YESTERDAY -> localDate.minusDays(1)
+
+                JournalDatePreset.WEEK ->
+                    localDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+
+                JournalDatePreset.MONTH -> localDate.withDayOfMonth(1)
+
+                JournalDatePreset.ALL -> return filter.copy(fromDate = "", toDate = "")
+            }
+        val to =
+            when (preset) {
+                JournalDatePreset.WEEK -> from.plusWeeks(1)
+                JournalDatePreset.MONTH -> from.plusMonths(1)
+                else -> from.plusDays(1)
+            }
+        return filter.copy(fromDate = from.toString(), toDate = to.toString())
+    }
 
     fun matching(filter: JournalFilter): List<CallRecord> {
         val zone = ZoneId.of(timezone)
@@ -48,6 +76,14 @@ internal class JournalSnapshot(
         require(start.toLocalDate() == date) { "Date is unavailable in this timezone" }
         return start.toInstant().toEpochMilli()
     }
+}
+
+internal enum class JournalDatePreset {
+    TODAY,
+    YESTERDAY,
+    WEEK,
+    MONTH,
+    ALL,
 }
 
 internal data class JournalFilter(

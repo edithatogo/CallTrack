@@ -15,8 +15,14 @@ CallTrack is an Apache-2.0 Android application for **Android 17 (API 37)**, deve
 Open **Call journal, summaries and export** from the launcher. Grant call-history
 access, then load up to the newest 10,000 available phone and attributed app calls.
 Search cached names or numbers, select call types and sources, and apply optional
-local-date boundaries. Results use 50-row pages; counts and recorded-duration
-summaries cover all matching loaded rows. The screen states when the read is capped.
+local-date boundaries. Today, Yesterday, This week and This month fill the date
+fields using the loaded history's date and timezone; weeks start on Monday.
+Clear dates removes only the date limits. Apply filters to update results, or
+refresh history to use a new snapshot date.
+
+Results use 50-row pages; counts and recorded-duration summaries cover all matching
+loaded rows. Durations display localized hours, minutes and seconds while exports
+retain exact recorded seconds. The screen states when the read is capped.
 
 Save the filtered selection as CSV, versioned JSON or ICS through Android's document
 picker. Names and numbers are separately opt-in and restricted identities stay

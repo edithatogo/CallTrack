@@ -62,12 +62,61 @@ class CallJournalViewModelTest {
             assertEquals(1, model.uiState.value.results?.count)
             model.pause()
             assertNull(model.uiState.value.results)
+            assertNull(model.uiState.value.dateReference)
             assertEquals("", model.uiState.value.filters.text)
             assertFalse(model.uiState.value.busy)
             model.resume()
             assertTrue(model.uiState.value.access)
             assertNull(model.uiState.value.results)
             assertEquals(1, data.reads)
+        }
+    }
+
+    @Test
+    fun dateShortcutsRequireApplyAndRecoverInvalidDatesWithoutLosingOtherChoices() = runTest {
+        val data = Fixture()
+        withModel(data) { model ->
+            model.selectDatePreset(JournalDatePreset.TODAY)
+            assertNull(model.uiState.value.dateReference)
+            assertEquals(JournalFilter(), model.uiState.value.filters)
+            load(model)
+            val selected =
+                JournalFilter(text = "First", source = CallRecord.PHONE, searchNumbers = false)
+            model.changeFilters(selected)
+            model.selectDatePreset(JournalDatePreset.TODAY)
+            assertEquals("2023-11-14 (UTC)", model.uiState.value.dateReference)
+            assertEquals(
+                selected.copy(fromDate = "2023-11-14", toDate = "2023-11-15"),
+                model.uiState.value.filters,
+            )
+            assertTrue(model.uiState.value.dirty)
+            assertFalse(model.uiState.value.canExport)
+            assertEquals(2, model.uiState.value.results?.count)
+            model.applyFilters()
+            assertEquals(1, model.uiState.value.results?.count)
+            assertEquals(45L, model.uiState.value.results?.rows?.single()?.seconds)
+            assertTrue(model.uiState.value.canExport)
+
+            model.changeFilters(model.uiState.value.filters.copy(fromDate = "not a date"))
+            model.applyFilters()
+            assertNull(model.uiState.value.results)
+            assertNotNull(model.uiState.value.dateReference)
+            model.selectDatePreset(JournalDatePreset.YESTERDAY)
+            model.applyFilters()
+            assertEquals(0, model.uiState.value.results?.count)
+            assertFalse(model.uiState.value.canExport)
+            model.selectDatePreset(JournalDatePreset.ALL)
+            model.applyFilters()
+            assertEquals(selected, model.uiState.value.filters)
+            assertEquals(1, model.uiState.value.results?.count)
+            assertEquals(1, data.reads)
+
+            data.access = false
+            model.selectDatePreset(JournalDatePreset.MONTH)
+            assertNull(model.uiState.value.dateReference)
+            assertNull(model.uiState.value.results)
+            assertFalse(model.uiState.value.access)
+            assertEquals(0, data.attempts)
         }
     }
 
@@ -166,8 +215,11 @@ class CallJournalViewModelTest {
             assertEquals("", model.uiState.value.filters.text)
             assertTrue(model.uiState.value.choosingDocument)
             // While the picker owns a frozen export, later controls cannot change its fields.
+            val frozenFilters = model.uiState.value.filters
             model.changeExportOptions(JournalExportOptions())
             model.changeFilters(JournalFilter(text = "Second"))
+            model.selectDatePreset(JournalDatePreset.MONTH)
+            assertEquals(frozenFilters, model.uiState.value.filters)
             model.saveExport(DESTINATION)
             runCurrent()
             val document = String(data.saved.single().second, StandardCharsets.UTF_8)
@@ -298,6 +350,9 @@ class CallJournalViewModelTest {
             val opened = CompletableDeferred<String>()
             var secondPickerOpened = false
             model.prepareExport(JournalExportFormat.CSV) { opened.complete(it) }
+            val preparingFilters = model.uiState.value.filters
+            model.selectDatePreset(JournalDatePreset.YESTERDAY)
+            assertEquals(preparingFilters, model.uiState.value.filters)
             model.applyFilters()
             assertTrue(model.uiState.value.busy)
             assertFalse(model.uiState.value.canExport)

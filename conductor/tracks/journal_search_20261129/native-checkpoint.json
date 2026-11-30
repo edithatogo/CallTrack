@@ -1,0 +1,316 @@
+{
+  "kind": "journal-usability-native-checkpoint",
+  "status": "hosted_native_qualified",
+  "production_adopted": false,
+  "source_tree": "ca0cf2f6cc107a1913adfaf16f2c1f7b32d53fce",
+  "actual_checkout_revision": "7373621b6b7b0b29e5bfa3cbe72478e9562b323d",
+  "actual_checkout_tree_equal_source": true,
+  "hosted_run": 46322387438,
+  "hosted_run_attempt": 1,
+  "hosted_run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387438",
+  "hosted_job": 141533267672,
+  "artifact_id": 15335920416,
+  "artifact_url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387438/artifacts/15335920416",
+  "artifact_sha256": "0d6e1833f0640ccd8c417e635d1df791be392ec153a7e6a73850743cac13c5eb",
+  "artifact_bytes": 20516704,
+  "artifact_expires_at": "2026-12-29T23:44:10Z",
+  "verified_input_keys_and_hashes": 289,
+  "complete_input_keyset_verified": true,
+  "inputs_unchanged": true,
+  "build_exit_code": 0,
+  "build_receipt_sha256": "b8cb2cfc65ef2d63f8d23060007ec412052879c41a091db048de72b475d56281",
+  "junit": {
+    "suites": 42,
+    "tests": 241,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "new_journal_jvm_cases": [
+    {
+      "class": "com.markobl.calllogsync.slice.CallJournalExportTest",
+      "method": "readableDurationKeepsZeroAndWholeHoursMinutesAndSecondsWithoutOverflow",
+      "passed": true
+    },
+    {
+      "class": "com.markobl.calllogsync.slice.CallJournalExportTest",
+      "method": "readablePresentationDoesNotChangeAnyExportDuration",
+      "passed": true
+    },
+    {
+      "class": "com.markobl.calllogsync.slice.CallJournalTest",
+      "method": "dateShortcutsKeepBothDstDayLengthsAndTheExclusiveEnd",
+      "passed": true
+    },
+    {
+      "class": "com.markobl.calllogsync.slice.CallJournalTest",
+      "method": "dateShortcutsUseTheCapturedZoneAndCalendarBoundariesWithoutChangingOtherFilters",
+      "passed": true
+    },
+    {
+      "class": "com.markobl.calllogsync.slice.CallJournalViewModelTest",
+      "method": "dateShortcutsRequireApplyAndRecoverInvalidDatesWithoutLosingOtherChoices",
+      "passed": true
+    }
+  ],
+  "lint_issues": 0,
+  "both_debug_apks_built": true,
+  "native_apk_receipt_bindings": {
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "d48160c268472f076087329907ece2dca21ed09c56655290b18d201c2c4a16a3",
+    "app/build/outputs/apk/debug/app-debug.apk": "dab2dc79124c4ee298831dd3009c2b6d67f4c72714f65ddebebc4c4bad976eb5"
+  },
+  "apk_binaries_retained": false,
+  "native": {
+    "passed": true,
+    "method_invocations": 85,
+    "unique_method_selectors": 83,
+    "suites": [
+      {
+        "suite": "accessibility",
+        "method_invocations": 2,
+        "passed": true,
+        "receipt_sha256": "a5f1cf6744638edb525d9649aff298e455314dab9dc40dffe1fcdce4ddb3c58a",
+        "ui_files": 24,
+        "png_files": 12,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": true
+      },
+      {
+        "suite": "imports",
+        "method_invocations": 15,
+        "passed": true,
+        "receipt_sha256": "09e399d8f0efc61b58eeeafab266fae1d31f6faf8b287467b9eab1fc7869b233",
+        "ui_files": 44,
+        "png_files": 22,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": true
+      },
+      {
+        "suite": "recovery",
+        "method_invocations": 10,
+        "passed": true,
+        "receipt_sha256": "133e71af1eb77262373822eb634abc1c602b7aa4e0bb763861b987b03862664b",
+        "ui_files": 26,
+        "png_files": 13,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": true
+      },
+      {
+        "suite": "settings",
+        "method_invocations": 58,
+        "passed": true,
+        "receipt_sha256": "19bf6e80cabd3665a12b89c1684567dd7aabca7201b55576e709d6dcdc366819",
+        "ui_files": 145,
+        "png_files": 72,
+        "fixture_cleanup_verified": true,
+        "packages_removed": true,
+        "emulator_restored": true
+      }
+    ],
+    "affected_journal_methods": [
+      "com.markobl.calllogsync.slice.CallJournalAccessibilityTest#journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible",
+      "com.markobl.calllogsync.slice.CallJournalPanelTest#changedFiltersBlockExportsAndIdentityChoicesStayIndependent",
+      "com.markobl.calllogsync.slice.CallJournalPanelTest#journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls",
+      "com.markobl.calllogsync.slice.CallJournalPanelTest#visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation"
+    ],
+    "all_journal_methods": [
+      "com.markobl.calllogsync.slice.CallJournalAccessibilityTest#journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible",
+      "com.markobl.calllogsync.slice.CallJournalDocumentTest#nativeDocumentExportsRoundTripAndRejectFileUris",
+      "com.markobl.calllogsync.slice.CallJournalNavigationTest#journalNavigationNeedsNoCalendarPermissionAndStartsNoWork",
+      "com.markobl.calllogsync.slice.CallJournalPanelTest#changedFiltersBlockExportsAndIdentityChoicesStayIndependent",
+      "com.markobl.calllogsync.slice.CallJournalPanelTest#journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls",
+      "com.markobl.calllogsync.slice.CallJournalPanelTest#visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation",
+      "com.markobl.calllogsync.slice.CallJournalPickerTest#systemDocumentPickerCancellationClearsJournalWithoutSaving",
+      "com.markobl.calllogsync.slice.CallJournalProviderTest#unifiedJournalReadsPhoneAndAppCallsWithoutCalendarPermission"
+    ],
+    "fixture_cleanup_verified": true,
+    "packages_removed": true,
+    "emulator_restored": true
+  },
+  "verified_ui_files": 239,
+  "verified_png_files": 119,
+  "complete_ui_keyset_sizes_and_hashes_verified": true,
+  "schemas": {
+    "output_receipt_sha256": "7db15e48229b60cdecbae5902ad889ea414bd244527235322875bde4eae10868",
+    "complete_keyset_verified": true,
+    "build_receipt_binding_verified": true,
+    "all_retained_bytes_equal_tracked_source": true,
+    "retained_sha256": {
+      "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+      "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/2.json": "9d69b914acdf3c0baed52ccd15a38671a237564fb176463a159d539f2e75280b",
+      "app/schemas/com.markobl.calllogsync.slice.RoomImportDatabase/3.json": "bea631dc17810b2e03a71a457f5deeea711a6d073907e1d99ca8590fa81dfd18",
+      "app/schemas/com.markobl.calllogsync.slice.RoomLedgerDatabase/7.json": "a6efad35c907c22bbcf76f8f23d3879c75bc54c6f68d77876f081b8352009900"
+    }
+  },
+  "benchmark": {
+    "mode": "dry-run",
+    "hosted_step_passed": true,
+    "physical_timing_qualified": false
+  },
+  "representative_journal_evidence": {
+    "journal-large-text-rtl-journal-date-today": {
+      "png": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-journal-date-today.png",
+        "sha256": "75808d6e35a28f466f708ce826ab1b5476211cd86d37b65e1b7ce708a3e2038f",
+        "bytes": 200193
+      },
+      "txt": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-journal-date-today.txt",
+        "sha256": "0a31bae916a304808906721741a4b14e7958e99e8ceabd59d11d54888019fe5a",
+        "bytes": 6102
+      }
+    },
+    "journal-large-text-rtl-journal-date-week": {
+      "png": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-journal-date-week.png",
+        "sha256": "3d3288c9dc79294b7589a400a95384e26f0ded111c583c5041ce020a91e62ce2",
+        "bytes": 203756
+      },
+      "txt": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-journal-date-week.txt",
+        "sha256": "038826ef994671c1594d48d1da5cf614e4367bfe82308fb854ce53dab4a059dc",
+        "bytes": 6626
+      }
+    },
+    "journal-large-text-rtl-journal-date-all": {
+      "png": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-journal-date-all.png",
+        "sha256": "485de6ae81305e77c1bf33eaf49714737c749682dc2ba6d71a8833c3b2033277",
+        "bytes": 203497
+      },
+      "txt": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-journal-date-all.txt",
+        "sha256": "226ff676216cbcf83cdaba91c810476c7b7bcf7cf212459831604b28cfe8727e",
+        "bytes": 6367
+      }
+    },
+    "journal-large-text-rtl-keyboard": {
+      "png": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-keyboard.png",
+        "sha256": "9fff4752c0a396156832e6e4186ba2696531f78fe35dc1ef575f6b77619a7870",
+        "bytes": 200602
+      },
+      "txt": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-large-text-rtl-keyboard.txt",
+        "sha256": "f10db32260b2cf6d4139dc8157a8fb2de380d39d2618280ff26c9f44df5d6e11",
+        "bytes": 3777
+      }
+    },
+    "journal-before-system-picker": {
+      "png": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-before-system-picker.png",
+        "sha256": "8972b331ec2feb2929cbb2ba3b39f275001bcbbc1c94984b565cefce33303c2a",
+        "bytes": 228900
+      },
+      "txt": {
+        "artifact_path": ".local/slice-evidence/ui-e42f63d7e4334121b078462a3da93d79/journal-before-system-picker.txt",
+        "sha256": "efff6cbe0d24b0390b2ebbca50dc0b44f24d4597da3c62d963350fb44b527e0b",
+        "bytes": 6637
+      }
+    }
+  },
+  "remaining_gates": [
+    "Final protected-PR checks and merge are recorded separately.",
+    "Affected physical-device and real-account routes remain outside hosted native acceptance.",
+    "New signed release reproduction, controlled observation and public distribution remain separate."
+  ],
+  "verification_errors": [],
+  "format_version": 1,
+  "source_commit": "e10b3e4f2be56078e26c91f8b9c3384fab69e70f",
+  "recorded_date": "2026-11-30",
+  "tracks": [
+    "journal_search_20261129",
+    "call_analytics_20261129"
+  ],
+  "pull_request": "https://github.com/edithatogo/CallTrack/pull/165",
+  "initial_accepted_source": "88c84367b3c66b74e74c5d5b971137caa388277a",
+  "initial_accepted_pr": "https://github.com/edithatogo/CallTrack/pull/155",
+  "required_checks": [
+    {
+      "context": "privacy-and-secrets",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387429/job/141533267664"
+    },
+    {
+      "context": "slice",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387462/job/141533267580"
+    },
+    {
+      "context": "CodeQL",
+      "app_id": 57789,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/runs/141533431310"
+    },
+    {
+      "context": "qualification",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387440/job/141533267486"
+    },
+    {
+      "context": "hosted-ui (37, calltrack-track14-api37, pixel_6)",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387438/job/141533267672"
+    },
+    {
+      "context": "workflow-lint",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387465/job/141533267847"
+    },
+    {
+      "context": "trufflehog-history",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387465/job/141533267574"
+    },
+    {
+      "context": "jazzer-call-data",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322387472/job/141533267438"
+    },
+    {
+      "context": "Analyze (actions)",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322383792/job/141533258069"
+    },
+    {
+      "context": "Analyze (java-kotlin)",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322383792/job/141533258130"
+    },
+    {
+      "context": "Analyze (python)",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322383792/job/141533258412"
+    },
+    {
+      "context": "Analyze (rust)",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322383792/job/141533258074"
+    },
+    {
+      "context": "Analyze (swift)",
+      "app_id": 15368,
+      "conclusion": "success",
+      "url": "https://github.com/edithatogo/CallTrack/actions/runs/46322383792/job/141533257846"
+    }
+  ],
+  "visually_inspected_journal_frames": [
+    "journal-large-text-rtl-journal-date-week",
+    "journal-before-system-picker"
+  ],
+  "interpretation": "This immutable feature source is the accepted runtime and test checkpoint. A later documentation-only closure must preserve the application/build and qualification inputs and pass its own required PR checks; it has a different complete Git tree. Raw Actions artifacts have 30-day retention. APK receipt agreement does not independently rehash APK binaries absent from this archive. Public release and affected physical/account acceptance remain separate."
+}
