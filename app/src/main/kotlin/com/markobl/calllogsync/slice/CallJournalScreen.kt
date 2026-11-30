@@ -48,50 +48,48 @@ internal fun CallJournalScreen(
         enabled = state.detail != null && authored.editor == null,
         onBack = model.details.close,
     )
-    if (authored.editor != null) {
-        JournalAnnotationEditor(authored, annotations)
-        return
-    }
-    val detail = state.detail
-    if (detail != null) {
-        JournalDetailPanel(
-            detail,
-            onClose = model.details.close,
-            onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
-        )
-        return
-    }
-    JournalAnnotationHeader(onOpenAnnotations, authored.status)
-    CallJournalForm(
-        state,
-        onRead = {
-            if (state.access) {
-                model.refresh()
-            } else {
-                permission.launch(Manifest.permission.READ_CALL_LOG)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val detail = state.detail
+        when {
+            authored.editor != null ->
+                AnnotationEditorPanel(
+                    authored,
+                    annotations::change,
+                    annotations::save,
+                    annotations::cancel,
+                    annotations::delete,
+                    annotations::detachSource,
+                )
+            detail != null ->
+                JournalDetailPanel(
+                    detail,
+                    onClose = model.details.close,
+                    onAnnotate = { token ->
+                        model.annotationCall(token)?.let { annotations.open(call = it) }
+                    },
+                )
+            else -> {
+                JournalAnnotationHeader(onOpenAnnotations, authored.status)
+                CallJournalForm(
+                    state,
+                    onRead = {
+                        if (state.access) model.refresh()
+                        else permission.launch(Manifest.permission.READ_CALL_LOG)
+                    },
+                    onFilters = model::changeFilters,
+                    onDatePreset = model::selectDatePreset,
+                    onApply = model::applyFilters,
+                    onPage = model::changePage,
+                    onExportOptions = model::changeExportOptions,
+                    onExport = export,
+                    onAnnotate = { token ->
+                        model.annotationCall(token)?.let { annotations.open(call = it) }
+                    },
+                    onDetails = model.details.open,
+                )
             }
-        },
-        onFilters = model::changeFilters,
-        onDatePreset = model::selectDatePreset,
-        onApply = model::applyFilters,
-        onPage = model::changePage,
-        onExportOptions = model::changeExportOptions,
-        onExport = export,
-        onAnnotate = { token -> model.annotationCall(token)?.let { annotations.open(call = it) } },
-        onDetails = model.details.open,
-    )
-}
-
-@Composable
-private fun JournalAnnotationEditor(state: AnnotationUiState, annotations: AnnotationViewModel) {
-    AnnotationEditorPanel(
-        state,
-        annotations::change,
-        annotations::save,
-        annotations::cancel,
-        annotations::delete,
-        annotations::detachSource,
-    )
+        }
+    }
 }
 
 @Composable
