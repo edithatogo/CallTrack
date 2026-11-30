@@ -115,5 +115,8 @@ production observation remain separate release gates.
 
 The feature pull request records the exact protected checks and
 [hosted Android acceptance](https://github.com/edithatogo/CallTrack/actions/workflows/track14-hosted-ui.yml).
-The native resolver fixture and the Android picker journey cover the local
-document path. Signed-candidate and external-provider gates apply at release.
+The emulator also saved a synthetic note and tag through the system picker,
+uninstalled and reinstalled the app, and verified the new store was empty.
+The same document reopened, required explicit selection, and restored both
+fields with call-log and calendar permissions denied. Signed-candidate and
+external-provider gates apply at release.

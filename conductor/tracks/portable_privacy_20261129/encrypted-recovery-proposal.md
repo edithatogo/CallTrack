@@ -171,6 +171,12 @@ these three coordinates at qualification time.
 [Canonical audit](../release_20261020/nimbus-runtime-audit-20261130.json) ·
 [Source inventory](../../../qualification/release/runtime-sources.json)
 
+GitHub's generated CodeQL build received HTTP 429 from Maven Central fetching
+Nimbus. Gradle resolves that module from the
+[Google-hosted Maven Central mirror](https://docs.cloud.google.com/docs/buildpacks/java#google-cloud-hosted-maven-central-mirror).
+The mirror's 10.11 JAR and POM match Maven Central byte for byte and use the
+same strict Gradle verification hashes.
+
 On Android 17.2, the 10.11 probe recovered the Unicode known-answer file in
 Nimbus and jose4j, passed both interchange directions and rejected ten
 wrong-password or tampering cases. A 5 MiB payload round-tripped at 300,000
