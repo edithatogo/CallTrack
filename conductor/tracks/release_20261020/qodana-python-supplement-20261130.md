@@ -233,3 +233,29 @@ reconciliation receives its merged source and refreshes the affected source
 checks; it does not reopen or independently claim that native qualification.
 Advisory triage, exact published-head execution and the previously stated
 platform, offline, signing and release holds remain open.
+
+### Private advisory review at main 88a8c373
+
+On source `88a8c37390277dfd1d4b98a4b0b4bb8fd734ffd9`, the pinned provider and
+verified OpenGrep 2.0.0 scanned all 129 selected targets with 137 rules and no
+analysis errors. It reported 45 Python advisory matches. A capture-only wrapper
+was first checked against the unmodified provider at the original PR head:
+both returned the same complete aggregate, including the original 39 matches.
+The raw reports and per-finding classification remain private at
+`~/.codex/native-evidence/calltrack/qodana-private-triage-20261201/`; the
+classification receipt SHA-256 is
+`0cbc3acca2b47adf4c27abe868d5e699f63131cfeb6d22f6f5728e6afe13a21c`.
+
+Of the 45 matches, 28 are assertions in the Conductor verifier, which refuses
+optimized Python and has a focused fail-closed regression; three are synthetic
+SDK checksum tests; seven parse repository or synthetic test fixtures; and
+three are the shared DTD-rejecting parser itself, with rejection tests. Two raw
+lifecycle parser calls are removed by pending PR #187. The remaining two raw
+calls are in the synthetic-emulator telephony harness. This candidate switches
+them to the existing DTD-rejecting parser and adds cleanup regressions for both
+reads. The new tests fail with the previous parser and pass with the repair.
+
+These are source-specific classifications, not a claim of complete detection
+coverage or of a clean future tree. Re-run the pinned profiles and existing
+security and native gates on the final receiving source; the lifecycle and
+telephony paths retain their respective qualification boundaries.
