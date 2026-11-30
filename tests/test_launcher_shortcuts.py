@@ -64,10 +64,30 @@ class LauncherShortcutMetadataTest(unittest.TestCase):
         self.assertEqual(entry.findall("intent-filter"), [])
         journal = activities[".slice.JournalShortcutActivity"]
         self.assertEqual(journal.get(ANDROID + "exported"), "false")
-        self.assertEqual(journal.get(ANDROID + "taskAffinity"), "${applicationId}.journal-shortcut")
+        self.assertEqual(journal.get(ANDROID + "taskAffinity"), "${applicationId}.journal_shortcut")
         self.assertEqual(journal.findall("intent-filter"), [])
         for name in (".slice.CallbackQueueActivity", ".slice.ReceiptRecoveryActivity"):
             self.assertEqual(activities[name].get(ANDROID + "exported"), "false")
+
+    def test_journal_task_affinity_is_valid_and_distinct_in_every_package_variant(self):
+        application = ET.parse(ROOT / "app/src/main/AndroidManifest.xml").getroot().find(
+            "application"
+        )
+        journal = next(
+            activity for activity in application.findall("activity")
+            if activity.get(ANDROID + "name") == ".slice.JournalShortcutActivity"
+        )
+        for source_set in ("main", "community", "benchmark"):
+            with self.subTest(source_set=source_set):
+                intent = ET.parse(
+                    ROOT / f"app/src/{source_set}/res/xml/launcher_shortcuts.xml"
+                ).getroot().find("shortcut/intent")
+                package = intent.get(ANDROID + "targetPackage")
+                affinity = journal.get(ANDROID + "taskAffinity").replace(
+                    "${applicationId}", package
+                )
+                self.assertRegex(affinity, r"^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$")
+                self.assertNotEqual(affinity, package)
 
     def test_labels_are_localized_resource_references_with_bounded_lengths(self):
         root = ET.parse(ROOT / "app/src/main/res/xml/launcher_shortcuts.xml").getroot()

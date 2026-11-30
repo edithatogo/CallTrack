@@ -60,7 +60,7 @@
         <activity
             android:name=".slice.JournalShortcutActivity"
             android:exported="false"
-            android:taskAffinity="${applicationId}.journal-shortcut"
+            android:taskAffinity="${applicationId}.journal_shortcut"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".slice.CalendarSliceActivity"

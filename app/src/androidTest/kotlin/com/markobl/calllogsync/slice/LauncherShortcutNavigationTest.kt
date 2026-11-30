@@ -151,8 +151,9 @@ class LauncherShortcutNavigationTest {
         val finished = CountDownLatch(1)
         val monitor = ActivityLifecycleMonitorRegistry.getInstance()
         val callback = ActivityLifecycleCallback { activity, stage ->
-            if (activity is LauncherShortcutActivity && stage == Stage.DESTROYED)
+            if (activity is LauncherShortcutActivity && stage == Stage.DESTROYED) {
                 finished.countDown()
+            }
         }
         monitor.addLifecycleCallback(callback)
         try {
