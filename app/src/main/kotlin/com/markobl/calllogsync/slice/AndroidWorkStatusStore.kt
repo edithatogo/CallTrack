@@ -32,7 +32,6 @@ class AndroidWorkStatusStore internal constructor(private val storage: AndroidSe
         }
         return true
     }
-
 }
 
 internal fun ExecutionStatus.toStatus() =
