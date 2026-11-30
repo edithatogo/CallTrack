@@ -232,23 +232,23 @@ private fun JournalFiltersPanel(
         )
         JournalSearchFields(filters, enabled, onChange)
         JournalDateShortcuts(state.dateReference, enabled, onDatePreset)
-        OutlinedTextField(
-            value = filters.fromDate,
-            onValueChange = { onChange(filters.copy(fromDate = it)) },
-            modifier = Modifier.fillMaxWidth().testTag("journal_from"),
-            enabled = enabled,
-            singleLine = true,
-            label = { Text(stringResource(R.string.journal_from)) },
-            placeholder = { Text("YYYY-MM-DD") },
+        JournalDateField(
+            filters.fromDate,
+            R.string.journal_from,
+            R.string.journal_picker_start,
+            "journal_from",
+            enabled,
+            state.dateReferenceDay,
+            { onChange(filters.copy(fromDate = it)) },
         )
-        OutlinedTextField(
-            value = filters.toDate,
-            onValueChange = { onChange(filters.copy(toDate = it)) },
-            modifier = Modifier.fillMaxWidth().testTag("journal_to"),
-            enabled = enabled,
-            singleLine = true,
-            label = { Text(stringResource(R.string.journal_to)) },
-            placeholder = { Text("YYYY-MM-DD") },
+        JournalDateField(
+            filters.toDate,
+            R.string.journal_to,
+            R.string.journal_picker_end,
+            "journal_to",
+            enabled,
+            state.dateReferenceDay,
+            { onChange(filters.copy(toDate = it)) },
         )
         AutomaticCallTypesPanel(
             state = AutomaticCallTypesUiState(filters.incoming, filters.outgoing, filters.missed),

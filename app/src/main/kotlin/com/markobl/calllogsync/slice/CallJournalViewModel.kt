@@ -10,6 +10,7 @@ import com.markobl.calllogsync.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -65,6 +66,7 @@ internal data class JournalUiState(
     val choosingDocument: Boolean = false,
     val filters: JournalFilter = JournalFilter(),
     val dateReference: String? = null,
+    val dateReferenceDay: LocalDate? = null,
     val dirty: Boolean = false,
     val results: JournalResults? = null,
     val detail: JournalDetail? = null,
@@ -178,7 +180,10 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                 if (!data.hasAccess()) throw SecurityException("Call access changed")
                 snapshot = loaded
                 state.value =
-                    state.value.copy(dateReference = "${loaded.localDate} (${loaded.timezone})")
+                    state.value.copy(
+                        dateReference = "${loaded.localDate} (${loaded.timezone})",
+                        dateReferenceDay = loaded.localDate,
+                    )
                 applySnapshotFilters()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -435,6 +440,7 @@ internal class CallJournalViewModel @Inject constructor(private val data: Journa
                 results = null,
                 detail = null,
                 dateReference = null,
+                dateReferenceDay = null,
                 filters = filters,
                 dirty = false,
             )

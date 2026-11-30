@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -230,6 +231,42 @@ class CallJournalPanelTest {
         compose.onNodeWithTag("journal_details_close").performScrollTo().performClick()
         compose.onNodeWithTag("journal_row_0").assertTextEquals("Selected fixture")
         compose.runOnIdle { assertEquals(null, opened) }
+    }
+
+    @Test
+    fun calendarPickerRequiresConfirmationAndLeavesOtherDateBoundaryUnchanged() {
+        var value by mutableStateOf("2026-11-29")
+        var changes = 0
+        compose.setContent {
+            CallTrackTheme {
+                CallTrackScaffold(R.string.journal_title, null) {
+                    JournalDateField(
+                        value,
+                        R.string.journal_from,
+                        R.string.journal_picker_start,
+                        "journal_from",
+                        true,
+                        LocalDate.parse("2026-11-30"),
+                        {
+                            value = it
+                            changes++
+                        },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag("journal_from_picker").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_picker_cancel").performClick()
+        compose.runOnIdle {
+            assertEquals("2026-11-29", value)
+            assertEquals(0, changes)
+        }
+        compose.onNodeWithTag("journal_from_picker").performClick()
+        compose.onNodeWithTag("journal_picker_confirm").performClick()
+        compose.runOnIdle {
+            assertEquals("2026-11-29", value)
+            assertEquals(1, changes)
+        }
     }
 
     private fun assertUnappliedFiltersKeepIdentityChoices(

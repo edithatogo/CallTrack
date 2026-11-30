@@ -705,7 +705,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
             for method in ('journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls',
                            'changedFiltersBlockExportsAndIdentityChoicesStayIndependent',
                            'visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation',
-                           'detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction'):
+                           'detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction',
+                           'calendarPickerRequiresConfirmationAndLeavesOtherDateBoundaryUnchanged'):
                 check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
             check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
