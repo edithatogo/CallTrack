@@ -12,14 +12,17 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -67,6 +70,32 @@ class AnnotationPortabilityViewModelTest {
             assertEquals(0, repository.reads)
             assertEquals(0, repository.restores)
             assertTrue(checkNotNull(documents.readBuffer).all { it == 0.toByte() })
+        }
+    }
+
+    @Test
+    fun failedUnlockClearsThePassphraseBeforePublishingCompletion() = runTest {
+        val fixture =
+            checkNotNull(javaClass.getResourceAsStream("/synthetic-jwe-v1.json"))
+                .bufferedReader()
+                .use { JSONObject(it.readText()) }
+        val documents = Documents().apply { input = fixture.getString("compact_jwe").toByteArray() }
+        val repository = Repository()
+        val wrong = "Synthetic incorrect backup words".toCharArray()
+        withModel(repository, documents) { model ->
+            model.chooseImport(AnnotationDocumentFormat.ENCRYPTED) {}
+            model.readImport(DESTINATION)
+            idle(model)
+            assertEquals(PortableReviewMode.RESTORE, model.uiState.value.passphraseFor)
+            val clearedAtCompletion =
+                async(UnconfinedTestDispatcher(testScheduler)) {
+                    model.uiState.first { !it.busy && it.status == R.string.portable_unlock_failed }
+                    wrong.all { it == '\u0000' }
+                }
+            model.submitPassphrase(wrong) { error("Could not open a write picker from restore") }
+            assertTrue(clearedAtCompletion.await())
+            assertNull(model.uiState.value.review)
+            assertEquals(0, repository.restores)
         }
     }
 
