@@ -165,58 +165,65 @@ class CallbackReminderCrashWindowTest {
                         after.postTime,
                     )
                 }
-                assertEquals(
-                    CallbackDelivery.POSTED,
-                    coordinator.deliver(ready.id, ready.generation),
-                )
-                val posted = checkNotNull(fixture.store.get(fixture.id))
-                assertEquals(CallbackReminderState.POSTED, posted.reminderState)
-                assertEquals(posted.generation, posted.notifiedGeneration)
-                fixture.assertGeneric(fixture.awaitActive())
-                assertEquals(
-                    CallbackDelivery.IGNORED,
-                    coordinator.deliver(posted.id, posted.generation),
-                )
-                assertEquals(1, fixture.active().size)
-                assertEquals(CallbackChange.SAVED, coordinator.complete(posted))
-                val completed = checkNotNull(fixture.store.get(fixture.id))
-                assertFalse(completed.pending)
-                assertFalse(completed.reminderEnabled)
-                assertEquals(
-                    CallbackDelivery.IGNORED,
-                    coordinator.deliver(posted.id, posted.generation),
-                )
-                assertEquals(CallbackChange.SAVED, coordinator.delete(completed))
-                fixture.assertClean()
+                assertReplayAndCleanup(fixture, coordinator, ready)
                 fixture.assertPermissions()
-                fixture.write(
-                    fixture.result,
-                    JSONObject()
-                        .put("format_version", 1)
-                        .put("kind", "callback-reminder-crash-result")
-                        .put("fixture_token", fixture.token)
-                        .put("boundary", fixture.boundary)
-                        .put("callback_id", fixture.id)
-                        .put("pid", Process.myPid())
-                        .put("previous_pid", checkpoint.getInt("pid"))
-                        .put("recovered", true)
-                        .put("cleanup_verified", true)
-                        .put("provider_permissions_denied", true)
-                        .put("notification_permission_granted", true)
-                        .put("one_unfinished_work_after_reconcile", true)
-                        .put("marker_advanced_after_replay", true)
-                        .put("repeat_delivery_ignored", true)
-                        .put(
-                            "reconcile_preserved_active_notification",
-                            if (before != null) true else JSONObject.NULL,
-                        )
-                        .put("automatic_delivery_qualified", false)
-                        .put("physical_notification_qualified", false),
-                )
+                writeRecoveryResult(fixture, checkpoint, before)
             } finally {
                 fixture.cleanup()
             }
         }
+    }
+
+    private suspend fun assertReplayAndCleanup(
+        fixture: Fixture,
+        coordinator: CallbackCoordinator,
+        ready: CallbackRecord,
+    ) {
+        assertEquals(CallbackDelivery.POSTED, coordinator.deliver(ready.id, ready.generation))
+        val posted = checkNotNull(fixture.store.get(fixture.id))
+        assertEquals(CallbackReminderState.POSTED, posted.reminderState)
+        assertEquals(posted.generation, posted.notifiedGeneration)
+        fixture.assertGeneric(fixture.awaitActive())
+        assertEquals(CallbackDelivery.IGNORED, coordinator.deliver(posted.id, posted.generation))
+        assertEquals(1, fixture.active().size)
+        assertEquals(CallbackChange.SAVED, coordinator.complete(posted))
+        val completed = checkNotNull(fixture.store.get(fixture.id))
+        assertFalse(completed.pending)
+        assertFalse(completed.reminderEnabled)
+        assertEquals(CallbackDelivery.IGNORED, coordinator.deliver(posted.id, posted.generation))
+        assertEquals(CallbackChange.SAVED, coordinator.delete(completed))
+        fixture.assertClean()
+    }
+
+    private fun writeRecoveryResult(
+        fixture: Fixture,
+        checkpoint: JSONObject,
+        before: StatusBarNotification?,
+    ) {
+        fixture.write(
+            fixture.result,
+            JSONObject()
+                .put("format_version", 1)
+                .put("kind", "callback-reminder-crash-result")
+                .put("fixture_token", fixture.token)
+                .put("boundary", fixture.boundary)
+                .put("callback_id", fixture.id)
+                .put("pid", Process.myPid())
+                .put("previous_pid", checkpoint.getInt("pid"))
+                .put("recovered", true)
+                .put("cleanup_verified", true)
+                .put("provider_permissions_denied", true)
+                .put("notification_permission_granted", true)
+                .put("one_unfinished_work_after_reconcile", true)
+                .put("marker_advanced_after_replay", true)
+                .put("repeat_delivery_ignored", true)
+                .put(
+                    "reconcile_preserved_active_notification",
+                    if (before != null) true else JSONObject.NULL,
+                )
+                .put("automatic_delivery_qualified", false)
+                .put("physical_notification_qualified", false),
+        )
     }
 
     private fun fixture(): Fixture {
@@ -319,6 +326,17 @@ class CallbackReminderCrashWindowTest {
                     assertTrue(active().isEmpty())
                     JSONObject.NULL
                 }
+            writeCrashCheckpoint(row, work, recovery, notification)
+            Process.killProcess(Process.myPid())
+            error("Process.killProcess returned without terminating the fixture")
+        }
+
+        private fun writeCrashCheckpoint(
+            row: CallbackRecord,
+            work: Int,
+            recovery: Int,
+            notification: Any,
+        ) {
             write(
                 checkpoint,
                 JSONObject()
@@ -343,8 +361,6 @@ class CallbackReminderCrashWindowTest {
                     .put("unfinished_recovery", recovery)
                     .put("active_notification", notification),
             )
-            Process.killProcess(Process.myPid())
-            error("Process.killProcess returned without terminating the fixture")
         }
 
         fun assertCheckpoint(saved: JSONObject) {
