@@ -48,6 +48,9 @@ internal fun CallJournalScreen(
         enabled = state.detail != null && authored.editor == null,
         onBack = model.details.close,
     )
+    val annotate: (String) -> Unit = { token ->
+        model.annotationCall(token)?.let { annotations.open(call = it) }
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val detail = state.detail
         when {
@@ -60,21 +63,20 @@ internal fun CallJournalScreen(
                     annotations::delete,
                     annotations::detachSource,
                 )
+
             detail != null ->
-                JournalDetailPanel(
-                    detail,
-                    onClose = model.details.close,
-                    onAnnotate = { token ->
-                        model.annotationCall(token)?.let { annotations.open(call = it) }
-                    },
-                )
+                JournalDetailPanel(detail, onClose = model.details.close, onAnnotate = annotate)
+
             else -> {
                 JournalAnnotationHeader(onOpenAnnotations, authored.status)
                 CallJournalForm(
                     state,
                     onRead = {
-                        if (state.access) model.refresh()
-                        else permission.launch(Manifest.permission.READ_CALL_LOG)
+                        if (state.access) {
+                            model.refresh()
+                        } else {
+                            permission.launch(Manifest.permission.READ_CALL_LOG)
+                        }
                     },
                     onFilters = model::changeFilters,
                     onDatePreset = model::selectDatePreset,
@@ -82,9 +84,7 @@ internal fun CallJournalScreen(
                     onPage = model::changePage,
                     onExportOptions = model::changeExportOptions,
                     onExport = export,
-                    onAnnotate = { token ->
-                        model.annotationCall(token)?.let { annotations.open(call = it) }
-                    },
+                    onAnnotate = annotate,
                     onDetails = model.details.open,
                 )
             }
