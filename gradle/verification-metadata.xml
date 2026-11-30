@@ -8724,12 +8724,25 @@
             <sha256 value="e6c7b278a9b1d5bc85cf0916eab9e5108e97dce508722c319b4a3d9a282e9ddd" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
       </component>
+      <component group="io.github.takahirom.roborazzi" name="io.github.takahirom.roborazzi.gradle.plugin" version="1.80.0">
+         <artifact name="io.github.takahirom.roborazzi.gradle.plugin-1.80.0.pom">
+            <sha256 value="b32f37983770d59fd3a5b76ef5210fff61f4a09e08cd486ccc502c3f2aee2ad9" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+      </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi" version="1.79.0">
          <artifact name="roborazzi-1.79.0.aar">
             <sha256 value="ec2b78c569be974ab46bd6dc976ff98015b3558da2ccb170f79f3e1d92492927" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
          <artifact name="roborazzi-1.79.0.module">
             <sha256 value="c8400a1a46d8a62935ff3c8a9865d1b9b03c40ad0e834cdc74754a3aa9693ac9" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi" version="1.80.0">
+         <artifact name="roborazzi-1.80.0.aar">
+            <sha256 value="6d53540bac43c20b5ad1504ef4c360bf04286571baadd84690d3749d08de47e6" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="roborazzi-1.80.0.module">
+            <sha256 value="3192bb028a0e7be04fa34c855133b6ec79b353b020aecdaf618031a49ba1acad" origin="Canonical Maven Central 2026-11-30"/>
          </artifact>
       </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi-compose" version="1.79.0">
@@ -8740,9 +8753,22 @@
             <sha256 value="4f63584af088b779bb5da90fded4583119ad6f7d61e138f139cdea4b4f96d8de" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
       </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-compose" version="1.80.0">
+         <artifact name="roborazzi-compose-1.80.0.aar">
+            <sha256 value="7f064c546264c830182de055d1c6517c68e71ea98248d3427878c3ef9d605530" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="roborazzi-compose-1.80.0.module">
+            <sha256 value="9c751b853fc36e0c7d7e1299cca51e3bc5131f9b17ec7238c0ba473a9aa0258a" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+      </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi-core" version="1.79.0">
          <artifact name="roborazzi-core-1.79.0.module">
             <sha256 value="c7d8abafac90572a251d0f29711e7854e3cf7082fdce333d350ec382bf97e9fe" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-core" version="1.80.0">
+         <artifact name="roborazzi-core-1.80.0.module">
+            <sha256 value="c2fe23c65a25dbdcfdf6e532d57952b557294f51609da3b082a66b5b4673df45" origin="Canonical Maven Central 2026-11-30"/>
          </artifact>
       </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi-core-android" version="1.79.0">
@@ -8753,12 +8779,28 @@
             <sha256 value="5dbc095dbd41775c378b7044db9ed89aac28576de1f58e9d5dc97c9109605e5c" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
       </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-core-android" version="1.80.0">
+         <artifact name="roborazzi-core-android-1.80.0.module">
+            <sha256 value="a28326f529a798f10b7106e0b2652191a2ef3a483cdda33218a5f461217d81e9" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="roborazzi-core.aar">
+            <sha256 value="ed08b8d2de5701ff6b6337443d705df75bd7b4e1d732de7cdb1cd5becd96fa51" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+      </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi-core-jvm" version="1.79.0">
          <artifact name="roborazzi-core-jvm-1.79.0.module">
             <sha256 value="ceb435351af9e65459a1fcd9c0d6223e7a4a6561b4f2f08909ed667efaea4d25" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
          <artifact name="roborazzi-core-jvm.jar">
             <sha256 value="90a39cf83d59d5199ee9fd8da6329693b2b1e7294c251c59586e9bfae763fee3" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-core-jvm" version="1.80.0">
+         <artifact name="roborazzi-core-jvm-1.80.0.module">
+            <sha256 value="7a0d103c88e03703f98cbc656c6741d7114a0fe81c9e8d52db2c14614f6b4a57" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="roborazzi-core-jvm.jar">
+            <sha256 value="5bd05d72519faae0043bba0b508ae0e34a6df2bf11167d3971b892b9833ee923" origin="Canonical Maven Central 2026-11-30"/>
          </artifact>
       </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi-gradle-plugin" version="1.79.0">
@@ -8769,9 +8811,22 @@
             <sha256 value="487280174754b2de66acfec8b2ad6fa586894420f16de10ba7a4e37beace10ed" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
          </artifact>
       </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-gradle-plugin" version="1.80.0">
+         <artifact name="roborazzi-gradle-plugin-1.80.0.jar">
+            <sha256 value="c0658912ff197e2729b67fb283c474383fae236a77fec0bee4fc287a0bdd80c6" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="roborazzi-gradle-plugin-1.80.0.module">
+            <sha256 value="8a736f9c1c8a4226efac0b9b42b67c75841198a3a7491a737b98272494b968fc" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+      </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi-painter" version="1.79.0">
          <artifact name="roborazzi-painter-1.79.0.module">
             <sha256 value="1af5d9c4740708695e1e78eacef1e3a370e962a071b553a73b2d4cc6e2509a6c" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-painter" version="1.80.0">
+         <artifact name="roborazzi-painter-1.80.0.module">
+            <sha256 value="646c90d76388fdbd35ba0ae052fb3ea89f045a5b2905a8660707add44bcc0059" origin="Canonical Maven Central 2026-11-30"/>
          </artifact>
       </component>
       <component group="io.github.takahirom.roborazzi" name="roborazzi-painter-jvm" version="1.79.0">
@@ -8780,6 +8835,14 @@
          </artifact>
          <artifact name="roborazzi-painter-jvm.jar">
             <sha256 value="f2c35e57406db6a39be6f444e6ad362a6d8f1fad5044917164e8d840b104c8c8" origin="Canonical HTTPS repository byte comparison 2026-11-26 to 2026-11-27"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-painter-jvm" version="1.80.0">
+         <artifact name="roborazzi-painter-jvm-1.80.0.module">
+            <sha256 value="bcecc7f3f9b6037d6af3fb25f19747e8653b9687227b27e6ecec97a00d597ebe" origin="Canonical Maven Central 2026-11-30"/>
+         </artifact>
+         <artifact name="roborazzi-painter-jvm.jar">
+            <sha256 value="f2c35e57406db6a39be6f444e6ad362a6d8f1fad5044917164e8d840b104c8c8" origin="Canonical Maven Central 2026-11-30"/>
          </artifact>
       </component>
       <component group="io.gitlab.arturbosch.detekt" name="detekt-api" version="1.23.8">
