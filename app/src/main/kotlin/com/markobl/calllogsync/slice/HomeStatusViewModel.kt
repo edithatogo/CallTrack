@@ -27,9 +27,8 @@ internal sealed interface HomeStatusUiState {
 }
 
 @HiltViewModel
-internal class HomeStatusViewModel
-@Inject
-constructor(@ApplicationContext context: Context) : ViewModel() {
+internal class HomeStatusViewModel @Inject constructor(@ApplicationContext context: Context) :
+    ViewModel() {
     val uiState: StateFlow<HomeStatusUiState> =
         AndroidSettingsStore(context)
             .data
@@ -51,8 +50,11 @@ private fun presentHomeStatus(settings: CallTrackSettings): HomeStatusUiState {
     val decoded = policy?.let(AndroidActivationStore::decode)
     val execution = settings.execution
     val attempt =
-        execution.takeIf { settings.hasExecution() && it.generation == decoded?.generation }
-            ?.toStatus()
+        if (settings.hasExecution() && execution.generation == decoded?.generation) {
+            execution.toStatus()
+        } else {
+            null
+        }
     return HomeStatusUiState.Available(
         homeLoggingStatus(decoded?.generation, decoded?.enabled == true, attempt),
     )
