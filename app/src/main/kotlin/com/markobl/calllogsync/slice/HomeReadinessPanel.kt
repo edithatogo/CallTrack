@@ -4,7 +4,6 @@ package com.markobl.calllogsync.slice
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -90,12 +89,13 @@ private fun HomeDestinationDetails(snapshot: HomeReadinessSnapshot) {
 
 @Composable
 internal fun HomeReadinessActions(
+    state: HomeStatusUiState,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenRecovery: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.home_readiness_setup))
+        HomeSetupGuidance(state)
         ActionButton(
             stringResource(R.string.home_readiness_refresh),
             "home_refresh_readiness",

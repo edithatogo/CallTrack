@@ -30,7 +30,7 @@ internal fun HomeStatusScreen(
     val state by model.uiState.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HomeStatusPanel(state)
-        HomeReadinessActions(model::refresh, onOpenSettings, onOpenRecovery)
+        HomeReadinessActions(state, model::refresh, onOpenSettings, onOpenRecovery)
     }
 }
 
