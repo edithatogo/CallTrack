@@ -49,7 +49,13 @@ class CallJournalSavedFiltersTest {
         val data = JournalFixture()
         SettingsTestFixture(compose.activity).use { settings ->
             val factory = viewModelFactory {
-                initializer { CallJournalViewModel(data, settings.presets()) }
+                initializer {
+                    CallJournalViewModel(
+                        data,
+                        settings.presets(),
+                        JournalDeliveryDataSource { error("No delivery review was requested") },
+                    )
+                }
             }
             val model = ViewModelProvider.create(store, factory)[CallJournalViewModel::class]
             try {
