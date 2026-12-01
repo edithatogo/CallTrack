@@ -127,7 +127,7 @@ internal object CallJournalExport {
         }
     }
 
-    private fun csvCell(value: String): String = "\"${value.replace("\"", "\"\"")}\""
+    private fun csvCell(value: String): String = '"' + value.replace("\"", "\"\"") + '"'
 
     private fun csvIdentity(value: String?): String = if (value == null) "" else "'$value"
 

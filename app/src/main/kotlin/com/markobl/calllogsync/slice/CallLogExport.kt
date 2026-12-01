@@ -59,17 +59,17 @@ object CallLogExport {
 
         val callsJson =
             records.joinToString(",", prefix = "[", postfix = "]") { record ->
-                "{\"id\":\"${record.id}\",\"direction\":\"${record.direction}\"," +
-                    "\"started_at_ms\":${record.startedAtMilliseconds}," +
-                    "\"duration_seconds\":${record.durationSeconds}}"
+                """{"id":"${record.id}","direction":"${record.direction}",""" +
+                    """"started_at_ms":${record.startedAtMilliseconds},""" +
+                    """"duration_seconds":${record.durationSeconds}}"""
             }
         val payload =
-            "{\"schema_version\":$SCHEMA_VERSION," +
-                "\"export_id\":\"$exportId\"," +
-                "\"record_count\":${records.size}," +
-                "\"calls\":$callsJson}"
+            """{"schema_version":$SCHEMA_VERSION,""" +
+                """"export_id":"$exportId",""" +
+                """"record_count":${records.size},""" +
+                """"calls":$callsJson}"""
         val checksum = sha256(payload.toByteArray(StandardCharsets.UTF_8))
-        val document = payload.dropLast(1) + ",\"content_sha256\":\"$checksum\"}"
+        val document = payload.dropLast(1) + ""","content_sha256":"$checksum"}"""
         require(document.toByteArray(StandardCharsets.UTF_8).size <= MAX_BYTES) {
             "Export exceeds byte limit"
         }
