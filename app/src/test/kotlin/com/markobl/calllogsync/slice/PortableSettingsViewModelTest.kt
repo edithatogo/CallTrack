@@ -409,6 +409,35 @@ class PortableSettingsViewModelTest {
         }
     }
 
+    @Test
+    fun cancellingAQueuedWriteLeavesTheDocumentUntouchedAndAllowsAFreshExport() = runTest {
+        val documents = Documents()
+        withModel(Repository(listOf(first)), documents) { model ->
+            load(model)
+            model.changeSelection(first.slot, true)
+            prepare(model)
+            model.saveExport(DESTINATION)
+            model.cancel()
+            runCurrent()
+            assertEquals(0, documents.writes)
+            assertTrue(documents.saved.isEmpty())
+            assertTrue(model.uiState.value.enabled)
+            assertEquals(R.string.settings_portable_export_partial, model.uiState.value.status)
+
+            load(model)
+            model.changeSelection(first.slot, true)
+            prepare(model)
+            model.saveExport(DESTINATION)
+            idle(model)
+            assertEquals(1, documents.writes)
+            assertEquals(
+                listOf(first),
+                PortableSettingsCodec.decode(documents.saved.single()).presets,
+            )
+            assertTrue(checkNotNull(documents.received).all { it == 0.toByte() })
+        }
+    }
+
     private suspend fun load(model: PortableSettingsViewModel) {
         model.loadForExport()
         idle(model)

@@ -257,7 +257,7 @@ constructor(
                 restored = null,
                 status = R.string.settings_portable_working,
             )
-        operation = viewModelScope.launch {
+        val job = viewModelScope.launch {
             try {
                 work()
             } catch (cancelled: CancellationException) {
@@ -271,15 +271,17 @@ constructor(
             } catch (_: JSONException) {
                 currentCoroutineContext().ensureActive()
                 fail(failure)
-            } finally {
-                cleanup()
-                if (generation == ticket) {
-                    writing = false
-                    state.value = state.value.copy(busy = false)
-                }
             }
         }
-        operation?.invokeOnCompletion { if (it is CancellationException) cleanup() }
+        operation = job
+        // This also runs when a queued write is cancelled before its coroutine body starts.
+        job.invokeOnCompletion {
+            cleanup()
+            if (generation == ticket) {
+                writing = false
+                state.value = state.value.copy(busy = false)
+            }
+        }
     }
 
     private fun fail(@StringRes status: Int) {

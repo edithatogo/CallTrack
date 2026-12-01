@@ -16,8 +16,15 @@ text, Android accessibility checks and 48 dp touch-target assertions. The
 phone used 1080 × 2400 pixels at 420 dpi. The tablet used 1600 × 1200 pixels
 at 240 dpi. The run captured the review and the recreated screen on each
 layout, restored the emulator display and removed both test packages.
-The [pull request checks](https://github.com/edithatogo/CallTrack/pull/192/checks)
-record the hosted settings, import, accessibility and process-recovery results.
+The [hosted Android run](https://github.com/edithatogo/CallTrack/actions/runs/46743249172)
+passed settings, import, recovery, accessibility and benchmark checks.
+
+During review, export cleanup moved to a single coroutine completion handler.
+It clears the export buffer before publishing an idle state, including when
+cancellation happens before the write starts. A dispatcher-controlled test
+cancels a queued write, checks that the provider received nothing, then
+completes a fresh export. The [pull request checks](https://github.com/edithatogo/CallTrack/pull/192/checks)
+record qualification of the reviewed source.
 
 The [original branch](https://github.com/edithatogo/CallTrack/commit/da55b68effa5ce2ce2267c14de213d1c2dd2f8a9)
 supplied the historical checks below. Its [first privacy run](https://github.com/edithatogo/CallTrack/actions/runs/46738242503)
