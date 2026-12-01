@@ -276,3 +276,18 @@ security. The other 41 matches retain the earlier source-line classifications.
 This result is advisory and source-bound; it does not establish complete
 detection coverage. Requalify the final receiving head and retain the existing
 security, Android, accessibility and recovery gates.
+
+### Receiving scan after source-discovery integration
+
+At source commit `5ad07b047ec7b05d82d2709a4f8fc511e6151039`, the pinned
+OpenGrep 2.0.0 provider scanned all 134 selected files with 137 rules and zero
+analysis errors. The sorted selected path, mode and blob inventory has SHA-256
+`e449eed305ea7fb81e70290457f8b5537037cce82dfa1178dac1db5080d977ac`.
+The 42 advisory findings and their source blobs were identical to the preceding
+privately classified result; the refreshed aggregate has SHA-256
+`daa7f864c0382b05b080e4a01500eb5899cea9b67d2f28f4f63f3e9ff552f221`.
+
+This is local, supplementary evidence, not a finding that no vulnerabilities
+exist. Exact-head hosted checks and the final receiving source inventory remain
+to be verified. Existing security, Android, accessibility and recovery gates
+remain in force.
