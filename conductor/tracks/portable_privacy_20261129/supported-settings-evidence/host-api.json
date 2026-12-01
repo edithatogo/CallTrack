@@ -1,0 +1,18 @@
+{
+  "coordinate": "org.robolectric:android-all:17-robolectric-16653203",
+  "use": "Supplemental standalone test harness host-parent API only; exact accepted instrumented API37 test runtime preserved; not app dependency or production qualification",
+  "url": "https://repo.maven.apache.org/maven2/org/robolectric/android-all/17-robolectric-16653203/android-all-17-robolectric-16653203.jar",
+  "sha256_url": "https://repo.maven.apache.org/maven2/org/robolectric/android-all/17-robolectric-16653203/android-all-17-robolectric-16653203.jar.sha256",
+  "sha256": "60f983b8bf180fa0790596c22a130c79ecf18b6d991b719de23100d4d6ff61a1",
+  "bytes": 231203411,
+  "pom_url": "https://repo.maven.apache.org/maven2/org/robolectric/android-all/17-robolectric-16653203/android-all-17-robolectric-16653203.pom",
+  "pom_sha256": "565524d16ac523434e90244568ad3c8a35ff4d4be65e0f51f8a24900c4b34a65",
+  "licenses": [
+    {
+      "name": "Apache 2.0",
+      "url": "http://www.apache.org/licenses/LICENSE-2.0",
+      "comments": "\n                While the EULA for the Android SDK restricts distribution of those binaries, the source code is licensed under Apache 2.0 which allows compiling binaries from source and then distributing those versions.\n            ",
+      "distribution": "repo"
+    }
+  ]
+}

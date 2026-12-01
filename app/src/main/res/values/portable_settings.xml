@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="settings_portable_title">Saved filter settings</string>
+    <string name="settings_portable_open">Transfer saved filter settings</string>
+    <string name="settings_portable_back">Back to annotation files</string>
+    <string name="settings_portable_scope">Transfer up to three saved journal filters that use All sources. Each filter includes its slot, relative date choice and call types. Source-specific filters stay on this device and are excluded in full.</string>
+    <string name="settings_portable_no_activation">Restoring only fills selected empty slots. Existing slots are kept, and filters still need Apply in the journal. Calendar destinations, automatic logging, reminders, callbacks, account identities and permissions are never imported or activated.</string>
+    <string name="settings_portable_privacy">This separate JSON file is readable and unencrypted. It contains no notes, search text or call history. Your document provider may sync it. Clearing a preview does not delete a saved file, provider copies or settings already restored.</string>
+    <string name="settings_portable_ready">Review saved filters to export, or choose a saved-filter file to preview.</string>
+    <string name="settings_portable_load">Review filters for export</string>
+    <string name="settings_portable_import">Open saved-filter file</string>
+    <string name="settings_portable_load_failed">Saved filters could not be loaded. No settings were changed.</string>
+    <string name="settings_portable_review_export">Review and select filters before choosing a destination.</string>
+    <string name="settings_portable_choose_import">Choose a saved-filter JSON file. Nothing is restored automatically.</string>
+    <string name="settings_portable_import_failed">The file could not be read or validated. No settings were restored.</string>
+    <string name="settings_portable_review_restore">Review each slot. Select new filters explicitly, then choose Restore selected filters.</string>
+    <string name="settings_portable_expired">That document request has expired. Start a new export or open the file again.</string>
+    <string name="settings_portable_export_failed">The selected filters could not be prepared for export.</string>
+    <string name="settings_portable_choose_export">Choose a destination for the selected saved filters.</string>
+    <string name="settings_portable_export_partial">The write did not finish successfully. Your document provider may retain an empty or partial file; check it before retrying.</string>
+    <string name="settings_portable_export_saved">The selected filters were saved to the document.</string>
+    <string name="settings_portable_restore_failed">The restore did not complete. Existing settings are kept. You can review and explicitly retry.</string>
+    <string name="settings_portable_restored">Restore completed. Use saved filters from the journal when you choose.</string>
+    <string name="settings_portable_cancelled">Temporary review and selections cleared. A restore already confirmed may have completed; clearing does not undo it.</string>
+    <string name="settings_portable_cancelling">Finishing the cancelled operation before another transfer can start. Temporary review and selections have been cleared.</string>
+    <string name="settings_portable_working">Working on the requested filter transfer…</string>
+    <string name="settings_portable_result">Restored: %1$d. Already present: %2$d. Existing conflicting slots kept: %3$d.</string>
+    <string name="settings_portable_count">Filters in this review: %1$d of at most 3.</string>
+    <string name="settings_portable_excluded">Source-specific filters excluded: %1$d. They have not been changed to All sources.</string>
+    <string name="settings_portable_selected">Selected filters: %1$d. Nothing is selected automatically.</string>
+    <string name="settings_portable_save">Export selected filters</string>
+    <string name="settings_portable_restore">Restore selected filters</string>
+    <string name="settings_portable_cancel">Clear review / cancel</string>
+    <string name="settings_portable_saved_slot">Saved filter available for export.</string>
+    <string name="settings_portable_new">Empty slot: available for selected restore.</string>
+    <string name="settings_portable_unchanged">The same filter is already saved. No change is needed.</string>
+    <string name="settings_portable_conflict">This slot contains a different filter. The existing filter will be kept.</string>
+    <string name="settings_portable_existing">Existing filter to keep</string>
+    <string name="settings_portable_select">Select filter in slot %1$d</string>
+    <string name="settings_portable_type">%1$s: %2$s</string>
+    <string name="settings_portable_yes">included</string>
+    <string name="settings_portable_no">excluded</string>
+</resources>

@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -21,6 +24,11 @@ import com.markobl.calllogsync.R
 
 @Composable
 internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel = hiltViewModel()) {
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    if (settingsOpen) {
+        PortableSettingsScreen(onClose = { settingsOpen = false })
+        return
+    }
     val input =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
             model.readImport(it?.toString())
@@ -45,15 +53,7 @@ internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel =
         state,
         onLoad = model::loadForExport,
         onImport = { format ->
-            model.chooseImport(format) {
-                val accepted =
-                    if (format == AnnotationDocumentFormat.ENCRYPTED) {
-                        arrayOf(format.mime, "application/octet-stream")
-                    } else {
-                        arrayOf(format.mime)
-                    }
-                input.launch(accepted)
-            }
+            model.chooseImport(format) { input.launch(format.openDocumentMimeTypes()) }
         },
         onSelection = model::changeSelection,
         onSave = { model.prepareExport { output.launch(it) } },
@@ -70,7 +70,24 @@ internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel =
             },
         )
     }
+    ActionButton(
+        stringResource(R.string.settings_portable_open),
+        "settings_portable_open",
+        state.enabled && state.review == null,
+        {
+            model.cancel()
+            settingsOpen = true
+        },
+        style = ButtonStyle.Outlined,
+    )
 }
+
+private fun AnnotationDocumentFormat.openDocumentMimeTypes(): Array<String> =
+    if (this == AnnotationDocumentFormat.ENCRYPTED) {
+        arrayOf(mime, "application/octet-stream")
+    } else {
+        arrayOf(mime)
+    }
 
 @Composable
 internal fun AnnotationPortabilityForm(

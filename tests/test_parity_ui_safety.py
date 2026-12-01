@@ -1,6 +1,7 @@
 """Rendered acceptance needs retained screenshots and cleanup, not just an OK fixture result."""
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -815,6 +816,29 @@ class UiSafety(unittest.TestCase):
             self.assertEqual('revoke', permission_state['android.permission.' + permission])
         self.assertIn(['shell', 'pm', 'grant', device.PACKAGE, 'android.permission.POST_NOTIFICATIONS'],
                       self.calls[index + 1:])
+
+    def test_saved_filter_transfer_runs_each_native_case_without_provider_access(self):
+        self.assertEqual(0, self.run_fixture())
+        source = (Path(__file__).resolve().parents[1] / 'app/src/androidTest/kotlin'
+                  / 'com/markobl/calllogsync/slice')
+        expected = ['AnnotationPortabilityPickerTest#savedFilterPickerCancelAndRecreationPreserveSettings']
+        for name in ('PortableSettingsRepositoryTest', 'PortableSettingsDocumentTest', 'PortableSettingsUiTest'):
+            methods = re.findall(r'@Test\s+fun (\w+)\(', (source / (name + '.kt')).read_text())
+            self.assertTrue(methods, name)
+            expected.extend(name + '#' + method for method in methods)
+        checked = []
+        permissions = {}
+        for call in self.calls:
+            if call[:2] == ['shell', 'pm'] and call[2] in ('grant', 'revoke') and call[3] == device.PACKAGE:
+                permissions[call[-1]] = call[2]
+            if call[:3] != ['shell', 'am', 'instrument']:
+                continue
+            selector = call[call.index('class') + 1].removeprefix('com.markobl.calllogsync.slice.')
+            if selector in expected:
+                checked.append(selector)
+                for name in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS'):
+                    self.assertEqual('revoke', permissions.get('android.permission.' + name), selector)
+        self.assertCountEqual(expected, checked)
 
     def test_picker_back_regression_runs_before_native_picker_without_provider_access(self):
         self.assertEqual(0, self.run_fixture())

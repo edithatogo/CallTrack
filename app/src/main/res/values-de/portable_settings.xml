@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="settings_portable_title">Gespeicherte Journalfilter</string>
+    <string name="settings_portable_open">Gespeicherte Journalfilter übertragen</string>
+    <string name="settings_portable_back">Zurück zu den Notizdateien</string>
+    <string name="settings_portable_scope">Du kannst bis zu drei Journalfilter für „Alle Quellen“ übertragen. Jeder Filter enthält seinen Speicherplatz, den relativen Zeitraum und die Anrufarten. Filter für einzelne Quellen bleiben vollständig auf diesem Gerät.</string>
+    <string name="settings_portable_no_activation">Nur ausgewählte leere Speicherplätze werden belegt. Vorhandene Filter bleiben erhalten. Um einen Filter im Journal zu verwenden, wähle „Filter anwenden“. Kalenderziele, automatische Protokollierung, Erinnerungen, Rückrufe, Konten und Berechtigungen werden weder übertragen noch aktiviert.</string>
+    <string name="settings_portable_privacy">Die separate JSON-Datei ist lesbar und unverschlüsselt. Sie enthält weder Notizen noch Suchtext oder Anrufverlauf. Dein Dateianbieter kann sie synchronisieren. Beim Schließen der Vorschau bleiben gespeicherte Dateien, Kopien beim Anbieter und bereits wiederhergestellte Einstellungen erhalten.</string>
+    <string name="settings_portable_ready">Prüfe gespeicherte Filter für den Export oder öffne eine Filterdatei zur Vorschau.</string>
+    <string name="settings_portable_load">Filter für den Export prüfen</string>
+    <string name="settings_portable_import">Filterdatei öffnen</string>
+    <string name="settings_portable_load_failed">Die gespeicherten Filter konnten nicht geladen werden. Alle Einstellungen bleiben erhalten.</string>
+    <string name="settings_portable_review_export">Prüfe die Filter und wähle aus, welche du exportieren möchtest. Wähle anschließend den Speicherort.</string>
+    <string name="settings_portable_choose_import">Wähle eine JSON-Datei mit gespeicherten Filtern. Die Vorschau stellt noch keine Filter wieder her.</string>
+    <string name="settings_portable_import_failed">Die Datei konnte nicht gelesen oder geprüft werden. Es wurden keine Filter wiederhergestellt.</string>
+    <string name="settings_portable_review_restore">Prüfe jeden Speicherplatz. Wähle die gewünschten neuen Filter und dann „Ausgewählte Filter wiederherstellen“.</string>
+    <string name="settings_portable_expired">Die Dateiauswahl ist abgelaufen. Starte den Export erneut oder öffne die Datei noch einmal.</string>
+    <string name="settings_portable_export_failed">Die ausgewählten Filter konnten nicht für den Export vorbereitet werden.</string>
+    <string name="settings_portable_choose_export">Wähle einen Speicherort für die ausgewählten Filter.</string>
+    <string name="settings_portable_export_partial">Die Datei wurde nicht vollständig geschrieben. Prüfe vor dem nächsten Versuch, ob beim Dateianbieter eine leere oder unvollständige Datei liegt.</string>
+    <string name="settings_portable_export_saved">Die ausgewählten Filter wurden in der Datei gespeichert.</string>
+    <string name="settings_portable_restore_failed">Die Wiederherstellung ist fehlgeschlagen. Deine bisherigen Einstellungen bleiben erhalten. Du kannst die Auswahl prüfen und es erneut versuchen.</string>
+    <string name="settings_portable_restored">Die Filter wurden wiederhergestellt. Du kannst sie jetzt im Journal auswählen.</string>
+    <string name="settings_portable_cancelled">Vorschau und Auswahl wurden verworfen. Eine bereits bestätigte Wiederherstellung kann abgeschlossen sein und wird dadurch nicht rückgängig gemacht.</string>
+    <string name="settings_portable_cancelling">Der abgebrochene Vorgang wird beendet. Danach kannst du eine neue Übertragung starten. Vorschau und Auswahl wurden bereits verworfen.</string>
+    <string name="settings_portable_working">Filterübertragung läuft…</string>
+    <string name="settings_portable_result">%1$d wiederhergestellt, %2$d bereits vorhanden, %3$d abweichende Filter beibehalten.</string>
+    <string name="settings_portable_count">%1$d von höchstens 3 Filtern in der Vorschau.</string>
+    <string name="settings_portable_excluded">%1$d Filter für einzelne Quellen ausgelassen. Ihre Quellenauswahl bleibt erhalten.</string>
+    <string name="settings_portable_selected">%1$d Filter ausgewählt. Du bestimmst die Auswahl selbst.</string>
+    <string name="settings_portable_save">Ausgewählte Filter exportieren</string>
+    <string name="settings_portable_restore">Ausgewählte Filter wiederherstellen</string>
+    <string name="settings_portable_cancel">Vorschau verwerfen und abbrechen</string>
+    <string name="settings_portable_saved_slot">Dieser gespeicherte Filter kann exportiert werden.</string>
+    <string name="settings_portable_new">Dieser Speicherplatz ist frei. Du kannst den Filter zur Wiederherstellung auswählen.</string>
+    <string name="settings_portable_unchanged">Derselbe Filter ist bereits gespeichert.</string>
+    <string name="settings_portable_conflict">Auf diesem Speicherplatz liegt ein anderer Filter. Der vorhandene Filter bleibt erhalten.</string>
+    <string name="settings_portable_existing">Vorhandener Filter, der erhalten bleibt</string>
+    <string name="settings_portable_select">Filter auf Speicherplatz %1$d auswählen</string>
+    <string name="settings_portable_type">%1$s (%2$s)</string>
+    <string name="settings_portable_yes">eingeschlossen</string>
+    <string name="settings_portable_no">ausgeschlossen</string>
+</resources>

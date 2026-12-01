@@ -1,0 +1,119 @@
+{
+  "status": "Two final focused host suites passed; native repository suite remains authored and unexecuted",
+  "tests": {
+    "PortableSettingsBundleCodecTest": {
+      "run": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    "PortableSettingsDocumentWritesTest": {
+      "run": 2,
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "historical_repository_host_attempt": {
+    "run": 6,
+    "passed": 0,
+    "failed": 6,
+    "failure": "Actual protobuf-lite fixture construction requires Unsafe under unchanged JDK25 deny policy, before persistence assertions; test source subsequently moved to androidTest"
+  },
+  "unverified": [
+    "Android Gradle build",
+    "UI/ViewModel/document adapters",
+    "Hilt/resources generation",
+    "native DataStore repository test",
+    "provider/resolver/picker flows",
+    "device accessibility/recovery/migration gates"
+  ],
+  "current_sources_match_successful_compile": true,
+  "base_commit": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+  "branch": "track29/portable-supported-settings-20261201",
+  "date_brisbane": "2026-12-01",
+  "source_bindings": {
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsBundle.kt": "5a75feced76b2246cccd580cc6bf5182c749ae1a645933b713253d0df4b86d95",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsReader.kt": "e92214eb51d63738f912926849c82a0b4724539e3b7851c497b4a7f6d4a98753",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsRepository.kt": "07039b7495c14589074b69774643e7d2bc20cb5d2add24c701638cf0ed85333a",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalSavedPreset.kt": "a1c64061599fdcf7e8f3ed624407812eaeace6e565450f7f7155e4455dd40232",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournal.kt": "3c8e61095507447f9b8cca2e996ad622ec1f3dc893c459e1392022476f193925",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallRecord.kt": "e6497f349b60181865da7ee5beb6dc67814a5ce63943f1b8e48e705727bdedb2",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PagedCalls.kt": "acb6cd4a1a5b2191ad432c64c4d2317863787753c3f532c9c4bd8fb4e6d47d37",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalPresetStore.kt": "6900efe82465e9f6881d5ab78ac7308e678e43b92ae2aee20b7b967df72f04a6",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidSettingsStore.kt": "2b32daa41f066cc72c35dec71fccc14559f151284ff484152d1dc5931abe08ad",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidActivationStore.kt": "4bcab80744ee1b972f99d2909f7e9bd626e146f50bd9916fae071375e26c16dd",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidWorkStatusStore.kt": "851b213d147c8f5013d738368c5ae96cc951d30270027d4d00fc3fba86a3204f",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/WorkStatus.kt": "7c831d967cf48852faafa480beee0fb44a1d9e526acb7c334ec1554fe30ec5b3",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/ActivationControl.kt": "690a94ad4996f2b2b19e256e9d39cd29a2088bf0e844012b9a3571641884fddb",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/RouteRules.kt": "9435c0517ce7a6ebb3fdd007687345fb3ef1eeda6812f5edc6dd855f303366f5",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/DurableDelivery.kt": "0aaac66d6de762e3e38c880c35579c548c885062858add415fd3f9c94a7c38d2",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/ScanDelivery.kt": "8f44434768519401f310e87e863644dc8b228f34cc93a9160749a6ded535a61f",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallIdentity.kt": "8fa227292777bffe02a7d910546df995bf5e2c7737887d4355c12d8b6ef7c2dc",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallEvent.kt": "70889f06edc942ad1c82ff43c18c547eee4e2435de34701cb189e0666db2b0e9",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/SliceEngine.kt": "deae6fa847950ef883dff7018f9281463e2c205375a32a2644956411b748bc6a",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationBundle.kt": "c7eeb5a7220ee8530b7939a0cf496d2605255bb2ca675a42eb26b90865c54f6d",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationBundleReader.kt": "0c83fc7834c3a0a97c222e8305575e05379d5e0dfab7e926f019b49868a0455d",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationRecord.kt": "1154b2a0749228f0538314df664098a684442c248dec404c322b21098954a71f",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/HistoricalCallReference.kt": "400ed02039f9ccd905b1864bfa7ca0bb72709c532cf0779f6004a01047d194b9",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/PortableSettingsBundleCodecTest.kt": "b30413430999279a36d44cb569b39d95096188d37030601f73348e6a5e82eadb",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallSelection.kt": "2d78a325a09b90ff02521546cdbc328b01e9de3847157af161938419e586de66",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWrites.kt": "c1ec518eafd4100e44cedda2845a695b94324ce68d5db5524fb2f359129ce6db",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWritesTest.kt": "795980fa7950da111e3b16c9777cd1eea4278369e62caed43fe65a2078204312"
+  },
+  "feature_sources": {
+    "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentTest.kt": "d8b0e7a6af5ae7a054160d8d966add86a6d4749bb9b7936eef90f8c08db85450",
+    "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/PortableSettingsRepositoryTest.kt": "cbda42fa0be3a3da26514c366cef4375cd1f81a1aa333f1a26bdffc2872ff8b7",
+    "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/PortableSettingsUiTest.kt": "6fd071eed2100ba473d22a7980b5079a36926dc2838ae71607e1503babcef0ea",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsBundle.kt": "5a75feced76b2246cccd580cc6bf5182c749ae1a645933b713253d0df4b86d95",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWrites.kt": "c1ec518eafd4100e44cedda2845a695b94324ce68d5db5524fb2f359129ce6db",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocuments.kt": "151909b450df5485a58c9b5dcecae4a06bd3d0d587a4e6e39d3e7b6620f4b2dc",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsReader.kt": "e92214eb51d63738f912926849c82a0b4724539e3b7851c497b4a7f6d4a98753",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsRepository.kt": "07039b7495c14589074b69774643e7d2bc20cb5d2add24c701638cf0ed85333a",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsScreen.kt": "ef66b885ce5536fc51363a70d39416f7c107bdf98b26c5207007836367abcd69",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsState.kt": "5bfcc70024567722ff6f2fd96041451d1c306fdfb13b0742959c71ad9dac3d08",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsViewModel.kt": "479899f6cf5c820be80e1bd08ab56d4ab5b15228fa51bbf9e8471657d60a3865",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/PortableSettingsBundleCodecTest.kt": "b30413430999279a36d44cb569b39d95096188d37030601f73348e6a5e82eadb",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWritesTest.kt": "795980fa7950da111e3b16c9777cd1eea4278369e62caed43fe65a2078204312",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/PortableSettingsViewModelTest.kt": "8fc5dcaa2d54cb65592d6f64e353f2234edb6859b6c79174ec129123fac650df",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityScreen.kt": "e2599d2c735a048359283b44787abfe1a41781c32679deaad83fa74ea0681492",
+    "app/src/main/res/values/portable_settings.xml": "b0b357de652278d8818101c345dd3344f8c52e3034b0c7d77e64223329ec2900"
+  },
+  "authored_unexecuted_tests": {
+    "PortableSettingsViewModelTest": 14,
+    "PortableSettingsRepositoryTest": 6,
+    "PortableSettingsUiTest": 2,
+    "PortableSettingsDocumentTest": 1
+  },
+  "python_host_regressions": {
+    "command": ".venv/bin/python -m unittest discover -s tests -q",
+    "python": "3.15.2",
+    "run": 275,
+    "passed": 275,
+    "failed": 0,
+    "device_access": false
+  },
+  "delivery_boundary": "Scoped branch commit for integrator; no PR opened because existing pull_request workflow automatically starts hosted Android emulator operations. No workflow or gate changed.",
+  "production_adoption": false,
+  "native_qualification": false,
+  "merged": false,
+  "local_hooks": {
+    "pre_commit_exit": 0,
+    "pre_push_exit": 0,
+    "pre_commit_output": "detect private key.......................................................Passed\ncheck for merge conflicts................................................Passed\ncheck json...............................................................Passed\ncheck yaml...........................................(no files to check)Skipped\nfix end of files.........................................................Passed\ntrim trailing whitespace.................................................Passed\ncheck for added large files..............................................Passed\n",
+    "pre_push_output": "detect private key.......................................................Passed\ncheck for merge conflicts................................................Passed\ncheck json...............................................................Passed\ncheck yaml...........................................(no files to check)Skipped\nfix end of files.........................................................Passed\ntrim trailing whitespace.................................................Passed\ncheck for added large files..............................................Passed\nNative Android host regressions..........................................Passed\nConductor integrity......................................................Passed\n"
+  },
+  "preserved_baseline_files": {
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/EncryptedAnnotationBackup.kt": "cedba6375bbad6f3009c1f37088fa1d02f2ba36bbf547151c3529e2481ff06ae",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityViewModel.kt": "8108d174cf5aa2fe21c6e786ec136c02c33843fa6e3d1bf52a735c1f3b7e471c",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationDocuments.kt": "1f37f2afefd511409d1bc9cfc52fc4a96bf4fe87559b3372c61f98f1df3a43c2",
+    "app/src/main/proto/calltrack_settings.proto": "33a4ea8861cc1fee8cd1111b22444c47960dd89e7ee2198f9f03aecaef8de4c9",
+    "gradle/libs.versions.toml": "fe781ea91c764dc8798bdf00a06698af5024c5338403540f2524bd719b547797",
+    "gradle/verification-metadata.xml": "a8159b9ce646f925450cf712c8080f6178bae75131030948725a5c3519a4946e",
+    "conductor/tracks.md": "6ed3f24d257ba6b4c5fd501669839b3767668fdc2b5d062a43303a5bfae08a34",
+    "conductor/index.md": "fcef009c68287a849480c86141d5e850b2a2c3f310a18475faa45f7a5c16c780",
+    "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/1.json": "bea54c78683b6273d2d12973708ac54376e4e915a13e0c83b922162bbcda0823",
+    "app/schemas/com.markobl.calllogsync.slice.AnnotationRoomDatabase/2.json": "9d69b914acdf3c0baed52ccd15a38671a237564fb176463a159d539f2e75280b",
+    "app/schemas/com.markobl.calllogsync.slice.RoomImportDatabase/3.json": "bea631dc17810b2e03a71a457f5deeea711a6d073907e1d99ca8590fa81dfd18",
+    "app/schemas/com.markobl.calllogsync.slice.RoomLedgerDatabase/7.json": "a6efad35c907c22bbcf76f8f23d3879c75bc54c6f68d77876f081b8352009900"
+  },
+  "receipt_manifest": "receipts.sha256"
+}

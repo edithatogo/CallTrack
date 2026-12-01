@@ -32,3 +32,13 @@ passphrase confirmation before opening the export picker and an explicit
 selection before every restore. The approved [Nimbus decision](encrypted-recovery-proposal.md#android-runtime-decision--30-november-2026)
 uses Android document access and crypto providers with a portable passphrase.
 The signed release and external-provider acceptance retain their own gates.
+
+## Supported settings candidate
+
+The [saved-filter increment](supported-settings-increment.md) defines a separate,
+bounded settings file. Only the existing All sources journal-filter choices are
+portable. Restore fills explicitly selected empty slots in one DataStore
+transaction and keeps existing or concurrently edited slots. No calendar binding,
+automatic activation, execution state, notification authority or callback enters
+that file. Authored annotation JSON/JWE recovery retains its existing contracts.
+Track 30 coordination and native acceptance remain explicit pending gates.
