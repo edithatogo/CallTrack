@@ -1,6 +1,5 @@
 package com.markobl.calllogsync.slice
 
-import android.view.accessibility.AccessibilityEvent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -24,9 +23,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import androidx.test.platform.app.InstrumentationRegistry
-import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -160,136 +157,27 @@ class ManualCalendarScreenTest {
         viewportTag: String,
         actions: () -> Int,
     ) {
-        val events = ManualTouchEvents()
         var before = "not-observed"
-        var listening = false
-        preservingFailure(
-            cleanup = { if (listening) ui.automation.setOnAccessibilityEventListener(null) },
-        ) {
-            try {
-                ui.revealStableTouchTarget(actionTag, viewportTag)
-                before = ui.touchTargetSummary(actionTag, viewportTag)
-                val node = compose.onNodeWithTag(actionTag).fetchSemanticsNode()
-                assertEquals(
-                    "Manual action must be fully visible before the touch",
-                    Rect(node.positionInRoot, node.size.toSize()),
-                    node.boundsInRoot,
-                )
-                listening = true
-                ui.automation.setOnAccessibilityEventListener(events::record)
-                ui.tapIdWithinViewport(actionTag, viewportTag)
-                compose.runOnIdle { assertEquals("Only the explicit tap delivers", 1, actions()) }
-                ui.capture("manual-large-text-rtl")
-            } catch (failure: AssertionError) {
-                throw enrichFailure(failure, before, events) {
-                    ui.touchTargetSummary(actionTag, viewportTag)
-                }
-            }
-        }
-    }
-
-    private fun enrichFailure(
-        failure: AssertionError,
-        before: String,
-        events: ManualTouchEvents,
-        summary: () -> String,
-    ): AssertionError {
-        var diagnosticFailure: Throwable? = null
-        val after =
-            try {
-                summary()
-            } catch (error: Throwable) {
-                diagnosticFailure = error
-                "unavailable"
-            }
-        return AssertionError(
-                "${failure.message}; before=[$before]; after=[$after]; $events",
-                failure,
+        try {
+            ui.revealStableTouchTarget(actionTag, viewportTag)
+            before =
+                runCatching { ui.touchTargetSummary(actionTag, viewportTag) }
+                    .getOrDefault("unavailable")
+            val node = compose.onNodeWithTag(actionTag).fetchSemanticsNode()
+            assertEquals(
+                "Manual action must be fully visible before the touch",
+                Rect(node.positionInRoot, node.size.toSize()),
+                node.boundsInRoot,
             )
-            .also {
-                diagnosticFailure?.let(it::addSuppressed)
+            ui.tapIdWithinViewport(actionTag, viewportTag)
+            compose.runOnIdle { assertEquals("Only the explicit tap delivers", 1, actions()) }
+            ui.capture("manual-large-text-rtl")
+        } catch (failure: AssertionError) {
+            val after = runCatching {
+                ui.touchTargetSummary(actionTag, viewportTag)
             }
-    }
-
-    private fun <T> preservingFailure(cleanup: () -> Unit, action: () -> T): T {
-        val result = runCatching(action)
-        val cleanupFailure = runCatching(cleanup).exceptionOrNull()
-        if (cleanupFailure != null) {
-            val primary = result.exceptionOrNull()
-            if (primary == null) throw cleanupFailure
-            if (primary !== cleanupFailure) primary.addSuppressed(cleanupFailure)
+                .getOrDefault("unavailable")
+            throw AssertionError("${failure.message}; before=[$before]; after=[$after]", failure)
         }
-        return result.getOrThrow()
-    }
-
-    @Test
-    fun diagnosticsAndCleanupPreserveAnEarlierFailure() {
-        val original = AssertionError("original")
-        val diagnostic = AssertionError("diagnostic")
-        val cleanup = IllegalStateException("cleanup")
-        val enriched =
-            assertThrows(AssertionError::class.java) {
-                preservingFailure(
-                    action = {
-                        throw enrichFailure(original, "fixture", ManualTouchEvents()) {
-                            throw diagnostic
-                        }
-                    },
-                    cleanup = { throw cleanup },
-                )
-            }
-        assertSame(original, enriched.cause)
-        assertEquals(2, enriched.suppressed.size)
-        assertSame(diagnostic, enriched.suppressed[0])
-        assertSame(cleanup, enriched.suppressed[1])
-        val cleanupOnly = IllegalStateException("cleanup-only")
-        val standalone =
-            assertThrows(IllegalStateException::class.java) {
-                preservingFailure(action = {}, cleanup = { throw cleanupOnly })
-            }
-        assertSame(cleanupOnly, standalone)
-    }
-
-    @Test
-    fun cleanupAlsoPreservesOtherFailuresAndSuccessfulValues() {
-        val nonAssertion = IllegalArgumentException("action")
-        val cleanup = IllegalStateException("cleanup")
-        val retained =
-            assertThrows(IllegalArgumentException::class.java) {
-                preservingFailure(action = { throw nonAssertion }, cleanup = { throw cleanup })
-            }
-        assertSame(nonAssertion, retained)
-        assertSame(cleanup, retained.suppressed.single())
-        var cleanupCount = 0
-        assertEquals("value", preservingFailure(cleanup = { cleanupCount++ }) { "value" })
-        assertEquals(1, cleanupCount)
-    }
-
-    private class ManualTouchEvents {
-        private val clicked = AtomicInteger()
-        private val scrolled = AtomicInteger()
-        private val windows = AtomicInteger()
-        private val touchStarts = AtomicInteger()
-        private val touchEnds = AtomicInteger()
-
-        fun record(event: AccessibilityEvent) {
-            when (event.eventType) {
-                AccessibilityEvent.TYPE_VIEW_CLICKED -> clicked.incrementAndGet()
-
-                AccessibilityEvent.TYPE_VIEW_SCROLLED -> scrolled.incrementAndGet()
-
-                AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
-                AccessibilityEvent.TYPE_WINDOWS_CHANGED -> windows.incrementAndGet()
-
-                AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> touchStarts.incrementAndGet()
-
-                AccessibilityEvent.TYPE_TOUCH_INTERACTION_END -> touchEnds.incrementAndGet()
-            }
-        }
-
-        override fun toString(): String =
-            "events(clicked=${clicked.get()}, scrolled=${scrolled.get()}, " +
-                "windows=${windows.get()}, touch-start=${touchStarts.get()}, " +
-                "touch-end=${touchEnds.get()})"
     }
 }
