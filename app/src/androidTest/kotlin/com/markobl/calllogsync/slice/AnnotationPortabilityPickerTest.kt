@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import java.util.UUID
+import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -227,11 +228,14 @@ class AnnotationPortabilityPickerTest {
                 "Native picker did not return to the portability route",
             )
             compose.waitUntilExactlyOneExists(hasTestTag("portable_import"), timeoutMillis = 10_000)
-        } catch (failure: Exception) {
-            failure.addSuppressed(AssertionError("Picker window trace=$cancellationTrace"))
-            throw failure
-        } catch (failure: AssertionError) {
-            failure.addSuppressed(AssertionError("Picker window trace=$cancellationTrace"))
+        } catch (failure: Throwable) {
+            if (
+                failure is TimeoutException ||
+                    failure is ComposeTimeoutException ||
+                    failure is AssertionError
+            ) {
+                failure.addSuppressed(AssertionError("Picker window trace=$cancellationTrace"))
+            }
             throw failure
         }
     }
