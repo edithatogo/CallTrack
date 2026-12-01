@@ -34,12 +34,16 @@ internal class PickerBackCoordinator(private val pickerWindowId: Int) {
     private var pickerBackSent = false
 
     fun next(observation: PickerWindowObservation): PickerBackAction {
-        return when {
+        val returned =
             observation.activeCategory == PickerWindowCategory.APP &&
                 observation.activityResumed &&
-                observation.portabilityRouteVisible -> PickerBackAction.RETURNED
+                observation.portabilityRouteVisible
+        val differentPicker =
             observation.activeCategory != PickerWindowCategory.PICKER ||
-                observation.activeWindowId != pickerWindowId -> PickerBackAction.WAIT
+                observation.activeWindowId != pickerWindowId
+        return when {
+            returned -> PickerBackAction.RETURNED
+            differentPicker -> PickerBackAction.WAIT
             observation.keyboardVisible -> keyboardAction(observation)
             else -> pickerAction(observation)
         }

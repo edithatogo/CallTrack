@@ -153,3 +153,9 @@ The fixture's decision flow was simplified and its existing exception traces
 retained. The configured Detekt core rules and pinned formatter pass on the two
 changed files, and the coordinator regression passes locally. Full hosted
 qualification is still required on the final integrating source.
+
+[Run 46560217764](https://github.com/edithatogo/CallTrack/actions/runs/46560217764)
+then exposed ktlint formatting conflicts in that fixture. The affected files
+were adjusted to pass both configured formatters and the Detekt core rules;
+the coordinator regression still passes. These focused local checks do not
+replace the full hosted acceptance run.

@@ -169,7 +169,8 @@ class AnnotationPortabilityPickerTest {
                 .getOrNull()
             failure.addSuppressed(
                 AssertionError(
-                    "Document cancellation timed out: status=$status picker=$picker keyboard=$keyboard " +
+                    "Document cancellation timed out: status=$status picker=$picker " +
+                        "keyboard=$keyboard " +
                         "route=$route launcher=$launcher resumed=$resumed trace=$cancellationTrace",
                 ),
             )
@@ -211,7 +212,9 @@ class AnnotationPortabilityPickerTest {
                     rememberCancellation("observe", observation)
                     when (val action = coordinator.next(observation)) {
                         PickerBackAction.RETURNED -> true
+
                         PickerBackAction.WAIT -> false
+
                         PickerBackAction.BACK_FOR_KEYBOARD,
                         PickerBackAction.BACK_FOR_PICKER -> {
                             rememberCancellation(action.name, observation)
