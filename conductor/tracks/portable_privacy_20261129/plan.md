@@ -113,6 +113,15 @@ production observation remain separate release gates.
 - [x] Qualify the app on the Android 17.2 emulator. The resolver test saved an encrypted file and restored into a separately created, empty Room store. The picker and passphrase journey passed with accessibility checks in the phone layout and a 1,067 dp layout at 1.6× text. All 270 debug and 264 release JVM tests, the six screenshot baselines and strict lint passed.
 - [ ] Implement supported settings and callback portability separately with explicit reactivation, then retention and erasure controls. Preserve all existing release gates.
 
+#### Saved journal-filter transfer
+
+- [~] Qualify the separate JSON transfer for All sources filters on Android 17,
+  including explicit selection, conflict preservation, picker cancellation,
+  recreation and accessible review. [Implementation and evidence](supported-settings-increment.md#android-17-integration--2-december-2026)
+- [ ] Specify a reviewed mapping for source-specific filters. Callback transfer
+  still requires explicit reactivation. Retention and bulk erasure have separate
+  acceptance criteria.
+
 The feature pull request records the exact protected checks and
 [hosted Android acceptance](https://github.com/edithatogo/CallTrack/actions/workflows/track14-hosted-ui.yml).
 The emulator also saved a synthetic note and tag through the system picker,

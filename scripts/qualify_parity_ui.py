@@ -714,6 +714,20 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.PickerBackCoordinatorTest')
             check('nativeImportAndExportPickerCancellationNeedsNoProviderPermissions',
                   'com.markobl.calllogsync.slice.AnnotationPortabilityPickerTest')
+            check('savedFilterPickerCancelAndRecreationPreserveSettings',
+                  'com.markobl.calllogsync.slice.AnnotationPortabilityPickerTest')
+            check('nativeDocumentsTruncateRoundTripAndEnforceBoundsWithoutProviderAuthority',
+                  'com.markobl.calllogsync.slice.PortableSettingsDocumentTest')
+            for method in ('importsOneAtomicBatchAndPreservesAllOtherKnownAndUnknownSettings',
+                           'repeatedImportsKeepIdenticalAndConflictingSlotsWithoutRewritingThem',
+                           'currentSlotCreatedAfterPreviewWinsWhenRestoreCommits',
+                           'freezesTheSelectedBatchBeforeWaitingForTheDataStoreTransaction',
+                           'rejectsAnInvalidBatchBeforeCallingDataStore',
+                           'serializerFailuresLeaveTheWholeBatchAndOtherSettingsUnchangedAcrossReopen'):
+                check(method, 'com.markobl.calllogsync.slice.PortableSettingsRepositoryTest')
+            for method in ('largeTextRtlReviewRequiresExplicitSelectionAndKeepsConflictingSlotsDisabled',
+                           'clearingASelectedPreviewNeverConfirmsRestoreOrExportsAFile'):
+                check(method, 'com.markobl.calllogsync.slice.PortableSettingsUiTest')
             # Journal browsing and export controls need no calendar permission or delivery work.
             for method in ('journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls',
                            'changedFiltersBlockExportsAndIdentityChoicesStayIndependent',

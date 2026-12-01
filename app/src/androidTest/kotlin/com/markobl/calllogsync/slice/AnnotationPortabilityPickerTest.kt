@@ -89,6 +89,48 @@ class AnnotationPortabilityPickerTest {
         }
     }
 
+    @Test
+    fun savedFilterPickerCancelAndRecreationPreserveSettings() {
+        check(Build.HARDWARE == "ranchu") { "Saved-filter picker fixture requires an emulator" }
+        ParityProviderTest().account()
+        val context = compose.activity.applicationContext
+        val settings = SettingsTestFixture.snapshot(context)
+        val grants = persistedGrants(context)
+        assertPermissionsDenied(context)
+        val ui = RenderedUi(InstrumentationRegistry.getInstrumentation())
+        compose.enableAccessibilityChecks()
+        compose.onNodeWithTag("open_annotation_portability").performScrollTo().performClick()
+        compose.onNodeWithTag("settings_portable_open").performScrollTo().performClick()
+        val importTag = "settings_portable_import"
+        compose.onNodeWithTag(importTag).performScrollTo().assertIsEnabled().performClick()
+        ui.await({ pickerVisible(ui) }, "The saved-filter document picker did not open")
+        cancelPicker(ui, importTag)
+        val cancelled = context.getString(R.string.settings_portable_cancelled)
+        compose.waitUntilExactlyOneExists(
+            hasTestTag("settings_portable_status") and hasText(cancelled),
+            timeoutMillis = 10_000,
+        )
+        compose.onNodeWithTag("settings_portable_load").performScrollTo().performClick()
+        compose.waitUntilExactlyOneExists(
+            hasTestTag("settings_portable_save"),
+            timeoutMillis = 10_000,
+        )
+        compose.activityRule.scenario.recreate()
+        compose.waitUntilExactlyOneExists(hasTestTag(importTag), timeoutMillis = 10_000)
+        compose.onNodeWithTag("settings_portable_save").assertDoesNotExist()
+        compose.onNodeWithTag("settings_portable_restore").assertDoesNotExist()
+        compose.onNodeWithTag(importTag).performScrollTo().assertIsDisplayed()
+        ui.capture("portable-settings-picker-cancel-recreation")
+        assertTrue(ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+        compose.waitUntilExactlyOneExists(
+            hasTestTag("settings_portable_open"),
+            timeoutMillis = 10_000,
+        )
+        assertEquals(settings, SettingsTestFixture.snapshot(context))
+        assertEquals(grants, persistedGrants(context))
+        assertPermissionsDenied(context)
+    }
+
     private fun reviewFirst() {
         compose.onNodeWithTag("portable_load").performScrollTo().performClick()
         compose.waitUntilExactlyOneExists(hasTestTag("portable_select_0"), timeoutMillis = 10_000)
@@ -200,15 +242,15 @@ class AnnotationPortabilityPickerTest {
             ?.first ?: if (nodeExists("portable_status")) "other" else "absent"
     }
 
-    private fun cancelPicker(ui: RenderedUi) {
+    private fun cancelPicker(ui: RenderedUi, routeTag: String = "portable_import") {
         pickerCancellationAttempted = true
         cancellationTrace.clear()
         try {
-            val pickerId = activePickerWindowId(ui)
+            val pickerId = activePickerWindowId(ui, routeTag)
             val coordinator = PickerBackCoordinator(pickerId)
             ui.await(
                 {
-                    val observation = observePickerWindows(ui)
+                    val observation = observePickerWindows(ui, routeTag)
                     rememberCancellation("observe", observation)
                     when (val action = coordinator.next(observation)) {
                         PickerBackAction.RETURNED -> true
@@ -230,7 +272,7 @@ class AnnotationPortabilityPickerTest {
                 },
                 "Native picker did not return to the portability route",
             )
-            compose.waitUntilExactlyOneExists(hasTestTag("portable_import"), timeoutMillis = 10_000)
+            compose.waitUntilExactlyOneExists(hasTestTag(routeTag), timeoutMillis = 10_000)
         } catch (failure: Throwable) {
             if (
                 failure is TimeoutException ||
@@ -243,11 +285,11 @@ class AnnotationPortabilityPickerTest {
         }
     }
 
-    private fun activePickerWindowId(ui: RenderedUi): Int {
+    private fun activePickerWindowId(ui: RenderedUi, routeTag: String): Int {
         var pickerId: Int? = null
         ui.await(
             {
-                val observation = observePickerWindows(ui)
+                val observation = observePickerWindows(ui, routeTag)
                 rememberCancellation("capture-picker", observation)
                 if (
                     observation.activeCategory == PickerWindowCategory.PICKER &&
@@ -264,7 +306,7 @@ class AnnotationPortabilityPickerTest {
         return checkNotNull(pickerId)
     }
 
-    private fun observePickerWindows(ui: RenderedUi): PickerWindowObservation {
+    private fun observePickerWindows(ui: RenderedUi, routeTag: String): PickerWindowObservation {
         val windows = ui.automation.windows
         val active = windows.firstOrNull { it.isActive }
         val focused = windows.firstOrNull { it.isFocused }
@@ -285,7 +327,7 @@ class AnnotationPortabilityPickerTest {
             keyboardVisible = ui.keyboardVisible(),
             activityResumed = resumed,
             portabilityRouteVisible =
-                category == PickerWindowCategory.APP && resumed && nodeExists("portable_import"),
+                category == PickerWindowCategory.APP && resumed && nodeExists(routeTag),
             focusedIsKeyboard = focused?.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD,
         )
     }

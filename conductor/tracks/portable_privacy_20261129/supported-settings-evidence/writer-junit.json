@@ -1,0 +1,26 @@
+{
+  "scope": "document-writes standalone focused JVM suite; no Android Gradle, packaging, Hilt/resource generation, device or native acceptance",
+  "utc": "2026-11-30T14:40:20.266354+00:00",
+  "command": [
+    "/workspace/scratch/195c782a1009/calltrack-toolchain/jdk-25.0.5.1+2/bin/java",
+    "--enable-native-access=ALL-UNNAMED",
+    "--sun-misc-unsafe-memory-access=deny",
+    "-cp",
+    "/workspace/scratch/195c782a1009/calltrack-toolchain/generated/document-writes-final-classes:/workspace/scratch/195c782a1009/calltrack-toolchain/jars/kotlin-stdlib-2.4.21.jar:/workspace/scratch/195c782a1009/calltrack-toolchain/jars/kotlinx-coroutines-core-jvm-1.11.0.jar:/workspace/scratch/195c782a1009/calltrack-toolchain/jars/kotlinx-coroutines-test-jvm-1.11.0.jar:/workspace/scratch/195c782a1009/calltrack-toolchain/jars/junit-4.13.2.jar:/workspace/scratch/195c782a1009/calltrack-toolchain/jars/hamcrest-core-1.3.jar:/workspace/scratch/195c782a1009/calltrack-toolchain/jars/annotations-13.0.jar",
+    "org.junit.runner.JUnitCore",
+    "com.markobl.calllogsync.slice.PortableSettingsDocumentWritesTest"
+  ],
+  "exit_code": 0,
+  "source_sha256_before": {
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWrites.kt": "c1ec518eafd4100e44cedda2845a695b94324ce68d5db5524fb2f359129ce6db",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWritesTest.kt": "795980fa7950da111e3b16c9777cd1eea4278369e62caed43fe65a2078204312"
+  },
+  "source_sha256_after": {
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWrites.kt": "c1ec518eafd4100e44cedda2845a695b94324ce68d5db5524fb2f359129ce6db",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/PortableSettingsDocumentWritesTest.kt": "795980fa7950da111e3b16c9777cd1eea4278369e62caed43fe65a2078204312"
+  },
+  "sources_unchanged": true,
+  "stdout": "JUnit version 4.13.2\n..\nTime: 0.154\n\nOK (2 tests)\n\n",
+  "stderr": "",
+  "artifact_manifest": "writer-junit-artifacts.sha256"
+}

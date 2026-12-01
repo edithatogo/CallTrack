@@ -18,7 +18,7 @@ Android successors are indefinitely deferred.
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Initial summaries accepted; readable-duration follow-up natively qualified · PR #165 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored readable JSON and encrypted backup with selected restore. Settings/callback transfer, retention and bulk erasure remain open | R32 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable and encrypted annotation backup, plus [All sources saved-filter transfer](tracks/portable_privacy_20261129/supported-settings-increment.md). Source mapping, callback transfer, retention and bulk erasure remain open | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Native/migration increment accepted and merged · PR #162; physical/release gates remain | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Bounded native increment accepted and merged · PR #157; physical/account and release gates remain | R34 |
 | H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/index.md) | Planned practical improvements and experimental AI, AppFunctions, handoff and hybrid signing | R35 |
