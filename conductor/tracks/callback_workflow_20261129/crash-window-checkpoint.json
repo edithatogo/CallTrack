@@ -1,0 +1,130 @@
+{
+  "format_version": 1,
+  "kind": "callback-crash-window-development-checkpoint",
+  "track": "callback_workflow_20261129",
+  "status": "implemented_native_qualification_open",
+  "base_commit": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+  "runtime_commit": "1bf62eb728ce8fce7257f6759d478894d4bea638",
+  "native_fixture_commit": "accdb9e88dcc2c4b4ec577ca274c29d9ec4eacd4",
+  "decision": "RETRY retains cleanup authority. Commit WAITING/BLOCKED after cleanup and before enqueue. Reconcile clean rows without cancelling their notification or unique work; propagate clean scheduling failure without manufacturing cleanup intent.",
+  "compatibility": "Historical RETRY rows remain ambiguous and are conservatively cancelled/rebuilt. Quiet replacement is not promised for all historical RETRY rows or a notification dismissed before its durable marker.",
+  "host_jvm": {
+    "scope": "Standalone Kotlin/JUnit on host; no Gradle, Android worker, native process death or device execution.",
+    "compiler": "2.4.21",
+    "runtime": "OpenJDK 21.0.13.1",
+    "jvm_target": "11",
+    "warnings_as_errors": true,
+    "runtime_reason": "Available host JRE supports this bounded model/coordinator test compilation; Android build still uses the separately qualified JDK25.",
+    "dependencies_verified_against": "gradle/verification-metadata.xml",
+    "dependency_receipt_sha256": "4af55ea41a2ab3dacd7e15981150065be91c36feff3517f2e375c80822d2ec46",
+    "baseline": {
+      "tests": 8,
+      "failures": 6,
+      "passed": 2,
+      "compile_exit_code": 0,
+      "test_exit_code": 1,
+      "inputs_unchanged": true,
+      "inputs": {
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackRecord.kt": "a86151dcdb0371fbab685fa0b029c96b70df627af3c59af4fe7fea6a24aedfb9",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackStore.kt": "e58aabeb9ebf0987b49b8c1a288293bc6afd0d1f3112883ff6d736f42a353f51",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackCoordinator.kt": "81125a26b65b90d62b0ce511db95df5cc783e7e6c7998791a1847e6471f90123",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackTestFixture.kt": "05303e4a8048d9138a13d912224033d81b303a833cec82e10eca9b9f0b04fb1d",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCrashRecoveryTest.kt": "7180c73e4cbeaa424340d4ed16060e7203aecb9bd1c2a995e90edbd28e5682b3",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCoordinatorTest.kt": "be41931e09b0c7c9cc35b274c4a38908e6f398948997e6ba62b1ff551d632d3c",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCleanupTest.kt": "4c7db7fe4e8daa8161df3fae305373a704fad98a482c02516a616c1bb8bf09a8",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackPolicyTest.kt": "6e91a2e246b9f5015f0d3dc69c811fb49cb9ee4a609388b6911cfe35361c4931"
+      },
+      "receipt_sha256": "ca08a4cd4891b868e3c7f8ac5814954140dffff5d84727b2c1da59859068269f",
+      "test_log_sha256": "a02c625a6a60d9d838e69cb4b39f8f1b7eefd3fcee9d397ec355dd6bf4140d23"
+    },
+    "fixed": {
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "compile_exit_code": 0,
+      "test_exit_code": 0,
+      "inputs_unchanged": true,
+      "inputs": {
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackRecord.kt": "a86151dcdb0371fbab685fa0b029c96b70df627af3c59af4fe7fea6a24aedfb9",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackStore.kt": "e58aabeb9ebf0987b49b8c1a288293bc6afd0d1f3112883ff6d736f42a353f51",
+        "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackCoordinator.kt": "f29761c6956e64cc474d583ea20d6000e6a72c904a1866254c9cd5d446efb2f9",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackTestFixture.kt": "05303e4a8048d9138a13d912224033d81b303a833cec82e10eca9b9f0b04fb1d",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCrashRecoveryTest.kt": "e3548aafea6177e00c001a1c93a4adc0290db8c7d533157ff92232cd562f8e8b",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCoordinatorTest.kt": "be41931e09b0c7c9cc35b274c4a38908e6f398948997e6ba62b1ff551d632d3c",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackCleanupTest.kt": "4c7db7fe4e8daa8161df3fae305373a704fad98a482c02516a616c1bb8bf09a8",
+        "app/src/test/kotlin/com/markobl/calllogsync/slice/CallbackPolicyTest.kt": "6e91a2e246b9f5015f0d3dc69c811fb49cb9ee4a609388b6911cfe35361c4931"
+      },
+      "receipt_sha256": "d63a0d006f051031c417ee74755bac38ced5522280159f3b571d7de91ad231f7",
+      "test_log_sha256": "7391a880cca2b962e6b49d6620374fe0c83091ccae135598d0bf5c5a7b09437c"
+    },
+    "suites": [
+      "CallbackCrashRecoveryTest",
+      "CallbackCoordinatorTest",
+      "CallbackCleanupTest",
+      "CallbackPolicyTest"
+    ]
+  },
+  "additional_source_sha256": {
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallbackWork.kt": "54347514253dc3aef5f2b1b59d3a807b88362b7aba17d45d73bafdd28973994d",
+    "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallbackReminderCrashWindowTest.kt": "a800de6cf47afe1f42f45eab4351dd2780ca8406a58da2ec847702fb49568267",
+    "scripts/qualify_callback_crash_windows.py": "3ed2851f54335bbf703df396734b090c9494fd2a157cb84ccc30002b98182e66",
+    "tests/test_callback_crash_window_harness.py": "7f00d3d1dd73bba5fa2e40f689a1642feb16076839f15454b5f40a3a7ca1f772"
+  },
+  "host_harness": {
+    "python": "3.15.2",
+    "new_tests": 12,
+    "all_host_tests": 287,
+    "result": "passed",
+    "command": ".venv/bin/python -m unittest discover -s tests -q",
+    "log_sha256": "284fe50fca39c586b41f829dc95b6ceed57412075699a9441a3cdb0abb896689",
+    "native_execution": false
+  },
+  "style": {
+    "ktfmt": "0.65.1",
+    "ktlint": "1.8.0",
+    "result": "passed_on_four_changed_Kotlin_files",
+    "receipt_sha256": "44e1c744b2d80e8489168a514c579e5dd3920e5662bbb2c1de140a78b8a91060"
+  },
+  "android_compile": {
+    "status": "passed",
+    "source_commit": "accdb9e88dcc2c4b4ec577ca274c29d9ec4eacd4",
+    "source_tree": "52ec5cc4cf543af2b03bb7aa869cea3b3b481d08",
+    "target": ":app:compileDebugAndroidTestKotlin",
+    "jdk": "Temurin 25.0.5.1+2",
+    "gradle": "9.9.3",
+    "sdk_platform": "37.1",
+    "exit_code": 0,
+    "inputs_unchanged": true,
+    "input_count": 315,
+    "all_inputs_match_source_commit": true,
+    "input_manifest_sha256": "6c69385d53a34ccff28436bb82e247750783ed19189169299629e6327a0af6aa",
+    "receipt_sha256": "cce3d0b0314ba2aa14f5ab361bd2272c9176e5ad6bd0f979c68ef72c5bc99c20",
+    "log_sha256": "707ef788d4cbf90aeeea6fbf0550bc88f8ec078bf2fe83244d684fe8093e2b1d",
+    "toolchain_receipt_sha256": "c74681f38a2814adc2d3dd951cd707e56da982b8929457f73a72f885e1a6958f",
+    "scope": "Actual production Kotlin/Java, Hilt and instrumentation Kotlin compilation; no APK execution, Android lint or native qualification.",
+    "history": "Initial cold attempt timed out at 300 seconds with unchanged source. After its daemon stopped, the same target passed from its populated cache in 99.66 seconds.",
+    "initial_timeout_receipt_sha256": "57a047174c6887aff85f96ce2d5be8d1bb9857e21534c5a8ff7d8c6fbf3b0189",
+    "nonfatal_warning": "The minimal SDK lacked Platform-Tools; the warning was retained without suppression or licence-acceptance changes."
+  },
+  "native": {
+    "status": "not_run",
+    "reason": "No attached authorized emulator or remote device; local /dev/kvm is absent.",
+    "boundaries": [
+      "saved",
+      "scheduled",
+      "submitted"
+    ],
+    "runner": ".venv/bin/python scripts/qualify_callback_crash_windows.py --serial emulator-5554 --sdk \"$ANDROID_HOME\"",
+    "requires": "Fresh source-bound build from scripts/run_slice_build.py, exact calltrack-android17-local API37 emulator, absent app/test packages.",
+    "scope": "Controlled coordinator replay after real main-process self-kill; not autonomous worker delivery.",
+    "automatic_delivery_qualified": false,
+    "physical_notification_qualified": false
+  },
+  "remaining_gates": [
+    "Successful current-source APK build/lint and existing native/accessibility gates; compilation alone does not close these.",
+    "Execute the new focused crash-window harness on the dedicated emulator and retain its source/APK/PID/checkpoint receipt.",
+    "Physical notification delivery remains separately open.",
+    "Single integrator owns final review and merge; no merge or release performed."
+  ]
+}

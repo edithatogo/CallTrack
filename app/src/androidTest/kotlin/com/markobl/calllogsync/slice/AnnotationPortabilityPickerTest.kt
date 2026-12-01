@@ -10,6 +10,7 @@ import android.os.Build
 import android.view.WindowManager
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -110,7 +111,7 @@ class AnnotationPortabilityPickerTest {
         submit.assertIsEnabled().performClick()
         ui.await({ pickerVisible(ui) }, "The encrypted backup destination picker did not open")
         cancelPicker(ui)
-        waitForCancelled()
+        waitForCancelled(ui)
         compose.onNodeWithTag("portable_submit_passphrase").assertDoesNotExist()
         compose.onNodeWithTag("portable_select_0").assertDoesNotExist()
         ui.capture("annotation-encrypted-backup-picker-cancelled")
@@ -137,17 +138,61 @@ class AnnotationPortabilityPickerTest {
         ui.tapId(tag)
         ui.await({ pickerVisible(ui) }, "The native annotation document picker did not open")
         cancelPicker(ui)
-        waitForCancelled()
+        waitForCancelled(ui)
         compose.onNodeWithTag("portable_status").performScrollTo()
         ui.capture("annotation-portability-cancelled-$kind")
     }
 
-    private fun waitForCancelled() {
-        compose.waitUntilExactlyOneExists(
-            hasTestTag("portable_status") and
-                hasText(compose.activity.getString(R.string.portable_cancelled)),
-            timeoutMillis = 10_000,
-        )
+    private fun waitForCancelled(ui: RenderedUi) {
+        try {
+            compose.waitUntilExactlyOneExists(
+                hasTestTag("portable_status") and
+                    hasText(compose.activity.getString(R.string.portable_cancelled)),
+                timeoutMillis = 10_000,
+            )
+        } catch (failure: ComposeTimeoutException) {
+            val status = runCatching {
+                val statuses =
+                    listOf(
+                        "cancelled" to R.string.portable_cancelled,
+                        "expired" to R.string.portable_expired,
+                        "choosing-encrypted-export" to R.string.portable_choose_encrypted_export,
+                        "working" to R.string.portable_working,
+                        "export-failed" to R.string.portable_export_failed,
+                        "export-partial" to R.string.portable_export_partial,
+                    )
+                statuses
+                    .firstOrNull { (_, id) ->
+                        compose
+                            .onAllNodes(
+                                hasTestTag("portable_status") and
+                                    hasText(compose.activity.getString(id)),
+                            )
+                            .fetchSemanticsNodes()
+                            .isNotEmpty()
+                    }
+                    ?.first
+                    ?: if (
+                        compose
+                            .onAllNodes(hasTestTag("portable_status"))
+                            .fetchSemanticsNodes()
+                            .isEmpty()
+                    ) {
+                        "absent"
+                    } else {
+                        "other"
+                    }
+            }
+                .getOrDefault("unavailable")
+            val picker = runCatching { pickerVisible(ui) }.getOrNull()
+            val keyboard = runCatching { ui.keyboardVisible() }.getOrNull()
+            failure.addSuppressed(
+                AssertionError(
+                    "Document cancellation timed out: status=$status picker=$picker keyboard=$keyboard",
+                ),
+            )
+            throw failure
+        }
     }
 
     private fun cancelPicker(ui: RenderedUi) {
