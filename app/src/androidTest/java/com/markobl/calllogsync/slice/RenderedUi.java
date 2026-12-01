@@ -507,6 +507,8 @@ final class RenderedUi {
         assertTrue("App window is not active and focused", appWindowFocused());
         assertTrue("Touch viewport disappeared", viewport.refresh());
         assertTrue("Touch target disappeared", target.refresh());
+        assertTrue("Touch viewport is no longer visible", viewport.isVisibleToUser());
+        assertTrue("Touch target is no longer visible", target.isVisibleToUser());
         assertTrue(
                 "Touch target is not enabled and clickable",
                 target.isEnabled() && target.isClickable());
