@@ -132,3 +132,18 @@ policy/privacy/recovery cases. No production defect was demonstrated or producti
 code changed. The single integrator owns receiving-source qualification and
 merging; native, affected physical/account routes and release acceptance remain
 open, with the task above unchecked and `production_adopted: false` unchanged.
+
+### Review-dialog fixture follow-up
+
+[Hosted run 46559006975](https://github.com/edithatogo/CallTrack/actions/runs/46559006975)
+again could not find the Cancel action after the settings Apply touch. The
+retained synthetic captures show that Apply required scrolling; the listener
+did not observe a matching click event, which does not by itself establish
+whether the touch or handler ran. Cleanup and package removal succeeded.
+
+The receiving fixture now reveals Apply, requires its full bounds to remain
+inside the viewport across an idle observation, and performs the original
+single physical touch. If it fails, bounded geometry and click-event categories
+are retained without user content. The cause of the earlier failure remains
+unproven; all dialog, Cancel, activation, accessibility and recovery assertions
+and fresh hosted qualification remain required.
