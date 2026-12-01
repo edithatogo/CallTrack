@@ -87,6 +87,40 @@ class RoutingRulesUiTest {
         priorGeneration: Long,
         historyAt: Long,
     ) {
+        selectCalendarAndOpenRules(ui)
+        ui.tapId("rules_details_picker")
+        ui.tapId("rules_details_option_2")
+        ui.tapId("rules_preview")
+        ui.await(
+            { ui.find("rules_preview_summary", true)?.text?.contains(CALENDAR_LABEL) == true },
+            "Rule preview did not display its count summary",
+        )
+        assertEquals(0, fixture.events(calendar))
+        assertFalse(control.current()?.enabled == true)
+        ui.capture("rules-read-only-preview")
+        requestReview(ui, control, "rules-cancel-review")
+        ui.tapId("calltrack_dialog_cancel")
+        assertEquals(priorGeneration, control.current()?.generation ?: 0)
+        assertFalse(control.current()?.enabled == true)
+        assertEquals(0, fixture.events(calendar))
+        requestReview(ui, control, "rules-explicit-review")
+        ui.tapDialogPositive()
+        ui.await(
+            { control.current()?.enabled == true },
+            "Rules did not activate after confirmation",
+        )
+        val activated = checkNotNull(control.current())
+        assertEquals(priorGeneration + 1, activated.generation)
+        assertTrue(activated.start > historyAt)
+        assertEquals(
+            CallerDetails.NONE,
+            activated.routingRules.getValue(calendar).callerDetails,
+        )
+        assertEquals(0, fixture.events(calendar))
+        ui.capture("rules-activated-without-history-replay")
+    }
+
+    private fun selectCalendarAndOpenRules(ui: RenderedUi) {
         ui.tapId("auto_calendar_picker")
         val calendarOption = checkNotNull(ui.shown(CALENDAR_LABEL, false))
         assertTrue("Fixture calendar must be checkable", calendarOption.isCheckable)
@@ -122,36 +156,6 @@ class RoutingRulesUiTest {
                 .getOrDefault("unavailable")
             throw AssertionError("${failure.message}; $summary", failure)
         }
-        ui.tapId("rules_details_picker")
-        ui.tapId("rules_details_option_2")
-        ui.tapId("rules_preview")
-        ui.await(
-            { ui.find("rules_preview_summary", true)?.text?.contains(CALENDAR_LABEL) == true },
-            "Rule preview did not display its count summary",
-        )
-        assertEquals(0, fixture.events(calendar))
-        assertFalse(control.current()?.enabled == true)
-        ui.capture("rules-read-only-preview")
-        requestReview(ui, control, "rules-cancel-review")
-        ui.tapId("calltrack_dialog_cancel")
-        assertEquals(priorGeneration, control.current()?.generation ?: 0)
-        assertFalse(control.current()?.enabled == true)
-        assertEquals(0, fixture.events(calendar))
-        requestReview(ui, control, "rules-explicit-review")
-        ui.tapDialogPositive()
-        ui.await(
-            { control.current()?.enabled == true },
-            "Rules did not activate after confirmation",
-        )
-        val activated = checkNotNull(control.current())
-        assertEquals(priorGeneration + 1, activated.generation)
-        assertTrue(activated.start > historyAt)
-        assertEquals(
-            CallerDetails.NONE,
-            activated.routingRules.getValue(calendar).callerDetails,
-        )
-        assertEquals(0, fixture.events(calendar))
-        ui.capture("rules-activated-without-history-replay")
     }
 
     private fun requestReview(ui: RenderedUi, control: ActivationControl, checkpoint: String) {
