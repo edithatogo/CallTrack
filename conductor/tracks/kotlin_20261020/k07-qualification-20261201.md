@@ -21,6 +21,16 @@ The workflow repeats the journey on the integrating source. Interrupted initial
 settings migration, supported signed update and physical/release acceptance
 remain separate gates.
 
+The integrating [hosted run 46532423367](https://github.com/edithatogo/CallTrack/actions/runs/46532423367)
+passed the same lifecycle journey at PR #187 head
+`4364919b53886455e5a98be82f1a5af9accd6471`. Its
+[synthetic artifact](https://github.com/edithatogo/CallTrack/actions/runs/46532423367/artifacts/15432953903)
+has SHA-256 `193a5466cf14fd854a29df3ca6e41cf0d84d4053072f42bde19f0693f7cb340c`;
+all 326 recorded build inputs matched that source, with fixture cleanup and
+environment restoration verified. PR #187 merged as
+`bc8d3f1aa4efaf195baf765141539cc215e44a12` with the same tree. K07 and release
+gates remain open for the separate cases above.
+
 Audited main: 4d964fe16eb4fd29a174169e27fb08bff374ae8f.
 The [machine-readable evidence](k07-evidence-20261201.json) records source hashes,
 commands, outcomes and source comparisons. Production app sources, dependencies,
@@ -205,3 +215,28 @@ app/src/main/java/com/markobl/calllogsync/slice/NullableCalendarLabel.java.
 Physical/OEM, account-cloud, complete release accessibility, security, supported
 upgrade and actual seven-day operational gates remain unchanged. K07 cannot close
 from this host repair or the reused synthetic migration evidence.
+
+### Receiving run: crash before fixture setup
+
+[Run 46562241583](https://github.com/edithatogo/CallTrack/actions/runs/46562241583)
+returned `Process crashed` before the first lifecycle instrumentation reported a
+test result. It did not reach the held-process, reboot or Doze cases. No exit
+record or stack established the cause; scoped cleanup, package removal and
+environment restoration passed.
+
+The receiving harness now reads recent runtime logs on this specific failure and
+reuses the existing bounded runtime classifier. Only categories are retained;
+raw log text is not added to the receipt. Focused host tests verify redaction,
+diagnostic failure handling, rejection of a crash even with a success marker,
+and cleanup without retrying the native action. Runtime categories may
+refer to an unrelated entry; an empty classification does not rule out a crash.
+Fresh native recovery qualification remains required, and the prior crash cause
+remains unproven.
+
+[Run 46564144018](https://github.com/edithatogo/CallTrack/actions/runs/46564144018)
+verified held-process termination and a changed boot ID, then received a
+provider-not-found response on its first post-boot calendar query. The receipt
+does not establish that the provider subsequently became ready. The harness now
+allows only that exact read-only response to wait within the existing 180-second
+observation budget. It still requires the expected event count and completed
+worker status, rejects duplicate effects and fails if recovery is not observed.

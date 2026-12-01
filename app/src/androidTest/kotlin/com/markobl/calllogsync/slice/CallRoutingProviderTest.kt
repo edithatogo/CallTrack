@@ -322,9 +322,9 @@ class CallRoutingProviderTest {
             old.edit()
                 .putString(
                     "automaticActivation",
-                    "{\"version\":1,\"generation\":8,\"enabled\":true,\"calendar\":$combined," +
-                        "\"timezone\":\"UTC\",\"start\":$now,\"incoming\":true," +
-                        "\"outgoing\":false,\"missed\":true}",
+                    """{"version":1,"generation":8,"enabled":true,"calendar":$combined,""" +
+                        """"timezone":"UTC","start":$now,"incoming":true,""" +
+                        """"outgoing":false,"missed":true}""",
                 )
                 .commit(),
         )

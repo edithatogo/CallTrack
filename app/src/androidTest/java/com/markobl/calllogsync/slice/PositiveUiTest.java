@@ -32,6 +32,7 @@ import org.junit.Test;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Visible settings interactions on a token-owned local calendar, with no real calls. */
 public class PositiveUiTest {
@@ -41,6 +42,8 @@ public class PositiveUiTest {
     private static final class ApplyTouchTrace {
         private final RenderedUi ui;
         private final AtomicBoolean applyClicked = new AtomicBoolean();
+        private final AtomicInteger missingSourceClicks = new AtomicInteger();
+        private final AtomicInteger otherSourceClicks = new AtomicInteger();
 
         ApplyTouchTrace(RenderedUi ui) {
             this.ui = ui;
@@ -57,6 +60,10 @@ public class PositiveUiTest {
                     String id = source == null ? null : source.getViewIdResourceName();
                     if ("auto_enable".equals(id) || id != null && id.endsWith(":id/auto_enable")) {
                         applyClicked.set(true);
+                    } else if (id == null) {
+                        missingSourceClicks.incrementAndGet();
+                    } else {
+                        otherSourceClicks.incrementAndGet();
                     }
                 }
             });
@@ -89,6 +96,12 @@ public class PositiveUiTest {
             return new AssertionError(
                     "apply-trace click-observed="
                             + applyClicked.get()
+                            + " null-source-clicks="
+                            + missingSourceClicks.get()
+                            + " other-source-clicks="
+                            + otherSourceClicks.get()
+                            + " touch="
+                            + ui.lastApplyTouch()
                             + " lifecycle="
                             + state[0]
                             + " feedback="
@@ -658,6 +671,7 @@ public class PositiveUiTest {
             ApplyTouchTrace trace = new ApplyTouchTrace(ui);
             AssertionError originalFailure = null;
             try {
+                ui.revealStableTouchTarget("auto_enable");
                 ui.tapId("auto_enable");
                 ui.capture("settings-enable-preview");
                 ui.tapId("calltrack_dialog_cancel");

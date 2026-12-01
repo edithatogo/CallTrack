@@ -32,7 +32,7 @@ class CallLogExportTest {
         val secondExport = UUID.fromString("00000000-0000-4000-8000-000000000003")
         val second = CallLogExport.encode(calls, secondExport)
 
-        val recordBodies = Regex("\\{\\\"id\\\":.*?\\}")
+        val recordBodies = Regex("""\{\"id\":.*?\}""")
         assertEquals(
             recordBodies.findAll(first).map { it.value }.toList(),
             recordBodies.findAll(second).map { it.value }.toList(),
