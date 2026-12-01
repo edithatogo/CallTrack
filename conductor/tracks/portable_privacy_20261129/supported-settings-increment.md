@@ -9,6 +9,16 @@ cases with call, calendar and notification permissions denied. A tenth case
 opens and cancels Android’s system picker, recreates the activity and checks
 the settings, document grants and return navigation.
 
+On the dedicated 16 KiB Android 17 emulator, all ten methods passed. Both
+review tests and the system-picker case also passed at tablet width, for
+13 successful executions. The review used right-to-left layout, double-size
+text, Android accessibility checks and 48 dp touch-target assertions. The
+phone used 1080 × 2400 pixels at 420 dpi. The tablet used 1600 × 1200 pixels
+at 240 dpi. The run captured the review and the recreated screen on each
+layout, restored the emulator display and removed both test packages.
+The [pull request checks](https://github.com/edithatogo/CallTrack/pull/192/checks)
+record the hosted settings, import, accessibility and process-recovery results.
+
 The [original branch](https://github.com/edithatogo/CallTrack/commit/da55b68effa5ce2ce2267c14de213d1c2dd2f8a9)
 supplied the historical checks below. Its [first privacy run](https://github.com/edithatogo/CallTrack/actions/runs/46738242503)
 flagged eleven SHA-256 entries. Recomputing the digests from six dependency

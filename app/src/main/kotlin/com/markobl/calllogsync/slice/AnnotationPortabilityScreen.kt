@@ -83,8 +83,11 @@ internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel =
 }
 
 private fun AnnotationDocumentFormat.openDocumentMimeTypes(): Array<String> =
-    if (this == AnnotationDocumentFormat.ENCRYPTED) arrayOf(mime, "application/octet-stream")
-    else arrayOf(mime)
+    if (this == AnnotationDocumentFormat.ENCRYPTED) {
+        arrayOf(mime, "application/octet-stream")
+    } else {
+        arrayOf(mime)
+    }
 
 @Composable
 internal fun AnnotationPortabilityForm(

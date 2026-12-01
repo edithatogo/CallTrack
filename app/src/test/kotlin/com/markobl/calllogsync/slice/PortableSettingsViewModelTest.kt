@@ -505,7 +505,9 @@ class PortableSettingsViewModelTest {
                         saved[preset.slot] = preset
                         imported++
                     }
+
                     preset -> unchanged++
+
                     else -> conflicts++
                 }
             }

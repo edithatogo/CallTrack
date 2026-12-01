@@ -4,6 +4,7 @@ package com.markobl.calllogsync.slice
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -153,26 +154,28 @@ private fun PortableSettingsReviewPanel(
     onSave: () -> Unit,
     onRestore: () -> Unit,
 ) {
-    Text(stringResource(R.string.settings_portable_count, review.rows.size))
-    if (review.excluded > 0) {
-        Text(stringResource(R.string.settings_portable_excluded, review.excluded))
-    }
-    Text(stringResource(R.string.settings_portable_selected, state.selected.size))
-    review.rows.forEach { row -> PortableSettingsRowPanel(row, state, onSelection) }
-    if (review.mode == PortableReviewMode.EXPORT) {
-        ActionButton(
-            stringResource(R.string.settings_portable_save),
-            "settings_portable_save",
-            state.canProceed,
-            onSave,
-        )
-    } else {
-        ActionButton(
-            stringResource(R.string.settings_portable_restore),
-            "settings_portable_restore",
-            state.canProceed,
-            onRestore,
-        )
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.settings_portable_count, review.rows.size))
+        if (review.excluded > 0) {
+            Text(stringResource(R.string.settings_portable_excluded, review.excluded))
+        }
+        Text(stringResource(R.string.settings_portable_selected, state.selected.size))
+        review.rows.forEach { row -> PortableSettingsRowPanel(row, state, onSelection) }
+        if (review.mode == PortableReviewMode.EXPORT) {
+            ActionButton(
+                stringResource(R.string.settings_portable_save),
+                "settings_portable_save",
+                state.canProceed,
+                onSave,
+            )
+        } else {
+            ActionButton(
+                stringResource(R.string.settings_portable_restore),
+                "settings_portable_restore",
+                state.canProceed,
+                onRestore,
+            )
+        }
     }
 }
 
@@ -252,45 +255,21 @@ private fun PortableSettingsSummary(preset: JournalSavedPreset, tag: String) {
                 journalSourceLabel(preset.source)
             },
         )
-        Text(
-            stringResource(
-                R.string.settings_portable_type,
-                stringResource(R.string.auto_incoming),
-                stringResource(
-                    if (preset.incoming) R.string.settings_portable_yes
-                    else R.string.settings_portable_no,
-                ),
-            ),
-        )
-        Text(
-            stringResource(
-                R.string.settings_portable_type,
-                stringResource(R.string.auto_outgoing),
-                stringResource(
-                    if (preset.outgoing) R.string.settings_portable_yes
-                    else R.string.settings_portable_no,
-                ),
-            ),
-        )
-        Text(
-            stringResource(
-                R.string.settings_portable_type,
-                stringResource(R.string.auto_missed),
-                stringResource(
-                    if (preset.missed) R.string.settings_portable_yes
-                    else R.string.settings_portable_no,
-                ),
-            ),
-        )
-        Text(
-            stringResource(
-                R.string.settings_portable_type,
-                stringResource(R.string.journal_other),
-                stringResource(
-                    if (preset.other) R.string.settings_portable_yes
-                    else R.string.settings_portable_no,
-                ),
-            ),
-        )
+        CallTypeSummary(R.string.auto_incoming, preset.incoming)
+        CallTypeSummary(R.string.auto_outgoing, preset.outgoing)
+        CallTypeSummary(R.string.auto_missed, preset.missed)
+        CallTypeSummary(R.string.journal_other, preset.other)
     }
+}
+
+@Composable
+private fun CallTypeSummary(@StringRes type: Int, included: Boolean) {
+    val answer = if (included) R.string.settings_portable_yes else R.string.settings_portable_no
+    Text(
+        stringResource(
+            R.string.settings_portable_type,
+            stringResource(type),
+            stringResource(answer),
+        ),
+    )
 }

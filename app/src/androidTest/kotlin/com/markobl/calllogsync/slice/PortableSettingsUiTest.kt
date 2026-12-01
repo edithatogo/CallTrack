@@ -144,12 +144,9 @@ class PortableSettingsUiTest {
                             onLoad = { error("The synthetic settings preview is already loaded") },
                             onImport = { error("The fixture must not open a document provider") },
                             onSelection = { slot, selected ->
-                                state =
-                                    state.copy(
-                                        selected =
-                                            if (selected) state.selected + slot
-                                            else state.selected - slot,
-                                    )
+                                val slots =
+                                    if (selected) state.selected + slot else state.selected - slot
+                                state = state.copy(selected = slots)
                             },
                             onSave = { saves++ },
                             onRestore = {

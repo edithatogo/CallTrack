@@ -115,9 +115,9 @@ production observation remain separate release gates.
 
 #### Saved journal-filter transfer
 
-- [~] Qualify the separate JSON transfer for All sources filters on Android 17,
-  including explicit selection, conflict preservation, picker cancellation,
-  recreation and accessible review. [Implementation and evidence](supported-settings-increment.md#android-17-integration--2-december-2026)
+- [x] Qualify the separate JSON transfer for All sources filters on Android 17.
+  The phone and tablet checks covered explicit selection, conflict preservation,
+  picker cancellation, activity recreation and accessible review. [Results and PR checks](supported-settings-increment.md#android-17-integration--2-december-2026)
 - [ ] Specify a reviewed mapping for source-specific filters. Callback transfer
   still requires explicit reactivation. Retention and bulk erasure have separate
   acceptance criteria.

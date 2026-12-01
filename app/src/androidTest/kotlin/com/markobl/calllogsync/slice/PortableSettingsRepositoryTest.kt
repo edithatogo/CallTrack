@@ -278,7 +278,9 @@ private class PortableSettingsFixture(val file: File) : AutoCloseable {
 
     val writes = AtomicInteger()
     val updates = AtomicInteger()
+
     @Volatile var failure: Failure? = null
+
     private val job = SupervisorJob()
     val raw =
         DataStoreFactory.create(
