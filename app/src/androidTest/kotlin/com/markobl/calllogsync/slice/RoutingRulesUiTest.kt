@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.os.Build
 import android.provider.CallLog.Calls
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
@@ -87,8 +88,40 @@ class RoutingRulesUiTest {
         historyAt: Long,
     ) {
         ui.tapId("auto_calendar_picker")
+        val calendarOption = checkNotNull(ui.shown(CALENDAR_LABEL, false))
+        assertTrue("Fixture calendar must be checkable", calendarOption.isCheckable)
+        assertEquals(AccessibilityNodeInfo.CHECKED_STATE_FALSE, calendarOption.checked)
+        val calendarOptionTag = checkNotNull(calendarOption.viewIdResourceName)
+        assertTrue(calendarOptionTag.substringAfterLast('/').startsWith("auto_calendar_option_"))
         ui.tapText(CALENDAR_LABEL)
-        ui.tapId("rules_edit")
+        ui.await(
+            {
+                ui.shown(calendarOptionTag, true)?.let {
+                    it.text?.toString() == CALENDAR_LABEL &&
+                        it.isCheckable &&
+                        it.checked == AccessibilityNodeInfo.CHECKED_STATE_TRUE
+                } == true
+            },
+            "Fixture calendar selection did not become checked",
+        )
+        ui.revealStableTouchTarget("rules_edit")
+        ui.tapIdWithinViewport("rules_edit", "calltrack_screen")
+        val expandedLabel =
+            InstrumentationRegistry.getInstrumentation()
+                .targetContext
+                .getString(R.string.rules_hide)
+        try {
+            ui.await(
+                { ui.shown("rules_edit", true)?.text?.toString() == expandedLabel },
+                "Rules editor did not expand after the touch",
+            )
+        } catch (failure: AssertionError) {
+            val summary = runCatching {
+                ui.touchTargetSummary("rules_edit", "calltrack_screen")
+            }
+                .getOrDefault("unavailable")
+            throw AssertionError("${failure.message}; $summary", failure)
+        }
         ui.tapId("rules_details_picker")
         ui.tapId("rules_details_option_2")
         ui.tapId("rules_preview")
