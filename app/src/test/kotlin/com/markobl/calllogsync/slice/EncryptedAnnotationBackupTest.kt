@@ -66,8 +66,8 @@ class EncryptedAnnotationBackupTest {
                 header.replace("300000", "3e5"),
                 header.replace("300000", "\"300000\""),
                 header.dropLast(1) + ",\"p2c\":300000}",
-                header.dropLast(1) + ",\"zip\":\"DEF\"}",
-                header.dropLast(1) + ",\"jku\":\"https://fixture.invalid/keys\"}",
+                header.dropLast(1) + ""","zip":"DEF"}""",
+                header.dropLast(1) + ""","jku":"https://fixture.invalid/keys"}""",
                 header.replace("AAECAwQFBgcICQoLDA0ODw", "AAECAwQFBgcICQoLDA0ODx"),
             )
         unsupported.forEach { changed ->
