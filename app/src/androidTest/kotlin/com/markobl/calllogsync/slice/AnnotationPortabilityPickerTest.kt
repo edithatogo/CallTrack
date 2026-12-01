@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import java.util.UUID
+import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,6 +41,8 @@ import org.junit.Test
 
 class AnnotationPortabilityPickerTest {
     @get:Rule val compose = createAndroidComposeRule<CalendarSliceActivity>()
+    private val cancellationTrace = ArrayDeque<String>()
+    private var pickerCancellationAttempted = false
 
     @Test
     fun nativeImportAndExportPickerCancellationNeedsNoProviderPermissions() {
@@ -71,7 +75,8 @@ class AnnotationPortabilityPickerTest {
             assertPermissionsDenied(context)
         } finally {
             try {
-                if (pickerVisible(ui)) cancelPicker(ui)
+                // Do not restart an indeterminate Back sequence during cleanup.
+                if (!pickerCancellationAttempted && pickerVisible(ui)) cancelPicker(ui)
             } finally {
                 runBlocking {
                     repository.get(record.id)?.let {
@@ -108,6 +113,7 @@ class AnnotationPortabilityPickerTest {
         confirmation.performScrollTo().performTextInput("Different synthetic input")
         submit.assertIsNotEnabled()
         confirmation.performTextReplacement(synthetic)
+        pickerCancellationAttempted = false
         submit.assertIsEnabled().performClick()
         ui.await({ pickerVisible(ui) }, "The encrypted backup destination picker did not open")
         cancelPicker(ui)
@@ -135,6 +141,7 @@ class AnnotationPortabilityPickerTest {
     private fun openAndCancel(ui: RenderedUi, tag: String, kind: String) {
         compose.onNodeWithTag(tag).performScrollTo().assertIsEnabled()
         ui.capture("annotation-portability-before-$kind-picker")
+        pickerCancellationAttempted = false
         ui.tapId(tag)
         ui.await({ pickerVisible(ui) }, "The native annotation document picker did not open")
         cancelPicker(ui)
@@ -151,68 +158,150 @@ class AnnotationPortabilityPickerTest {
                 timeoutMillis = 10_000,
             )
         } catch (failure: ComposeTimeoutException) {
-            val status = runCatching {
-                val statuses =
-                    listOf(
-                        "cancelled" to R.string.portable_cancelled,
-                        "expired" to R.string.portable_expired,
-                        "choosing-encrypted-export" to R.string.portable_choose_encrypted_export,
-                        "working" to R.string.portable_working,
-                        "export-failed" to R.string.portable_export_failed,
-                        "export-partial" to R.string.portable_export_partial,
-                    )
-                statuses
-                    .firstOrNull { (_, id) ->
-                        compose
-                            .onAllNodes(
-                                hasTestTag("portable_status") and
-                                    hasText(compose.activity.getString(id)),
-                            )
-                            .fetchSemanticsNodes()
-                            .isNotEmpty()
-                    }
-                    ?.first
-                    ?: if (
-                        compose
-                            .onAllNodes(hasTestTag("portable_status"))
-                            .fetchSemanticsNodes()
-                            .isEmpty()
-                    ) {
-                        "absent"
-                    } else {
-                        "other"
-                    }
-            }
-                .getOrDefault("unavailable")
+            val status = runCatching { portabilityStatus() }.getOrDefault("unavailable")
             val picker = runCatching { pickerVisible(ui) }.getOrNull()
             val keyboard = runCatching { ui.keyboardVisible() }.getOrNull()
+            val route = runCatching { nodeExists("portable_import") }.getOrNull()
+            val launcher = runCatching { nodeExists("open_annotation_portability") }.getOrNull()
+            val resumed = runCatching {
+                RenderedUi.isResumed(InstrumentationRegistry.getInstrumentation(), compose.activity)
+            }
+                .getOrNull()
             failure.addSuppressed(
                 AssertionError(
-                    "Document cancellation timed out: status=$status picker=$picker keyboard=$keyboard",
+                    "Document cancellation timed out: status=$status picker=$picker keyboard=$keyboard " +
+                        "route=$route launcher=$launcher resumed=$resumed trace=$cancellationTrace",
                 ),
             )
             throw failure
         }
     }
 
+    private fun portabilityStatus(): String {
+        val statuses =
+            listOf(
+                "cancelled" to R.string.portable_cancelled,
+                "expired" to R.string.portable_expired,
+                "choosing-encrypted-export" to R.string.portable_choose_encrypted_export,
+                "working" to R.string.portable_working,
+                "export-failed" to R.string.portable_export_failed,
+                "export-partial" to R.string.portable_export_partial,
+            )
+        return statuses
+            .firstOrNull { (_, id) ->
+                compose
+                    .onAllNodes(
+                        hasTestTag("portable_status") and hasText(compose.activity.getString(id)),
+                    )
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            ?.first ?: if (nodeExists("portable_status")) "other" else "absent"
+    }
+
     private fun cancelPicker(ui: RenderedUi) {
-        ui.dismissKeyboard()
-        if (pickerVisible(ui)) {
-            assertTrue(ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+        pickerCancellationAttempted = true
+        cancellationTrace.clear()
+        try {
+            val pickerId = activePickerWindowId(ui)
+            val coordinator = PickerBackCoordinator(pickerId)
+            ui.await(
+                {
+                    val observation = observePickerWindows(ui)
+                    rememberCancellation("observe", observation)
+                    when (val action = coordinator.next(observation)) {
+                        PickerBackAction.RETURNED -> true
+                        PickerBackAction.WAIT -> false
+                        PickerBackAction.BACK_FOR_KEYBOARD,
+                        PickerBackAction.BACK_FOR_PICKER -> {
+                            rememberCancellation(action.name, observation)
+                            assertTrue(
+                                ui.automation.performGlobalAction(
+                                    AccessibilityService.GLOBAL_ACTION_BACK,
+                                ),
+                            )
+                            ui.automation.waitForIdle(700, 5_000)
+                            false
+                        }
+                    }
+                },
+                "Native picker did not return to the portability route",
+            )
+            compose.waitUntilExactlyOneExists(hasTestTag("portable_import"), timeoutMillis = 10_000)
+        } catch (failure: TimeoutException) {
+            failure.addSuppressed(AssertionError("Picker window trace=$cancellationTrace"))
+            throw failure
+        } catch (failure: ComposeTimeoutException) {
+            failure.addSuppressed(AssertionError("Picker window trace=$cancellationTrace"))
+            throw failure
+        } catch (failure: AssertionError) {
+            failure.addSuppressed(AssertionError("Picker window trace=$cancellationTrace"))
+            throw failure
         }
+    }
+
+    private fun activePickerWindowId(ui: RenderedUi): Int {
+        var pickerId: Int? = null
         ui.await(
             {
-                ui.automation.rootInActiveWindow?.packageName?.toString() ==
-                    compose.activity.packageName
+                val observation = observePickerWindows(ui)
+                rememberCancellation("capture-picker", observation)
+                if (
+                    observation.activeCategory == PickerWindowCategory.PICKER &&
+                        observation.activeWindowId != null
+                ) {
+                    pickerId = observation.activeWindowId
+                    true
+                } else {
+                    false
+                }
             },
-            "Cancelling annotation documents did not return to CallTrack",
+            "The active native picker window is unavailable",
+        )
+        return checkNotNull(pickerId)
+    }
+
+    private fun observePickerWindows(ui: RenderedUi): PickerWindowObservation {
+        val windows = ui.automation.windows
+        val active = windows.firstOrNull { it.isActive }
+        val focused = windows.firstOrNull { it.isFocused }
+        val activePackage = active?.root?.packageName?.toString()
+        val category =
+            when {
+                activePackage == null -> PickerWindowCategory.UNKNOWN
+                isPickerPackage(activePackage) -> PickerWindowCategory.PICKER
+                activePackage == compose.activity.packageName -> PickerWindowCategory.APP
+                else -> PickerWindowCategory.OTHER
+            }
+        val resumed =
+            RenderedUi.isResumed(InstrumentationRegistry.getInstrumentation(), compose.activity)
+        return PickerWindowObservation(
+            activeWindowId = active?.id,
+            focusedWindowId = focused?.id,
+            activeCategory = category,
+            keyboardVisible = ui.keyboardVisible(),
+            activityResumed = resumed,
+            portabilityRouteVisible =
+                category == PickerWindowCategory.APP && resumed && nodeExists("portable_import"),
+            focusedIsKeyboard = focused?.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD,
         )
     }
 
+    private fun rememberCancellation(step: String, observation: PickerWindowObservation) {
+        val entry = "$step $observation"
+        if (cancellationTrace.lastOrNull() == entry) return
+        if (cancellationTrace.size == 16) cancellationTrace.removeFirst()
+        cancellationTrace.addLast(entry)
+    }
+
+    private fun nodeExists(tag: String): Boolean =
+        compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+
     private fun pickerVisible(ui: RenderedUi): Boolean =
-        ui.automation.rootInActiveWindow?.packageName?.toString().orEmpty().let {
-            it.contains("documentsui") || it.contains("systempicker")
-        }
+        isPickerPackage(ui.automation.rootInActiveWindow?.packageName?.toString())
+
+    private fun isPickerPackage(packageName: String?): Boolean =
+        packageName.orEmpty().let { it.contains("documentsui") || it.contains("systempicker") }
 
     private fun assertPermissionsDenied(context: Context) {
         for (permission in
