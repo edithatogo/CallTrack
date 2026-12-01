@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_journal"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_journal"
+        android:shortcutShortLabel="@string/shortcut_journal_short"
+        android:shortcutLongLabel="@string/shortcut_journal_long">
+        <intent
+            android:action="com.markobl.calllogsync.action.OPEN_JOURNAL"
+            android:targetPackage="io.github.edithatogo.calltrack"
+            android:targetClass="com.markobl.calllogsync.slice.LauncherShortcutActivity" />
+    </shortcut>
+</shortcuts>

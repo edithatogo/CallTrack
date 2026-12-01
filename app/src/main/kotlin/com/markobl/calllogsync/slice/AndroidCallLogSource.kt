@@ -233,7 +233,7 @@ private constructor(context: Context?, includeAppCalls: Boolean, app: String?) :
 
         internal fun appPackage(component: String?): String? =
             component?.let(ComponentName::unflattenFromString)?.packageName?.takeIf {
-                it.isNotBlank()
+                CallRecord.isAppSource(it)
             }
     }
 }

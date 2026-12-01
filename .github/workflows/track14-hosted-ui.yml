@@ -122,7 +122,7 @@ jobs:
           avdmanager create avd --name "$AVD_NAME" \
             --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
             --device "$DEVICE_PROFILE" --path "$ANDROID_AVD_HOME/$AVD_NAME.avd"
-          emulator -avd "$AVD_NAME" -port 5554 \
+          emulator -avd "$AVD_NAME" -port 5554 -memory 6144 \
             -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect \
             > .local/slice-evidence/track14-hosted-emulator.log 2>&1 &
           echo "$!" > .local/slice-evidence/track14-hosted-emulator.pid
@@ -152,6 +152,8 @@ jobs:
             adb devices -l || true
             exit 1
           fi
+          free -m
+          adb -s emulator-5554 shell cat /proc/meminfo | grep -E '^Mem(Total|Available):'
           # The import test opens the real IME while the emulator has a hardware keyboard.
           adb -s emulator-5554 shell settings put secure show_ime_with_hard_keyboard 1
           test "$(adb -s emulator-5554 shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')" = 1
