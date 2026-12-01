@@ -186,6 +186,7 @@ internal fun JournalDetailPanel(
     detail: JournalDetail,
     onClose: () -> Unit,
     onAnnotate: (String) -> Unit,
+    onCheckDelivery: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ActionButton(
@@ -206,6 +207,7 @@ internal fun JournalDetailPanel(
                 style = ButtonStyle.Outlined,
             )
         }
+        if (onCheckDelivery != null) JournalDeliveryPanel(detail.delivery, onCheckDelivery)
         SectionHeading(stringResource(R.string.journal_related_heading))
         Text(stringResource(R.string.journal_related_scope, detail.loaded))
         if (detail.truncated) {

@@ -178,6 +178,58 @@ class CallJournalPanelTest {
 
     @Test
     fun detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction() {
+        val detail = detailFixture()
+        var opened by mutableStateOf<String?>(null)
+        var annotated by mutableStateOf<String?>(null)
+        var delivery by mutableStateOf(JournalDeliveryUiState())
+        var deliveryChecks = 0
+        val result = results(1).copy(rows = listOf(detail.selected))
+        compose.setContent {
+            CallTrackTheme {
+                CallTrackScaffold(R.string.journal_title, null) {
+                    if (opened == null) {
+                        JournalRowsPanel(
+                            result,
+                            true,
+                            onDetails = { opened = it },
+                            onPage = { error("No second page") },
+                        )
+                    } else {
+                        JournalDetailPanel(
+                            detail.copy(delivery = delivery),
+                            onClose = { opened = null },
+                            onAnnotate = { annotated = it },
+                            onCheckDelivery = {
+                                deliveryChecks++
+                                delivery =
+                                    JournalDeliveryUiState(
+                                        busy = true,
+                                        status = R.string.journal_delivery_checking,
+                                    )
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        compose.onNodeWithTag("journal_details_0").performScrollTo().performClick()
+        compose.onNodeWithText("Related fixture").performScrollTo().assertExists()
+        compose.runOnIdle { assertEquals(0, deliveryChecks) }
+        assertDeliveryReviewStates { delivery = it }
+        compose.runOnIdle { assertEquals(2, deliveryChecks) }
+        compose.onNodeWithTag("journal_details_annotate").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals("fixture-token", opened)
+            assertEquals("fixture-token", annotated)
+        }
+        compose.onNodeWithTag("journal_details_close").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_row_0").assertTextEquals("Selected fixture")
+        compose.onNodeWithTag("journal_delivery_check").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(null, opened) }
+    }
+
+    private fun detailFixture(): JournalDetail {
         val selected =
             JournalRow(
                 "Selected fixture",
@@ -197,40 +249,85 @@ class CallJournalPanelTest {
                 2,
                 CallRecord.PHONE,
             )
-        var opened by mutableStateOf<String?>(null)
-        var annotated by mutableStateOf<String?>(null)
-        val result = results(1).copy(rows = listOf(selected))
-        compose.setContent {
-            CallTrackTheme {
-                CallTrackScaffold(R.string.journal_title, null) {
-                    if (opened == null) {
-                        JournalRowsPanel(
-                            result,
-                            true,
-                            onDetails = { opened = it },
-                            onPage = { error("No second page") },
-                        )
-                    } else {
-                        JournalDetailPanel(
-                            JournalDetail(selected, listOf(related), 1, 2, false),
-                            onClose = { opened = null },
-                            onAnnotate = { annotated = it },
-                        )
-                    }
-                }
-            }
-        }
+        return JournalDetail(selected, listOf(related), 1, 2, false)
+    }
 
-        compose.onNodeWithTag("journal_details_0").performScrollTo().performClick()
-        compose.onNodeWithText("Related fixture").performScrollTo().assertExists()
-        compose.onNodeWithTag("journal_details_annotate").performScrollTo().performClick()
+    private fun assertDeliveryReviewStates(update: (JournalDeliveryUiState) -> Unit) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
+        compose
+            .onNodeWithTag("journal_delivery_check")
+            .performScrollTo()
+            .assertIsEnabled()
+            .performClick()
+        compose.onNodeWithTag("journal_delivery_check").assertIsNotEnabled()
+        compose
+            .onNodeWithTag("journal_delivery_status")
+            .assertTextEquals(context.getString(R.string.journal_delivery_checking))
+        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
+
         compose.runOnIdle {
-            assertEquals("fixture-token", opened)
-            assertEquals("fixture-token", annotated)
+            update(
+                JournalDeliveryUiState(
+                    states = listOf(DurableDelivery.State.CONFIRMED, DurableDelivery.State.REVIEW),
+                    excluded = 1,
+                    truncated = true,
+                    status = R.string.journal_delivery_matched,
+                ),
+            )
         }
-        compose.onNodeWithTag("journal_details_close").performScrollTo().performClick()
-        compose.onNodeWithTag("journal_row_0").assertTextEquals("Selected fixture")
-        compose.runOnIdle { assertEquals(null, opened) }
+        assertMatchedDeliveryRecords()
+
+        compose.onNodeWithTag("journal_delivery_check").performScrollTo().performClick()
+        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
+        compose.runOnIdle {
+            update(
+                JournalDeliveryUiState(excluded = 1, status = R.string.journal_delivery_unverified),
+            )
+        }
+        compose
+            .onNodeWithTag("journal_delivery_status")
+            .assertTextEquals(context.getString(R.string.journal_delivery_unverified))
+        compose.onNodeWithTag("journal_delivery_record_0").assertDoesNotExist()
+        compose.onNodeWithTag("journal_delivery_check").assertIsEnabled()
+    }
+
+    private fun assertMatchedDeliveryRecords() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose
+            .onNodeWithTag("journal_delivery_record_0")
+            .performScrollTo()
+            .assertTextEquals(
+                context.getString(
+                    R.string.journal_delivery_record,
+                    1,
+                    context.getString(R.string.journal_delivery_confirmed),
+                ),
+            )
+        compose
+            .onNodeWithTag("journal_delivery_record_1")
+            .performScrollTo()
+            .assertTextEquals(
+                context.getString(
+                    R.string.journal_delivery_record,
+                    2,
+                    context.getString(R.string.journal_delivery_needs_review),
+                ),
+            )
+        compose.onNodeWithTag("journal_delivery_record_2").assertDoesNotExist()
+        compose
+            .onNodeWithTag("journal_delivery_excluded")
+            .performScrollTo()
+            .assertTextEquals(context.getString(R.string.journal_delivery_excluded, 1))
+        compose
+            .onNodeWithTag("journal_delivery_truncated")
+            .performScrollTo()
+            .assertTextEquals(
+                context.getString(R.string.journal_delivery_truncated, JOURNAL_DELIVERY_LIMIT),
+            )
+        compose.onNodeWithTag("recovery_refresh_action").assertDoesNotExist()
+        compose.onNodeWithTag("recovery_retention_action").assertDoesNotExist()
+        compose.onNodeWithTag("slice_calendar_access").assertDoesNotExist()
     }
 
     @Test
