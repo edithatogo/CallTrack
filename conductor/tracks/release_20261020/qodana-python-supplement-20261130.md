@@ -259,3 +259,20 @@ These are source-specific classifications, not a claim of complete detection
 coverage or of a clean future tree. Re-run the pinned profiles and existing
 security and native gates on the final receiving source; the lifecycle and
 telephony paths retain their respective qualification boundaries.
+
+### Receiving scan after the lifecycle and telephony repairs
+
+The pinned provider scanned candidate `d5c368ce75e4c6da121042dbaf172475f3bfc359`
+with OpenGrep 2.0.0: all 134 selected files were scanned with 137 rules and
+zero analysis errors. Its 42 Python advisory matches were classified in the
+private receipt SHA-256
+`654d4387cdfd2f36b31a1dc3cedbf73ecc2e043f7661e5d4702f0785b92bca78`.
+Compared with the earlier source, the four direct XML-parser matches were
+removed by the merged lifecycle repair and this candidate's telephony repair.
+One new match is the synthetic callback fixture's UUID-v3 calculation, which
+matches Android's `UUID.nameUUIDFromBytes` and is explicitly not used for
+security. The other 41 matches retain the earlier source-line classifications.
+
+This result is advisory and source-bound; it does not establish complete
+detection coverage. Requalify the final receiving head and retain the existing
+security, Android, accessibility and recovery gates.
