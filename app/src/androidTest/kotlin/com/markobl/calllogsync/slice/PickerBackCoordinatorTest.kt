@@ -34,33 +34,35 @@ internal class PickerBackCoordinator(private val pickerWindowId: Int) {
     private var pickerBackSent = false
 
     fun next(observation: PickerWindowObservation): PickerBackAction {
-        if (
+        return when {
             observation.activeCategory == PickerWindowCategory.APP &&
                 observation.activityResumed &&
-                observation.portabilityRouteVisible
-        ) {
-            return PickerBackAction.RETURNED
-        }
-        if (
+                observation.portabilityRouteVisible -> PickerBackAction.RETURNED
             observation.activeCategory != PickerWindowCategory.PICKER ||
-                observation.activeWindowId != pickerWindowId
-        ) {
-            return PickerBackAction.WAIT
+                observation.activeWindowId != pickerWindowId -> PickerBackAction.WAIT
+            observation.keyboardVisible -> keyboardAction(observation)
+            else -> pickerAction(observation)
         }
-        if (observation.keyboardVisible) {
-            if (observation.focusedWindowId != pickerWindowId && !observation.focusedIsKeyboard) {
-                return PickerBackAction.WAIT
-            }
-            if (keyboardBackSent || pickerBackSent) return PickerBackAction.WAIT
-            keyboardBackSent = true
-            return PickerBackAction.BACK_FOR_KEYBOARD
-        }
-        if (observation.focusedWindowId != pickerWindowId || pickerBackSent) {
-            return PickerBackAction.WAIT
-        }
-        pickerBackSent = true
-        return PickerBackAction.BACK_FOR_PICKER
     }
+
+    private fun keyboardAction(observation: PickerWindowObservation): PickerBackAction {
+        val hasValidFocus =
+            observation.focusedWindowId == pickerWindowId || observation.focusedIsKeyboard
+        return if (!hasValidFocus || keyboardBackSent || pickerBackSent) {
+            PickerBackAction.WAIT
+        } else {
+            keyboardBackSent = true
+            PickerBackAction.BACK_FOR_KEYBOARD
+        }
+    }
+
+    private fun pickerAction(observation: PickerWindowObservation): PickerBackAction =
+        if (observation.focusedWindowId != pickerWindowId || pickerBackSent) {
+            PickerBackAction.WAIT
+        } else {
+            pickerBackSent = true
+            PickerBackAction.BACK_FOR_PICKER
+        }
 }
 
 class PickerBackCoordinatorTest {

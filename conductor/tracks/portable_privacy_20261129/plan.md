@@ -146,3 +146,10 @@ retried. A selected coordinator regression covers both first-Back outcomes and
 ambiguous focus, alongside the unchanged real picker, accessibility, privacy,
 cancellation and cleanup assertions. Fresh hosted Android execution remains
 required for the integrating source.
+
+The first receiving run's strict build stopped on two Detekt style findings in
+the new fixture ([run 46559006894](https://github.com/edithatogo/CallTrack/actions/runs/46559006894)).
+The fixture's decision flow was simplified and its existing exception traces
+retained. The configured Detekt core rules and pinned formatter pass on the two
+changed files, and the coordinator regression passes locally. Full hosted
+qualification is still required on the final integrating source.
