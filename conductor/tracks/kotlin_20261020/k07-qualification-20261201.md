@@ -224,11 +224,19 @@ test result. It did not reach the held-process, reboot or Doze cases. No exit
 record or stack established the cause; scoped cleanup, package removal and
 environment restoration passed.
 
-The receiving harness now reads the crash buffer on this specific failure and
+The receiving harness now reads recent runtime logs on this specific failure and
 reuses the existing bounded runtime classifier. Only categories are retained;
 raw log text is not added to the receipt. Focused host tests verify redaction,
 diagnostic failure handling, rejection of a crash even with a success marker,
-and cleanup without retrying the native action. Crash-buffer categories may
+and cleanup without retrying the native action. Runtime categories may
 refer to an unrelated entry; an empty classification does not rule out a crash.
 Fresh native recovery qualification remains required, and the prior crash cause
 remains unproven.
+
+[Run 46564144018](https://github.com/edithatogo/CallTrack/actions/runs/46564144018)
+verified held-process termination and a changed boot ID, then received a
+provider-not-found response on its first post-boot calendar query. The receipt
+does not establish that the provider subsequently became ready. The harness now
+allows only that exact read-only response to wait within the existing 180-second
+observation budget. It still requires the expected event count and completed
+worker status, rejects duplicate effects and fails if recovery is not observed.
