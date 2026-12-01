@@ -36,7 +36,7 @@ class AnnotationBundleCodecTest {
         val original =
             record()
                 .copy(
-                    note = "Fixture Renée, \"quoted\"; 東京 😀\nsecond line",
+                    note = """Fixture Renée, "quoted"; 東京 😀""" + '\n' + "second line",
                     tags = listOf("Alpha", "βeta"),
                     reference = HistoricalCallReference.capture(source, 200),
                 )
@@ -84,10 +84,10 @@ class AnnotationBundleCodecTest {
         val encoded = document().toString()
         for (ambiguous in
             listOf(
-                encoded.replace("\"version\":1", "\"version\":1,\"version\":1"),
+                encoded.replace(""""version":1""", """"version":1,"version":1"""),
                 encoded.replace(
-                    "\"note\":\"Fixture note\"",
-                    "\"note\":\"Fixture note\",\"note\":\"replacement\"",
+                    """"note":"Fixture note"""",
+                    """"note":"Fixture note","note":"replacement"""",
                 ),
             )) {
             assertThrows(IllegalArgumentException::class.java) { decode(ambiguous) }
