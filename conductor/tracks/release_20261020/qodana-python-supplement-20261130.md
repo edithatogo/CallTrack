@@ -291,3 +291,14 @@ This is local, supplementary evidence, not a finding that no vulnerabilities
 exist. Exact-head hosted checks and the final receiving source inventory remain
 to be verified. Existing security, Android, accessibility and recovery gates
 remain in force.
+
+### Provisional combined-source scan
+
+The local combined source `3821a997a2ac601565fca7d2e84b92f8a3b2bc67` includes
+the rules-test fixture repair and the proposed reboot-observation repair. The
+same pinned profiles scanned all 134 selected files with 137 rules and zero
+analysis errors. The selected path, mode and blob inventory has SHA-256
+`97ad82af3ce04cf69e12912c6feb3e7ea38f16a9ed049c532c761419e3b0c13c`.
+All 42 advisory finding records and their source blobs matched the prior
+private classification. This local combination is provisional; the final
+receiving head still requires current hosted and offline checks.
