@@ -2,6 +2,7 @@
 import importlib.util
 import itertools
 import json
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
@@ -279,12 +280,13 @@ class LifecycleSafety(unittest.TestCase):
                     'INSTRUMENTATION_CODE: 0', '')
             if args == ['logcat', '-d', '-v', 'threadtime', '-t', '1000']:
                 self.calls.append(args)
+                stamp = datetime(2000, 1, 1).strftime('%m-%d %H:%M:%S.%f')[:-3]
                 return subprocess.CompletedProcess(command, 0,
                     'E AndroidRuntime: FATAL EXCEPTION: main\n'
                     'E AndroidRuntime: Process: org.calltrack.community.dev.test, PID: 4321\n'
                     'E AndroidRuntime: java.fixture_private_tokenError: fixture-private-token\n'
-                    "12-01 02:58:40.527 282 282 I lowmemorykiller: Kill 'org.calltrack.community.dev.test' (4321)\n"
-                    "12-01 02:58:40.557 282 282 I lowmemorykiller: Kill 'org.calltrack.community.dev' (4322)\n", '')
+                    f"{stamp} 1 2 I lowmemorykiller: Kill 'org.calltrack.community.dev.test' (42)\n"
+                    f"{stamp} 1 2 I lowmemorykiller: Kill 'org.calltrack.community.dev' (43)\n", '')
             return original(command, **kwargs)
 
         with patch.object(self, 'fake_run', side_effect=run):
