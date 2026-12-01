@@ -31,12 +31,17 @@ internal object AndroidCallSources {
     fun apps(context: Context, configured: Set<String> = emptySet()): List<App> {
         val manager = context.packageManager
         val advertised =
-            manager
-                .queryIntentActivities(
-                    Intent(TelecomManager.ACTION_CALL_BACK),
-                    PackageManager.ResolveInfoFlags.of(0),
-                )
-                .map { it.activityInfo.packageName }
+            try {
+                manager
+                    .queryIntentActivities(
+                        Intent(TelecomManager.ACTION_CALL_BACK),
+                        PackageManager.ResolveInfoFlags.of(0),
+                    )
+                    .map { it.activityInfo.packageName }
+            } catch (_: RuntimeException) {
+                // The optional callback catalog must not block other discovery sources.
+                emptyList()
+            }
         val observed =
             try {
                 AndroidCallLogSource(context, true).observedAppPackages()
@@ -54,9 +59,12 @@ internal object AndroidCallSources {
                             .loadLabel(manager)
                             .toString()
                     } catch (_: PackageManager.NameNotFoundException) {
-                        if (id in observed || id in configured) id else return@mapNotNull null
+                        null
+                    } catch (_: RuntimeException) {
+                        null
                     }
-                App(id, label, id in observed)
+                if (label == null && id !in observed && id !in configured) return@mapNotNull null
+                App(id, label ?: id, id in observed)
             }
             .sortedWith(compareBy({ it.label }, { it.packageName }))
     }
