@@ -18,6 +18,7 @@ import android.provider.CallLog.Calls;
 import android.view.InputDevice;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
+import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import androidx.lifecycle.Lifecycle;
@@ -30,10 +31,87 @@ import com.markobl.calllogsync.R;
 import org.junit.Test;
 
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Visible settings interactions on a token-owned local calendar, with no real calls. */
 public class PositiveUiTest {
     private final ParityProviderTest fixture = new ParityProviderTest();
+
+    /** Bounded, non-content observations for the first real Apply touch. */
+    private static final class ApplyTouchTrace {
+        private final RenderedUi ui;
+        private final AtomicBoolean applyClicked = new AtomicBoolean();
+        private final AtomicInteger missingSourceClicks = new AtomicInteger();
+        private final AtomicInteger otherSourceClicks = new AtomicInteger();
+
+        ApplyTouchTrace(RenderedUi ui) {
+            this.ui = ui;
+            String targetPackage =
+                    InstrumentationRegistry.getInstrumentation()
+                            .getTargetContext()
+                            .getPackageName();
+            ui.automation.setOnAccessibilityEventListener(event -> {
+                CharSequence owner = event.getPackageName();
+                if (event.getEventType() == AccessibilityEvent.TYPE_VIEW_CLICKED
+                        && owner != null
+                        && targetPackage.contentEquals(owner)) {
+                    AccessibilityNodeInfo source = event.getSource();
+                    String id = source == null ? null : source.getViewIdResourceName();
+                    if ("auto_enable".equals(id) || id != null && id.endsWith(":id/auto_enable")) {
+                        applyClicked.set(true);
+                    } else if (id == null) {
+                        missingSourceClicks.incrementAndGet();
+                    } else {
+                        otherSourceClicks.incrementAndGet();
+                    }
+                }
+            });
+        }
+
+        AssertionError evidence(ActivityScenario<AutomaticSettingsActivity> scenario) {
+            String[] state = {"UNAVAILABLE"};
+            try {
+                scenario.onActivity(
+                        activity -> state[0] = activity.getLifecycle().getCurrentState().name());
+            } catch (IllegalStateException ignored) {
+                // A destroyed activity is a finite diagnostic, not a replacement failure.
+            }
+            AccessibilityNodeInfo feedback = ui.find("auto_feedback", true);
+            String feedbackCode = "not-visible";
+            if (feedback != null) {
+                CharSequence text = feedback.getText();
+                feedbackCode =
+                        text != null
+                                        && text.toString()
+                                                .contentEquals(
+                                                        InstrumentationRegistry.getInstrumentation()
+                                                                .getTargetContext()
+                                                                .getString(
+                                                                        R.string
+                                                                                .rules_preview_required))
+                                ? "preview-required"
+                                : "other-visible";
+            }
+            return new AssertionError(
+                    "apply-trace click-observed="
+                            + applyClicked.get()
+                            + " null-source-clicks="
+                            + missingSourceClicks.get()
+                            + " other-source-clicks="
+                            + otherSourceClicks.get()
+                            + " touch="
+                            + ui.lastApplyTouch()
+                            + " lifecycle="
+                            + state[0]
+                            + " feedback="
+                            + feedbackCode);
+        }
+
+        void close() {
+            ui.automation.setOnAccessibilityEventListener(null);
+        }
+    }
 
     private android.view.accessibility.AccessibilityNodeInfo firstEnabledFocusableControl(
             android.view.accessibility.AccessibilityNodeInfo node) {
@@ -590,9 +668,30 @@ public class PositiveUiTest {
             ui.capture("settings-no-filters");
             ui.tapId("auto_incoming");
             ui.tapId("auto_missed");
-            ui.tapId("auto_enable");
-            ui.capture("settings-enable-preview");
-            ui.tapId("calltrack_dialog_cancel");
+            ApplyTouchTrace trace = new ApplyTouchTrace(ui);
+            AssertionError originalFailure = null;
+            try {
+                ui.revealStableTouchTarget("auto_enable");
+                ui.tapId("auto_enable");
+                ui.capture("settings-enable-preview");
+                ui.tapId("calltrack_dialog_cancel");
+            } catch (AssertionError failure) {
+                originalFailure = failure;
+                try {
+                    failure.addSuppressed(trace.evidence(scenario));
+                } catch (RuntimeException unavailable) {
+                    failure.addSuppressed(new AssertionError("apply-trace unavailable"));
+                }
+                throw failure;
+            } finally {
+                try {
+                    trace.close();
+                } catch (RuntimeException unavailable) {
+                    if (originalFailure == null) throw unavailable;
+                    originalFailure.addSuppressed(
+                            new AssertionError("apply-trace cleanup unavailable"));
+                }
+            }
             assertNull(active());
             assertEquals(0, fixture.events(state().getLong("calendar", -1)));
             ui.tapId("auto_enable");

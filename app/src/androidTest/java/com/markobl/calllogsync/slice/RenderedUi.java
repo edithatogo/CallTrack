@@ -39,6 +39,7 @@ final class RenderedUi {
     final UiAutomation automation;
     private final Context context;
     private final String instrumentationPackage;
+    private String lastApplyTouch = "not-recorded";
 
     RenderedUi(Instrumentation instrumentation) {
         context = instrumentation.getTargetContext();
@@ -451,6 +452,51 @@ final class RenderedUi {
         settle();
     }
 
+    /** Require a settled, fully visible target before the one physical Apply touch. */
+    void revealStableTouchTarget(String id) {
+        revealId(id);
+        Rect target = new Rect();
+        Rect viewport = new Rect();
+        Rect previousTarget = new Rect();
+        Rect previousViewport = new Rect();
+        boolean[] observed = {false};
+        try {
+            await(
+                    () -> {
+                        AccessibilityNodeInfo node = find(id, true);
+                        AccessibilityNodeInfo screen = find("calltrack_screen", true);
+                        if (node == null
+                                || screen == null
+                                || !node.refresh()
+                                || !screen.refresh()
+                                || !node.isEnabled()) {
+                            observed[0] = false;
+                            return false;
+                        }
+                        node.getBoundsInScreen(target);
+                        screen.getBoundsInScreen(viewport);
+                        boolean visible = !target.isEmpty() && viewport.contains(target);
+                        boolean stable =
+                                visible
+                                        && observed[0]
+                                        && target.equals(previousTarget)
+                                        && viewport.equals(previousViewport);
+                        previousTarget.set(target);
+                        previousViewport.set(viewport);
+                        observed[0] = visible;
+                        return stable;
+                    },
+                    "Apply target did not become fully visible and stable");
+        } catch (AssertionError failure) {
+            throw new AssertionError(
+                    failure.getMessage() + "; target=" + target + " viewport=" + viewport, failure);
+        }
+    }
+
+    String lastApplyTouch() {
+        return lastApplyTouch;
+    }
+
     void tapId(String id) {
         if (id.equals("calltrack_dialog_confirm") || id.equals("calltrack_dialog_cancel")) {
             tapDialogAction(id);
@@ -844,6 +890,10 @@ final class RenderedUi {
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
         assertFalse(bounds.isEmpty());
+        String id = node.getViewIdResourceName();
+        if ("auto_enable".equals(id) || id != null && id.endsWith(":id/auto_enable")) {
+            lastApplyTouch = bounds + " x=" + bounds.centerX() + " y=" + bounds.centerY();
+        }
         MotionEvent.PointerProperties finger = new MotionEvent.PointerProperties();
         finger.id = 0;
         finger.toolType = MotionEvent.TOOL_TYPE_FINGER;

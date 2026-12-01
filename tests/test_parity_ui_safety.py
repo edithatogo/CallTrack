@@ -774,6 +774,30 @@ class UiSafety(unittest.TestCase):
         self.assertEqual('imports', receipt['suite'])
         self.assertTrue(receipt['fixture_cleanup_verified'])
 
+    def test_launcher_shortcuts_run_on_fresh_install_before_provider_grants(self):
+        self.assertEqual(0, self.run_fixture())
+        selectors = (
+            'packagedShortcutOpensWithoutAccessOrAutomaticWorkAndSurvivesRecreation',
+            'repeatedShortcutResumesTheSameJournalTaskWithoutOtherWorkflowEntryPoints',
+        )
+        indexes = []
+        for selector in selectors:
+            selected = [index for index, call in enumerate(self.calls)
+                        if call[:3] == ['shell', 'am', 'instrument']
+                        and any('LauncherShortcutNavigationTest#' + selector in arg for arg in call)]
+            self.assertEqual(1, len(selected))
+            indexes.append(selected[0])
+        self.assertLess(*indexes)
+        for index in indexes:
+            before = self.calls[:index]
+            self.assertFalse(any(call[:3] == ['shell', 'pm', 'grant'] for call in before))
+            self.assertFalse(any('prepareCalendarWithoutCallAccess' in ' '.join(call) for call in before))
+            actions = {call[-1]: call[2] for call in before
+                       if call[:2] == ['shell', 'pm'] and call[2] in ('grant', 'revoke')
+                       and call[3] == device.PACKAGE}
+            for permission in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS'):
+                self.assertEqual('revoke', actions['android.permission.' + permission])
+
     def test_callback_process_recovery_uses_separate_driver_without_permissions(self):
         self.assertEqual(0, self.run_fixture())
         selector = ('com.markobl.calllogsync.slice.CallbackProcessRecoveryTest'
@@ -791,6 +815,26 @@ class UiSafety(unittest.TestCase):
             self.assertEqual('revoke', permission_state['android.permission.' + permission])
         self.assertIn(['shell', 'pm', 'grant', device.PACKAGE, 'android.permission.POST_NOTIFICATIONS'],
                       self.calls[index + 1:])
+
+    def test_picker_back_regression_runs_before_native_picker_without_provider_access(self):
+        self.assertEqual(0, self.run_fixture())
+        selectors = (
+            'PickerBackCoordinatorTest#waitsForTheCapturedFocusedPickerOrReturnedRoute',
+            'AnnotationPortabilityPickerTest#nativeImportAndExportPickerCancellationNeedsNoProviderPermissions',
+        )
+        indexes = []
+        for selector in selectors:
+            selected = [index for index, call in enumerate(self.calls)
+                        if call[:3] == ['shell', 'am', 'instrument'] and selector in ' '.join(call)]
+            self.assertEqual(1, len(selected))
+            indexes.append(selected[0])
+        self.assertLess(*indexes)
+        for index in indexes:
+            permissions = {call[-1]: call[2] for call in self.calls[:index]
+                           if call[:2] == ['shell', 'pm'] and call[2] in ('grant', 'revoke')
+                           and call[3] == device.PACKAGE}
+            for name in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR'):
+                self.assertEqual('revoke', permissions['android.permission.' + name])
 
     def test_recovery_suite_keeps_read_only_permission_boundary(self):
         self.assertEqual(0, self.run_fixture('recovery'))

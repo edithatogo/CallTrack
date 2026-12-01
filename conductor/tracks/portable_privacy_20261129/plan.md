@@ -130,3 +130,36 @@ now keep the operation busy until cleanup finishes. The regression checks
 the buffer at the moment an unlock failure becomes idle, and the original
 Android assertions still exercise both paths.
 [Post-merge Android run](https://github.com/edithatogo/CallTrack/actions/runs/46399139880)
+
+### Native picker cancellation follow-up
+
+The encrypted export picker opened in [hosted run 46551604893](https://github.com/edithatogo/CallTrack/actions/runs/46551604893),
+but the cancellation status was absent afterward. The synthetic fixture and
+packages were cleaned up. A similar earlier failure occurred at the same
+assertion; the retained evidence does not establish whether navigation or a
+window/lifecycle transition caused it.
+
+The receiving test fixture now observes the captured picker window and focus
+after any keyboard Back before deciding whether to send a picker Back. An
+ambiguous state fails with bounded window and lifecycle categories; it is not
+retried. A selected coordinator regression covers both first-Back outcomes and
+ambiguous focus, alongside the unchanged real picker, accessibility, privacy,
+cancellation and cleanup assertions. Fresh hosted Android execution remains
+required for the integrating source.
+
+The first receiving run's strict build stopped on two Detekt style findings in
+the new fixture ([run 46559006894](https://github.com/edithatogo/CallTrack/actions/runs/46559006894)).
+The fixture's decision flow was simplified and its existing exception traces
+retained. The configured Detekt core rules and pinned formatter pass on the two
+changed files, and the coordinator regression passes locally. Full hosted
+qualification is still required on the final integrating source.
+
+The separate first-fixture hosted failure was traced to guest low-memory kills;
+the bounded emulator-memory follow-up and its remaining qualification are
+recorded in [CI evidence](../../ci-hosted-memory-20261201.md).
+
+[Run 46560217764](https://github.com/edithatogo/CallTrack/actions/runs/46560217764)
+then exposed ktlint formatting conflicts in that fixture. The affected files
+were adjusted to pass both configured formatters and the Detekt core rules;
+the coordinator regression still passes. These focused local checks do not
+replace the full hosted acceptance run.
