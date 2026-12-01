@@ -142,6 +142,17 @@ class CallSourceDiscoveryTest {
     }
 
     @Test
+    fun malformedHistoryComponentsDoNotBecomeObservedApps() {
+        provider.result = { rows("phone", "org..calls", observed) }
+
+        assertEquals(
+            listOf(AndroidCallSources.App(observed, observed, true)),
+            AndroidCallSources.apps(context),
+        )
+        assertEquals(1, provider.queries)
+    }
+
+    @Test
     fun equalLabelsAndDuplicateCandidatesRetainDistinctPackageIdentities() {
         install(configured, "Same label")
         install(observed, "Same label")
