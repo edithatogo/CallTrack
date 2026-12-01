@@ -816,6 +816,26 @@ class UiSafety(unittest.TestCase):
         self.assertIn(['shell', 'pm', 'grant', device.PACKAGE, 'android.permission.POST_NOTIFICATIONS'],
                       self.calls[index + 1:])
 
+    def test_picker_back_regression_runs_before_native_picker_without_provider_access(self):
+        self.assertEqual(0, self.run_fixture())
+        selectors = (
+            'PickerBackCoordinatorTest#waitsForTheCapturedFocusedPickerOrReturnedRoute',
+            'AnnotationPortabilityPickerTest#nativeImportAndExportPickerCancellationNeedsNoProviderPermissions',
+        )
+        indexes = []
+        for selector in selectors:
+            selected = [index for index, call in enumerate(self.calls)
+                        if call[:3] == ['shell', 'am', 'instrument'] and selector in ' '.join(call)]
+            self.assertEqual(1, len(selected))
+            indexes.append(selected[0])
+        self.assertLess(*indexes)
+        for index in indexes:
+            permissions = {call[-1]: call[2] for call in self.calls[:index]
+                           if call[:2] == ['shell', 'pm'] and call[2] in ('grant', 'revoke')
+                           and call[3] == device.PACKAGE}
+            for name in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR'):
+                self.assertEqual('revoke', permissions['android.permission.' + name])
+
     def test_recovery_suite_keeps_read_only_permission_boundary(self):
         self.assertEqual(0, self.run_fixture('recovery'))
         methods = [' '.join(c) for c in self.calls if c[:3] == ['shell', 'am', 'instrument']]

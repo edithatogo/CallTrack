@@ -4,9 +4,9 @@ The callback candidate at `bb54c6c3` passed its recorded Android checks,
 including the shared notes Cancel-after-pause correction from `bc227efa`, through
 portability `6e608325`. The qualified source merged through PR #162 with its exact tree preserved,
 as recorded below. The normal Android 17 emulator restart check passed. Native
-crash-window recovery, physical notification delivery and release qualification
-remain open for the integrated release. The later crash-window candidate has a
-separate hosted result recorded below.
+physical notification delivery, autonomous timing and release qualification
+remain open. The later crash-window candidates have separate hosted results
+recorded below.
 
 [Track 32](../android17_frontier_20261130/plan.md) plans selective contact
 picker entry and additional reminder diagnostics using this queue and its gates.
@@ -23,7 +23,7 @@ picker entry and additional reminder diagnostics using this queue and its gates.
 - [x] Merge the qualified increment through PR #162 with the accepted source tree unchanged.
 - [x] Add a native gate for saved-queue persistence and withdrawal of delete approval across actual app-process death, using the existing separate-process runner.
 - [x] Verify reminder rescheduling and notification delivery after a normal Android 17 emulator restart, before reopening CallTrack.
-- [ ] Record native process-death recovery in the reminder scheduling and delivery crash windows, including the interval between notification submission and the durable marker.
+- [x] Record native process-death recovery in the reminder scheduling and delivery crash windows, including the interval between notification submission and the durable marker, on the source-bound hosted candidate below.
 - [ ] Verify physical notification delivery and navigation to the saved queue using a synthetic callback with no number.
 
 ## Additional process-persistence gate
@@ -73,6 +73,16 @@ The separate workflow repeats the unchanged harness on the integrating source.
 This controlled replay does not qualify autonomous worker timing or physical
 notification delivery. The earlier [development checkpoint](crash-window-checkpoint.json)
 records the preceding state before native execution.
+
+The [integrating run 46514959843](https://github.com/edithatogo/CallTrack/actions/runs/46514959843)
+passed all three cases at PR #188 head `1fb692f80cd98e528115b07bcedfbe57f65900c5`.
+Its [synthetic artifact](https://github.com/edithatogo/CallTrack/actions/runs/46514959843/artifacts/15425767113)
+has SHA-256 `ba87aad6da14c5f96b9ccb744142b545257b83aa656ceec88012cd25099c1e69`;
+all 326 build inputs matched that source, both test packages were removed and
+each original process was gone before recovery. It merged with the same tree as
+`0c2cc14f37c1e04c5ccfac053117283496f09c23`. The [main run](https://github.com/edithatogo/CallTrack/actions/runs/46532083942)
+passed on attempt 2; attempt 1 failed before test execution on a Maven HTTP 429.
+The controlled replay does not qualify autonomous timing or physical delivery.
 
 ### Emulator reboot and reminder delivery
 

@@ -2,6 +2,7 @@
 import importlib.util
 import itertools
 import json
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
@@ -111,6 +112,219 @@ class LifecycleSafety(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'phone service'):
             self.qualify()
         self.assertFalse(any(args[0] == 'install' for args in self.calls))
+
+    def test_only_exact_post_boot_provider_absence_can_wait(self):
+        missing = ('Error while accessing provider:com.android.calendar\n'
+                   'java.lang.IllegalStateException: Could not find provider: com.android.calendar\n'
+                   '    at android.content.ContentResolver.query(ContentResolver.java:1)')
+        with self.assertRaisesRegex(RuntimeError, 'Scoped calendar read failed'):
+            DEVICE.calendar_row_count(missing)
+        self.assertIsNone(DEVICE.calendar_row_count(missing, allow_boot_delay=True))
+        self.assertIsNone(DEVICE.calendar_row_count('', missing, allow_boot_delay=True))
+        with self.assertRaisesRegex(RuntimeError, 'Scoped calendar read failed'):
+            DEVICE.calendar_row_count('Error while accessing provider: other', allow_boot_delay=True)
+        with self.assertRaisesRegex(RuntimeError, 'Scoped calendar read failed'):
+            DEVICE.calendar_row_count('Row: 0 _id=1', 'unexpected stderr', allow_boot_delay=True)
+        with self.assertRaisesRegex(RuntimeError, 'Scoped calendar read failed'):
+            DEVICE.calendar_row_count('', 'Row: 0 _id=1', allow_boot_delay=True)
+        with self.assertRaisesRegex(RuntimeError, 'Scoped calendar read failed'):
+            DEVICE.calendar_row_count('Row: 0 _id=1\nError while accessing provider:com.android.calendar',
+                                      allow_boot_delay=True)
+        self.assertEqual(0, DEVICE.calendar_row_count('No result found.', allow_boot_delay=True))
+        self.assertEqual(2, DEVICE.calendar_row_count('Row: 0 _id=1\nRow: 1 _id=2', allow_boot_delay=True))
+
+    def test_post_boot_stderr_waits_then_observes_source_bound_completion(self):
+        missing = ('Error while accessing provider:com.android.calendar\n'
+                   'java.lang.IllegalStateException: Could not find provider: com.android.calendar\n')
+        responses = iter([('', missing), ('Row: 0 _id=1\n', '')])
+        requests = []
+
+        def read_count(allow_boot_delay):
+            requests.append(allow_boot_delay)
+            stdout, stderr = next(responses)
+            return DEVICE.calendar_row_count(stdout, stderr, allow_boot_delay)
+
+        status = {'automaticEnabled': True, 'automaticGeneration': 1,
+                  'automaticStatusGeneration': 1, 'automaticStatusCode': 'COMPLETE',
+                  'automaticStatusAt': 1000}
+        with patch.object(DEVICE.time, 'monotonic', side_effect=itertools.count()), patch.object(DEVICE.time, 'sleep'):
+            DEVICE.observe_completion(read_count, lambda: status, 1, 1000, 10, allow_boot_delay=True)
+        self.assertEqual([True, True], requests)
+
+    def test_post_boot_provider_wait_expires_and_never_accepts_late_status(self):
+        with patch.object(DEVICE.time, 'monotonic', side_effect=itertools.count()), patch.object(DEVICE.time, 'sleep'):
+            with self.assertRaisesRegex(RuntimeError, 'observation window'):
+                DEVICE.observe_completion(lambda allow: None, lambda: self.fail('status read'),
+                                          1, 1000, 3, allow_boot_delay=True)
+        status = {'automaticEnabled': True, 'automaticGeneration': 1,
+                  'automaticStatusGeneration': 1, 'automaticStatusCode': 'COMPLETE',
+                  'automaticStatusAt': 1000}
+        with patch.object(DEVICE.time, 'monotonic', side_effect=[0, 1, 2, 11, 12]), patch.object(DEVICE.time, 'sleep'):
+            with self.assertRaisesRegex(RuntimeError, 'observation window'):
+                DEVICE.observe_completion(lambda allow: 1, lambda: status, 1, 1000, 10)
+
+    def test_provider_disappearance_after_a_valid_post_boot_read_is_an_error(self):
+        responses = iter([None, 0, None])
+        with patch.object(DEVICE.time, 'monotonic', side_effect=itertools.count()), patch.object(DEVICE.time, 'sleep'):
+            with self.assertRaisesRegex(RuntimeError, 'Scoped calendar read failed'):
+                DEVICE.observe_completion(lambda allow: next(responses), lambda: self.fail('status read'),
+                                          1, 1000, 20, allow_boot_delay=True)
+
+    def test_fake_adb_reboot_waits_for_stderr_provider_error_without_new_mutation(self):
+        self.avd = 'calltrack-qualification-api37'
+        state = {'booted': False, 'running': False, 'held': False, 'terminated': False,
+                 'pre_queries': 0, 'post_queries': 0}
+        original = self.fake_run
+        status_bytes = (b'\x1a\x04\x08\x01\x10\x01'
+                        b'\x22\x0f\x08\x01\x10\xd0\x0f\x22\x08COMPLETE')
+        missing = ('Error while accessing provider:com.android.calendar\n'
+                   'java.lang.IllegalStateException: Could not find provider: com.android.calendar\n')
+
+        class Environment:
+            def __init__(self, command, sdk): self.command = command
+            def snapshot(self): return {}
+            def reboot(self): self.command('reboot')
+            def restore(self): return {'verified': True}
+
+        class Held:
+            returncode = -9
+            def poll(self): return -9 if state['terminated'] else None
+            def communicate(self, timeout):
+                return ('INSTRUMENTATION_STATUS: expectedEvents=2\n', None)
+
+        def popen(*args, **kwargs):
+            state['held'] = True
+            return Held()
+
+        def run(command, **kwargs):
+            args = command[3:]
+            output, stderr = '', ''
+            if args == list(DEVICE.SETTINGS_READ):
+                self.calls.append(args)
+                return subprocess.CompletedProcess(command, 0, status_bytes, b'')
+            if args[:3] == ['shell', 'am', 'instrument']:
+                method = ' '.join(args)
+                if 'prepareReopenFixtureWithoutScheduledWork' in method:
+                    output = ('INSTRUMENTATION_STATUS: fixtureCalendar=17\n'
+                              'INSTRUMENTATION_STATUS: expectedEvents=1\n'
+                              'INSTRUMENTATION_STATUS: fixtureSourceAt=1000\nOK (1 test)')
+                elif 'prepareNextCallWithoutWake' in method:
+                    output = 'INSTRUMENTATION_STATUS: expectedEvents=3\nOK (1 test)'
+                elif state['booted'] and 'verifyExpectedDeliveryAndReceipt' in method:
+                    output = 'FAILURES'  # Stop immediately after passive post-boot observation.
+                else:
+                    output = 'OK (1 test)'
+            elif args[:3] == ['shell', 'content', 'query']:
+                if state['booted']:
+                    state['post_queries'] += 1
+                    if state['post_queries'] == 1:
+                        stderr = missing
+                    else:
+                        output = '\n'.join(f'Row: {i} _id={i + 1}' for i in range(3))
+                else:
+                    state['pre_queries'] += 1
+                    count = 1 if state['pre_queries'] == 1 else 2
+                    output = '\n'.join(f'Row: {i} _id={i + 1}' for i in range(count))
+            elif args[:3] == ['shell', 'am', 'start']:
+                state['running'] = True
+                output = 'Status: ok'
+            elif args[:3] == ['shell', 'am', 'force-stop']:
+                state['running'] = False
+                if state['held']: state['terminated'] = True
+            elif args[:2] == ['shell', 'ps']:
+                output = DEVICE.PACKAGE if state['running'] else ''
+            elif args == ['reboot']:
+                state['booted'] = True
+                state['running'] = False
+            elif args == ['shell', 'cat', '/proc/sys/kernel/random/boot_id']:
+                output = 'after' if state['booted'] else 'before'
+            elif args == ['shell', 'getprop', 'ro.build.version.sdk']:
+                output = '37'
+            elif args == ['shell', 'getprop', 'ro.build.version.release']:
+                output = '17'
+            else:
+                return original(command, **kwargs)
+            self.calls.append(args)
+            return subprocess.CompletedProcess(command, 0, output, stderr)
+
+        with patch.object(self, 'fake_run', side_effect=run), patch.object(
+            DEVICE, 'EmulatorEnvironment', Environment
+        ), patch.object(DEVICE.subprocess, 'Popen', side_effect=popen), patch.object(
+            DEVICE.time, 'monotonic', side_effect=itertools.count()
+        ), patch.object(DEVICE.time, 'sleep'):
+            self.assertEqual(1, self.qualify())
+        receipt = json.loads((self.root / '.local/slice-evidence/parity-lifecycle-receipt.json').read_text())
+        self.assertTrue(receipt['held_process_termination_verified'])
+        self.assertTrue(receipt['reboot_verified'])
+        self.assertEqual(1, receipt['calendar_provider_boot_waits'])
+        self.assertEqual('Native acceptance failed: verifyExpectedDeliveryAndReceipt', receipt['error'])
+        reboot = self.calls.index(['reboot'])
+        verify = next(i for i, args in enumerate(self.calls[reboot + 1:], reboot + 1)
+                      if 'verifyExpectedDeliveryAndReceipt' in ' '.join(args))
+        between = self.calls[reboot + 1:verify]
+        self.assertEqual(2, sum(args[:3] == ['shell', 'content', 'query'] for args in between))
+        self.assertFalse(any(args[:3] in (['shell', 'am', 'start'], ['shell', 'am', 'instrument'],
+                                          ['shell', 'am', 'force-stop']) for args in between))
+        self.assertTrue(receipt['fixture_cleanup_verified'])
+        self.assertTrue(receipt['packages_removed'])
+
+    def test_crashed_instrumentation_records_only_categories_and_still_cleans_up(self):
+        original = self.fake_run
+
+        def run(command, **kwargs):
+            args = command[3:]
+            if args[:3] == ['shell', 'am', 'instrument'] and 'prepareReopenFixtureWithoutScheduledWork' in ' '.join(args):
+                self.calls.append(args)
+                return subprocess.CompletedProcess(command, 0,
+                    'OK (1 test)\nINSTRUMENTATION_RESULT: shortMsg=Process crashed.\n'
+                    'INSTRUMENTATION_CODE: 0', '')
+            if args == ['logcat', '-d', '-v', 'threadtime', '-t', '1000']:
+                self.calls.append(args)
+                stamp = datetime(2000, 1, 1).strftime('%m-%d %H:%M:%S.%f')[:-3]
+                return subprocess.CompletedProcess(command, 0,
+                    'E AndroidRuntime: FATAL EXCEPTION: main\n'
+                    'E AndroidRuntime: Process: org.calltrack.community.dev.test, PID: 4321\n'
+                    'E AndroidRuntime: java.fixture_private_tokenError: fixture-private-token\n'
+                    f"{stamp} 1 2 I lowmemorykiller: Kill 'org.calltrack.community.dev.test' (42)\n"
+                    f"{stamp} 1 2 I lowmemorykiller: Kill 'org.calltrack.community.dev' (43)\n", '')
+            return original(command, **kwargs)
+
+        with patch.object(self, 'fake_run', side_effect=run):
+            self.assertEqual(1, self.qualify())
+        receipt = json.loads((self.root / '.local/slice-evidence/parity-lifecycle-receipt.json').read_text())
+        self.assertIn('runtime-test-process-died=true', receipt['runtime_failure_summary'])
+        self.assertIn('runtime-exception-present=true', receipt['runtime_failure_summary'])
+        self.assertIn('runtime-low-memory-kill-test=true', receipt['runtime_failure_summary'])
+        self.assertIn('runtime-low-memory-kill-app=true', receipt['runtime_failure_summary'])
+        self.assertNotIn('fixture-private-token', json.dumps(receipt))
+        self.assertNotIn('fixture_private_token', json.dumps(receipt))
+        self.assertEqual('Native acceptance failed: prepareReopenFixtureWithoutScheduledWork', receipt['error'])
+        self.assertTrue(receipt['fixture_cleanup_verified'])
+        self.assertTrue(receipt['packages_removed'])
+        self.assertEqual(1, sum('prepareReopenFixtureWithoutScheduledWork' in ' '.join(args)
+                                for args in self.calls))
+
+    def test_unavailable_crash_diagnostics_preserve_failure_and_cleanup(self):
+        original = self.fake_run
+
+        def run(command, **kwargs):
+            args = command[3:]
+            if args[:3] == ['shell', 'am', 'instrument'] and 'prepareReopenFixtureWithoutScheduledWork' in ' '.join(args):
+                self.calls.append(args)
+                return subprocess.CompletedProcess(command, 0,
+                    'INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nINSTRUMENTATION_CODE: 0', '')
+            if args[:2] == ['logcat', '-d']:
+                raise subprocess.TimeoutExpired(command, 45, output='fixture-private-token')
+            return original(command, **kwargs)
+
+        with patch.object(self, 'fake_run', side_effect=run):
+            self.assertEqual(1, self.qualify())
+        receipt = json.loads((self.root / '.local/slice-evidence/parity-lifecycle-receipt.json').read_text())
+        self.assertEqual('crash-log-unavailable', receipt['runtime_failure_summary'])
+        self.assertEqual('failed', receipt['result'])
+        self.assertTrue(receipt['fixture_cleanup_verified'])
+        self.assertTrue(receipt['packages_removed'])
+        self.assertNotIn('fixture-private-token', json.dumps(receipt))
 
     def observe_datastore_completion(self, encoded=None, read_exit=0, read_stderr=b'', event_rows=1):
         # Current-schema bytes, including fields that must never enter the receipt.

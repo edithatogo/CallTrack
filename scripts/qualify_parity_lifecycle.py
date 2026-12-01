@@ -17,6 +17,7 @@ import subprocess
 import uuid
 from run_slice_build import inputs
 from lifecycle_status import completed_for_source, status_snapshot
+from qualify_parity_ui import runtime_failure_summary
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
@@ -25,6 +26,80 @@ TEST_CLASS = 'com.markobl.calllogsync.slice.LifecycleProviderTest'
 # DataStore's dataStoreFile places the configured name under filesDir/datastore.
 # https://developer.android.com/reference/kotlin/androidx/datastore/package-summary
 SETTINGS_READ = ('exec-out', 'run-as', PACKAGE, 'cat', 'files/datastore/calltrack_settings.pb')
+SAFE_RUNTIME_CATEGORIES = {
+    'runtime-fatal-exception=true', 'runtime-anr=true', 'runtime-permission-denial=true',
+    'runtime-permission-controller=true', 'runtime-background-start-blocked=true',
+    'runtime-test-process-died=true', 'runtime-app-process-died=true',
+    'runtime-shell-pipe-failure=true',
+} | {'runtime-fatal-process=' + name for name in
+     ('test', 'app', 'driver', 'permission-controller', 'input-method', 'platform', 'other')}
+SAFE_RUNTIME_CATEGORIES |= {'runtime-fatal-source=' + name for name in
+                            ('test', 'app', 'project', 'permission-controller', 'input-method', 'platform')}
+
+
+def crash_summary(serial):
+    """Return only categorized runtime diagnostics, never raw log text."""
+    result = subprocess.run(
+        [str(ROOT / '.local/android-sdk/platform-tools/adb'), '-s', serial,
+         'logcat', '-d', '-v', 'threadtime', '-t', '1000'],
+        capture_output=True, text=True, timeout=45,
+    )
+    if result.returncode:
+        return 'crash-log-unavailable'
+    categories = []
+    for category in runtime_failure_summary(result.stdout).split():
+        if category in SAFE_RUNTIME_CATEGORIES:
+            categories.append(category)
+        elif category.startswith('runtime-exception='):
+            categories.append('runtime-exception-present=true')
+        elif category.startswith('runtime-project-frame='):
+            categories.append('runtime-project-frame-present=true')
+    for label, package in (('test', TEST_PACKAGE), ('app', PACKAGE)):
+        if re.search(r"\blowmemorykiller:\s+Kill '" + re.escape(package) + r"'\s*\(\d+\)", result.stdout):
+            categories.append('runtime-low-memory-kill-' + label + '=true')
+    return ' '.join(category for category in categories if category) or 'no-classified-crash'
+
+
+def calendar_row_count(stdout, stderr='', allow_boot_delay=False):
+    """Distinguish one known post-boot provider-startup condition from real errors."""
+    output = (stdout + stderr).strip()
+    missing = ['Error while accessing provider:com.android.calendar',
+               'java.lang.IllegalStateException: Could not find provider: com.android.calendar']
+    if stderr.strip() and (stdout.strip() or not (allow_boot_delay and output.splitlines()[:2] == missing)):
+        raise RuntimeError('Scoped calendar read failed')
+    if allow_boot_delay and output.splitlines()[:2] == missing:
+        return None
+    if output == 'No result found.':
+        return 0
+    rows = output.splitlines()
+    if not rows or any(not re.fullmatch(r'Row:\s+\d+\s+_id=\d+', row.strip()) for row in rows):
+        raise RuntimeError('Scoped calendar read failed')
+    return len(rows)
+
+
+def observe_completion(read_count, read_status, expected, source_at, timeout, allow_boot_delay=False):
+    """Observe the exact event and source-bound status within one fixed deadline."""
+    deadline = time.monotonic() + timeout
+    provider_starting = allow_boot_delay
+    while time.monotonic() < deadline:
+        count = read_count(provider_starting)
+        if count is None:
+            if not provider_starting:
+                raise RuntimeError('Scoped calendar read failed')
+            time.sleep(1)
+            continue
+        provider_starting = False
+        if count > expected:
+            raise RuntimeError('Unexpected duplicate calendar effect')
+        if count == expected and time.monotonic() < deadline:
+            try:
+                status = read_status()
+                if completed_for_source(status, source_at) and time.monotonic() < deadline:
+                    return
+            except RuntimeError:
+                pass  # Missing, malformed or unavailable state never counts as completion.
+        time.sleep(1)
+    raise RuntimeError('Verified event/status did not appear within the observation window')
 
 
 def ensure_legacy_fixture_root(command):
@@ -105,6 +180,10 @@ def qualify(serial):
             if status is None:
                 raise RuntimeError('Persisted worker status unavailable')
             return status
+        # Android's content command reports provider errors on stderr even when
+        # adb exits successfully; keep those errors visible to the row validator.
+        if args[:3] == ('shell', 'content', 'query'):
+            return result.stdout, result.stderr
         return result.stdout.strip()
 
     def check(method):
@@ -113,34 +192,27 @@ def qualify(serial):
                          TEST_PACKAGE + '/androidx.test.runner.AndroidJUnitRunner')
         for key, value in re.findall(r'INSTRUMENTATION_STATUS: (fixtureCalendar|expectedEvents|fixtureSourceAt)=(\d+)', output):
             metadata[key] = int(value)
-        if 'OK (1 test)' not in output or 'FAILURES' in output or 'INSTRUMENTATION_FAILED' in output:
+        crashed = 'shortMsg=Process crashed' in output
+        if crashed or 'OK (1 test)' not in output or 'FAILURES' in output or 'INSTRUMENTATION_FAILED' in output:
+            if crashed:
+                try:
+                    receipt['runtime_failure_summary'] = crash_summary(serial)
+                except Exception:
+                    receipt['runtime_failure_summary'] = 'crash-log-unavailable'
             raise RuntimeError('Native acceptance failed: ' + method)
 
-    def event_count():
+    def event_count(allow_boot_delay=False):
         calendar = metadata['fixtureCalendar']
-        output = command('shell', 'content', 'query', '--uri', 'content://com.android.calendar/events',
-                         '--projection', '_id', '--where', 'calendar_id=' + str(calendar))
-        if output == 'No result found.':
-            return 0
-        if not output.startswith('Row:'):
-            raise RuntimeError('Scoped calendar read failed')
-        return len(re.findall(r'^Row:', output, re.MULTILINE))
+        stdout, stderr = command('shell', 'content', 'query', '--uri', 'content://com.android.calendar/events',
+                                 '--projection', '_id', '--where', 'calendar_id=' + str(calendar))
+        count = calendar_row_count(stdout, stderr, allow_boot_delay)
+        if count is None:
+            receipt['calendar_provider_boot_waits'] = receipt.get('calendar_provider_boot_waits', 0) + 1
+        return count
 
-    def wait_effect_and_status(timeout=90):
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            count = event_count()
-            if count > metadata['expectedEvents']:
-                raise RuntimeError('Unexpected duplicate calendar effect')
-            if count == metadata['expectedEvents']:
-                try:
-                    status = command(*SETTINGS_READ)
-                    if completed_for_source(status, metadata['fixtureSourceAt']):
-                        return
-                except RuntimeError:
-                    pass  # Missing, malformed or unavailable state never counts as completion.
-            time.sleep(1)
-        raise RuntimeError('Verified event/status did not appear within the observation window')
+    def wait_effect_and_status(timeout=90, allow_boot_delay=False):
+        observe_completion(event_count, lambda: command(*SETTINGS_READ), metadata['expectedEvents'],
+                           metadata['fixtureSourceAt'], timeout, allow_boot_delay)
 
     def launch():
         output = command('shell', 'am', 'start', '-W', '-n', PACKAGE + '/com.markobl.calllogsync.slice.CalendarSliceActivity')
@@ -242,7 +314,8 @@ def qualify(serial):
             raise RuntimeError('Reboot completion not verified')
         receipt['reboot_verified'] = True
         receipt['boot_observation_window_seconds'] = 180
-        wait_effect_and_status(timeout=180)  # No app launch or instrumentation before actual boot recovery.
+        # Only the read-only, exact provider-not-yet-registered response may wait in this budget.
+        wait_effect_and_status(timeout=180, allow_boot_delay=True)
         if receipt['sdk'] == '26':
             receipt['fixture_root_reacquired_after_observed_boot'] = ensure_legacy_fixture_root(command)
         check('verifyExpectedDeliveryAndReceipt')
