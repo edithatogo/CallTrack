@@ -215,3 +215,20 @@ app/src/main/java/com/markobl/calllogsync/slice/NullableCalendarLabel.java.
 Physical/OEM, account-cloud, complete release accessibility, security, supported
 upgrade and actual seven-day operational gates remain unchanged. K07 cannot close
 from this host repair or the reused synthetic migration evidence.
+
+### Receiving run: crash before fixture setup
+
+[Run 46562241583](https://github.com/edithatogo/CallTrack/actions/runs/46562241583)
+returned `Process crashed` before the first lifecycle instrumentation reported a
+test result. It did not reach the held-process, reboot or Doze cases. No exit
+record or stack established the cause; scoped cleanup, package removal and
+environment restoration passed.
+
+The receiving harness now reads the crash buffer on this specific failure and
+reuses the existing bounded runtime classifier. Only categories are retained;
+raw log text is not added to the receipt. Focused host tests verify redaction,
+diagnostic failure handling, rejection of a crash even with a success marker,
+and cleanup without retrying the native action. Crash-buffer categories may
+refer to an unrelated entry; an empty classification does not rule out a crash.
+Fresh native recovery qualification remains required, and the prior crash cause
+remains unproven.

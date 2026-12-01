@@ -17,6 +17,7 @@ import subprocess
 import uuid
 from run_slice_build import inputs
 from lifecycle_status import completed_for_source, status_snapshot
+from qualify_parity_ui import runtime_failure_summary
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
@@ -25,6 +26,18 @@ TEST_CLASS = 'com.markobl.calllogsync.slice.LifecycleProviderTest'
 # DataStore's dataStoreFile places the configured name under filesDir/datastore.
 # https://developer.android.com/reference/kotlin/androidx/datastore/package-summary
 SETTINGS_READ = ('exec-out', 'run-as', PACKAGE, 'cat', 'files/datastore/calltrack_settings.pb')
+
+
+def crash_summary(serial):
+    """Return only categorized crash-buffer diagnostics, never raw log text."""
+    result = subprocess.run(
+        [str(ROOT / '.local/android-sdk/platform-tools/adb'), '-s', serial,
+         'logcat', '-d', '-b', 'crash', '-v', 'brief', '-t', '200'],
+        capture_output=True, text=True, timeout=45,
+    )
+    if result.returncode:
+        return 'crash-log-unavailable'
+    return runtime_failure_summary(result.stdout) or 'no-classified-crash'
 
 
 def ensure_legacy_fixture_root(command):
@@ -113,7 +126,13 @@ def qualify(serial):
                          TEST_PACKAGE + '/androidx.test.runner.AndroidJUnitRunner')
         for key, value in re.findall(r'INSTRUMENTATION_STATUS: (fixtureCalendar|expectedEvents|fixtureSourceAt)=(\d+)', output):
             metadata[key] = int(value)
-        if 'OK (1 test)' not in output or 'FAILURES' in output or 'INSTRUMENTATION_FAILED' in output:
+        crashed = 'shortMsg=Process crashed' in output
+        if crashed or 'OK (1 test)' not in output or 'FAILURES' in output or 'INSTRUMENTATION_FAILED' in output:
+            if crashed:
+                try:
+                    receipt['runtime_failure_summary'] = crash_summary(serial)
+                except Exception:
+                    receipt['runtime_failure_summary'] = 'crash-log-unavailable'
             raise RuntimeError('Native acceptance failed: ' + method)
 
     def event_count():

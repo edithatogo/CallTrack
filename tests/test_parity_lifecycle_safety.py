@@ -112,6 +112,58 @@ class LifecycleSafety(unittest.TestCase):
             self.qualify()
         self.assertFalse(any(args[0] == 'install' for args in self.calls))
 
+    def test_crashed_instrumentation_records_only_categories_and_still_cleans_up(self):
+        original = self.fake_run
+
+        def run(command, **kwargs):
+            args = command[3:]
+            if args[:3] == ['shell', 'am', 'instrument'] and 'prepareReopenFixtureWithoutScheduledWork' in ' '.join(args):
+                self.calls.append(args)
+                return subprocess.CompletedProcess(command, 0,
+                    'OK (1 test)\nINSTRUMENTATION_RESULT: shortMsg=Process crashed.\n'
+                    'INSTRUMENTATION_CODE: 0', '')
+            if args == ['logcat', '-d', '-b', 'crash', '-v', 'brief', '-t', '200']:
+                self.calls.append(args)
+                return subprocess.CompletedProcess(command, 0,
+                    'E AndroidRuntime: FATAL EXCEPTION: main\n'
+                    'E AndroidRuntime: Process: org.calltrack.community.dev.test, PID: 4321\n'
+                    'E AndroidRuntime: java.lang.IllegalStateException: fixture-private-token\n', '')
+            return original(command, **kwargs)
+
+        with patch.object(self, 'fake_run', side_effect=run):
+            self.assertEqual(1, self.qualify())
+        receipt = json.loads((self.root / '.local/slice-evidence/parity-lifecycle-receipt.json').read_text())
+        self.assertIn('runtime-test-process-died=true', receipt['runtime_failure_summary'])
+        self.assertIn('runtime-exception=java.lang.IllegalStateException', receipt['runtime_failure_summary'])
+        self.assertNotIn('fixture-private-token', json.dumps(receipt))
+        self.assertEqual('Native acceptance failed: prepareReopenFixtureWithoutScheduledWork', receipt['error'])
+        self.assertTrue(receipt['fixture_cleanup_verified'])
+        self.assertTrue(receipt['packages_removed'])
+        self.assertEqual(1, sum('prepareReopenFixtureWithoutScheduledWork' in ' '.join(args)
+                                for args in self.calls))
+
+    def test_unavailable_crash_diagnostics_preserve_failure_and_cleanup(self):
+        original = self.fake_run
+
+        def run(command, **kwargs):
+            args = command[3:]
+            if args[:3] == ['shell', 'am', 'instrument'] and 'prepareReopenFixtureWithoutScheduledWork' in ' '.join(args):
+                self.calls.append(args)
+                return subprocess.CompletedProcess(command, 0,
+                    'INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nINSTRUMENTATION_CODE: 0', '')
+            if args[:2] == ['logcat', '-d']:
+                raise subprocess.TimeoutExpired(command, 45, output='fixture-private-token')
+            return original(command, **kwargs)
+
+        with patch.object(self, 'fake_run', side_effect=run):
+            self.assertEqual(1, self.qualify())
+        receipt = json.loads((self.root / '.local/slice-evidence/parity-lifecycle-receipt.json').read_text())
+        self.assertEqual('crash-log-unavailable', receipt['runtime_failure_summary'])
+        self.assertEqual('failed', receipt['result'])
+        self.assertTrue(receipt['fixture_cleanup_verified'])
+        self.assertTrue(receipt['packages_removed'])
+        self.assertNotIn('fixture-private-token', json.dumps(receipt))
+
     def observe_datastore_completion(self, encoded=None, read_exit=0, read_stderr=b'', event_rows=1):
         # Current-schema bytes, including fields that must never enter the receipt.
         self.avd = 'calltrack-qualification-api37'
