@@ -126,6 +126,8 @@ internal interface JournalModule {
     @Binds fun dataSource(source: AndroidJournalDataSource): JournalDataSource
 
     @Binds fun savedFilters(store: AndroidJournalPresetStore): JournalPresetStore
+
+    @Binds fun deliveryReview(source: AndroidJournalDeliveryDataSource): JournalDeliveryDataSource
 }
 
 private const val EXPORT_CHUNK_BYTES = 16 * 1024

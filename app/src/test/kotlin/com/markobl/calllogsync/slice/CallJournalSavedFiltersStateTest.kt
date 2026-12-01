@@ -165,11 +165,16 @@ internal fun TestScope.loadJournal(model: CallJournalViewModel) {
 internal suspend fun TestScope.withJournalModel(
     data: JournalDataSource,
     preferences: JournalPresetStore = PresetFixture(),
+    deliveries: JournalDeliveryDataSource = JournalDeliveryDataSource {
+        error("Delivery review requires an explicit test action")
+    },
     verify: suspend (CallJournalViewModel) -> Unit,
 ) {
     Dispatchers.setMain(StandardTestDispatcher(testScheduler))
     val store = ViewModelStore()
-    val factory = viewModelFactory { initializer { CallJournalViewModel(data, preferences) } }
+    val factory = viewModelFactory {
+        initializer { CallJournalViewModel(data, preferences, deliveries) }
+    }
     try {
         verify(ViewModelProvider.create(store, factory)[CallJournalViewModel::class])
     } finally {

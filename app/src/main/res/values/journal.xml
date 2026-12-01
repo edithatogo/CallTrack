@@ -82,4 +82,26 @@
     <string name="journal_older">Older calls</string>
     <string name="journal_empty">No loaded calls match these filters.</string>
     <string name="journal_row_duration">%1$s · Recorded duration: %2$s</string>
+    <string name="journal_delivery_heading">Local delivery review</string>
+    <string name="journal_delivery_scope">Check stored delivery evidence for this selected call. Calendar events and remote synchronization are not checked. This review does not deliver, retry or change anything.</string>
+    <string name="journal_delivery_check">Check local delivery records</string>
+    <string name="journal_delivery_ready">Delivery records are shown only when their source identity can be matched to this call.</string>
+    <string name="journal_delivery_checking">Checking the selected call and stored delivery records…</string>
+    <string name="journal_delivery_matched">These stored records match the selected call. Each record represents a separately recorded calendar destination. Current calendar names and events have not been checked.</string>
+    <string name="journal_delivery_none">No stored delivery record was found for this call. This does not prove that nothing was delivered.</string>
+    <string name="journal_delivery_unverified">Stored records could not be matched to this call. No delivery details are shown.</string>
+    <string name="journal_delivery_unknown">The call source is unattributed. Its delivery records cannot be verified.</string>
+    <string name="journal_delivery_missing">The source call is no longer available. Load history again before reviewing delivery.</string>
+    <string name="journal_delivery_changed">The source call has changed. Load history again before reviewing delivery.</string>
+    <string name="journal_delivery_failed">Delivery records could not be checked. Try again.</string>
+    <string name="journal_delivery_record">Local record %1$d · %2$s</string>
+    <string name="journal_delivery_excluded">Unverified records omitted: %1$d. Their source identity could not be established.</string>
+    <string name="journal_delivery_truncated">Maximum stored records checked: %1$d. Further records are outside this review.</string>
+    <string name="journal_delivery_pending">Saved for delivery; no attempt recorded</string>
+    <string name="journal_delivery_inflight">Delivery may have started; outcome not verified</string>
+    <string name="journal_delivery_attempted">Delivery attempted; outcome not verified</string>
+    <string name="journal_delivery_confirmed">Confirmed by the last local calendar check</string>
+    <string name="journal_delivery_needs_review">Needs recovery review</string>
+    <string name="journal_delivery_suppressed">Further delivery suppressed</string>
+    <string name="journal_delivery_expired">Stored delivery payload expired</string>
 </resources>
