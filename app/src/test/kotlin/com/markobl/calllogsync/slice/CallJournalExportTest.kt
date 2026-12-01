@@ -69,7 +69,7 @@ class CallJournalExportTest {
 
     @Test
     fun jsonRoundTripsSelectedTextAndRetainsExplicitCoverageAndMilliseconds() {
-        val name = "Renée, \"Fixture\"; 東京 😀\r\nnext\\line"
+        val name = """Renée, "Fixture"; 東京 😀""" + "\r\n" + """next\line"""
         val call = call(name = name)
         val document =
             JSONObject(
@@ -179,16 +179,21 @@ class CallJournalExportTest {
 
     @Test
     fun csvQuotesSeparatorsAndNeutralizesEveryIdentityCellAsText() {
-        val name = " \t=1+2,\"fixture\"\r\n@formula"
+        val name = " \t=1+2," + '"' + "fixture" + '"' + "\r\n@formula"
         val text =
             encode(
                 JournalExportFormat.CSV,
                 listOf(call(name = name)),
                 JournalExportOptions(true, true),
             )
+        val quote = '"'
         assertTrue(
             text.endsWith(
-                "\"' \t=1+2,\"\"fixture\"\"\r\n@formula\",\"'00123456789\"\r\n",
+                "$quote' " +
+                    '\t' +
+                    "=1+2,$quote$quote" +
+                    "fixture$quote$quote\r\n" +
+                    "@formula$quote,$quote'00123456789$quote\r\n",
             ),
         )
         for (prefix in listOf("=", "+", "-", "@", "\t", "\r", "\n", "＝", "＋", "－", "＠")) {
@@ -198,7 +203,7 @@ class CallJournalExportTest {
                     listOf(call(name = prefix + "value")),
                     JournalExportOptions(true),
                 )
-            assertTrue(encoded.endsWith("\"'$prefix" + "value\"\r\n"))
+            assertTrue(encoded.endsWith('"' + "'$prefix" + "value\"\r\n"))
         }
         assertFalse(encode(JournalExportFormat.CSV, emptyList()).contains("cached_name"))
     }
@@ -245,7 +250,7 @@ class CallJournalExportTest {
         val unfolded = unfold(text)
         assertTrue(
             unfolded.contains(
-                "😀".repeat(25) + "\\,\\;\\\\\\nATTENDEE:mailto:fixture@example.invalid",
+                "😀".repeat(25) + """\,\;\\\nATTENDEE:mailto:fixture@example.invalid""",
             ),
         )
         assertFalse(unfolded.contains("\r\nATTENDEE:"))

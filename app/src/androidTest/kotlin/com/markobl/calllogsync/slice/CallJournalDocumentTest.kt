@@ -88,7 +88,7 @@ class CallJournalDocumentTest {
             .toSet()
 
     private fun fixtureCalls(): List<CallRecord> {
-        val name = "Fixture Renée 😀; \"quoted\", line\n".repeat(80)
+        val name = ("""Fixture Renée 😀; "quoted", line""" + '\n').repeat(80)
         return (1..8).map {
             CallRecord(
                 "fixture-namespace",

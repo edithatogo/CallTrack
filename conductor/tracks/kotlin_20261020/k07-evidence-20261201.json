@@ -1,0 +1,227 @@
+{
+  "checkpoint": "2026-12-01",
+  "timezone": "Australia/Brisbane",
+  "requirement": "K07",
+  "full_m5_status": "open",
+  "scope": "Host-only repair of passive lifecycle status observation after Proto DataStore migration",
+  "audited_main": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+  "production_app_build_inputs_changed": false,
+  "newly_executed": {
+    "python_runtime": {
+      "version": "3.15.2",
+      "executable": ".venv/bin/python",
+      "repository_guard": "passed"
+    },
+    "baseline_host": {
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "regression_before_fix": {
+      "selector": "tests.test_parity_lifecycle_safety.LifecycleSafety.test_datastore_completion_is_observed_before_verification_instrumentation",
+      "tests": 1,
+      "failures": 1,
+      "expected_failure": true,
+      "observed": "Verified event/status did not appear within the observation window"
+    },
+    "focused_host": {
+      "command": ".venv/bin/python -m unittest -v tests.test_lifecycle_status tests.test_parity_lifecycle_safety tests.test_kotlin_build_binding tests.test_kotlin_update_safety tests.test_slice_build_artifacts tests.test_room3_production",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "added_tests": 12,
+      "native_execution": false
+    },
+    "independent_source_review": {
+      "blocking_findings": 0,
+      "hosted_approval": false
+    },
+    "android_build": false,
+    "jvm_tests": false,
+    "emulator_tests": false,
+    "physical_tests": false,
+    "signing": false,
+    "release_mutation": false,
+    "repository_pre_push": {
+      "tests": 287,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "conductor_documents": 303,
+      "conductor_tracks": 32,
+      "synthetic_scenarios": 25,
+      "all_applicable_hooks": "passed"
+    }
+  },
+  "prior_hosted_evidence": {
+    "exact_main_host": {
+      "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46434869040",
+      "job_id": 141904042783,
+      "tests": 275,
+      "job_logs_read": true
+    },
+    "android17": {
+      "source": "c1f0a155658b71d27fde7bc2223eca8ef4001392",
+      "run_url": "https://github.com/edithatogo/CallTrack/actions/runs/46408690079",
+      "job_id": 141813594784,
+      "job_logs_read": true,
+      "suites": [
+        {
+          "suite": "settings",
+          "result": "passed",
+          "sdk": "37",
+          "invocations": 62,
+          "fixture_cleanup_verified": true,
+          "packages_removed": true,
+          "relevant_methods": [
+            "com.markobl.calllogsync.slice.Room3MigrationTest#preservesLedgerSixAndImportTwoOnRoomUpgradeWithoutProviderEffects",
+            "com.markobl.calllogsync.slice.ParityStoreTest#kotlinMappingRecognisesPreservedJavaReceiptWithoutReinsert",
+            "com.markobl.calllogsync.slice.HistoricalImportStoreTest#schemaOneMigrationPreservesAggregateProgressWithoutInventingOutcomes",
+            "com.markobl.calllogsync.slice.ParityStoreTest#preservesV1ReceiptsAndCreatesLegacyBindings",
+            "com.markobl.calllogsync.slice.ParityStoreTest#preservesV2PendingRowsWithoutInventingOperationOwnership",
+            "com.markobl.calllogsync.slice.ParityStoreTest#preservesV3OwnershipWithoutInferringSourceFactsFromPayload",
+            "com.markobl.calllogsync.slice.ParityStoreTest#preservesV4FactsAndCreatesEmptyCheckpointStore",
+            "com.markobl.calllogsync.slice.ParityStoreTest#preservesV5PendingPayloadAndCheckpointWithExplicitMigrationGrace",
+            "com.markobl.calllogsync.slice.SettingsMigrationTest#movesRoutesNamespaceAndWorkerStatusTogether"
+          ]
+        },
+        {
+          "suite": "imports",
+          "result": "passed",
+          "sdk": "37",
+          "invocations": 15,
+          "fixture_cleanup_verified": true,
+          "packages_removed": true,
+          "relevant_methods": [
+            "com.markobl.calllogsync.slice.ImportUiTest#renderedDestinationAndFiltersSurviveProcessDeathWithoutPreview"
+          ]
+        },
+        {
+          "suite": "recovery",
+          "result": "passed",
+          "sdk": "37",
+          "invocations": 10,
+          "fixture_cleanup_verified": true,
+          "packages_removed": true,
+          "relevant_methods": [
+            "com.markobl.calllogsync.slice.RecoveryUiTest#renderedPendingRecoverySurvivesProcessDeathWithoutApproval"
+          ]
+        },
+        {
+          "suite": "accessibility",
+          "result": "passed",
+          "sdk": "37",
+          "invocations": 2,
+          "fixture_cleanup_verified": true,
+          "packages_removed": true,
+          "relevant_methods": []
+        }
+      ],
+      "artifact": {
+        "id": 15374364890,
+        "name": "android17-hosted-acceptance-1",
+        "archive_digest": "sha256:c7674c830a6a5b5b9b92e26e061723d484bd7d1e0fa055e332d6370bb472dcce",
+        "expires_at": "2026-12-30T11:59:57Z",
+        "expired_at_inspection": false,
+        "bytes_downloaded_or_independently_hashed": false
+      },
+      "full_standalone_lifecycle_harness_executed": false
+    }
+  },
+  "remaining": [
+    "Run the repaired full lifecycle harness on an owned empty calltrack-qualification-api37 emulator using matching source/APK receipts.",
+    "Track 5 retains candidate-bound supported install/update, signing, source distribution, accessibility, physical/account-cloud and operational release acceptance.",
+    "Do not reuse the historical same-version Kotlin replacement helper without available baseline artifacts and compatible seed instrumentation.",
+    "Track 23 route ownership should address the separate obsolete status observer in qualify_parity_telephony.py.",
+    "Interrupted initial SharedPreferences-to-DataStore migration retry remains a useful test gap, without an established production defect.",
+    "Track 30 retains callback reminder crash-window work."
+  ],
+  "source_equivalence": {
+    "audited_main": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+    "build_input_count": 313,
+    "inputs_sha256": "92e44d3bcc64cdc76b1ff412e277b0af6e545690e094f1a5ac0204eedde3baf1",
+    "comparisons": {
+      "hosted_android17": {
+        "source": "c1f0a155658b71d27fde7bc2223eca8ef4001392",
+        "different_current_input_paths": [],
+        "different_count": 0
+      },
+      "signed_draft": {
+        "source": "a2c7a8a2650134c7bb45311efbdd477f22e69a8d",
+        "different_current_input_paths": [
+          "settings.gradle",
+          "gradle/verification-metadata.xml",
+          "gradle/libs.versions.toml",
+          "app/build.gradle.kts",
+          "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityDocumentTest.kt",
+          "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityPickerTest.kt",
+          "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalNavigationTest.kt",
+          "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt",
+          "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalSavedFiltersTest.kt",
+          "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/SettingsMigrationTest.kt",
+          "app/src/androidTest/kotlin/com/markobl/calllogsync/slice/SettingsTestFixture.kt",
+          "app/src/main/assets/open_source/THIRD_PARTY_NOTICES.md",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDataSource.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidSettingsStore.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidWorkStatusStore.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationBackupPassphraseDialog.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationDocuments.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityScreen.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityState.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityViewModel.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalScreen.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/CallTrackRoute.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/EncryptedAnnotationBackup.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/HomeDestinationReadiness.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/HomeLoggingStatus.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/HomeReadinessPanel.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/HomeReadinessReader.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/HomeStatusPanel.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/HomeStatusViewModel.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDateField.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDatePicker.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalPresetStore.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRelatedHistory.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalResultsPanels.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalSavedFiltersDialog.kt",
+          "app/src/main/kotlin/com/markobl/calllogsync/slice/JournalSavedPreset.kt",
+          "app/src/main/proto/calltrack_settings.proto",
+          "app/src/main/res/values/journal.xml",
+          "app/src/main/res/values/strings.xml",
+          "app/src/main/res/values/strings_portability.xml",
+          "app/src/main/res/values-de/journal.xml",
+          "app/src/main/res/values-de/strings.xml",
+          "app/src/main/res/values-de/strings_portability.xml",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/AnnotationPortabilityViewModelTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/CallJournalSavedFiltersStateTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/CallJournalViewModelTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/EncryptedAnnotationBackupTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/HomeDestinationReadinessTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/HomeLoggingStatusTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDatePickerTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/JournalRelatedHistoryTest.kt",
+          "app/src/test/kotlin/com/markobl/calllogsync/slice/JournalSavedPresetTest.kt",
+          "app/src/test/resources/synthetic-jwe-v1.json"
+        ],
+        "different_count": 54
+      }
+    },
+    "production_java": [
+      "app/src/main/java/com/markobl/calllogsync/slice/NullableCalendarLabel.java"
+    ]
+  },
+  "changed_code_sha256": {
+    "scripts/lifecycle_status.py": "f6ee9745829089ab74a34858e454557eb4a85e5dac9aaab3c2bf707d1b13e0a4",
+    "scripts/qualify_parity_lifecycle.py": "727e60908cc1e7d6ab24c0c3bead58a6ca02f52473fa4e0f9c7b4c1044bbe112",
+    "tests/test_lifecycle_status.py": "8bf51b5206ce782879fba0ab8dbe34af95262b59b3ce6c4455a239d22814d797",
+    "tests/test_parity_lifecycle_safety.py": "0c02c746ed8b8c4a59cc22f0345d3b324d8124cf17ca42d6f5cf0cfc8647a19e"
+  },
+  "host_log_sha256": {
+    "regression_before_fix": "e654179203d6ac36a161f84c88795cb7808c952cfdf85015bd9534193ad47011",
+    "focused_host": "563cb81789fb095c4244add363619f8e3a227321519fa61fc4a6c777df86dd63",
+    "repository_pre_push": "429a9c1ce81e612e80ae2d20c45082579916731e794ed63ddecc8a33d89ba0d8"
+  }
+}

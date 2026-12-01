@@ -30,3 +30,11 @@ trigger and diagnostic follow-ups while this track retains route acceptance.
 
 The private source-bound receipt is at
 `~/.codex/native-evidence/calltrack/third-party-calls-20261130.YBV6PU/qualification.json`.
+
+## Scoped source-attribution hardening — 1 December 2026
+
+[Evidence and integration handoff](source-attribution-20261201.md) records the
+malformed app-component/carrier-sentinel fix, paired synthetic regression results,
+existing routing/recovery checks and exact native reproduction steps. This
+checkpoint does not close named-app automatic delivery, unattended pickup,
+physical-call or independent Outlook cloud readback acceptance.

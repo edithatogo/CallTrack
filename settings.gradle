@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Hosted CodeQL hit Maven Central's rate limit fetching Nimbus.
+        // Hosted checks hit Maven Central rate limits for these pinned artifacts.
         exclusiveContent {
             forRepository {
                 maven {
@@ -29,6 +29,7 @@ dependencyResolutionManagement {
             }
             filter {
                 includeModule('com.nimbusds', 'nimbus-jose-jwt')
+                includeVersion('org.robolectric', 'nativeruntime-dist-compat', '1.0.20')
             }
         }
     }

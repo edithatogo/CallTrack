@@ -51,7 +51,9 @@ class CallbackReminderWorker(context: Context, parameters: WorkerParameters) :
                             if (isStopped) throw CancellationException("Reminder stopped")
                         }
                     ) {
-                        CallbackDelivery.EARLY -> Result.retry()
+                        CallbackDelivery.EARLY,
+                        CallbackDelivery.RECOVERY_REQUIRED -> Result.retry()
+
                         else -> Result.success()
                     }
                 }
