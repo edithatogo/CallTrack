@@ -15,6 +15,9 @@ sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location('lifecycle', SCRIPTS / 'qualify_parity_lifecycle.py')
 DEVICE = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(DEVICE)
+ORIGINAL_BOOT = 'a1111111-1111-4111-8111-111111111111'
+NEXT_BOOT = 'b2222222-2222-4222-8222-222222222222'
+ORIGINAL_BOOT_UUID = DEVICE.uuid.UUID(ORIGINAL_BOOT)
 
 
 class LifecycleSafety(unittest.TestCase):
@@ -170,10 +173,116 @@ class LifecycleSafety(unittest.TestCase):
                 DEVICE.observe_completion(lambda allow: next(responses), lambda: self.fail('status read'),
                                           1, 1000, 20, allow_boot_delay=True)
 
-    def test_fake_adb_reboot_waits_for_stderr_provider_error_without_new_mutation(self):
+    def test_reboot_read_timeouts_are_counted_and_recover_within_budget(self):
+        now = [0.0]
+        receipt, limits = {'fixture_token': 'fixture-a'}, []
+        responses = iter(['timeout', '1', 'timeout', '1', NEXT_BOOT])
+
+        def command(*args, timeout):
+            limits.append((args, timeout))
+            result = next(responses)
+            if result == 'timeout':
+                now[0] += 4
+                raise subprocess.TimeoutExpired(args, timeout, output='fixture-private-output')
+            return result
+
+        def sleep(seconds): now[0] += seconds
+
+        with patch.object(DEVICE.time, 'monotonic', side_effect=lambda: now[0]), patch.object(
+            DEVICE.time, 'sleep', side_effect=sleep
+        ):
+            DEVICE.observe_reboot(command, ORIGINAL_BOOT_UUID, receipt, timeout=20)
+        self.assertEqual([20, 14, 14, 8, 8], [limit for _, limit in limits])
+        self.assertEqual({'boot_completed': 1, 'boot_id': 1}, receipt['reboot_observation_timeouts'])
+        self.assertNotIn('fixture-private-output', json.dumps(receipt))
+        self.assertEqual(12, now[0])
+
+    def test_reboot_poll_deadline_rejects_timeout_and_late_success(self):
+        for late_success in (False, True):
+            with self.subTest(late_success=late_success):
+                now, receipt, calls, sleeps = [0.0], {}, [], []
+
+                def command(*args, timeout):
+                    calls.append((args, timeout))
+                    if late_success and args[-1] == 'sys.boot_completed':
+                        return '1'
+                    now[0] += timeout
+                    if late_success:
+                        return NEXT_BOOT
+                    raise subprocess.TimeoutExpired(args, timeout, output='fixture-private-output')
+
+                with patch.object(DEVICE.time, 'monotonic', side_effect=lambda: now[0]), patch.object(
+                    DEVICE.time, 'sleep', side_effect=sleeps.append
+                ):
+                    with self.assertRaisesRegex(RuntimeError, 'Reboot completion not verified'):
+                        DEVICE.observe_reboot(command, ORIGINAL_BOOT_UUID, receipt, timeout=5)
+                self.assertEqual(5, now[0])
+                self.assertEqual([], sleeps)
+                self.assertTrue(all(limit == 5 for _, limit in calls))
+                self.assertEqual(0 if late_success else 1, receipt['reboot_observation_timeouts']['boot_completed'])
+                self.assertNotIn('fixture-private-output', json.dumps(receipt))
+
+    def test_reboot_poll_caps_each_read_and_sleep_to_remaining_budget(self):
+        now, receipt, limits, sleeps = [0.0], {}, [], []
+
+        def command(*args, timeout):
+            limits.append(timeout)
+            if len(limits) == 1:
+                now[0] += 44
+            return '0'
+
+        def sleep(seconds):
+            sleeps.append(seconds)
+            now[0] += seconds
+
+        with patch.object(DEVICE.time, 'monotonic', side_effect=lambda: now[0]), patch.object(
+            DEVICE.time, 'sleep', side_effect=sleep
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'Reboot completion not verified'):
+                DEVICE.observe_reboot(command, ORIGINAL_BOOT_UUID, receipt, timeout=46.5)
+        self.assertEqual([45, 0.5], limits)
+        self.assertEqual([2, 0.5], sleeps)
+        self.assertEqual(46.5, now[0])
+
+    def test_reboot_poll_rejects_empty_unchanged_or_malformed_boot_id(self):
+        now, receipt, seen = [0.0], {}, []
+        boot_ids = iter(['', ORIGINAL_BOOT, 'fixture-private-invalid-boot-id'])
+
+        def command(*args, timeout):
+            if args[-1] == 'sys.boot_completed':
+                return '1'
+            value = next(boot_ids)
+            seen.append(value)
+            return value
+
+        def sleep(seconds): now[0] += seconds
+
+        with patch.object(DEVICE.time, 'monotonic', side_effect=lambda: now[0]), patch.object(
+            DEVICE.time, 'sleep', side_effect=sleep
+        ):
+            with self.assertRaisesRegex(RuntimeError, 'Reboot completion not verified'):
+                DEVICE.observe_reboot(command, ORIGINAL_BOOT_UUID, receipt, timeout=6)
+        self.assertEqual(['', ORIGINAL_BOOT, 'fixture-private-invalid-boot-id'], seen)
+        self.assertEqual({'boot_completed': 0, 'boot_id': 0}, receipt['reboot_observation_timeouts'])
+        self.assertNotIn('fixture-private-invalid-boot-id', json.dumps(receipt))
+
+    def test_canonical_boot_id_requires_canonical_uuid_text(self):
+        self.assertEqual(ORIGINAL_BOOT_UUID, DEVICE.canonical_boot_id(ORIGINAL_BOOT))
+        for invalid in ('', None, 'not-a-uuid', ' ' + ORIGINAL_BOOT + ' ', ORIGINAL_BOOT.replace('-', ''),
+                        '{' + ORIGINAL_BOOT + '}', ORIGINAL_BOOT.upper()):
+            with self.subTest(invalid=invalid):
+                self.assertIsNone(DEVICE.canonical_boot_id(invalid))
+
+    def test_boot_identity_fingerprint_is_fixture_scoped(self):
+        first = DEVICE.boot_id_fingerprint('fixture-a', ORIGINAL_BOOT_UUID)
+        self.assertNotEqual(first, DEVICE.boot_id_fingerprint('fixture-b', ORIGINAL_BOOT_UUID))
+        self.assertNotEqual(first, DEVICE.boot_id_fingerprint('fixture-a', DEVICE.uuid.UUID(NEXT_BOOT)))
+
+    def fake_adb_reboot(self, original_boot=ORIGINAL_BOOT, original_error=False, unavailable=False):
         self.avd = 'calltrack-qualification-api37'
         state = {'booted': False, 'running': False, 'held': False, 'terminated': False,
-                 'pre_queries': 0, 'post_queries': 0}
+                 'pre_queries': 0, 'post_queries': 0, 'boot_timeout': False, 'id_timeout': False,
+                 'boot_error': False, 'id_error': False, 'invalid_id': False, 'restore_attempts': 0}
         original = self.fake_run
         status_bytes = (b'\x1a\x04\x08\x01\x10\x01'
                         b'\x22\x0f\x08\x01\x10\xd0\x0f\x22\x08COMPLETE')
@@ -184,7 +293,14 @@ class LifecycleSafety(unittest.TestCase):
             def __init__(self, command, sdk): self.command = command
             def snapshot(self): return {}
             def reboot(self): self.command('reboot')
-            def restore(self): return {'verified': True}
+            def restore(self):
+                state['restore_attempts'] += 1
+                if unavailable and state['booted']:
+                    try:
+                        self.command('shell', 'dumpsys', 'deviceidle', 'unforce')
+                    except (RuntimeError, subprocess.TimeoutExpired):
+                        return {'verified': False}
+                return {'verified': True}
 
         class Held:
             returncode = -9
@@ -199,6 +315,29 @@ class LifecycleSafety(unittest.TestCase):
         def run(command, **kwargs):
             args = command[3:]
             output, stderr = '', ''
+            if state['booted']:
+                if unavailable:
+                    self.calls.append(args)
+                    raise subprocess.TimeoutExpired(command, kwargs['timeout'], output='fixture-private-output')
+                for target, prefix in ((list(DEVICE.BOOT_COMPLETED_READ), 'boot'),
+                                       (list(DEVICE.BOOT_ID_READ), 'id')):
+                    if args == target:
+                        if not state[prefix + '_error']:
+                            state[prefix + '_error'] = True
+                            self.calls.append(args)
+                            return subprocess.CompletedProcess(command, 1, 'fixture-private-stdout',
+                                                               'device offline fixture-private-stderr')
+                        if not state[prefix + '_timeout']:
+                            state[prefix + '_timeout'] = True
+                            self.calls.append(args)
+                            raise subprocess.TimeoutExpired(command, kwargs['timeout'], output='fixture-private-output')
+                if args == list(DEVICE.BOOT_ID_READ) and not state['invalid_id']:
+                    state['invalid_id'] = True
+                    self.calls.append(args)
+                    return subprocess.CompletedProcess(command, 0, 'fixture-private-invalid-boot-id', '')
+            elif args == list(DEVICE.BOOT_ID_READ) and original_error:
+                self.calls.append(args)
+                return subprocess.CompletedProcess(command, 1, 'fixture-private-stdout', 'fixture-private-stderr')
             if args == list(DEVICE.SETTINGS_READ):
                 self.calls.append(args)
                 return subprocess.CompletedProcess(command, 0, status_bytes, b'')
@@ -236,8 +375,10 @@ class LifecycleSafety(unittest.TestCase):
             elif args == ['reboot']:
                 state['booted'] = True
                 state['running'] = False
-            elif args == ['shell', 'cat', '/proc/sys/kernel/random/boot_id']:
-                output = 'after' if state['booted'] else 'before'
+            elif args == list(DEVICE.BOOT_COMPLETED_READ):
+                output, stderr = '1', 'fixture-private-success-stderr'
+            elif args == list(DEVICE.BOOT_ID_READ):
+                output, stderr = (NEXT_BOOT if state['booted'] else original_boot) + '\r\n', 'fixture-private-success-stderr'
             elif args == ['shell', 'getprop', 'ro.build.version.sdk']:
                 output = '37'
             elif args == ['shell', 'getprop', 'ro.build.version.release']:
@@ -254,8 +395,29 @@ class LifecycleSafety(unittest.TestCase):
         ), patch.object(DEVICE.time, 'sleep'):
             self.assertEqual(1, self.qualify())
         receipt = json.loads((self.root / '.local/slice-evidence/parity-lifecycle-receipt.json').read_text())
+        return receipt, state
+
+    def test_fake_adb_reboot_waits_for_stderr_provider_error_without_new_mutation(self):
+        receipt, state = self.fake_adb_reboot()
         self.assertTrue(receipt['held_process_termination_verified'])
         self.assertTrue(receipt['reboot_verified'])
+        before_hash = DEVICE.hashlib.sha256((receipt['fixture_token'] + ':' + ORIGINAL_BOOT).encode('ascii')).hexdigest()
+        after_hash = DEVICE.hashlib.sha256((receipt['fixture_token'] + ':' + NEXT_BOOT).encode('ascii')).hexdigest()
+        self.assertEqual(before_hash, receipt['boot_id_before_sha256'])
+        self.assertEqual(after_hash, receipt['boot_id_after_sha256'])
+        self.assertNotEqual(before_hash, after_hash)
+        self.assertNotIn(ORIGINAL_BOOT, json.dumps(receipt))
+        self.assertNotIn(NEXT_BOOT, json.dumps(receipt))
+        self.assertEqual({'boot_completed': 1, 'boot_id': 1}, receipt['reboot_observation_timeouts'])
+        self.assertNotIn('fixture-private-', json.dumps(receipt))
+        self.assertTrue(all(state[key] for key in ('boot_error', 'id_error', 'boot_timeout', 'id_timeout', 'invalid_id')))
+        boot_steps = [s for s in receipt['steps'] if s['args'] in
+                      (list(DEVICE.BOOT_COMPLETED_READ), list(DEVICE.BOOT_ID_READ))]
+        self.assertEqual(2, sum(s['output'] == 'device-offline' for s in boot_steps))
+        self.assertIn('boot-complete', [s['output'] for s in boot_steps])
+        self.assertIn('boot-id-invalid', [s['output'] for s in boot_steps])
+        self.assertIn('boot-id-valid', [s['output'] for s in boot_steps])
+        self.assertEqual(1, self.calls.count(['reboot']))
         self.assertEqual(1, receipt['calendar_provider_boot_waits'])
         self.assertEqual('Native acceptance failed: verifyExpectedDeliveryAndReceipt', receipt['error'])
         reboot = self.calls.index(['reboot'])
@@ -267,6 +429,42 @@ class LifecycleSafety(unittest.TestCase):
                                           ['shell', 'am', 'force-stop']) for args in between))
         self.assertTrue(receipt['fixture_cleanup_verified'])
         self.assertTrue(receipt['packages_removed'])
+
+    def test_fake_adb_rejects_malformed_original_id_before_reboot(self):
+        for original_boot, original_error in (('fixture-private-invalid-original', False),
+                                               (' ' + ORIGINAL_BOOT + ' ', False), (ORIGINAL_BOOT, True)):
+            with self.subTest(original_boot=original_boot, original_error=original_error):
+                self.calls.clear()
+                receipt, state = self.fake_adb_reboot(original_boot, original_error)
+                self.assertFalse(state['booted'])
+                self.assertNotIn(['reboot'], self.calls)
+                self.assertEqual('failed', receipt['result'])
+                self.assertNotIn('boot_id_before_sha256', receipt)
+                self.assertNotIn('reboot_verified', receipt)
+                self.assertNotIn('fixture-private-', json.dumps(receipt))
+                self.assertNotIn(ORIGINAL_BOOT, json.dumps(receipt))
+                boot_step = next(s for s in receipt['steps'] if s['args'] == list(DEVICE.BOOT_ID_READ))
+                self.assertEqual('read-error' if original_error else 'boot-id-invalid', boot_step['output'])
+                self.assertTrue(receipt['fixture_cleanup_verified'])
+                self.assertTrue(receipt['packages_removed'])
+
+    def test_fake_adb_reboot_deadline_keeps_cleanup_on_unavailable_guest(self):
+        receipt, state = self.fake_adb_reboot(unavailable=True)
+        self.assertEqual('failed', receipt['result'])
+        self.assertEqual('Reboot completion not verified', receipt['error'])
+        self.assertEqual(1, self.calls.count(['reboot']))
+        self.assertEqual(1, state['restore_attempts'])
+        self.assertIn(['shell', 'dumpsys', 'deviceidle', 'unforce'], self.calls)
+        self.assertIn(['shell', 'pm', 'grant', DEVICE.PACKAGE, 'android.permission.READ_CALENDAR'], self.calls)
+        self.assertGreater(receipt['reboot_observation_timeouts']['boot_completed'], 0)
+        self.assertIn('boot_id_before_sha256', receipt)
+        self.assertNotIn('boot_id_after_sha256', receipt)
+        self.assertNotIn('reboot_verified', receipt)
+        self.assertFalse(receipt['emulator_restored']['verified'])
+        self.assertFalse(receipt['fixture_cleanup_verified'])
+        self.assertFalse(receipt['packages_removed'])
+        self.assertFalse(any(args[0] == 'uninstall' for args in self.calls))
+        self.assertNotIn('fixture-private-', json.dumps(receipt))
 
     def test_crashed_instrumentation_records_only_categories_and_still_cleans_up(self):
         original = self.fake_run

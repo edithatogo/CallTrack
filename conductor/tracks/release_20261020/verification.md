@@ -11,6 +11,15 @@ physical-call, account-calendar and seven-day observation protocols. Review the
 remaining privacy, platform support and accessibility criteria before closing the
 track.
 
+## Release evidence handoff — 2026-12-01
+
+The [bounded readback and remaining-gates handoff](handoff-20261201.md) records
+fresh checks of the existing draft metadata, the downloaded cold-Linux evidence
+and unsigned APK, and the distinct `4d964fe1` source inventory. Exact results are
+in [the evidence packet](readback-20261201.json). No release asset was changed,
+no new Android build or signing occurred, and device/account/observation gates
+remain open. Earlier source-bound receipts retain their original scope.
+
 ## Current signed draft — 2026-11-30
 
 The current unpublished 0.1.0 draft targets source commit

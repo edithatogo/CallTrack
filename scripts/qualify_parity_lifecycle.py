@@ -26,6 +26,8 @@ TEST_CLASS = 'com.markobl.calllogsync.slice.LifecycleProviderTest'
 # DataStore's dataStoreFile places the configured name under filesDir/datastore.
 # https://developer.android.com/reference/kotlin/androidx/datastore/package-summary
 SETTINGS_READ = ('exec-out', 'run-as', PACKAGE, 'cat', 'files/datastore/calltrack_settings.pb')
+BOOT_COMPLETED_READ = ('shell', 'getprop', 'sys.boot_completed')
+BOOT_ID_READ = ('shell', 'cat', '/proc/sys/kernel/random/boot_id')
 SAFE_RUNTIME_CATEGORIES = {
     'runtime-fatal-exception=true', 'runtime-anr=true', 'runtime-permission-denial=true',
     'runtime-permission-controller=true', 'runtime-background-start-blocked=true',
@@ -102,6 +104,50 @@ def observe_completion(read_count, read_status, expected, source_at, timeout, al
     raise RuntimeError('Verified event/status did not appear within the observation window')
 
 
+def canonical_boot_id(value):
+    """Parse only canonical UUID text; malformed observations are not identities."""
+    try:
+        parsed = uuid.UUID(value)
+    except (AttributeError, TypeError, ValueError):
+        return None
+    return parsed if str(parsed) == value else None
+
+
+def boot_id_fingerprint(fixture_token, boot_id):
+    """Keep identities comparable within this fixture without storing their text."""
+    return hashlib.sha256((fixture_token + ':' + str(boot_id)).encode('ascii')).hexdigest()
+
+
+def observe_reboot(command, before_boot, receipt, timeout=180):
+    """Observe a completed new boot, allowing only bounded read-only reconnects."""
+    deadline = time.monotonic() + timeout
+    timeouts = receipt.setdefault('reboot_observation_timeouts', {'boot_completed': 0, 'boot_id': 0})
+
+    def read(category, *args):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return None
+        try:
+            return command(*args, timeout=min(45, remaining))
+        except subprocess.TimeoutExpired:
+            # Retain the kind of timeout, not the exception's potentially private output.
+            timeouts[category] += 1
+        except RuntimeError:
+            pass  # The owned guest's ADB connection can be offline during reboot.
+        return None
+
+    while time.monotonic() < deadline:
+        if read('boot_completed', *BOOT_COMPLETED_READ) == '1':
+            boot_id = canonical_boot_id(read('boot_id', *BOOT_ID_READ))
+            if boot_id is not None and boot_id != before_boot and time.monotonic() < deadline:
+                receipt['boot_id_after_sha256'] = boot_id_fingerprint(receipt['fixture_token'], boot_id)
+                return
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(2, remaining))
+    raise RuntimeError('Reboot completion not verified')
+
+
 def ensure_legacy_fixture_root(command):
     """Restore explicitly selected API26 fixture privilege after its real guest reboot."""
     if (command('shell', 'getprop', 'ro.kernel.qemu') != '1'
@@ -149,12 +195,14 @@ def qualify(serial):
     environment = None
     metadata = {}
 
-    def command(*args):
+    def command(*args, timeout=None):
         started = time.monotonic()
         reading_status = args == SETTINGS_READ
+        if timeout is None:
+            timeout = 180 if 'instrument' in args else 45
         result = subprocess.run([str(ROOT / '.local/android-sdk/platform-tools/adb'), '-s', serial, *args],
                                 capture_output=True, text=not reading_status,
-                                timeout=180 if 'instrument' in args else 45)
+                                timeout=timeout)
         status = None
         if reading_status:
             # Do not decode or log the settings bytes or stderr, even on failure.
@@ -168,7 +216,17 @@ def qualify(serial):
                     shown = '<invalid settings protobuf>'
         else:
             shown = result.stdout + result.stderr
-        if args == ('shell', 'dumpsys', 'power'):
+        # ADB may terminate a boot ID with CRLF; do not trim other characters.
+        boot_id_output = result.stdout.removesuffix('\n').removesuffix('\r') if args == BOOT_ID_READ else None
+        if args in (BOOT_COMPLETED_READ, BOOT_ID_READ):
+            # Boot observations may include arbitrary guest output even on failure.
+            if result.returncode:
+                shown = 'device-offline' if 'device offline' in (result.stdout + result.stderr).lower() else 'read-error'
+            elif args == BOOT_COMPLETED_READ:
+                shown = 'boot-complete' if result.stdout.strip() == '1' else 'boot-unconfirmed'
+            else:
+                shown = 'boot-id-valid' if canonical_boot_id(boot_id_output) is not None else 'boot-id-invalid'
+        elif args == ('shell', 'dumpsys', 'power'):
             shown = '\n'.join(line for line in shown.splitlines() if 'mWakefulness=' in line)
         elif args == ('shell', 'cmd', 'wifi', 'status'):
             shown = shown.splitlines()[0] if shown.splitlines() else shown
@@ -184,6 +242,8 @@ def qualify(serial):
         # adb exits successfully; keep those errors visible to the row validator.
         if args[:3] == ('shell', 'content', 'query'):
             return result.stdout, result.stderr
+        if args == BOOT_ID_READ:
+            return boot_id_output
         return result.stdout.strip()
 
     def check(method):
@@ -298,20 +358,13 @@ def qualify(serial):
         wait_effect_and_status()
         check('verifyExpectedDeliveryAndReceipt')
         check('prepareNextCallWithoutWake')
-        before_boot = command('shell', 'cat', '/proc/sys/kernel/random/boot_id')
+        before_boot = canonical_boot_id(command(*BOOT_ID_READ))
+        if before_boot is None:
+            raise RuntimeError('Original boot ID unavailable or malformed')
+        receipt['boot_id_before_sha256'] = boot_id_fingerprint(receipt['fixture_token'], before_boot)
         environment.reboot()
         # Offline ADB is expected during reboot; include connection recovery in the boot budget.
-        boot_deadline = time.monotonic() + 180
-        while time.monotonic() < boot_deadline:
-            try:
-                if (command('shell', 'getprop', 'sys.boot_completed') == '1'
-                        and command('shell', 'cat', '/proc/sys/kernel/random/boot_id') != before_boot):
-                    break
-            except RuntimeError:
-                pass
-            time.sleep(2)
-        else:
-            raise RuntimeError('Reboot completion not verified')
+        observe_reboot(command, before_boot, receipt)
         receipt['reboot_verified'] = True
         receipt['boot_observation_window_seconds'] = 180
         # Only the read-only, exact provider-not-yet-registered response may wait in this budget.

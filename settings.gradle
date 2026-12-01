@@ -1,9 +1,21 @@
 // Use a newer D8/R8 where the documented Kotlin 2.4 minimum and bundled version differ.
 pluginManagement {
     repositories {
+        // The Plugin Portal serves different marker metadata for this version.
+        // Resolve the existing verified Maven Central bytes through its mirror.
+        maven {
+            url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+            content {
+                includeVersion('io.gitlab.arturbosch.detekt', 'io.gitlab.arturbosch.detekt.gradle.plugin', '1.23.8')
+            }
+        }
         google()
         mavenCentral()
-        gradlePluginPortal()
+        gradlePluginPortal {
+            content {
+                excludeVersion('io.gitlab.arturbosch.detekt', 'io.gitlab.arturbosch.detekt.gradle.plugin', '1.23.8')
+            }
+        }
     }
     buildscript {
         repositories {
