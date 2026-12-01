@@ -1,13 +1,18 @@
 package com.markobl.calllogsync.slice
 
+import android.view.accessibility.AccessibilityEvent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -17,8 +22,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.toSize
 import androidx.test.platform.app.InstrumentationRegistry
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -84,14 +92,44 @@ class ManualCalendarScreenTest {
     @Test
     fun largeTextAndRtlKeepManualActionReachable() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val viewportTag = "manual_test_viewport"
         var actions = 0
+        setLargeTextManualContent(viewportTag) { actions++ }
+        val actionTag = "slice_log_latest"
+        compose.onNodeWithTag(actionTag).performScrollTo().assertIsDisplayed().assertIsEnabled()
+        val ui = RenderedUi(instrumentation)
+        ui.await({ ui.find(actionTag, true) != null }, "Manual action must be in the foreground")
+        val root = checkNotNull(ui.automation.rootInActiveWindow)
+        assertEquals(instrumentation.targetContext.packageName, root.packageName.toString())
+        val controls = intArrayOf(0)
+        PositiveUiTest.assertRenderedAccessibilityControls(
+            root,
+            controls,
+            instrumentation.targetContext.resources.displayMetrics.density,
+        )
+        assertTrue("Expected accessible controls in the launcher's foreground", controls[0] > 0)
+        val rejected =
+            assertThrows(AssertionError::class.java) {
+                ui.tapIdWithinViewport(actionTag, "missing_test_viewport")
+            }
+        assertTrue(rejected.message.orEmpty().contains("Viewport missing"))
+        compose.runOnIdle { assertEquals(0, actions) }
+        verifySingleManualTouch(ui, actionTag, viewportTag) { actions }
+    }
+
+    private fun setLargeTextManualContent(viewportTag: String, onLogLatest: () -> Unit) {
         compose.setContent {
             val density = LocalDensity.current.density
             CompositionLocalProvider(
                 LocalDensity provides Density(density, fontScale = 2f),
                 LocalLayoutDirection provides LayoutDirection.Rtl,
             ) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).semantics {
+                        testTagsAsResourceId = true
+                        testTag = viewportTag
+                    },
+                ) {
                     ManualCalendarScreen(
                         intro = "Manual logging explanation",
                         calendarState =
@@ -107,28 +145,91 @@ class ManualCalendarScreenTest {
                         automaticLabel = "Automatic logging settings",
                         onRequestAccess = { error("Access requires its own explicit action") },
                         onSelect = { error("Selection requires its own explicit action") },
-                        onLogLatest = { actions++ },
+                        onLogLatest = onLogLatest,
                         onOpenAutomatic = { error("Navigation requires its own explicit action") },
                     )
                 }
             }
         }
-        val actionTag = "slice_log_latest"
-        compose.onNodeWithTag(actionTag).performScrollTo().assertIsDisplayed().assertIsEnabled()
-        val ui = RenderedUi(instrumentation)
-        ui.await({ ui.find(actionTag, true) != null }, "Manual action must be in the foreground")
-        val root = checkNotNull(ui.automation.rootInActiveWindow)
-        assertEquals(instrumentation.targetContext.packageName, root.packageName.toString())
-        val controls = intArrayOf(0)
-        PositiveUiTest.assertRenderedAccessibilityControls(
-            root,
-            controls,
-            instrumentation.targetContext.resources.displayMetrics.density,
-        )
-        assertTrue("Expected accessible controls in the launcher's foreground", controls[0] > 0)
-        compose.runOnIdle { assertEquals(0, actions) }
-        ui.tapId(actionTag)
-        compose.runOnIdle { assertEquals("Only the explicit tap delivers", 1, actions) }
-        ui.capture("manual-large-text-rtl")
+    }
+
+    private fun verifySingleManualTouch(
+        ui: RenderedUi,
+        actionTag: String,
+        viewportTag: String,
+        actions: () -> Int,
+    ) {
+        val events = ManualTouchEvents()
+        var before = "not-observed"
+        val captureFailure = captureSafely(ui, "manual-large-text-rtl-before-touch")
+        var listening = false
+        try {
+            ui.revealStableTouchTarget(actionTag, viewportTag)
+            before = ui.touchTargetSummary(actionTag, viewportTag)
+            val node = compose.onNodeWithTag(actionTag).fetchSemanticsNode()
+            assertEquals(
+                "Manual action must be fully visible before the touch",
+                Rect(node.positionInRoot, node.size.toSize()),
+                node.boundsInRoot,
+            )
+            ui.automation.setOnAccessibilityEventListener(events::record)
+            listening = true
+            ui.tapIdWithinViewport(actionTag, viewportTag)
+            compose.runOnIdle { assertEquals("Only the explicit tap delivers", 1, actions()) }
+            ui.capture("manual-large-text-rtl")
+        } catch (failure: AssertionError) {
+            val after =
+                try {
+                    ui.touchTargetSummary(actionTag, viewportTag)
+                } catch (_: Exception) {
+                    "unavailable"
+                }
+            captureFailure?.let(failure::addSuppressed)
+            captureSafely(ui, "manual-large-text-rtl-failure")?.let(failure::addSuppressed)
+            throw AssertionError(
+                "${failure.message}; before=[$before]; after=[$after]; $events",
+                failure,
+            )
+        } finally {
+            if (listening) ui.automation.setOnAccessibilityEventListener(null)
+        }
+    }
+
+    private fun captureSafely(ui: RenderedUi, name: String): Throwable? =
+        try {
+            ui.capture(name)
+            null
+        } catch (failure: Exception) {
+            failure
+        } catch (failure: AssertionError) {
+            failure
+        }
+
+    private class ManualTouchEvents {
+        private val clicked = AtomicInteger()
+        private val scrolled = AtomicInteger()
+        private val windows = AtomicInteger()
+        private val touchStarts = AtomicInteger()
+        private val touchEnds = AtomicInteger()
+
+        fun record(event: AccessibilityEvent) {
+            when (event.eventType) {
+                AccessibilityEvent.TYPE_VIEW_CLICKED -> clicked.incrementAndGet()
+
+                AccessibilityEvent.TYPE_VIEW_SCROLLED -> scrolled.incrementAndGet()
+
+                AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
+                AccessibilityEvent.TYPE_WINDOWS_CHANGED -> windows.incrementAndGet()
+
+                AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> touchStarts.incrementAndGet()
+
+                AccessibilityEvent.TYPE_TOUCH_INTERACTION_END -> touchEnds.incrementAndGet()
+            }
+        }
+
+        override fun toString(): String =
+            "events(clicked=${clicked.get()}, scrolled=${scrolled.get()}, " +
+                "windows=${windows.get()}, touch-start=${touchStarts.get()}, " +
+                "touch-end=${touchEnds.get()})"
     }
 }

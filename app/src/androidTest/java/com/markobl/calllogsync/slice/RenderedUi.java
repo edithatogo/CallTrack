@@ -454,6 +454,11 @@ final class RenderedUi {
 
     /** Require a settled, fully visible target before the one physical Apply touch. */
     void revealStableTouchTarget(String id) {
+        revealStableTouchTarget(id, "calltrack_screen");
+    }
+
+    /** Use the actual scroll viewport when a standalone screen is under test. */
+    void revealStableTouchTarget(String id, String viewportId) {
         revealId(id);
         Rect target = new Rect();
         Rect viewport = new Rect();
@@ -464,7 +469,7 @@ final class RenderedUi {
             await(
                     () -> {
                         AccessibilityNodeInfo node = find(id, true);
-                        AccessibilityNodeInfo screen = find("calltrack_screen", true);
+                        AccessibilityNodeInfo screen = find(viewportId, true);
                         if (node == null
                                 || screen == null
                                 || !node.refresh()
@@ -491,6 +496,61 @@ final class RenderedUi {
             throw new AssertionError(
                     failure.getMessage() + "; target=" + target + " viewport=" + viewport, failure);
         }
+    }
+
+    /** Inject one touch only when a fresh target is contained by the requested viewport. */
+    void tapIdWithinViewport(String id, String viewportId) {
+        AccessibilityNodeInfo viewport = find(viewportId, true);
+        assertNotNull("Viewport missing: " + viewportId, viewport);
+        AccessibilityNodeInfo target = find(id, true);
+        assertNotNull("Touch target missing: " + id, target);
+        assertTrue("App window is not active and focused", appWindowFocused());
+        assertTrue("Touch viewport disappeared", viewport.refresh());
+        assertTrue("Touch target disappeared", target.refresh());
+        assertTrue(
+                "Touch target is not enabled and clickable",
+                target.isEnabled() && target.isClickable());
+        Rect viewportBounds = new Rect();
+        Rect targetBounds = new Rect();
+        viewport.getBoundsInScreen(viewportBounds);
+        target.getBoundsInScreen(targetBounds);
+        assertTrue(
+                "Touch target is not fully inside the viewport; target="
+                        + targetBounds
+                        + " viewport="
+                        + viewportBounds,
+                !targetBounds.isEmpty() && viewportBounds.contains(targetBounds));
+        touch(target, id);
+    }
+
+    /** Fixed-category diagnostics only: no labels, text, or account identifiers. */
+    String touchTargetSummary(String id, String viewportId) {
+        AccessibilityNodeInfo root = automation.getRootInActiveWindow();
+        CharSequence owner = root == null ? null : root.getPackageName();
+        String active =
+                root == null
+                        ? "none"
+                        : owner != null && context.getPackageName().contentEquals(owner)
+                                ? "app"
+                                : "other";
+        AccessibilityNodeInfo target = find(id, true);
+        AccessibilityNodeInfo viewport = find(viewportId, true);
+        Rect targetBounds = new Rect();
+        Rect viewportBounds = new Rect();
+        if (target != null) target.getBoundsInScreen(targetBounds);
+        if (viewport != null) viewport.getBoundsInScreen(viewportBounds);
+        return "active="
+                + active
+                + " focused="
+                + appWindowFocused()
+                + " target="
+                + (target == null ? "missing" : targetBounds)
+                + " enabled="
+                + (target != null && target.isEnabled())
+                + " clickable="
+                + (target != null && target.isClickable())
+                + " viewport="
+                + (viewport == null ? "missing" : viewportBounds);
     }
 
     String lastApplyTouch() {
