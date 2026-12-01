@@ -130,3 +130,19 @@ now keep the operation busy until cleanup finishes. The regression checks
 the buffer at the moment an unlock failure becomes idle, and the original
 Android assertions still exercise both paths.
 [Post-merge Android run](https://github.com/edithatogo/CallTrack/actions/runs/46399139880)
+
+### Native picker cancellation follow-up
+
+The encrypted export picker opened in [hosted run 46551604893](https://github.com/edithatogo/CallTrack/actions/runs/46551604893),
+but the cancellation status was absent afterward. The synthetic fixture and
+packages were cleaned up. A similar earlier failure occurred at the same
+assertion; the retained evidence does not establish whether navigation or a
+window/lifecycle transition caused it.
+
+The receiving test fixture now observes the captured picker window and focus
+after any keyboard Back before deciding whether to send a picker Back. An
+ambiguous state fails with bounded window and lifecycle categories; it is not
+retried. A selected coordinator regression covers both first-Back outcomes and
+ambiguous focus, alongside the unchanged real picker, accessibility, privacy,
+cancellation and cleanup assertions. Fresh hosted Android execution remains
+required for the integrating source.
