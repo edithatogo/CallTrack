@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "kind": "routing-rules-synthetic-jvm-qualification",
+  "recorded_on": "2026-12-01",
+  "status": "synthetic_host_passed_native_and_release_open",
+  "base_revision": "4d964fe16eb4fd29a174169e27fb08bff374ae8f",
+  "base_tree": "c3e69c5d9ca3123213476ecdd525f59b1643f79e",
+  "candidate_identity": "Base revision plus the SHA-256-listed new RoutingRulesQualificationTest.java; production source unchanged.",
+  "new_test": "app/src/test/java/com/markobl/calllogsync/slice/RoutingRulesQualificationTest.java",
+  "production_changes": [],
+  "source_sha256": {
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/ActivationControl.kt": "690a94ad4996f2b2b19e256e9d39cd29a2088bf0e844012b9a3571641884fddb",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/AutomaticDelivery.kt": "93d8d1964322551e41b0de96eb6bd1eb2b0cb7d5f5272259693f673c2469a4d8",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallEvent.kt": "70889f06edc942ad1c82ff43c18c547eee4e2435de34701cb189e0666db2b0e9",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallIdentity.kt": "8fa227292777bffe02a7d910546df995bf5e2c7737887d4355c12d8b6ef7c2dc",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournal.kt": "3c8e61095507447f9b8cca2e996ad622ec1f3dc893c459e1392022476f193925",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallRecord.kt": "e6497f349b60181865da7ee5beb6dc67814a5ce63943f1b8e48e705727bdedb2",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/CallSelection.kt": "2d78a325a09b90ff02521546cdbc328b01e9de3847157af161938419e586de66",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/DurableDelivery.kt": "0aaac66d6de762e3e38c880c35579c548c885062858add415fd3f9c94a7c38d2",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/ManualDelivery.kt": "d6ed453dd3cee3e859dd63eb2a99a9810d3d77acf28ca4ced2e883ae876b5c05",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/PagedCalls.kt": "acb6cd4a1a5b2191ad432c64c4d2317863787753c3f532c9c4bd8fb4e6d47d37",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/ReceiptRecovery.kt": "0c4da3af1ce15be7eb5b43e64eb4ddee4b79eb4aa6a0eb66f6769583241eac80",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/RouteRules.kt": "9435c0517ce7a6ebb3fdd007687345fb3ef1eeda6812f5edc6dd855f303366f5",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/RoutingPreview.kt": "1caecf16382e08678a0ccf96ad85844ff6858ede84115f408514c583c8299da9",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/ScanDelivery.kt": "8f44434768519401f310e87e863644dc8b228f34cc93a9160749a6ded535a61f",
+    "app/src/main/kotlin/com/markobl/calllogsync/slice/SliceEngine.kt": "deae6fa847950ef883dff7018f9281463e2c205375a32a2644956411b748bc6a",
+    "app/src/test/kotlin/com/markobl/calllogsync/slice/RouteRulesTest.kt": "be9c4003781feebf2c12fc74a2eed8b12fa775160b9258b8da21a06fafac2428",
+    "app/src/test/java/com/markobl/calllogsync/slice/ActivationControlTest.java": "06546f8fd5217d2e7a76597b2a657f854d6276a8fa5c061c0354eb318f6cf5c9",
+    "app/src/test/java/com/markobl/calllogsync/slice/AutomaticDeliveryTest.java": "f2c8a24fb493f8a74683331788e4eab5730ac4b573bb6adacc306cae83beb793",
+    "app/src/test/java/com/markobl/calllogsync/slice/DurableDeliveryTest.java": "ffb8a978f89eac64b1c200aa448e42a3ec5050c3e0d1b0f4df7e160bd57f5ac1",
+    "app/src/test/java/com/markobl/calllogsync/slice/PagedCallsTest.java": "0155a60ec91f0dfcd3d5c91121eccf34d10f336be58086309c685f0e4995d1d4",
+    "app/src/test/java/com/markobl/calllogsync/slice/ReceiptRecoveryTest.java": "fe26598261ba0bb526356f88143a953db5dc7697351fa23bb702abb676db9015",
+    "app/src/test/java/com/markobl/calllogsync/slice/RouteRulesDeliveryTest.java": "b9767f42b3cdd3e338a3b4a09d247d2f25a266cb639bb49587348d3218b46ae6",
+    "app/src/test/java/com/markobl/calllogsync/slice/ScanDeliveryTest.java": "9a168d3ca236108c0a487726da040fb02296580dcb8ecb05fb1e81553c1aee5a",
+    "app/src/test/java/com/markobl/calllogsync/slice/SliceTest.java": "781800d739cc96d2329999a1a3cdb6a27aa9fd5bfcba292ff8d1694052bdfc1d",
+    "app/src/test/java/com/markobl/calllogsync/slice/RoutingRulesQualificationTest.java": "754c685e9a3b99f54640f15f32430c791e389738bb871b7723cdeec8378acd99"
+  },
+  "inputs_unchanged_during_execution": true,
+  "production_source_hashes_equal_base": true,
+  "execution": {
+    "fresh_output_directory": true,
+    "retained_compiled_outputs_reused": false,
+    "android_stubs_used": false,
+    "kotlin_target": "11",
+    "java_release": "11",
+    "jdk": "Temurin 25.0.5.1+2",
+    "kotlin": "2.4.21",
+    "junit": "4.13.2",
+    "python": "3.15.2",
+    "repo_local_python_guard_passed": true,
+    "jdk_archive_sha256": "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
+    "java_binary_sha256": "119be7dc09c11c805f4face21d268d4b05f807a56d5c6fca1956fc35f6d2c35b",
+    "javac_binary_sha256": "beece0dfdfa2b16143618ef6ccf5a3ff49114cd9cf217331fc858e8befc4bca2"
+  },
+  "artifact_checksums": [
+    {
+      "artifact": "annotations-13.0.jar",
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    },
+    {
+      "artifact": "hamcrest-core-1.3.jar",
+      "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+    },
+    {
+      "artifact": "junit-4.13.2.jar",
+      "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+    },
+    {
+      "artifact": "kotlin-build-tools-api-2.4.21.jar",
+      "sha256": "c5cd6a49bd072b529ae10809111c16a7aa0f92147e95d288354017fd65799461"
+    },
+    {
+      "artifact": "kotlin-compiler-embeddable-2.4.21.jar",
+      "sha256": "ef19419c765e7ac8404465fa026ca8fc4dbb8a822de0fc79aa53c8dce29f1d02"
+    },
+    {
+      "artifact": "kotlin-daemon-embeddable-2.4.21.jar",
+      "sha256": "7b3ef24674e5bcffcadfc4e43202ea314194939ecbcdd90a4770b2f1b04e0d07"
+    },
+    {
+      "artifact": "kotlin-reflect-1.6.10.jar",
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+    },
+    {
+      "artifact": "kotlin-script-runtime-2.4.21.jar",
+      "sha256": "a658cf5902a1525a06c264a5e42b437e97a6679ddeef8ca641246f270cf6a013"
+    },
+    {
+      "artifact": "kotlin-stdlib-2.4.21.jar",
+      "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
+    },
+    {
+      "artifact": "kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    }
+  ],
+  "verification_metadata_sha256": "a8159b9ce646f925450cf712c8080f6178bae75131030948725a5c3519a4946e",
+  "all_artifacts_match_tracked_verification_metadata": true,
+  "baseline": {
+    "result": {
+      "tests": 51,
+      "failures": 0,
+      "ignored": 0,
+      "assumptions": 0
+    },
+    "receipt_sha256": "893110eba9ee07b2ec6aad5786bc8ebd0bb787bf88b67a676a22289f884d413f",
+    "scope": "Existing seven selected test classes before new qualification test."
+  },
+  "result": {
+    "tests": 57,
+    "failures": 0,
+    "ignored": 0,
+    "assumptions": 0
+  },
+  "per_class": {
+    "com.markobl.calllogsync.slice.RouteRulesTest": 8,
+    "com.markobl.calllogsync.slice.RouteRulesDeliveryTest": 3,
+    "com.markobl.calllogsync.slice.DurableDeliveryTest": 19,
+    "com.markobl.calllogsync.slice.ScanDeliveryTest": 6,
+    "com.markobl.calllogsync.slice.AutomaticDeliveryTest": 6,
+    "com.markobl.calllogsync.slice.ActivationControlTest": 4,
+    "com.markobl.calllogsync.slice.ReceiptRecoveryTest": 5,
+    "com.markobl.calllogsync.slice.RoutingRulesQualificationTest": 6
+  },
+  "executed_methods": [
+    "com.markobl.calllogsync.slice.RouteRulesTest#workHoursUseSavedZoneAndHalfOpenBoundaries",
+    "com.markobl.calllogsync.slice.RouteRulesTest#previewPreservesOverlappingDestinationsAndSourceTypeBoundaries",
+    "com.markobl.calllogsync.slice.RouteRulesTest#rulesAreImmutableBoundedAndCannotAttachToAnUnselectedDestination",
+    "com.markobl.calllogsync.slice.RouteRulesTest#minimumAndHiddenFiltersCombineWithoutReclassifyingCallDirection",
+    "com.markobl.calllogsync.slice.RouteRulesTest#ruleChangesInvalidateWorkersAndPausePreservesTheExactPolicy",
+    "com.markobl.calllogsync.slice.RouteRulesTest#callerDetailControlsNeverFallBackToNumbersAndKeepLegacyMappingExact",
+    "com.markobl.calllogsync.slice.RouteRulesTest#weekendProfilesAreComplementaryInTheCapturedZone",
+    "com.markobl.calllogsync.slice.RouteRulesTest#exclusionMatchingIsExactAndAmbiguousNumbersFailClosed",
+    "com.markobl.calllogsync.slice.RouteRulesDeliveryTest#anOldPendingIntentCannotBeReownedOrBroadenedByNewRules",
+    "com.markobl.calllogsync.slice.RouteRulesDeliveryTest#exclusionConsumesOnlyItsRouteAndRetryRetainsRedactedPayload",
+    "com.markobl.calllogsync.slice.RouteRulesDeliveryTest#redactedIntentIsCommittedBeforeInsertAndNeverRewrittenByALaterPolicy",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#pendingIntentCannotBeResumedByAnotherOwnerOrGeneration",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#readbackFailureRetainsKnownIdAcrossRetries",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#intentIsCommittedBeforeInsertAndPayloadPurgedAfterSuccess",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#overlappingInstancesProduceOneEffect",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#crashAfterInsertRecoversExactlyOneMarker",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#interruptedBeforeInsertDoesNotGuessThatRetryIsSafe",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#reusedSourceIdWithDifferentContentNeedsReview",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#changedRawPresentationIsReviewedWithoutChangingLegacySignature",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#markerMatchWithInvalidEventIdCannotBecomeAConfirmedReceipt",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#deletedConfirmedEventIsNeverRecreated",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#cachedContactRenameOrTimezoneChangeDoesNotRewrite",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#readyIntentResumesWithoutOriginalSourceRow",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#lostMarkerAfterCrashNeverCreatesAnotherEvent",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#matchingPayloadReturnedForWrongEventIdCannotConfirmReceipt",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#pausedDeliveryDoesNotPrepareOrWrite",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#permissionDeniedBeforeAttemptLeavesNoIntent",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#sourceFactsSurviveZeroMarkerAndPayloadPurge",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#operationIdentityMustBeExplicitAndGenerationNonnegative",
+    "com.markobl.calllogsync.slice.DurableDeliveryTest#cancellationAtCommittedBoundaryDoesNotInsert",
+    "com.markobl.calllogsync.slice.ScanDeliveryTest#candidateChangedAfterPageReadStopsBeforeInsert",
+    "com.markobl.calllogsync.slice.ScanDeliveryTest#knownAttemptBecomingConfirmedCountsEvenWithoutAnotherInsert",
+    "com.markobl.calllogsync.slice.ScanDeliveryTest#activationAndFiltersAdvanceExcludedRowsAndDeliverAcrossPages",
+    "com.markobl.calllogsync.slice.ScanDeliveryTest#extendedTypesAndOutgoingAreExcludedWithoutReinterpretation",
+    "com.markobl.calllogsync.slice.ScanDeliveryTest#unavailableDestinationAndPauseDoNotConsumeRows",
+    "com.markobl.calllogsync.slice.ScanDeliveryTest#lostCheckpointAfterVerifiedDeliveryDoesNotDuplicate",
+    "com.markobl.calllogsync.slice.AutomaticDeliveryTest#workerStopAfterIntentCommitPreventsProviderInsertion",
+    "com.markobl.calllogsync.slice.AutomaticDeliveryTest#oneUnavailableRouteDoesNotClaimOrBlockTheOtherCalendar",
+    "com.markobl.calllogsync.slice.AutomaticDeliveryTest#recoveryAndFollowingScanCountOneNewlyConfirmedReceipt",
+    "com.markobl.calllogsync.slice.AutomaticDeliveryTest#deletedProcessedAnchorRequiresReviewAndCannotAdoptReset",
+    "com.markobl.calllogsync.slice.AutomaticDeliveryTest#newCallsAfterCompletedOrEmptyScanAreDeliveredWithoutReplayingHistory",
+    "com.markobl.calllogsync.slice.AutomaticDeliveryTest#pendingInsertRecoversBeforeDeletedSourceCanBlockTraversal",
+    "com.markobl.calllogsync.slice.ActivationControlTest#reactivationCreatesNewBoundaryAndInvalidatesOldWorker",
+    "com.markobl.calllogsync.slice.ActivationControlTest#workerMustMatchEntirePersistedPolicyNotJustGeneration",
+    "com.markobl.calllogsync.slice.ActivationControlTest#failedPublicationCannotEnableAndGenerationCannotWrap",
+    "com.markobl.calllogsync.slice.ActivationControlTest#disabledUntilExplicitActivationAndPauseSurvivesControllerRestart",
+    "com.markobl.calllogsync.slice.ReceiptRecoveryTest#discoveredIdSurvivesDeniedReadbackWithoutSourceOrReinsertion",
+    "com.markobl.calllogsync.slice.ReceiptRecoveryTest#interruptedEffectCanBeRecoveredAcrossInactiveOwnershipWithoutNewInsert",
+    "com.markobl.calllogsync.slice.ReceiptRecoveryTest#neverAttemptedIntentCannotBeInsertedByReconciliation",
+    "com.markobl.calllogsync.slice.ReceiptRecoveryTest#changedOrMissingEventRemainsReviewAndSuppressionKeepsTombstone",
+    "com.markobl.calllogsync.slice.ReceiptRecoveryTest#ambiguousOrPermissionDeniedInspectionCannotInventBinding",
+    "com.markobl.calllogsync.slice.RoutingRulesQualificationTest#independentPoliciesKeepCursorsAndCommittedPayloadsBoundToEachCalendar",
+    "com.markobl.calllogsync.slice.RoutingRulesQualificationTest#everyPendingBoundaryRejectsNewGenerationAndOtherDestinationOwnership",
+    "com.markobl.calllogsync.slice.RoutingRulesQualificationTest#pausedAndStaleWorkersCannotWidenPendingRulesOrReplayPriorHistory",
+    "com.markobl.calllogsync.slice.RoutingRulesQualificationTest#ambiguousMarkersAndWrongCalendarReadbackNeverConfirmOrDuplicate",
+    "com.markobl.calllogsync.slice.RoutingRulesQualificationTest#postInsertAndKnownIdRecoveryKeepOriginalRedactionWhileAnotherRouteProgresses",
+    "com.markobl.calllogsync.slice.RoutingRulesQualificationTest#laterPolicyPreservesEachDestinationsHumanEditDeletionAndUnchangedEvent"
+  ],
+  "compiled_support_tests_not_executed": [
+    "PagedCallsTest",
+    "SliceTest"
+  ],
+  "commands_and_output": [
+    {
+      "command": [
+        "${JAVA_HOME}/bin/java",
+        "-version"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.055,
+      "raw_log_sha256": "692cd26e92a137d42ec26c016a09f0eafbfee5fef3644b86917fbc2155722842",
+      "normalized_output": "openjdk version \"25.0.5.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)\n"
+    },
+    {
+      "command": [
+        "${JAVA_HOME}/bin/javac",
+        "-version"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.187,
+      "raw_log_sha256": "a81257b3a04396da9e8b384c04f8ccbe5b4a93121d0f0b95b6e724ff8742890c",
+      "normalized_output": "javac 25.0.5.1\n"
+    },
+    {
+      "command": [
+        "${JAVA_HOME}/bin/java",
+        "-cp",
+        "${JARS}/kotlin-compiler-embeddable-2.4.21.jar:${JARS}/kotlin-build-tools-api-2.4.21.jar:${JARS}/kotlin-stdlib-2.4.21.jar:${JARS}/kotlin-script-runtime-2.4.21.jar:${JARS}/kotlin-daemon-embeddable-2.4.21.jar:${JARS}/kotlin-reflect-1.6.10.jar:${JARS}/kotlinx-coroutines-core-jvm-1.8.0.jar:${JARS}/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-version",
+        "-no-stdlib",
+        "-no-reflect"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.375,
+      "raw_log_sha256": "209b4924a697705ff8511e705b746ae0d6bf7f54f7fb08467b1b3e3679b9d981",
+      "normalized_output": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by org.jetbrains.kotlin.org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:${JARS}/kotlin-compiler-embeddable-2.4.21.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted methods will be blocked in a future release unless native access is enabled\n\ninfo: kotlinc-jvm 2.4.21 (JRE 25.0.5.1+2-LTS)\n"
+    },
+    {
+      "command": [
+        "${JAVA_HOME}/bin/java",
+        "-cp",
+        "${JARS}/kotlin-compiler-embeddable-2.4.21.jar:${JARS}/kotlin-build-tools-api-2.4.21.jar:${JARS}/kotlin-stdlib-2.4.21.jar:${JARS}/kotlin-script-runtime-2.4.21.jar:${JARS}/kotlin-daemon-embeddable-2.4.21.jar:${JARS}/kotlin-reflect-1.6.10.jar:${JARS}/kotlinx-coroutines-core-jvm-1.8.0.jar:${JARS}/annotations-13.0.jar",
+        "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
+        "-no-stdlib",
+        "-no-reflect",
+        "-Werror",
+        "-jvm-target",
+        "11",
+        "-classpath",
+        "${JARS}/kotlin-stdlib-2.4.21.jar:${JARS}/annotations-13.0.jar:${JARS}/junit-4.13.2.jar:${JARS}/hamcrest-core-1.3.jar",
+        "-d",
+        "${OUTPUT}/classes",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/ActivationControl.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/AutomaticDelivery.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/CallEvent.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/CallIdentity.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournal.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/CallRecord.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/CallSelection.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/DurableDelivery.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/ManualDelivery.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/PagedCalls.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/ReceiptRecovery.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/RouteRules.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/RoutingPreview.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/ScanDelivery.kt",
+        "${REPOSITORY}/app/src/main/kotlin/com/markobl/calllogsync/slice/SliceEngine.kt",
+        "${REPOSITORY}/app/src/test/kotlin/com/markobl/calllogsync/slice/RouteRulesTest.kt"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 10.773,
+      "raw_log_sha256": "9ec2ab92c020dc5ce17a39e5ffd19e6e2cbf97a0399c225000ccc80ed6636909",
+      "normalized_output": "WARNING: A restricted method in java.lang.System has been called\nWARNING: java.lang.System::load has been called by org.jetbrains.kotlin.org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:${JARS}/kotlin-compiler-embeddable-2.4.21.jar)\nWARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module\nWARNING: Restricted methods will be blocked in a future release unless native access is enabled\n\nWARNING: A terminally deprecated method in sun.misc.Unsafe has been called\nWARNING: sun.misc.Unsafe::invokeCleaner has been called by org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystemKt (file:${JARS}/kotlin-compiler-embeddable-2.4.21.jar)\nWARNING: Please consider reporting this to the maintainers of class org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystemKt\nWARNING: sun.misc.Unsafe::invokeCleaner will be removed in a future release\n"
+    },
+    {
+      "command": [
+        "${JAVA_HOME}/bin/javac",
+        "--release",
+        "11",
+        "-classpath",
+        "${OUTPUT}/classes:${JARS}/kotlin-stdlib-2.4.21.jar:${JARS}/annotations-13.0.jar:${JARS}/junit-4.13.2.jar:${JARS}/hamcrest-core-1.3.jar",
+        "-d",
+        "${OUTPUT}/classes",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/ActivationControlTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/AutomaticDeliveryTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/DurableDeliveryTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/PagedCallsTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/ReceiptRecoveryTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/RouteRulesDeliveryTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/ScanDeliveryTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/SliceTest.java",
+        "${REPOSITORY}/app/src/test/java/com/markobl/calllogsync/slice/RoutingRulesQualificationTest.java",
+        "${OUTPUT}/QualificationRunner.java"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.032,
+      "raw_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_output": ""
+    },
+    {
+      "command": [
+        "${JAVA_HOME}/bin/java",
+        "-cp",
+        "${OUTPUT}/classes:${JARS}/kotlin-stdlib-2.4.21.jar:${JARS}/annotations-13.0.jar:${JARS}/junit-4.13.2.jar:${JARS}/hamcrest-core-1.3.jar",
+        "QualificationRunner",
+        "com.markobl.calllogsync.slice.RouteRulesTest",
+        "com.markobl.calllogsync.slice.RouteRulesDeliveryTest",
+        "com.markobl.calllogsync.slice.DurableDeliveryTest",
+        "com.markobl.calllogsync.slice.ScanDeliveryTest",
+        "com.markobl.calllogsync.slice.AutomaticDeliveryTest",
+        "com.markobl.calllogsync.slice.ActivationControlTest",
+        "com.markobl.calllogsync.slice.ReceiptRecoveryTest",
+        "com.markobl.calllogsync.slice.RoutingRulesQualificationTest"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.74,
+      "raw_log_sha256": "9caea4ce886a588e278cb97379e0f76fc3c1d9f313c14c0686be2d7293066b9c",
+      "normalized_output": "START com.markobl.calllogsync.slice.RouteRulesTest#workHoursUseSavedZoneAndHalfOpenBoundaries\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#workHoursUseSavedZoneAndHalfOpenBoundaries\nSTART com.markobl.calllogsync.slice.RouteRulesTest#previewPreservesOverlappingDestinationsAndSourceTypeBoundaries\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#previewPreservesOverlappingDestinationsAndSourceTypeBoundaries\nSTART com.markobl.calllogsync.slice.RouteRulesTest#rulesAreImmutableBoundedAndCannotAttachToAnUnselectedDestination\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#rulesAreImmutableBoundedAndCannotAttachToAnUnselectedDestination\nSTART com.markobl.calllogsync.slice.RouteRulesTest#minimumAndHiddenFiltersCombineWithoutReclassifyingCallDirection\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#minimumAndHiddenFiltersCombineWithoutReclassifyingCallDirection\nSTART com.markobl.calllogsync.slice.RouteRulesTest#ruleChangesInvalidateWorkersAndPausePreservesTheExactPolicy\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#ruleChangesInvalidateWorkersAndPausePreservesTheExactPolicy\nSTART com.markobl.calllogsync.slice.RouteRulesTest#callerDetailControlsNeverFallBackToNumbersAndKeepLegacyMappingExact\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#callerDetailControlsNeverFallBackToNumbersAndKeepLegacyMappingExact\nSTART com.markobl.calllogsync.slice.RouteRulesTest#weekendProfilesAreComplementaryInTheCapturedZone\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#weekendProfilesAreComplementaryInTheCapturedZone\nSTART com.markobl.calllogsync.slice.RouteRulesTest#exclusionMatchingIsExactAndAmbiguousNumbersFailClosed\nFINISH com.markobl.calllogsync.slice.RouteRulesTest#exclusionMatchingIsExactAndAmbiguousNumbersFailClosed\nSTART com.markobl.calllogsync.slice.RouteRulesDeliveryTest#anOldPendingIntentCannotBeReownedOrBroadenedByNewRules\nFINISH com.markobl.calllogsync.slice.RouteRulesDeliveryTest#anOldPendingIntentCannotBeReownedOrBroadenedByNewRules\nSTART com.markobl.calllogsync.slice.RouteRulesDeliveryTest#exclusionConsumesOnlyItsRouteAndRetryRetainsRedactedPayload\nFINISH com.markobl.calllogsync.slice.RouteRulesDeliveryTest#exclusionConsumesOnlyItsRouteAndRetryRetainsRedactedPayload\nSTART com.markobl.calllogsync.slice.RouteRulesDeliveryTest#redactedIntentIsCommittedBeforeInsertAndNeverRewrittenByALaterPolicy\nFINISH com.markobl.calllogsync.slice.RouteRulesDeliveryTest#redactedIntentIsCommittedBeforeInsertAndNeverRewrittenByALaterPolicy\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#pendingIntentCannotBeResumedByAnotherOwnerOrGeneration\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#pendingIntentCannotBeResumedByAnotherOwnerOrGeneration\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#readbackFailureRetainsKnownIdAcrossRetries\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#readbackFailureRetainsKnownIdAcrossRetries\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#intentIsCommittedBeforeInsertAndPayloadPurgedAfterSuccess\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#intentIsCommittedBeforeInsertAndPayloadPurgedAfterSuccess\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#overlappingInstancesProduceOneEffect\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#overlappingInstancesProduceOneEffect\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#crashAfterInsertRecoversExactlyOneMarker\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#crashAfterInsertRecoversExactlyOneMarker\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#interruptedBeforeInsertDoesNotGuessThatRetryIsSafe\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#interruptedBeforeInsertDoesNotGuessThatRetryIsSafe\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#reusedSourceIdWithDifferentContentNeedsReview\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#reusedSourceIdWithDifferentContentNeedsReview\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#changedRawPresentationIsReviewedWithoutChangingLegacySignature\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#changedRawPresentationIsReviewedWithoutChangingLegacySignature\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#markerMatchWithInvalidEventIdCannotBecomeAConfirmedReceipt\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#markerMatchWithInvalidEventIdCannotBecomeAConfirmedReceipt\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#deletedConfirmedEventIsNeverRecreated\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#deletedConfirmedEventIsNeverRecreated\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#cachedContactRenameOrTimezoneChangeDoesNotRewrite\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#cachedContactRenameOrTimezoneChangeDoesNotRewrite\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#readyIntentResumesWithoutOriginalSourceRow\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#readyIntentResumesWithoutOriginalSourceRow\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#lostMarkerAfterCrashNeverCreatesAnotherEvent\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#lostMarkerAfterCrashNeverCreatesAnotherEvent\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#matchingPayloadReturnedForWrongEventIdCannotConfirmReceipt\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#matchingPayloadReturnedForWrongEventIdCannotConfirmReceipt\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#pausedDeliveryDoesNotPrepareOrWrite\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#pausedDeliveryDoesNotPrepareOrWrite\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#permissionDeniedBeforeAttemptLeavesNoIntent\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#permissionDeniedBeforeAttemptLeavesNoIntent\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#sourceFactsSurviveZeroMarkerAndPayloadPurge\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#sourceFactsSurviveZeroMarkerAndPayloadPurge\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#operationIdentityMustBeExplicitAndGenerationNonnegative\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#operationIdentityMustBeExplicitAndGenerationNonnegative\nSTART com.markobl.calllogsync.slice.DurableDeliveryTest#cancellationAtCommittedBoundaryDoesNotInsert\nFINISH com.markobl.calllogsync.slice.DurableDeliveryTest#cancellationAtCommittedBoundaryDoesNotInsert\nSTART com.markobl.calllogsync.slice.ScanDeliveryTest#candidateChangedAfterPageReadStopsBeforeInsert\nFINISH com.markobl.calllogsync.slice.ScanDeliveryTest#candidateChangedAfterPageReadStopsBeforeInsert\nSTART com.markobl.calllogsync.slice.ScanDeliveryTest#knownAttemptBecomingConfirmedCountsEvenWithoutAnotherInsert\nFINISH com.markobl.calllogsync.slice.ScanDeliveryTest#knownAttemptBecomingConfirmedCountsEvenWithoutAnotherInsert\nSTART com.markobl.calllogsync.slice.ScanDeliveryTest#activationAndFiltersAdvanceExcludedRowsAndDeliverAcrossPages\nFINISH com.markobl.calllogsync.slice.ScanDeliveryTest#activationAndFiltersAdvanceExcludedRowsAndDeliverAcrossPages\nSTART com.markobl.calllogsync.slice.ScanDeliveryTest#extendedTypesAndOutgoingAreExcludedWithoutReinterpretation\nFINISH com.markobl.calllogsync.slice.ScanDeliveryTest#extendedTypesAndOutgoingAreExcludedWithoutReinterpretation\nSTART com.markobl.calllogsync.slice.ScanDeliveryTest#unavailableDestinationAndPauseDoNotConsumeRows\nFINISH com.markobl.calllogsync.slice.ScanDeliveryTest#unavailableDestinationAndPauseDoNotConsumeRows\nSTART com.markobl.calllogsync.slice.ScanDeliveryTest#lostCheckpointAfterVerifiedDeliveryDoesNotDuplicate\nFINISH com.markobl.calllogsync.slice.ScanDeliveryTest#lostCheckpointAfterVerifiedDeliveryDoesNotDuplicate\nSTART com.markobl.calllogsync.slice.AutomaticDeliveryTest#workerStopAfterIntentCommitPreventsProviderInsertion\nFINISH com.markobl.calllogsync.slice.AutomaticDeliveryTest#workerStopAfterIntentCommitPreventsProviderInsertion\nSTART com.markobl.calllogsync.slice.AutomaticDeliveryTest#oneUnavailableRouteDoesNotClaimOrBlockTheOtherCalendar\nFINISH com.markobl.calllogsync.slice.AutomaticDeliveryTest#oneUnavailableRouteDoesNotClaimOrBlockTheOtherCalendar\nSTART com.markobl.calllogsync.slice.AutomaticDeliveryTest#recoveryAndFollowingScanCountOneNewlyConfirmedReceipt\nFINISH com.markobl.calllogsync.slice.AutomaticDeliveryTest#recoveryAndFollowingScanCountOneNewlyConfirmedReceipt\nSTART com.markobl.calllogsync.slice.AutomaticDeliveryTest#deletedProcessedAnchorRequiresReviewAndCannotAdoptReset\nFINISH com.markobl.calllogsync.slice.AutomaticDeliveryTest#deletedProcessedAnchorRequiresReviewAndCannotAdoptReset\nSTART com.markobl.calllogsync.slice.AutomaticDeliveryTest#newCallsAfterCompletedOrEmptyScanAreDeliveredWithoutReplayingHistory\nFINISH com.markobl.calllogsync.slice.AutomaticDeliveryTest#newCallsAfterCompletedOrEmptyScanAreDeliveredWithoutReplayingHistory\nSTART com.markobl.calllogsync.slice.AutomaticDeliveryTest#pendingInsertRecoversBeforeDeletedSourceCanBlockTraversal\nFINISH com.markobl.calllogsync.slice.AutomaticDeliveryTest#pendingInsertRecoversBeforeDeletedSourceCanBlockTraversal\nSTART com.markobl.calllogsync.slice.ActivationControlTest#reactivationCreatesNewBoundaryAndInvalidatesOldWorker\nFINISH com.markobl.calllogsync.slice.ActivationControlTest#reactivationCreatesNewBoundaryAndInvalidatesOldWorker\nSTART com.markobl.calllogsync.slice.ActivationControlTest#workerMustMatchEntirePersistedPolicyNotJustGeneration\nFINISH com.markobl.calllogsync.slice.ActivationControlTest#workerMustMatchEntirePersistedPolicyNotJustGeneration\nSTART com.markobl.calllogsync.slice.ActivationControlTest#failedPublicationCannotEnableAndGenerationCannotWrap\nFINISH com.markobl.calllogsync.slice.ActivationControlTest#failedPublicationCannotEnableAndGenerationCannotWrap\nSTART com.markobl.calllogsync.slice.ActivationControlTest#disabledUntilExplicitActivationAndPauseSurvivesControllerRestart\nFINISH com.markobl.calllogsync.slice.ActivationControlTest#disabledUntilExplicitActivationAndPauseSurvivesControllerRestart\nSTART com.markobl.calllogsync.slice.ReceiptRecoveryTest#discoveredIdSurvivesDeniedReadbackWithoutSourceOrReinsertion\nFINISH com.markobl.calllogsync.slice.ReceiptRecoveryTest#discoveredIdSurvivesDeniedReadbackWithoutSourceOrReinsertion\nSTART com.markobl.calllogsync.slice.ReceiptRecoveryTest#interruptedEffectCanBeRecoveredAcrossInactiveOwnershipWithoutNewInsert\nFINISH com.markobl.calllogsync.slice.ReceiptRecoveryTest#interruptedEffectCanBeRecoveredAcrossInactiveOwnershipWithoutNewInsert\nSTART com.markobl.calllogsync.slice.ReceiptRecoveryTest#neverAttemptedIntentCannotBeInsertedByReconciliation\nFINISH com.markobl.calllogsync.slice.ReceiptRecoveryTest#neverAttemptedIntentCannotBeInsertedByReconciliation\nSTART com.markobl.calllogsync.slice.ReceiptRecoveryTest#changedOrMissingEventRemainsReviewAndSuppressionKeepsTombstone\nFINISH com.markobl.calllogsync.slice.ReceiptRecoveryTest#changedOrMissingEventRemainsReviewAndSuppressionKeepsTombstone\nSTART com.markobl.calllogsync.slice.ReceiptRecoveryTest#ambiguousOrPermissionDeniedInspectionCannotInventBinding\nFINISH com.markobl.calllogsync.slice.ReceiptRecoveryTest#ambiguousOrPermissionDeniedInspectionCannotInventBinding\nSTART com.markobl.calllogsync.slice.RoutingRulesQualificationTest#independentPoliciesKeepCursorsAndCommittedPayloadsBoundToEachCalendar\nFINISH com.markobl.calllogsync.slice.RoutingRulesQualificationTest#independentPoliciesKeepCursorsAndCommittedPayloadsBoundToEachCalendar\nSTART com.markobl.calllogsync.slice.RoutingRulesQualificationTest#everyPendingBoundaryRejectsNewGenerationAndOtherDestinationOwnership\nFINISH com.markobl.calllogsync.slice.RoutingRulesQualificationTest#everyPendingBoundaryRejectsNewGenerationAndOtherDestinationOwnership\nSTART com.markobl.calllogsync.slice.RoutingRulesQualificationTest#pausedAndStaleWorkersCannotWidenPendingRulesOrReplayPriorHistory\nFINISH com.markobl.calllogsync.slice.RoutingRulesQualificationTest#pausedAndStaleWorkersCannotWidenPendingRulesOrReplayPriorHistory\nSTART com.markobl.calllogsync.slice.RoutingRulesQualificationTest#ambiguousMarkersAndWrongCalendarReadbackNeverConfirmOrDuplicate\nFINISH com.markobl.calllogsync.slice.RoutingRulesQualificationTest#ambiguousMarkersAndWrongCalendarReadbackNeverConfirmOrDuplicate\nSTART com.markobl.calllogsync.slice.RoutingRulesQualificationTest#postInsertAndKnownIdRecoveryKeepOriginalRedactionWhileAnotherRouteProgresses\nFINISH com.markobl.calllogsync.slice.RoutingRulesQualificationTest#postInsertAndKnownIdRecoveryKeepOriginalRedactionWhileAnotherRouteProgresses\nSTART com.markobl.calllogsync.slice.RoutingRulesQualificationTest#laterPolicyPreservesEachDestinationsHumanEditDeletionAndUnchangedEvent\nFINISH com.markobl.calllogsync.slice.RoutingRulesQualificationTest#laterPolicyPreservesEachDestinationsHumanEditDeletionAndUnchangedEvent\nRESULT tests=57 failures=0 ignored=0 assumptions=0\n"
+    }
+  ],
+  "output_normalization": "Only local repository, output, jar and JDK paths are replaced with named environment placeholders; raw log digests identify the unmodified local logs.",
+  "listener_source": "import org.junit.runner.*;\nimport org.junit.runner.notification.*;\npublic final class QualificationRunner {\n    public static void main(String[] args) throws Exception {\n        int[] omitted = {0, 0};\n        JUnitCore core = new JUnitCore();\n        core.addListener(new RunListener() {\n            public void testStarted(Description d) { System.out.println(\"START \" + d.getClassName() + \"#\" + d.getMethodName()); }\n            public void testFinished(Description d) { System.out.println(\"FINISH \" + d.getClassName() + \"#\" + d.getMethodName()); }\n            public void testFailure(Failure f) { System.out.println(\"FAIL \" + f.getDescription()); System.out.println(f.getTrace()); }\n            public void testIgnored(Description d) { omitted[0]++; System.out.println(\"IGNORE \" + d); }\n            public void testAssumptionFailure(Failure f) { omitted[1]++; System.out.println(\"ASSUMPTION \" + f.getDescription()); }\n        });\n        Class<?>[] classes = new Class<?>[args.length];\n        for (int i = 0; i < args.length; i++) classes[i] = Class.forName(args[i]);\n        Result result = core.run(classes);\n        System.out.println(\"RESULT tests=\" + result.getRunCount() + \" failures=\" + result.getFailureCount() + \" ignored=\" + omitted[0] + \" assumptions=\" + omitted[1]);\n        System.exit(result.wasSuccessful() && omitted[0] == 0 && omitted[1] == 0 ? 0 : 1);\n    }\n}\n",
+  "listener_sha256": "bd0b987bfb36878fdc6a796e9eb97cbf94f79d2b7dc2c5710eff7a1c3cb39b96",
+  "scope_limits": [
+    "Synthetic standalone JVM execution only; no Gradle Android build or instrumented test was run.",
+    "Crash injection retains in-memory store/provider objects; reconstructed controllers do not prove process death or disk persistence.",
+    "Separate single-checkpoint progress fixtures do not qualify real ledger operation-keyed checkpoint/pending queries.",
+    "Local receipt confirmation and marker readback in a fake sink do not establish remote-cloud delivery.",
+    "No Android provider, DataStore, rendered UI/accessibility, physical device, live call or account state was exercised."
+  ],
+  "native_execution_blockers": [
+    "No adb or emulator command, configured ANDROID_HOME/ANDROID_SDK_ROOT or repository-local Android SDK found in the execution environment.",
+    "Remote test-device inventory returned no connected devices."
+  ],
+  "remaining_gates": [
+    "Integrator qualification of exact receiving source and all required hosted checks.",
+    "Affected physical/device/account routes and independent remote-cloud readback where claimed.",
+    "Signed-candidate reproduction, controlled observation and public-release acceptance."
+  ],
+  "production_adopted": false
+}

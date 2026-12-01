@@ -3,7 +3,11 @@
 Requirement [R35](../../requirements.md) follows the 30 November 2026 request
 to incorporate all Android 17 opportunities, including the experimental ones.
 The [plan](plan.md) orders executable increments and names the existing owners
-whose contracts they extend. The track is planned and its features are unimplemented.
+whose contracts they extend. The first generic Journal shortcut has implementation
+source and focused tests, with Android compilation and native acceptance pending;
+see the [decision](shortcut-decision.md) and [handoff](handoff.md). The remaining
+opportunities are separately scoped in the [execution plan](opportunity-plan.md)
+and [four experiment plans](experiments.md); they are not implemented or qualified.
 
 ## Platform and existing contracts
 
@@ -63,8 +67,9 @@ candidate remains a separate qualification while these increments are developed.
    saving generated content. Test factual fidelity and do not infer call audio
    or transcription. [Gemini Nano](https://developer.android.com/ai/gemini-nano)
 8. Prototype Android AppFunctions for a minimal user-directed journal or
-   callback workflow. The API is experimental and Gemini integration has its own
-   preview prerequisites. Apply platform caller authorization, disclose exposed
+   callback workflow. The Jetpack library is stable; the wider integration remains
+   experimental and Gemini integration has its own preview prerequisites. Apply
+   platform-version-specific caller authorization, disclose exposed
    data and retain the same review and confirmation rules as the app UI.
    [AppFunctions](https://developer.android.com/ai/appfunctions)
 9. Qualify Android 17 Handoff between supported Android devices for resuming a
