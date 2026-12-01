@@ -22,9 +22,9 @@ ksp = "2.3.14"
 protobufPlugin = "0.10.1"
 slackComposeLints = "1.6.1"
 detekt = "1.23.8"
-detektCompose = "0.6.8"
+detektCompose = "0.6.9"
 konsist = "0.18.1"
-roborazzi = "1.79.0"
+roborazzi = "1.80.0"
 robolectric = "4.18.1"
 benchmark = "1.5.0"
 uiAutomator = "2.4.1"
@@ -73,11 +73,12 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 protobuf-lite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
+nimbus-jose = "com.nimbusds:nimbus-jose-jwt:10.11"
 protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
 junit = "junit:junit:4.13.2"
 turbine = "app.cash.turbine:turbine:1.2.1"
 slack-compose-lints = { module = "com.slack.lint.compose:compose-lint-checks", version.ref = "slackComposeLints" }
-# Detekt alpha.7 cannot load Compose Rules 0.6.8. See https://github.com/mrmans0n/compose-rules/pull/743.
+# Compose Rules 0.6.9 targets Detekt alpha.6. See https://github.com/mrmans0n/compose-rules/pull/743.
 detekt-core-cli = { module = "dev.detekt:detekt-cli", version = { require = "2.0.0-alpha.6", reject = ["2.0.0-alpha.7"] } }
 ktfmt = "org.jetbrains.kotlinx:ktfmt:0.65.1"
 detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }

@@ -31,8 +31,9 @@ constructor(
     val uiState = state.asStateFlow()
     private var operation: Job? = null
     private var generation = 0L
-    private var picker: PortableReviewMode? = null
+    private var picker: PortableDocumentRequest? = null
     private var pendingExport: ByteArray? = null
+    private var pendingBackup: EncryptedAnnotationBackup? = null
     private var writing = false
 
     @MainThread
@@ -58,9 +59,12 @@ constructor(
     }
 
     @MainThread
-    fun chooseImport(openDocument: () -> Unit) {
+    fun chooseImport(
+        format: AnnotationDocumentFormat = AnnotationDocumentFormat.JSON,
+        openDocument: () -> Unit,
+    ) {
         if (blocked()) return
-        picker = PortableReviewMode.RESTORE
+        picker = PortableDocumentRequest(PortableReviewMode.RESTORE, format)
         state.value =
             AnnotationPortabilityState(
                 choosingDocument = true,
@@ -75,7 +79,8 @@ constructor(
 
     @MainThread
     fun readImport(source: String?) {
-        if (picker != PortableReviewMode.RESTORE) {
+        val request = picker
+        if (request?.mode != PortableReviewMode.RESTORE) {
             state.value = state.value.copy(status = R.string.portable_expired)
             return
         }
@@ -86,35 +91,58 @@ constructor(
             return
         }
         runWork(R.string.portable_import_failed) {
-            val bytes = documents.read(source)
-            val bundle =
-                try {
-                    withContext(Dispatchers.Default) { AnnotationBundleCodec.decode(bytes) }
-                } finally {
-                    bytes.fill(0)
-                }
-            val existing = repository.snapshot().associateBy { it.id }
-            currentCoroutineContext().ensureActive()
-            val rows =
-                bundle.records.map { incoming ->
-                    val saved = existing[incoming.id]
-                    val disposition =
-                        when {
-                            saved == null -> PortableDisposition.NEW
-
-                            AnnotationAuthoredContent.same(incoming, saved) ->
-                                PortableDisposition.UNCHANGED
-
-                            else -> PortableDisposition.CONFLICT
-                        }
-                    PortableAnnotationRow(incoming, disposition, saved)
-                }
-            state.value =
-                state.value.copy(
-                    review = PortableReview(PortableReviewMode.RESTORE, rows, rows.size),
-                    status = R.string.portable_review_restore,
-                )
+            openImport(source, request.format)
         }
+    }
+
+    private suspend fun openImport(source: String, format: AnnotationDocumentFormat) {
+        val bytes = documents.read(source, format)
+        try {
+            when (format) {
+                AnnotationDocumentFormat.JSON ->
+                    reviewImport(
+                        withContext(Dispatchers.Default) { AnnotationBundleCodec.decode(bytes) },
+                    )
+
+                AnnotationDocumentFormat.ENCRYPTED -> {
+                    val archive =
+                        withContext(Dispatchers.Default) { EncryptedAnnotationBackup.parse(bytes) }
+                    currentCoroutineContext().ensureActive()
+                    pendingBackup = archive
+                    state.value =
+                        state.value.copy(
+                            passphraseFor = PortableReviewMode.RESTORE,
+                            status = R.string.portable_unlock,
+                        )
+                }
+            }
+        } finally {
+            bytes.fill(0)
+        }
+    }
+
+    private suspend fun reviewImport(bundle: AnnotationBundle) {
+        val existing = repository.snapshot().associateBy { it.id }
+        currentCoroutineContext().ensureActive()
+        val rows =
+            bundle.records.map { incoming ->
+                val saved = existing[incoming.id]
+                val disposition =
+                    when {
+                        saved == null -> PortableDisposition.NEW
+
+                        AnnotationAuthoredContent.same(incoming, saved) ->
+                            PortableDisposition.UNCHANGED
+
+                        else -> PortableDisposition.CONFLICT
+                    }
+                PortableAnnotationRow(incoming, disposition, saved)
+            }
+        state.value =
+            state.value.copy(
+                review = PortableReview(PortableReviewMode.RESTORE, rows, rows.size),
+                status = R.string.portable_review_restore,
+            )
     }
 
     @MainThread
@@ -135,34 +163,116 @@ constructor(
     }
 
     @MainThread
-    fun prepareExport(openDocument: (String) -> Unit) {
+    fun prepareExport(openReadableDocument: ((String) -> Unit)? = null) {
         val records = selectedRecords(PortableReviewMode.EXPORT) ?: return
-        runWork(R.string.portable_export_failed) {
+        if (openReadableDocument == null) {
+            state.value = state.value.copy(passphraseFor = PortableReviewMode.EXPORT)
+        } else {
+            createExport(records, passphrase = null, openReadableDocument)
+        }
+    }
+
+    @MainThread
+    fun submitPassphrase(passphrase: CharArray, openEncryptedDocument: (String) -> Unit) {
+        val current = state.value
+        val mode = current.passphraseFor
+        if (current.busy || current.choosingDocument || mode == null) {
+            passphrase.fill('\u0000')
+            return
+        }
+        state.value = current.copy(passphraseFor = null)
+        if (mode == PortableReviewMode.EXPORT) {
+            val records = selectedRecords(PortableReviewMode.EXPORT)
+            if (records != null) {
+                createExport(records, passphrase, openEncryptedDocument)
+            } else {
+                passphrase.fill('\u0000')
+            }
+        } else {
+            unlockBackup(passphrase)
+        }
+    }
+
+    private fun unlockBackup(passphrase: CharArray) {
+        val backup = pendingBackup
+        pendingBackup = null
+        if (backup == null) {
+            passphrase.fill('\u0000')
+            return
+        }
+        runWork(R.string.portable_unlock_failed, cleanup = { passphrase.fill('\u0000') }) {
+            val bundle =
+                withContext(Dispatchers.Default) {
+                    val plaintext = backup.decrypt(passphrase)
+                    try {
+                        AnnotationBundleCodec.decode(plaintext)
+                    } finally {
+                        plaintext.fill(0)
+                    }
+                }
+            reviewImport(bundle)
+        }
+    }
+
+    private fun createExport(
+        records: List<AnnotationRecord>,
+        passphrase: CharArray?,
+        openDocument: (String) -> Unit,
+    ) {
+        val format =
+            if (passphrase == null) {
+                AnnotationDocumentFormat.JSON
+            } else {
+                AnnotationDocumentFormat.ENCRYPTED
+            }
+        runWork(R.string.portable_export_failed, cleanup = { passphrase?.fill('\u0000') }) {
             var bytes: ByteArray? = null
             try {
                 bytes =
                     withContext(Dispatchers.Default) {
-                        AnnotationBundleCodec.encode(records, System.currentTimeMillis())
+                        encodeExport(records, passphrase)
                     }
                 currentCoroutineContext().ensureActive()
                 pendingExport = bytes
                 bytes = null
-                picker = PortableReviewMode.EXPORT
+                picker = PortableDocumentRequest(PortableReviewMode.EXPORT, format)
                 state.value =
                     AnnotationPortabilityState(
+                        busy = true,
                         choosingDocument = true,
-                        status = R.string.portable_choose_export,
+                        status =
+                            if (format == AnnotationDocumentFormat.ENCRYPTED) {
+                                R.string.portable_choose_encrypted_export
+                            } else {
+                                R.string.portable_choose_export
+                            },
                     )
-                openDocument(AnnotationBundleCodec.FILE_NAME)
+                openDocument(format.fileName)
             } finally {
                 bytes?.fill(0)
             }
         }
     }
 
+    private fun encodeExport(records: List<AnnotationRecord>, passphrase: CharArray?): ByteArray {
+        val plaintext = AnnotationBundleCodec.encode(records, System.currentTimeMillis())
+        if (passphrase == null) return plaintext
+        return try {
+            EncryptedAnnotationBackup.encrypt(plaintext, passphrase)
+        } finally {
+            plaintext.fill(0)
+        }
+    }
+
     @MainThread
-    fun saveExport(destination: String?) {
-        if (picker != PortableReviewMode.EXPORT || pendingExport == null) {
+    fun saveExport(
+        destination: String?,
+        format: AnnotationDocumentFormat = AnnotationDocumentFormat.JSON,
+    ) {
+        if (
+            picker != PortableDocumentRequest(PortableReviewMode.EXPORT, format) ||
+                pendingExport == null
+        ) {
             state.value = state.value.copy(status = R.string.portable_expired)
             return
         }
@@ -176,14 +286,10 @@ constructor(
             return
         }
         writing = true
-        runWork(R.string.portable_export_partial) {
-            try {
-                documents.write(destination, bytes)
-                currentCoroutineContext().ensureActive()
-                state.value = state.value.copy(status = R.string.portable_export_saved)
-            } finally {
-                bytes.fill(0)
-            }
+        runWork(R.string.portable_export_partial, cleanup = { bytes.fill(0) }) {
+            documents.write(destination, bytes, format)
+            currentCoroutineContext().ensureActive()
+            state.value = state.value.copy(status = R.string.portable_export_saved)
         }
     }
 
@@ -194,7 +300,11 @@ constructor(
             val result = repository.restore(records)
             currentCoroutineContext().ensureActive()
             state.value =
-                AnnotationPortabilityState(restored = result, status = R.string.portable_restored)
+                AnnotationPortabilityState(
+                    busy = true,
+                    restored = result,
+                    status = R.string.portable_restored,
+                )
         }
     }
 
@@ -221,7 +331,7 @@ constructor(
         }
     }
 
-    private fun blocked(): Boolean = state.value.busy || state.value.choosingDocument
+    private fun blocked(): Boolean = !state.value.enabled
 
     private fun selectedRecords(mode: PortableReviewMode): List<AnnotationRecord>? {
         if (!state.value.canProceed) return null
@@ -232,7 +342,11 @@ constructor(
             .map { it.record }
     }
 
-    private fun runWork(@StringRes failure: Int, work: suspend () -> Unit) {
+    private fun runWork(
+        @StringRes failure: Int,
+        cleanup: () -> Unit = {},
+        work: suspend () -> Unit,
+    ) {
         val ticket = ++generation
         state.value =
             state.value.copy(busy = true, restored = null, status = R.string.portable_working)
@@ -251,21 +365,26 @@ constructor(
                 currentCoroutineContext().ensureActive()
                 fail(failure)
             } finally {
+                // Completion is observable only after transient buffers are cleared.
+                cleanup()
                 if (generation == ticket) {
                     writing = false
                     state.value = state.value.copy(busy = false)
                 }
             }
         }
+        // A cancelled launch might never enter its own finally block.
+        operation?.invokeOnCompletion { if (it is CancellationException) cleanup() }
     }
 
     private fun fail(@StringRes message: Int) {
         discardPending()
-        state.value = state.value.copy(busy = false, choosingDocument = false, status = message)
+        state.value = state.value.copy(choosingDocument = false, status = message)
     }
 
     private fun discardPending() {
         picker = null
+        pendingBackup = null
         pendingExport?.fill(0)
         pendingExport = null
     }
@@ -274,3 +393,8 @@ constructor(
         discardPending()
     }
 }
+
+private data class PortableDocumentRequest(
+    val mode: PortableReviewMode,
+    val format: AnnotationDocumentFormat,
+)

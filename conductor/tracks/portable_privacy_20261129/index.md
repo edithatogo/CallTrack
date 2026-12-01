@@ -2,7 +2,8 @@
 
 [Specification](spec.md) · [Plan](plan.md) · [Bundle format](formats.md) · [Metadata](metadata.json)
 
-Transfer reviewed authored annotations through a versioned, bounded JSON file.
+Transfer reviewed authored annotations through a versioned readable JSON file
+or a passphrase-protected [encrypted backup](formats.md#encrypted-annotation-backup).
 Preview and explicit selection precede atomic restoration; imported content never
 authorizes automatic delivery. The first implementation excludes settings,
 callbacks and every source/delivery reference.

@@ -7,16 +7,26 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.view.WindowManager
+import android.view.inspector.WindowInspector
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.waitUntilExactlyOneExists
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import java.util.UUID
@@ -49,19 +59,12 @@ class AnnotationPortabilityPickerTest {
             compose.onNodeWithTag("open_annotation_portability").performScrollTo().performClick()
             compose.waitUntilExactlyOneExists(hasTestTag("portable_import"), timeoutMillis = 10_000)
             openAndCancel(ui, "portable_import", "import")
-            compose.onNodeWithTag("portable_load").performScrollTo().performClick()
-            compose.waitUntilExactlyOneExists(
-                hasTestTag("portable_select_0"),
-                timeoutMillis = 10_000,
-            )
-            compose.onNodeWithTag("portable_save").assertIsNotEnabled()
-            compose
-                .onNodeWithTag("portable_select_0")
-                .performScrollTo()
-                .assertIsOff()
-                .performClick()
+            openAndCancel(ui, "portable_import_encrypted", "encrypted-import")
+            reviewFirst()
             openAndCancel(ui, "portable_save", "export")
             compose.onNodeWithTag("portable_select_0").assertDoesNotExist()
+            reviewFirst()
+            encryptAndCancel(ui)
             assertEquals(record, runBlocking { repository.get(record.id) })
             assertEquals(grants, persistedGrants(context))
             assertEquals(settings, SettingsTestFixture.snapshot(context))
@@ -81,19 +84,115 @@ class AnnotationPortabilityPickerTest {
         }
     }
 
+    private fun reviewFirst() {
+        compose.onNodeWithTag("portable_load").performScrollTo().performClick()
+        compose.waitUntilExactlyOneExists(hasTestTag("portable_select_0"), timeoutMillis = 10_000)
+        compose.onNodeWithTag("portable_save").assertIsNotEnabled()
+        compose.onNodeWithTag("portable_save_encrypted").assertIsNotEnabled()
+        compose.onNodeWithTag("portable_select_0").performScrollTo().assertIsOff().performClick()
+    }
+
+    private fun encryptAndCancel(ui: RenderedUi) {
+        compose.enableAccessibilityChecks()
+        val create = compose.onNodeWithTag("portable_save_encrypted")
+        create.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        val confirmation = compose.onNodeWithTag("portable_passphrase_confirmation")
+        val passphrase = compose.onNodeWithTag("portable_passphrase")
+        val submit = compose.onNodeWithTag("portable_submit_passphrase")
+        submit.assertIsNotEnabled().assertHeightIsAtLeast(48.dp)
+        assertSecureDialog()
+        assertTrue(passphrase.fetchSemanticsNode().config.contains(SemanticsProperties.Password))
+        assertTrue(confirmation.fetchSemanticsNode().config.contains(SemanticsProperties.Password))
+        val synthetic = "Synthetic native backup test words"
+        passphrase.performScrollTo().performTextInput(synthetic)
+        confirmation.performScrollTo().performTextInput("Different synthetic input")
+        submit.assertIsNotEnabled()
+        confirmation.performTextReplacement(synthetic)
+        submit.assertIsEnabled().performClick()
+        ui.await({ pickerVisible(ui) }, "The encrypted backup destination picker did not open")
+        cancelPicker(ui)
+        waitForCancelled(ui)
+        compose.onNodeWithTag("portable_submit_passphrase").assertDoesNotExist()
+        compose.onNodeWithTag("portable_select_0").assertDoesNotExist()
+        ui.capture("annotation-encrypted-backup-picker-cancelled")
+    }
+
+    private fun assertSecureDialog() {
+        val activityWindow = compose.activity.window.decorView
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.runOnIdle {
+                WindowInspector.getGlobalWindowViews().any { view ->
+                    val attributes = view.layoutParams as? WindowManager.LayoutParams
+                    view !== activityWindow &&
+                        view.hasWindowFocus() &&
+                        attributes != null &&
+                        attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+                }
+            }
+        }
+    }
+
     private fun openAndCancel(ui: RenderedUi, tag: String, kind: String) {
         compose.onNodeWithTag(tag).performScrollTo().assertIsEnabled()
         ui.capture("annotation-portability-before-$kind-picker")
         ui.tapId(tag)
         ui.await({ pickerVisible(ui) }, "The native annotation document picker did not open")
         cancelPicker(ui)
-        compose.waitUntilExactlyOneExists(
-            hasTestTag("portable_status") and
-                hasText(compose.activity.getString(R.string.portable_cancelled)),
-            timeoutMillis = 10_000,
-        )
+        waitForCancelled(ui)
         compose.onNodeWithTag("portable_status").performScrollTo()
         ui.capture("annotation-portability-cancelled-$kind")
+    }
+
+    private fun waitForCancelled(ui: RenderedUi) {
+        try {
+            compose.waitUntilExactlyOneExists(
+                hasTestTag("portable_status") and
+                    hasText(compose.activity.getString(R.string.portable_cancelled)),
+                timeoutMillis = 10_000,
+            )
+        } catch (failure: ComposeTimeoutException) {
+            val status = runCatching {
+                val statuses =
+                    listOf(
+                        "cancelled" to R.string.portable_cancelled,
+                        "expired" to R.string.portable_expired,
+                        "choosing-encrypted-export" to R.string.portable_choose_encrypted_export,
+                        "working" to R.string.portable_working,
+                        "export-failed" to R.string.portable_export_failed,
+                        "export-partial" to R.string.portable_export_partial,
+                    )
+                statuses
+                    .firstOrNull { (_, id) ->
+                        compose
+                            .onAllNodes(
+                                hasTestTag("portable_status") and
+                                    hasText(compose.activity.getString(id)),
+                            )
+                            .fetchSemanticsNodes()
+                            .isNotEmpty()
+                    }
+                    ?.first
+                    ?: if (
+                        compose
+                            .onAllNodes(hasTestTag("portable_status"))
+                            .fetchSemanticsNodes()
+                            .isEmpty()
+                    ) {
+                        "absent"
+                    } else {
+                        "other"
+                    }
+            }
+                .getOrDefault("unavailable")
+            val picker = runCatching { pickerVisible(ui) }.getOrNull()
+            val keyboard = runCatching { ui.keyboardVisible() }.getOrNull()
+            failure.addSuppressed(
+                AssertionError(
+                    "Document cancellation timed out: status=$status picker=$picker keyboard=$keyboard",
+                ),
+            )
+            throw failure
+        }
     }
 
     private fun cancelPicker(ui: RenderedUi) {

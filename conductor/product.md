@@ -12,6 +12,10 @@ small journal conveniences, readable delivery state and a qualified FOSS calenda
 route. Existing tracks own these increments; current PRs retain their qualification
 and merge dependencies.
 
+The 30 November [Android 17 opportunities](tracks/android17_frontier_20261130/index.md)
+add planned reliability, privacy and adaptive work alongside experiments with
+on-device AI, AppFunctions, handoff and hybrid signing.
+
 ## Historical product decisions and checkpoints
 
 The following records retain their October scope. Read current implementation and release status through the links above; dated proposals and partial outcomes do not replace it.

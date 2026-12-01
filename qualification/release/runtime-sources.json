@@ -1268,6 +1268,42 @@
       "pom_file": "poms/androidx.compose.material3.adaptive/adaptive-navigation3-android/1.3.0/adaptive-navigation3-android-1.3.0.pom",
       "pom_sha256": "46ebb5beb54b53fab4bfe38b0d24303fec25dbd0dc9af065a8644e090439bc5a",
       "pom_url": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/adaptive/adaptive-navigation3-android/1.3.0/adaptive-navigation3-android-1.3.0.pom"
+    },
+    {
+      "runtime_sha256": "4317504f3715f7f89a1352f1414090daee8b050af0e29260dc5cfd6a6ff547f4",
+      "coordinate": "com.nimbusds:nimbus-jose-jwt:10.11",
+      "source_url": "https://repo.maven.apache.org/maven2/com/nimbusds/nimbus-jose-jwt/10.11/nimbus-jose-jwt-10.11-sources.jar",
+      "source_sha256": "f4775b7c99a7862cf0a76f599f6edda88206c42dce52366c24174a8d3b425fa8",
+      "source_file": "com.nimbusds/nimbus-jose-jwt/10.11/nimbus-jose-jwt-10.11-sources.jar",
+      "source_entries": 343,
+      "source_code_present": true,
+      "pom_file": "poms/com.nimbusds/nimbus-jose-jwt/10.11/nimbus-jose-jwt-10.11.pom",
+      "pom_sha256": "eac5e93978898f3a26ee059a957623bdafa278695a0008cef5693d0cd3f99d0e",
+      "pom_url": "https://repo.maven.apache.org/maven2/com/nimbusds/nimbus-jose-jwt/10.11/nimbus-jose-jwt-10.11.pom",
+      "embedded_sources": [
+        {
+          "coordinate": "com.google.code.gson:gson:2.14.0",
+          "source_url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0-sources.jar",
+          "source_sha256": "a4873f0ef88981cab520c3d7449cd89a68e605f15e9fe46e1aa2c77d5f87eb6f",
+          "source_file": "com.google.code.gson/gson/2.14.0/gson-2.14.0-sources.jar",
+          "source_entries": 107,
+          "source_code_present": true,
+          "pom_file": "poms/com.google.code.gson/gson/2.14.0/gson-2.14.0.pom",
+          "pom_sha256": "1fa0122c0e3733192642861c36be4c6f799a795327a23bdd2922691b6e9ba480",
+          "pom_url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0.pom"
+        },
+        {
+          "coordinate": "com.github.stephenc.jcip:jcip-annotations:1.0-1",
+          "source_url": "https://repo.maven.apache.org/maven2/com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1-sources.jar",
+          "source_sha256": "d60bb3bf4e03a5e405f9b16f4c2625de86089d6ce4f999bcc2548dcac090ae19",
+          "source_file": "com.github.stephenc.jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1-sources.jar",
+          "source_entries": 9,
+          "source_code_present": true,
+          "pom_file": "poms/com.github.stephenc.jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.pom",
+          "pom_sha256": "68c2a5aa6e8f345743093e52b5b9e0190ba4d5a5215c0a59b4d7d33647208cbb",
+          "pom_url": "https://repo.maven.apache.org/maven2/com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.pom"
+        }
+      ]
     }
   ]
 }

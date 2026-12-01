@@ -1455,3 +1455,23 @@ Compose worktree. A USB disconnect during APK installation produced a native
 JUnit report with zero tests while Gradle returned success. The full benchmark
 entry point and both CI jobs now require the four named cases to pass on one
 device. Focused instrumentation remains available for development.
+
+### Compose Rules 0.6.9 and Roborazzi 1.80.0 — 30 November 2026
+
+The post-merge freshness audit reported the newly published rules. The
+0.6.9 POM and Gradle module metadata retain Detekt 2.0.0-alpha.6 as the
+published engine dependency. The JARs, POMs and Gradle metadata match the
+canonical Maven Central publications under strict verification.
+[Release](https://github.com/mrmans0n/compose-rules/releases/tag/v0.6.9) ·
+[Freshness audit](https://github.com/edithatogo/CallTrack/actions/runs/46399139775)
+
+Local Detekt, Kotlin formatting, strict lint, debug and release tests and
+the six screenshot baselines passed. The Material 2 rejection fixture
+still failed with the expected rule.
+
+The follow-up audit identified Roborazzi 1.80.0. The Gradle plugin and
+its test libraries share the updated pin. The existing screenshot error
+severity and all six baseline images qualified at the new version. The
+release runtime inventory matched all 105 binary coordinates and hashes
+from the encrypted recovery candidate.
+[Roborazzi release](https://github.com/takahirom/roborazzi/releases/tag/1.80.0)

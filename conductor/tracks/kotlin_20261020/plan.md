@@ -9,6 +9,12 @@ their own evidence. Close M5 after the remaining
 [Track 5 release gates](../release_20261020/verification.md#active-release-gates)
 pass.
 
+The [K07 host qualification checkpoint](k07-qualification-20261201.md) repairs the
+standalone lifecycle observer for Proto DataStore, verifies its host contracts
+and reuses source-equivalent Android 17 migration/UI recovery evidence. The
+affected native lifecycle journey passed on its recorded PR candidate; final
+integrating-source qualification and candidate-bound release gates remain open.
+
 ## Phase 1: Discovery and mapping
 
 - [x] Task: Map Java modules, coupling and dependency/custom-code responsibility — findings.md,24 files/ownership groups

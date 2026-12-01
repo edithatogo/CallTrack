@@ -22,3 +22,13 @@ The real annotation repository owns atomic restoration and checks current stored
 content again at commit. JVM and native resolver/Room/picker tests are authored;
 the shared checkpoint must record actual hosted acceptance before the track is
 reported as qualified.
+
+## Authored encrypted recovery
+
+Use the same selected authored records and preserving restore transaction for
+the explicit [encrypted backup](formats.md#encrypted-annotation-backup) path.
+Authenticate the bounded document before exposing a preview. Require a
+passphrase confirmation before opening the export picker and an explicit
+selection before every restore. The approved [Nimbus decision](encrypted-recovery-proposal.md#android-runtime-decision--30-november-2026)
+uses Android document access and crypto providers with a portable passphrase.
+The signed release and external-provider acceptance retain their own gates.

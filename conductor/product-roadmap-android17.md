@@ -18,18 +18,26 @@ Android successors are indefinitely deferred.
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Initial summaries accepted; readable-duration follow-up natively qualified · PR #165 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable-JSON increment accepted and merged · PR #159; broader privacy scope remains | R32 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Authored readable JSON and encrypted backup with selected restore. Settings/callback transfer, retention and bulk erasure remain open | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Native/migration increment accepted and merged · PR #162; physical/release gates remain | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Bounded native increment accepted and merged · PR #157; physical/account and release gates remain | R34 |
+| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/index.md) | Planned practical improvements and experimental AI, AppFunctions, handoff and hybrid signing | R35 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
 journal, summaries and explicit export increment. Track 28 and the bounded first
-increments of Tracks 29–31 are accepted and merged, completing the approved
-sequence. Tracks 29–31 remain in progress for their explicitly unfinished privacy,
+increments of Tracks 29–31 are accepted and merged, completing the original
+Tracks 25–31 increment. Tracks 29–31 remain in progress for their explicitly unfinished privacy,
 recovery, physical/account and release scope. Future bounded changes retain their
 own exact-source qualification and owner issue/PR thread; completed development
 acceptance does not transfer automatically to later source.
+
+On 30 November the owner requested that the Android 17 opportunities and all
+experimental recommendations be incorporated. [Track 32](tracks/android17_frontier_20261130/index.md)
+plans provider-triggered scans, work diagnostics, contact selection, screen
+privacy, adaptive interaction and launcher access, followed by on-device AI,
+AppFunctions, Android handoff and hybrid signing. These are planned increments;
+the original Tracks 25–31 and release qualification retain their current status.
 
 The original product ordering is retained above. Track 30's technical dependency
 is Track 28's authored repository and navigation contract; it does not require
@@ -412,6 +420,12 @@ the earlier identical-content `6e608325` result remains historical provenance.
 This acceptance does not qualify the separate routing candidate. Track 29 remains
 in progress: encrypted archives, settings/callback transfer, age-based retention
 and bulk erasure remain outside the accepted readable-JSON scope.
+
+The [authored encrypted recovery increment](tracks/portable_privacy_20261129/plan.md#encrypted-recovery)
+adds a portable passphrase and authenticates the file before the same conflict
+preview and atomic restore. Settings/callback transfer, age-based retention and
+bulk erasure are open in the broader track. Signed-candidate release acceptance
+has its own checkpoint.
 
 ## Callback recovery candidate — Track 30
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "effective_date": "2026-11-29",
-  "decision": "Android 17-only native development with approved journal and productivity successors",
+  "effective_date": "2026-11-30",
+  "decision": "Android 17-only native development with approved productivity and frontier planning",
   "source_of_truth": {
     "android_sdk": "app/build.gradle.kts",
     "python": ".python-version",
@@ -39,7 +39,8 @@
     "call_annotations_20261129",
     "portable_privacy_20261129",
     "callback_workflow_20261129",
-    "routing_rules_20261129"
+    "routing_rules_20261129",
+    "android17_frontier_20261130"
   ],
   "approved_product_sequence": [
     "journal_search_20261129",
@@ -48,7 +49,8 @@
     "call_annotations_20261129",
     "portable_privacy_20261129",
     "callback_workflow_20261129",
-    "routing_rules_20261129"
+    "routing_rules_20261129",
+    "android17_frontier_20261130"
   ],
   "deferred_tracks": [
     "shared_core_20261021",

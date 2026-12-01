@@ -42,6 +42,9 @@ class VerificationFailures(unittest.TestCase):
         shutil.copytree(MODULE.parent.parent / '.github', self.root / '.github')
         if (MODULE.parent.parent / 'qualification').exists():
             shutil.copytree(MODULE.parent.parent / 'qualification', self.root / 'qualification')
+        vector = Path('app/src/test/resources/synthetic-jwe-v1.json')
+        (self.root / vector.parent).mkdir(parents=True)
+        shutil.copy2(MODULE.parent.parent / vector, self.root / vector)
         for source in [*MODULE.parent.parent.glob('*.md'), MODULE.parent.parent / 'LICENSE']:
             if source.exists():
                 shutil.copy2(source, self.root / source.name)

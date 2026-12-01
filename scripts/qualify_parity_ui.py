@@ -675,6 +675,17 @@ def qualify(serial, suite="settings", receipt_dir=None):
         for package in (PACKAGE, TEST_PACKAGE):
             if 'Success' not in command('shell', 'cmd', 'package', 'compile', '-m', 'speed', package):
                 raise RuntimeError('Package dex compilation not confirmed: ' + package)
+        if suite == 'settings':
+            # Capture a rendered fixture before qualifying shortcuts on a fresh install.
+            ui_attempted = True
+            check('largeTextAndRtlKeepManualActionReachable',
+                  'com.markobl.calllogsync.slice.ManualCalendarScreenTest')
+            for permission in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS'):
+                command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.' + permission)
+            fixture_possible = True
+            for method in ('packagedShortcutOpensWithoutAccessOrAutomaticWorkAndSurvivesRecreation',
+                           'repeatedShortcutResumesTheSameJournalTaskWithoutOtherWorkflowEntryPoints'):
+                check(method, 'com.markobl.calllogsync.slice.LauncherShortcutNavigationTest')
         for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
         fixture_possible = True
@@ -687,8 +698,6 @@ def qualify(serial, suite="settings", receipt_dir=None):
             check('screenRendersWithoutEffectsAndDispatchesOnlyExplicitActions',
                   'com.markobl.calllogsync.slice.ManualCalendarScreenTest')
             check('renderedManualCalendarChoiceRequiresAnExplicitTap')
-            check('largeTextAndRtlKeepManualActionReachable',
-                  'com.markobl.calllogsync.slice.ManualCalendarScreenTest')
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.READ_CALL_LOG')
             check('renderedManualDeliverySurvivesRecreationWithoutRepeating')
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
@@ -698,6 +707,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                 command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.' + permission)
             # Annotation documents are explicit and independent of provider permissions.
             check('nativeDocumentsPreviewCancelRestoreAndRollbackWithoutProviderPermissions',
+                  'com.markobl.calllogsync.slice.AnnotationPortabilityDocumentTest')
+            check('encryptedBackupUsesNativeDocumentsAndRestoresIntoEmptyRoom',
                   'com.markobl.calllogsync.slice.AnnotationPortabilityDocumentTest')
             check('nativeImportAndExportPickerCancellationNeedsNoProviderPermissions',
                   'com.markobl.calllogsync.slice.AnnotationPortabilityPickerTest')

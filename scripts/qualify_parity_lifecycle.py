@@ -11,17 +11,20 @@ import hashlib
 import json
 import re
 import time
-import xml.etree.ElementTree as ET
 from parity_environment import EmulatorEnvironment
 from pathlib import Path
 import subprocess
 import uuid
 from run_slice_build import inputs
+from lifecycle_status import completed_for_source, status_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
 TEST_PACKAGE = PACKAGE + '.test'
 TEST_CLASS = 'com.markobl.calllogsync.slice.LifecycleProviderTest'
+# DataStore's dataStoreFile places the configured name under filesDir/datastore.
+# https://developer.android.com/reference/kotlin/androidx/datastore/package-summary
+SETTINGS_READ = ('exec-out', 'run-as', PACKAGE, 'cat', 'files/datastore/calltrack_settings.pb')
 
 
 def ensure_legacy_fixture_root(command):
@@ -63,7 +66,8 @@ def qualify(serial):
         identity = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True)
         if "package: name='" + package + "'" not in identity:
             raise RuntimeError('Unexpected APK identity')
-    receipt = {'fixture_token': uuid.uuid4().hex, 'steps': [], 'artifacts': build['artifacts'], 'inputs': build['inputs']}
+    receipt = {'fixture_token': uuid.uuid4().hex, 'steps': [], 'artifacts': build['artifacts'],
+               'inputs': build['inputs'], 'status_source': SETTINGS_READ[-1]}
     installed = []
     fixture_possible = False
     fixture_clean = False
@@ -72,24 +76,35 @@ def qualify(serial):
 
     def command(*args):
         started = time.monotonic()
+        reading_status = args == SETTINGS_READ
         result = subprocess.run([str(ROOT / '.local/android-sdk/platform-tools/adb'), '-s', serial, *args],
-                                capture_output=True, text=True, timeout=180 if 'instrument' in args else 45)
-        shown = result.stdout + result.stderr
+                                capture_output=True, text=not reading_status,
+                                timeout=180 if 'instrument' in args else 45)
+        status = None
+        if reading_status:
+            # Do not decode or log the settings bytes or stderr, even on failure.
+            # A passive file read does not launch instrumentation or request recovery.
+            shown = '<settings unavailable>'
+            if result.returncode == 0:
+                try:
+                    status = status_snapshot(result.stdout)
+                    shown = json.dumps(status)
+                except ValueError:
+                    shown = '<invalid settings protobuf>'
+        else:
+            shown = result.stdout + result.stderr
         if args == ('shell', 'dumpsys', 'power'):
             shown = '\n'.join(line for line in shown.splitlines() if 'mWakefulness=' in line)
         elif args == ('shell', 'cmd', 'wifi', 'status'):
             shown = shown.splitlines()[0] if shown.splitlines() else shown
-        elif args[:4] == ('exec-out', 'run-as', PACKAGE, 'cat'):
-            try:
-                shown = json.dumps({node.attrib.get('name'): node.attrib.get('value', node.text)
-                                    for node in ET.fromstring(result.stdout)
-                                    if node.attrib.get('name', '').startswith('automaticStatus')})
-            except ET.ParseError:
-                shown = '<transient preference-file read>'
         receipt['steps'].append({'args': list(args), 'exit_code': result.returncode, 'output': shown,
                                  'host_monotonic_started': started, 'elapsed_seconds': time.monotonic() - started})
         if result.returncode:
             raise RuntimeError('ADB command failed: ' + ' '.join(args))
+        if reading_status:
+            if status is None:
+                raise RuntimeError('Persisted worker status unavailable')
+            return status
         return result.stdout.strip()
 
     def check(method):
@@ -119,17 +134,11 @@ def qualify(serial):
                 raise RuntimeError('Unexpected duplicate calendar effect')
             if count == metadata['expectedEvents']:
                 try:
-                    encoded = command('exec-out', 'run-as', PACKAGE, 'cat', 'shared_prefs/slice.xml')
-                    values = {node.attrib.get('name'): node.attrib.get('value', node.text)
-                              for node in ET.fromstring(encoded)}
-                    status = {key: value for key, value in values.items() if key.startswith('automaticStatus')}
-                    # Keep nonpersonal execution fields, not the complete preferences document.
-                    receipt['steps'][-1]['output'] = json.dumps(status)
-                    if (status.get('automaticStatusCode') == 'COMPLETE'
-                            and int(status.get('automaticStatusAt', '0')) >= metadata['fixtureSourceAt']):
+                    status = command(*SETTINGS_READ)
+                    if completed_for_source(status, metadata['fixtureSourceAt']):
                         return
-                except (ET.ParseError, ValueError, RuntimeError):
-                    pass  # Atomic preference replacement may briefly make direct disk observation unavailable.
+                except RuntimeError:
+                    pass  # Missing, malformed or unavailable state never counts as completion.
             time.sleep(1)
         raise RuntimeError('Verified event/status did not appear within the observation window')
 
@@ -273,7 +282,7 @@ def qualify(serial):
                          ('shell', 'dumpsys', 'package', PACKAGE),
                          ('shell', 'dumpsys', 'jobscheduler', PACKAGE),
                          ('shell', 'cmd', 'appops', 'get', PACKAGE, 'READ_CALL_LOG'),
-                         ('exec-out', 'run-as', PACKAGE, 'cat', 'shared_prefs/slice.xml')]:
+                         SETTINGS_READ]:
                 try:
                     command(*args)
                 except Exception as diagnostic_error:

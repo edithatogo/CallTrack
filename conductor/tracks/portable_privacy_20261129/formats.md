@@ -124,3 +124,34 @@ empty or partial external document, which the UI explicitly discloses.
 Source authoring, static checks and a bounded API compiler probe are not native
 acceptance. The [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint)
 owns exact source-bound execution and any remaining hosted gates.
+
+## Encrypted annotation backup
+
+**Create encrypted backup** protects the same frozen, selected version-1 JSON in
+a `calltrack-annotations.jwe` document with MIME type `application/jose`. It
+requires a matching confirmation before the Android destination picker opens.
+**Open encrypted backup** chooses a document and asks for its passphrase.
+Successful authentication enables the same preview, unselected restore and
+keep-existing Room transaction. **Export readable JSON** and **Open readable JSON**
+remain separate actions.
+
+The compact JWE has five unpadded canonical base64url segments and exactly six
+protected header fields: `typ=calltrack-annotations-v1+jwe`,
+`cty=application/json`, `alg=PBES2-HS512+A256KW`, `enc=A256GCM`, `p2s` and
+`p2c`. Each export uses a fresh 16-byte salt, 32-byte content key and 12-byte
+nonce, with a 16-byte authentication tag. The writer uses 300,000 iterations.
+The reader accepts 220,000 to 1,000,000 iterations and rejects extra fields,
+noncanonical encoding and files over 6,991,115 bytes before starting the KDF.
+The 1,000-annotation and 5 MiB plaintext limits still apply. Nimbus implements
+the [compact JWE](https://www.rfc-editor.org/rfc/rfc7516) and
+[cryptographic algorithms](https://www.rfc-editor.org/rfc/rfc7518).
+
+New passphrases require at least 16 Unicode code points and some non-whitespace
+text. Both paths allow up to 128 UTF-16 code units. The passphrase is UTF-8
+encoded exactly as entered, including case and spaces. Keep it separately from
+the file to restore on another installation. Input is held in a secure dialog
+and temporary buffers. Leaving the screen discards the prompt and preview.
+An in-flight picker request survives the picker transition, while process death
+requires a fresh request. Please reselect the file after an authentication or
+format failure. Provider copies and partial external files follow the same
+document-provider rules as the readable export.
