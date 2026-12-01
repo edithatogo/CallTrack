@@ -21,6 +21,16 @@ The workflow repeats the journey on the integrating source. Interrupted initial
 settings migration, supported signed update and physical/release acceptance
 remain separate gates.
 
+The integrating [hosted run 46532423367](https://github.com/edithatogo/CallTrack/actions/runs/46532423367)
+passed the same lifecycle journey at PR #187 head
+`4364919b53886455e5a98be82f1a5af9accd6471`. Its
+[synthetic artifact](https://github.com/edithatogo/CallTrack/actions/runs/46532423367/artifacts/15432953903)
+has SHA-256 `193a5466cf14fd854a29df3ca6e41cf0d84d4053072f42bde19f0693f7cb340c`;
+all 326 recorded build inputs matched that source, with fixture cleanup and
+environment restoration verified. PR #187 merged as
+`bc8d3f1aa4efaf195baf765141539cc215e44a12` with the same tree. K07 and release
+gates remain open for the separate cases above.
+
 Audited main: 4d964fe16eb4fd29a174169e27fb08bff374ae8f.
 The [machine-readable evidence](k07-evidence-20261201.json) records source hashes,
 commands, outcomes and source comparisons. Production app sources, dependencies,
