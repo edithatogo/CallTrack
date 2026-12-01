@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="home_setup_heading">Next setup step</string>
+    <string name="home_setup_loading">Checking which setup step is needed. Readiness has not yet been confirmed.</string>
+    <string name="home_setup_unavailable">Setup could not be checked. Use “%1$s” to try again.</string>
+    <string name="home_setup_calendar_access">To log calls to a calendar, use “%1$s” in the manual logging controls. Access is requested only when you choose it.</string>
+    <string name="home_setup_choose_calendar">Choose an available calendar using “%1$s” in the manual logging controls. Selecting a calendar does not log a call.</string>
+    <string name="home_setup_check_calendar">The selected calendar could not be checked. Use “%1$s” in the manual logging controls, then “%2$s” here to check again.</string>
+    <string name="home_setup_replace_calendar">The selected calendar is unavailable. Use “%1$s” in the manual logging controls, then choose an available calendar using “%2$s”.</string>
+    <string name="home_setup_call_log_access">To log the latest call, choose “%1$s” and allow call-log access when asked. After granting access, choose “%1$s” again when you are ready to log.</string>
+    <string name="home_setup_ready">Call-log access and the selected calendar were ready at the last check. Use “%1$s” when you want to log the latest call.</string>
+    <string name="home_setup_review">Some local deliveries need attention. Use “%1$s” to inspect them. Opening that screen does not approve a new insertion.</string>
+    <string name="home_setup_review_unknown">Local delivery counts could not be checked. Use “%1$s” to check again; unknown counts do not mean there are no deliveries to review.</string>
+</resources>
