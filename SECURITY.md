@@ -38,14 +38,21 @@ Strict mode and finding failures are enabled. The runner prints rule IDs,
 paths and line numbers while keeping raw scanner output out of CI logs.
 [OpenGrep 2.0.0](https://github.com/opengrep/opengrep/releases/tag/v2.0.0)
 
-The existing `workflow-lint` job also runs a supplementary Python check using
-68 Qodana rules pinned at `ef50bd41b9200455901676fa816c9597e5b3b3a0`.
-It reuses that verified OpenGrep 2.0.0 executable and scans only tracked Python
-tooling under `scripts/`. The new findings are advisory; changed rule bytes,
-scanner/parser failures or incomplete rule/target receipts fail the step.
-The original Android and Python rules retain their blocking behaviour, and
-the separate offline scanner retains its existing policy. This supplement
-does not add Kotlin/Java coverage or change the local runner command above.
+The existing `workflow-lint` job also runs the applicable Qodana source profiles
+from `ef50bd41b9200455901676fa816c9597e5b3b3a0`, through the corrected shared
+provider pinned at `4057d1a05f862b62abba308c4eced9e0018ac180`. It reuses the
+verified OpenGrep 2.0.0 executable and selects all tracked source supported by
+that snapshot: currently Python, C/C++, Java and Swift, including retained
+historical source. The provider verifies all 393 original rule files and their
+licence/NOTICE material before running the applicable profiles. It records its
+temporary compatibility derivatives while retaining the original rule bytes.
+New findings are advisory; engine/rule identity changes, unqualified scanner
+diagnostics, parse failures, skipped rules/targets and incomplete receipts fail
+the step.
+The original Android and Python rules retain their blocking behaviour, and the
+separate offline scanner retains its existing policy. The Qodana snapshot has
+no Kotlin profile; this source scan does not qualify a native platform or change
+the local runner command above.
 The [qualification record](conductor/tracks/release_20261020/qodana-python-supplement-20261130.md)
 records exact source, licensing, local results and remaining acceptance gates.
 

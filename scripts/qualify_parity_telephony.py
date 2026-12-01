@@ -12,11 +12,11 @@ import json
 import re
 import shlex
 import time
-import xml.etree.ElementTree as ET
 from pathlib import Path
 import subprocess
 import uuid
 from run_slice_build import inputs
+from xml_safety import parse_xml
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
@@ -104,7 +104,7 @@ def qualify(serial):
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
         check('armPolicyAndRemoveInitialWakes')
         state_path = 'shared_prefs/org.calltrack.community.dev.parity.' + receipt['fixture_token'] + '-telephony.xml'
-        tree = ET.fromstring(command('shell', 'run-as', PACKAGE, 'cat', state_path))
+        tree = parse_xml(command('shell', 'run-as', PACKAGE, 'cat', state_path))
         calendar = next(int(x.get('value')) for x in tree if x.get('name') == 'calendar')
         source_at = next(int(x.get('value')) for x in tree if x.get('name') == 'sourceAt')
         call_attempted = True  # Unknown console outcome may still have created the call.
@@ -124,7 +124,7 @@ def qualify(serial):
         while time.monotonic() < deadline:
             events = command('shell', 'content', 'query', '--uri', 'content://com.android.calendar/events',
                              '--projection', '_id', '--where', 'calendar_id=' + str(calendar))
-            xml = ET.fromstring(command('shell', 'run-as', PACKAGE, 'cat', 'shared_prefs/slice.xml'))
+            xml = parse_xml(command('shell', 'run-as', PACKAGE, 'cat', 'shared_prefs/slice.xml'))
             values = {x.get('name'): x.get('value') if x.tag != 'string' else x.text for x in xml}
             if (len(re.findall(r'Row: \d+', events)) == 1
                     and values.get('automaticStatusCode') == 'COMPLETE'

@@ -452,7 +452,7 @@ final class RenderedUi {
         settle();
     }
 
-    /** Require a settled, fully visible target before the one physical Apply touch. */
+    /** Require a settled target within the viewport before one physical touch. */
     void revealStableTouchTarget(String id) {
         revealStableTouchTarget(id, "calltrack_screen");
     }
@@ -491,7 +491,7 @@ final class RenderedUi {
                         observed[0] = visible;
                         return stable;
                     },
-                    "Apply target did not become fully visible and stable");
+                    "Touch target did not become visible and stable: " + id);
         } catch (AssertionError failure) {
             throw new AssertionError(
                     failure.getMessage() + "; target=" + target + " viewport=" + viewport, failure);

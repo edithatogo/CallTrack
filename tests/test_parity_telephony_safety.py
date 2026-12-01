@@ -32,6 +32,8 @@ class TelephonySafety(unittest.TestCase):
         self.creation_timeout = False
         self.cancel_failure = False
         self.cleaned = False
+        self.state_xml = '<map><long name="calendar" value="1"/><long name="sourceAt" value="0"/></map>'
+        self.status_xml = '<map><string name="automaticStatusCode">COMPLETE</string><long name="automaticStatusAt" value="2000"/></map>'
 
     def command(self, command, **kwargs):
         args = command[3:]
@@ -67,7 +69,7 @@ class TelephonySafety(unittest.TestCase):
         elif args == ['shell', 'date', '+%s']:
             output = '1'
         elif args[:3] == ['shell', 'run-as', device.PACKAGE]:
-            output = '<map><long name="calendar" value="1"/><long name="sourceAt" value="0"/></map>' if args[-1].endswith('-telephony.xml') else '<map><string name="automaticStatusCode">COMPLETE</string><long name="automaticStatusAt" value="2000"/></map>'
+            output = self.state_xml if args[-1].endswith('-telephony.xml') else self.status_xml
         elif (len(args) == 2 and args[0] == 'shell' and args[1].startswith('content query')) or args[:3] == ['shell', 'content', 'query']:
             output = 'No result found.' if self.cleaned else 'Row: 0 _id=1'
         return subprocess.CompletedProcess(command, code, output, '')
@@ -128,3 +130,22 @@ class TelephonySafety(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'phone service'):
             self.run_fixture()
         self.assertFalse(any(args[0] == 'install' for args in self.calls))
+
+    def test_fixture_state_rejects_doctype_before_call_and_cleans_up(self):
+        self.state_xml = '<!DOCTYPE map>' + self.state_xml
+        self.assertEqual(1, self.run_fixture())
+        self.assertFalse(any(args[:3] == ['emu', 'gsm', 'call'] for args in self.calls))
+        receipt = json.loads((self.root / '.local/slice-evidence/parity-telephony-receipt.json').read_text())
+        self.assertIn('DTD declarations are not allowed', receipt['error'])
+        self.assertTrue(receipt['fixture_cleanup_verified'])
+        self.assertTrue(receipt['packages_removed'])
+
+    def test_status_rejects_doctype_and_cleans_up_the_call(self):
+        self.status_xml = '<!DOCTYPE map>' + self.status_xml
+        self.assertEqual(1, self.run_fixture())
+        self.assertFalse(self.active)
+        self.assertFalse(any('verifyRealMissedCallAndUniqueReceipt' in ' '.join(args) for args in self.calls))
+        receipt = json.loads((self.root / '.local/slice-evidence/parity-telephony-receipt.json').read_text())
+        self.assertIn('DTD declarations are not allowed', receipt['error'])
+        self.assertTrue(receipt['fixture_cleanup_verified'])
+        self.assertTrue(receipt['packages_removed'])
