@@ -57,6 +57,15 @@
     <string name="journal_actual_seconds">Total recorded duration: %1$s</string>
     <string name="journal_counts">Incoming: %1$d · Outgoing: %2$d · Missed: %3$d · Other: %4$d</string>
     <string name="journal_duration_explanation">Each source row counts once. Durations are actual recorded seconds, including zero, with no calendar-marker or billing rounding. Calls belong to the day they started; overlaps are not deducted.</string>
+    <string name="journal_working_hours">Working hours</string>
+    <string name="journal_hours_scope">Choose the days work starts and the hours for this Journal session. An earlier end time continues into the next day.</string>
+    <string name="journal_hours_start">Start time</string>
+    <string name="journal_hours_end">End time</string>
+    <string name="journal_hours_invalid_time">Enter a 24-hour time from 00:00 to 23:59.</string>
+    <string name="journal_hours_distinct_times">Choose different start and end times.</string>
+    <string name="journal_hours_apply">Apply hours</string>
+    <string name="journal_hours_clear">Clear hours</string>
+    <string name="journal_hours_outside">Calls starting outside working hours (%1$d of %2$d)</string>
     <string name="journal_by_source">By call source</string>
     <string name="journal_group">%1$s · Calls: %2$d · Recorded duration: %3$s</string>
     <string name="journal_more_sources">Only the first 20 source groups are displayed. Totals include every matching source.</string>

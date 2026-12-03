@@ -17,6 +17,15 @@ import org.junit.Test
 
 class JournalWorkingHoursTest {
     @Test
+    fun editorAcceptsOnlyStrictTwentyFourHourHourMinuteValues() {
+        assertEquals(LocalTime.MIDNIGHT, parseJournalTime("00:00"))
+        assertEquals(LocalTime.of(23, 59), parseJournalTime("23:59"))
+        listOf("", "1:00", "24:00", "12:60", "12-30", " 12:30", "12:30 ").forEach {
+            assertNull(parseJournalTime(it))
+        }
+    }
+
+    @Test
     fun configurationAbsenceAndConfiguredEmptySelectionRemainDistinct() {
         assertNull(JournalSummary.of(listOf(call()), "UTC").workingHours)
         assertNull(JournalSummary.of(emptyList(), "UTC").workingHours)

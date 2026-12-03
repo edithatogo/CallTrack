@@ -737,6 +737,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                 check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
             check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
+            check('journalWorkingHoursRequireApplyAndStayAccessibleAtLargeText',
+                  'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
             check('savedSlotsAreAccessibleAndRecallRequiresApply',
                   'com.markobl.calllogsync.slice.CallJournalSavedFiltersTest')
             check('journalNavigationNeedsNoCalendarPermissionAndStartsNoWork',

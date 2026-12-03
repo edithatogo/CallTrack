@@ -35,6 +35,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.width
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,6 +69,66 @@ class CallJournalAccessibilityTest {
                 dateReference = "2026-11-29 (UTC)",
             ),
         )
+
+    @Test
+    fun journalWorkingHoursRequireApplyAndStayAccessibleAtLargeText() {
+        check(Build.HARDWARE == "ranchu")
+        compose.enableAccessibilityChecks()
+        var hours by mutableStateOf<JournalWorkingHours?>(null)
+        compose.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalDensity provides Density(density, fontScale = 2f),
+            ) {
+                CallTrackTheme {
+                    CallTrackScaffold(R.string.journal_title, null) {
+                        JournalWorkingHoursControls(
+                            hours?.let {
+                                JournalWorkingHoursSummary(emptyList(), ZoneOffset.UTC, it)
+                            },
+                            enabled = true,
+                            onApply = { hours = it },
+                        )
+                    }
+                }
+            }
+        }
+        val ui = RenderedUi(InstrumentationRegistry.getInstrumentation())
+        assertRenderedControl(ui, "journal_working_hours")
+        compose.onNodeWithTag("journal_working_hours").tryPerformAccessibilityChecks()
+        ui.tapId("journal_working_hours")
+        ui.await({ !ui.keyboardVisible() }, "Opening working hours must not open the keyboard")
+        compose.onNodeWithTag("journal_hours_dialog").assertIsDisplayed()
+        compose.onNodeWithTag("journal_hours_cancel").assertHeightIsAtLeast(48.dp)
+        ui.tapId("journal_hours_cancel")
+        compose.onNodeWithTag("journal_hours_outside").assertDoesNotExist()
+        ui.tapId("journal_working_hours")
+        ui.await({ !ui.keyboardVisible() }, "Reopening working hours must keep the keyboard hidden")
+        compose.onNodeWithTag("journal_hours_apply").assertHeightIsAtLeast(48.dp).assertIsEnabled()
+        ui.capture("journal-working-hours-dialog-large-text-rtl")
+        compose.onNodeWithTag("journal_hours_dialog").assertIsDisplayed()
+        compose.onNodeWithTag("journal_hours_dialog").tryPerformAccessibilityChecks()
+        compose
+            .onNodeWithTag("journal_hours_start_time")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
+        compose
+            .onNodeWithTag("journal_hours_end_time")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
+        ui.tapId("journal_hours_apply")
+        compose.onNodeWithTag("journal_hours_outside").assertIsDisplayed()
+        assertRenderedControl(
+            ui,
+            "journal_hours_clear",
+            "journal-working-hours-summary-large-text-rtl",
+        )
+        ui.tapId("journal_hours_clear")
+        compose.onNodeWithTag("journal_hours_outside").assertDoesNotExist()
+    }
 
     @Test
     fun journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible() {
