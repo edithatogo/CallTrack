@@ -22,6 +22,11 @@ record the API assessments, proposed paths, selectors and prerequisites.
   Verify delayed, stopped, blocked and unavailable cases, and disclose that the
   next eligible time is not a delivery guarantee. Keep the
   [Track 30](../callback_workflow_20261129/plan.md) notification and recovery gates.
+  Local commit `63adc5ac` adds read-only status for the existing unique work
+  associated with a pending reminder. Strict Gradle checks and explicit
+  accessibility checks passed on the Android 17 phone and expanded layouts.
+  Screenshots show the unavailable state. Hosted integration and broader
+  job diagnostics remain pending.
 - [ ] Add the Android 17 contact picker to the callback editor. Qualify a
   selected phone number, cancellation, temporary URI lifetime, multiple numbers,
   work-profile restrictions, recreation, manual entry, reviewed dialing and

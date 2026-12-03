@@ -30,3 +30,15 @@ source; PR #155's original checkpoint retains the baseline evidence.
 - [ ] Add explicit user-defined working-hours settings and present the result in
   the Journal. Qualify labels, time zones, large text and accessibility on the
   integrating source. The completed baseline summaries remain available.
+
+## Working-hours follow-up
+
+Local commit `cae3f3f8` adds reviewed working days and times to the active
+Journal session. Apply updates the outside-hours count from the current
+selection and its snapshot time zone. Cancel leaves the applied hours in
+place, and Clear removes them. The state lives in the Journal session.
+
+Strict Gradle checks and screenshot verification passed. The Android 17
+phone and expanded captures passed explicit accessibility checks at
+200% text in a right-to-left layout. Both dialog actions were visible.
+Hosted integration remains pending.

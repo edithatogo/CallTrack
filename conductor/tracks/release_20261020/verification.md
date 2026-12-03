@@ -65,8 +65,11 @@ The [hosted UI suite](https://github.com/edithatogo/CallTrack/actions/runs/46756
 and [callback crash windows](https://github.com/edithatogo/CallTrack/actions/runs/46756792905)
 passed at the same source commit using development builds. The signed APK's
 missed-call and reminder journeys provide separate emulator evidence. The
-selected-account Outlook cloud, physical answered-call, manual assistive
-technology and seven-day gates remain open.
+selected-account Outlook cloud, physical answered-call, full manual accessibility
+and seven-day gates remain open. The clean signed emulator showed TalkBack
+focus on the main title and Journal Back control. Switch Access setup accepted
+two keyboard switches, but scanning and activation in CallTrack remain
+unverified. Both accessibility services were returned to their initial state.
 
 The existing unpublished 0.1.0 GitHub draft remains bound to
 `a2c7a8a2650134c7bb45311efbdd477f22e69a8d`, with its existing APK digest and
