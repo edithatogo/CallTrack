@@ -5,6 +5,10 @@ Inspected base: `4d964fe16eb4fd29a174169e27fb08bff374ae8f` (main, PR #179).
 Branch: `track32/generic-launcher-shortcuts-20261201`.
 Disposition: **draft implementation; do not merge before native qualification**.
 
+This records the initial branch handoff. The
+[receiving checkpoint](plan.md#2-adaptive-interaction-and-entry-points) records
+the subsequent Android 17 pass and merge.
+
 PR #186's exact-head hosted failures and the bounded follow-up correction are
 recorded in the [1 December hosted repair receipt](hosted-repair-20261201.md).
 The verification below describes the initial increment; the repair receipt and

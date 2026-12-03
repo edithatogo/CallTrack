@@ -5,6 +5,7 @@
 - [x] Run source-matched host and API 37 emulator acceptance, including rendered controls, migration and process recovery. Complete protected hosted checks.
 - [x] Verify an in-place upgrade of the authorised dev package on the attached phone.
 - [ ] Verify a controlled call from each selected third-party app and a readback from each nominated calendar before claiming that physical route. The emulator's attributed call fixtures and multi-calendar checks provide development evidence. Physical app-route verification remains deferred with the device work.
+- [ ] Verify independent remote readback for a writable Outlook calendar and the planned DAVx5-backed calendar after local provider delivery. Retain the [approved FOSS route criteria](../../product-review-20261129.md#approved-work-and-acceptance-by-existing-owner) for external edits, deletion and unavailable destinations.
 
 ## Historical imports and provider discovery
 

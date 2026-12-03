@@ -3,8 +3,9 @@
 The bounded authored-annotation JSON increment is accepted at source
 `4d52e542c51e2013f965b03d9777610c1238de12` and merged through
 [PR 159](https://github.com/edithatogo/CallTrack/pull/159). The broader Track 29
-remains **in progress**. Authored encrypted recovery has its own qualification
-below. Settings/callback transfer, age-based retention and bulk erasure remain
+remains **in progress**. Encrypted annotation recovery and All sources
+saved-filter transfer have their own qualification below. Source-specific
+filter mapping, callback transfer, age-based retention and bulk erasure remain
 open. Production adoption remains false.
 
 - [x] Define versioned portability fields and privacy controls independently of delivery receipts; see [format and ownership](formats.md).
@@ -111,20 +112,23 @@ production observation remain separate release gates.
 - [x] Select compact JWE and qualify the exact Nimbus 10.11 dependency on Android 17.2 with independent Unicode and maximum-size tests. [Decision and evidence](encrypted-recovery-proposal.md#android-runtime-decision--30-november-2026)
 - [x] Implement bounded authenticated transport of the existing authored bundle and reuse the explicit selection, conflict review and atomic restore. [Format](formats.md#encrypted-annotation-backup)
 - [x] Qualify the app on the Android 17.2 emulator. The resolver test saved an encrypted file and restored into a separately created, empty Room store. The picker and passphrase journey passed with accessibility checks in the phone layout and a 1,067 dp layout at 1.6× text. All 270 debug and 264 release JVM tests, the six screenshot baselines and strict lint passed.
-- [ ] Implement supported settings and callback portability separately with explicit reactivation, then retention and erasure controls. Preserve all existing release gates.
 
 #### Saved journal-filter transfer
 
 - [x] Qualify the separate JSON transfer for All sources filters on Android 17.
   The phone and tablet checks covered explicit selection, conflict preservation,
   picker cancellation, activity recreation and accessible review. [Results and PR checks](supported-settings-increment.md#android-17-integration--2-december-2026)
-- [ ] Specify a reviewed mapping for source-specific filters. Callback transfer
-  still requires explicit reactivation. Retention and bulk erasure have separate
-  acceptance criteria.
+- [ ] Specify and qualify a reviewed mapping for source-specific filters.
+- [ ] Support callback transfer with an explicit reactivation step. Restoring
+  callbacks alone must not enable reminders or additional privileges.
+- [ ] Implement and qualify age-based retention and bulk erasure for the
+  selected app-owned data, preserving existing release gates and the
+  [data ownership boundaries](../../product-review-20261129.md#privacy-and-data-ownership).
 
-The feature pull request records the exact protected checks and
-[hosted Android acceptance](https://github.com/edithatogo/CallTrack/actions/workflows/track14-hosted-ui.yml).
-The emulator also saved a synthetic note and tag through the system picker,
+[PR #192](https://github.com/edithatogo/CallTrack/pull/192) merged the transfer.
+The [combined main run](https://github.com/edithatogo/CallTrack/actions/runs/46756793470)
+passed Android 17 accessibility and recovery.
+The annotation qualification also saved a synthetic note and tag through the system picker,
 uninstalled and reinstalled the app, and verified the new store was empty.
 The same document reopened, required explicit selection, and restored both
 fields with call-log and calendar permissions denied. Signed-candidate and

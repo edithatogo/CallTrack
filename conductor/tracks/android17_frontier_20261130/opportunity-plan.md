@@ -2,9 +2,9 @@
 
 Assessed **1 December 2026, Australia/Brisbane**, against
 `4d964fe16eb4fd29a174169e27fb08bff374ae8f`. This ledger retains ten separate
-opportunities. Only the first Journal shortcut has source implemented; it remains
-unqualified. No other opportunity below has been implemented or executed in this
-increment. The four experimental protocols are in [experiments.md](experiments.md).
+opportunities. The first Journal shortcut later passed its
+[receiving qualification](plan.md#2-adaptive-interaction-and-entry-points) and
+merged. The four experimental protocols are in [experiments.md](experiments.md).
 
 All source filenames below are relative to
 `app/src/main/kotlin/com/markobl/calllogsync/slice/`. Existing native test classes
@@ -23,11 +23,10 @@ qualification, not tests run for this document.
 
 ## 6. Generic entry points: separately qualified parts
 
-- **6a Journal shortcut — source implemented, unqualified.** Follow the
-  [shortcut decision](shortcut-decision.md) and new `LauncherShortcutActivity.kt`.
-  Generic launcher resources open the existing Journal without loading records
-  on entry. `LauncherShortcutActivityTest` covers the bounded entry contract;
-  native launcher, accessibility and recovery evidence remain required.
+- **6a Journal shortcut — merged and qualified.** The generic launcher resources
+  open the existing Journal without loading records on entry. The
+  [shortcut decision](shortcut-decision.md) records the entry contract and the
+  [plan](plan.md#2-adaptive-interaction-and-entry-points) links the native result.
 - **6a callback queue/delivery review — owner-contract gated.** Opening those
   destinations currently invokes recovery/reconciliation paths. Obtain concrete
   no-write entry contracts from the owners of `CallbackQueueActivity.kt`,
@@ -54,8 +53,9 @@ See [experimental protocols and official sources](experiments.md) for all four.
 
 ## Qualification and integration
 
-Full Gradle execution is blocked at wrapper download by unavailable network
-access. No Android SDK/device capability is proved. Preserve
+The initial workspace could not download the Gradle wrapper. The
+[receiving run](plan.md#2-adaptive-interaction-and-entry-points) supplied the
+Android 17 result for the first shortcut. Preserve
 `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest` and affected native,
 accessibility, recovery, security, cloud and release gates. Future focused host
 selectors use `:app:testDebugUnitTest --tests '<fully-qualified-class>'`; native
@@ -64,5 +64,3 @@ selectors use `:app:connectedDebugAndroidTest` with
 Any Python source-contract checks must use the repository's `unittest` workflow.
 
 Each increment needs its own source-bound evidence and integrator acceptance.
-This ledger changes no shared registry/index, dependencies, CI, release candidate
-or another owner's implementation.

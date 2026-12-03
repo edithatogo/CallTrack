@@ -67,50 +67,54 @@ and digests. Earlier failed candidates retain their recorded scope in PR #165.
 
 This record remains bound to the tested feature source when documentation is
 updated. The final documentation revision's required checks and merge are recorded
-in the PR; it does not require a new self-referential checkpoint commit. Date-picker
-controls, saved non-sensitive presets and call-detail/context flow remain separately
-scoped recommendations in the product review. Public-release and affected
-physical/account gates remain open.
+in the PR. The follow-up increments below have their own receiving evidence.
+Public-release and affected physical/account gates remain open.
 
 ## Call detail and related history follow-up
 
-The owner authorised the next bounded journal increment on 30 November.
-Keep the accepted #165 checkpoint and the remaining date picker, saved-filter,
-annotation, delivery-review and portability roadmap. This candidate uses the
-existing read-only journal and does not introduce a new provider query, database
-or durable navigation identity.
+The detail and related-history increment uses the existing read-only journal.
+It merged in [PR #174](https://github.com/edithatogo/CallTrack/pull/174) with
+the [Android 17 receiving run](https://github.com/edithatogo/CallTrack/actions/runs/46356529041).
 
-- [ ] Qualify detail navigation for one visible, applied snapshot row; refuse
+- [x] Qualify detail navigation for one visible, applied snapshot row; refuse
   stale/unknown tokens, dirty filters, denied access and active export work.
-- [ ] Show related calls only for an exact visible, nonblank number, known source
+- [x] Show related calls only for an exact visible, nonblank number, known source
   and same namespace. The newest 50 other matches and their bounded-snapshot
   count are context, not evidence of a person's identity. Hidden or unattributed
   calls have no related-number search. No normalization or cached-name grouping.
-- [ ] Preserve explicit annotation editing; no new receipt, calendar write,
+- [x] Preserve explicit annotation editing; no new receipt, calendar write,
   call, reminder or automatic activation. Detail state is memory-only and clears
   on pause, refresh, filter change, page change or access loss.
-- [ ] Qualify JVM, native selection/back/accessibility and retained evidence.
-  Standard date controls and saved non-sensitive presets are separate increments.
-  Verified delivery-review links and broader authored-content integration remain
-  pending rather than inferring delivery from the presence of a source row.
+- [x] Verify the bounded detail/return case, related-history contracts and
+  existing accessibility suite. Keep the accepted result on the checked source.
+
+[PR #182](https://github.com/edithatogo/CallTrack/pull/182) added explicit
+review of verified local delivery evidence for the selected call.
+[Android 17 qualification](https://github.com/edithatogo/CallTrack/actions/runs/46588391657)
+covered the integrated provider, navigation, accessibility and recovery checks.
+Remote calendar acceptance remains with [Track 23](../android17_call_routing_20261125/plan.md).
 
 ## Calendar-date controls follow-up
 
-- [ ] Qualify standard Material 3 date dialogs beside the existing ISO fields.
-  Confirm writes only the selected date field; Cancel/Back must not change
-  filters. Picker dates use UTC day encoding, then the existing snapshot zone
-  and inclusive-start/exclusive-end semantics at Apply. Keep typed dates and
-  all five existing relative shortcuts. A missing snapshot or busy/picker
-  state cannot open this dialog; losing the loaded reference discards it.
-- [ ] Verify English/German, date boundaries and actual dialog interaction,
-  large text/RTL, cancellation, explicit Apply and unchanged export semantics.
-  The picker uses the standard 1900–2100 year range; typed dates retain the
-  existing validation contract.
+- [x] Integrate standard Material 3 date dialogs beside the existing ISO fields
+  in PR #174. The native dialog case verified Cancel and Confirm. JVM tests
+  verified UTC date conversion, invalid values and the supported range. Picker
+  dates use the existing snapshot zone and inclusive-start/exclusive-end
+  semantics at Apply. Keep typed dates and all five existing relative shortcuts.
+  A missing snapshot or busy/picker state cannot open the dialog. Losing the
+  loaded reference discards it.
+- [ ] Complete picker-specific English/German, large-text/RTL and system-Back
+  coverage. Confirm changes only the selected field, and Cancel or Back leaves
+  filters untouched. Preserve the existing Android 17 journal accessibility,
+  explicit Apply and unchanged export checks. The picker uses the standard
+  1900–2100 year range.
 
 ## Saved-filter controls
 
-This increment builds on the journal and typed preset store accepted in
-[PR #174](https://github.com/edithatogo/CallTrack/pull/174).
+The saved-filter controls merged in [PR #175](https://github.com/edithatogo/CallTrack/pull/175)
+and passed the [Android 17 qualification](https://github.com/edithatogo/CallTrack/actions/runs/46372588768).
+They use the typed preset store accepted in PR #174. Portable All sources
+filter transfer has its own [Track 29 evidence](../portable_privacy_20261129/supported-settings-increment.md).
 
 Use **Saved filters** below **Apply filters** after loading the journal. The
 Material 3 dialog shows three numbered slots and the choices each slot stores.
@@ -128,5 +132,5 @@ fill the draft, or clear a slot. Closing the dialog leaves the slots alone.
   match a relative shortcut. Keep recall and clear available.
 - [x] Verify save, replace, cancel, recall, Apply and clear on API 37 at 411 dp
   and 1067 dp with 2× text and RTL. Check 48 dp targets, keyboard regression and
-  preserving migration. The full hosted accessibility and process-recovery
-  qualification runs on the integrating change.
+  preserving migration. The integrating change passed hosted accessibility
+  and process recovery.

@@ -16,26 +16,30 @@ track. The manual launcher already offers the journal, notes, portability and
 callback routes. Reuse that navigation and the existing status card rather than
 introducing another activity, database, dependency or scheduler.
 
-- [ ] Qualify the initial read-only home card: saved automatic policy and latest
+- [x] Qualify the initial read-only home card: saved automatic policy and latest
   local worker attempt for its exact generation, time and review count. Read one
   DataStore snapshot; expose no token, source identifiers or calendar labels.
   Loading, unavailable and absent attempts must not be rendered as successful
   delivery. A local result is not a cloud-sync claim or a current queue total.
-- [ ] Qualify root navigation, fresh/no-permission state, lifecycle and status
+- [x] Qualify root navigation, fresh/no-permission state, lifecycle and status
   accessibility against the existing API 37 settings/navigation journeys.
   Preserve existing manual logging, settings, permissions and the sole writer.
-- [ ] Next: permission and destination readiness from the existing owners,
+- [x] Show permission and destination readiness from the existing owners,
   current attention counts, direct recovery entry and a coherent first-use
   setup journey. Do not obtain provider access or activate work by rendering.
-- [ ] Keep separate increments for static generic launcher shortcuts, call
-  details and related history, date pickers, saved non-sensitive filter presets,
-  and the remaining analytics in the product review.
+The home status card and readiness dashboard merged in
+[PR #174](https://github.com/edithatogo/CallTrack/pull/174). The API 37
+[qualification](https://github.com/edithatogo/CallTrack/actions/runs/46356529041)
+covered fresh state with permissions denied, recovery navigation, recreation
+and existing accessibility checks. [PR #181](https://github.com/edithatogo/CallTrack/pull/181)
+added the next setup action from the existing snapshot. Its
+[Android 17 run](https://github.com/edithatogo/CallTrack/actions/runs/46592897903)
+passed the setup panel's Compose tests and the existing native journeys. [Track 25](../journal_search_20261129/plan.md)
+owns journal follow-ups, [Track 26](../call_analytics_20261129/plan.md) owns the
+analytics follow-up, and [Track 32](../android17_frontier_20261130/plan.md)
+owns generic shortcuts. Production acceptance remains in Phase 4 below.
 
-The broader home screen, production acceptance, Track 29 encrypted/settings/
-callback portability and retention/erase, Track 30 notification/reboot/crash
-recovery, and Tracks 23/31 physical/account qualification remain open.
-See [approved product refinements](../../product-review-20261129.md).
-No older Android or cross-platform target is reopened.
+### Earlier home qualification attempt
 
 Native run [46343540243](https://github.com/edithatogo/CallTrack/actions/runs/46343540243)
 on source `e9e357cf` passed settings, imports and recovery but stopped at the
@@ -43,33 +47,25 @@ existing rendered accessibility 48 dp assertion (PositiveUiTest.java:523).
 The retained artifact metadata is available; the failing node's exact ID is
 not established in this execution environment. The status card at the top
 shifted the previous launcher's interactive controls relative to the viewport.
-As a bounded layout correction, retain the previously qualified order of the
-existing actions and put the read-only status immediately after the manual
-form. Extend the existing journal navigation journey to scroll to and verify
-both status lines. This is a candidate correction, not a diagnosed node-level
-fix or a passed accessibility test. Keep the entire existing 48 dp, label and
-keyboard assertion unchanged; rerun on the exact new source. The fuller home
-dashboard still needs separately designed responsive/accessibility acceptance.
+The proposed correction preserved the previous action order and put the
+read-only status after the manual form. The existing 48 dp, label and keyboard
+assertions were retained. The later receiving qualification above records the
+outcome for the integrated dashboard and navigation.
 
 ### Readiness dashboard successor
 
-- [ ] Qualify the dependent foreground-only readiness snapshot: current
+- [x] Integrate the foreground-only readiness snapshot: current
   permissions, selected manual calendar writability, automatic destination
   binding counts, and pending/review local receipt counts. Unavailable
   provider/storage is unknown, not a successful result or zero. Reuse
   existing calendar choices and ledger counts; never call reconcile, expire
   payloads, grant permissions or activate logging from this reader.
-- [ ] Preserve existing launcher controls and add the setup explanation,
+- [x] Preserve existing launcher controls and add the setup explanation,
   explicit refresh and direct recovery/settings routes after the status card.
   Keep labels and 48 dp targets, read-only navigation, fresh/no-permission
-  and denied-access acceptance. Verify lifecycle, real provider and receipt
-  readback on synthetic fixtures. A checked local snapshot is not a cloud
-  delivery assertion.
-
-The full dashboard candidate is stacked on the initial status card and is
-not accepted until the parent and its own exact receiving-tree checks pass.
-Further onboarding polish, static shortcuts, persistent presets, broader
-portability and all production gates remain in the roadmap.
+  and denied-access acceptance. The source-bound emulator run verifies local
+  status, recovery navigation and synthetic receipt preservation. Check
+  provider and calendar readback for the selected signed release.
 
 ## Phase 1: Refresh mapping and requirements
 

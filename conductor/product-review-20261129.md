@@ -2,6 +2,11 @@
 
 # Product review and approved refinements — 29 November 2026
 
+For the current disposition of this review's recommendations, see the
+[execution sequence](product-roadmap-android17.md#execution-sequence) and the
+[track registry](tracks.md). The receiving tables and sequence below retain
+their 29–30 November scope.
+
 The owner approved incorporation of the FOSS comparison and Ponytail recommendations
 on 29 November 2026. The product direction is a private call journal for remembering
 context, deliberately following up, and placing selected activity in existing
