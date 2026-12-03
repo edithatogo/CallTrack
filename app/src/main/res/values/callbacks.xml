@@ -37,6 +37,13 @@
     <string name="callback_reminder_blocked">Reminder blocked by notification settings. Reopen this queue after allowing notifications.</string>
     <string name="callback_reminder_posted">Reminder submitted to Android. This does not confirm that you saw it.</string>
     <string name="callback_reminder_retry">Notification cancellation or scheduling is unconfirmed. Reopen this queue to retry outstanding work.</string>
+    <string name="callback_work_unavailable">Android work status is unavailable.</string>
+    <string name="callback_work_enqueued">Android work is queued. Its start time may change.</string>
+    <string name="callback_work_blocked">Android work is waiting for a prerequisite.</string>
+    <string name="callback_work_running">Android work is running.</string>
+    <string name="callback_work_succeeded">Android work finished. Reminder delivery is not confirmed.</string>
+    <string name="callback_work_failed">Android work failed.</string>
+    <string name="callback_work_cancelled">Android work was cancelled.</string>
     <string name="callback_channel">Callback reminders</string>
     <string name="callback_notification_title">A callback is due</string>
     <string name="callback_notification_body">Open your saved callback queue to review it.</string>
