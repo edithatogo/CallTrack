@@ -21,7 +21,7 @@ Android successors are indefinitely deferred.
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable and encrypted annotation backup, plus [All sources saved-filter transfer](tracks/portable_privacy_20261129/supported-settings-increment.md). Source mapping, callback transfer, retention and bulk erasure remain open | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/plan.md) | Queue, migration, emulator reboot and crash-window recovery accepted. Physical delivery, autonomous timing and release qualification remain open | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/plan.md) | Bounded native rules and follow-up qualification accepted. Physical/account and release gates remain open | R34 |
-| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Journal launcher shortcut accepted in PR #186. Callback work status passed local qualification. The broader diagnostics, other practical improvements and four experiments remain open | R35 |
+| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Journal launcher shortcut accepted in PR #186. Callback work status merged in PR #193. The broader diagnostics, other practical improvements and four experiments remain open | R35 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
