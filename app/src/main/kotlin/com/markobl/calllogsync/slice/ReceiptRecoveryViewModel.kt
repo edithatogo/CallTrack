@@ -384,17 +384,18 @@ constructor(@param:ApplicationContext private val context: Context) : ViewModel(
         val sink = AndroidCalendarSink(context)
         for (item in items) {
             val calendar = checkNotNull(item.intent).calendar
-            labels.getOrPut(calendar) {
-                if (!hasCalendarReadAccess()) {
-                    context.getString(R.string.recovery_calendar_hidden)
-                } else {
-                    try {
-                        sink.calendarLabel(calendar)
-                            ?: context.getString(R.string.auto_destination_unavailable)
-                    } catch (_: RuntimeException) {
-                        context.getString(R.string.recovery_calendar_unverified)
+            if (calendar !in labels) {
+                labels[calendar] =
+                    if (!hasCalendarReadAccess()) {
+                        context.getString(R.string.recovery_calendar_hidden)
+                    } else {
+                        try {
+                            sink.calendarLabel(calendar)
+                                ?: context.getString(R.string.auto_destination_unavailable)
+                        } catch (_: RuntimeException) {
+                            context.getString(R.string.recovery_calendar_unverified)
+                        }
                     }
-                }
             }
         }
         return labels

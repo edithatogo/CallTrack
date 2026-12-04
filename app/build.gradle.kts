@@ -13,6 +13,11 @@ plugins {
 val developmentRelease = providers.gradleProperty("calltrackDevelopmentRelease").orNull == "true"
 val strictVersions = providers.gradleProperty("strictVersions").orNull == "true"
 
+// Hilt's processor resolves an older metadata reader than the Kotlin compiler.
+configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {
+    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")
+}
+
 android {
     namespace = "com.markobl.calllogsync"
     compileSdk {
