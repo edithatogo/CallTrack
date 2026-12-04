@@ -18,9 +18,23 @@ internal interface CallbackScheduler {
 internal interface CallbackNotifications {
     fun permitted(): Boolean
 
+    fun access(): CallbackNotificationAccess =
+        if (permitted()) {
+            CallbackNotificationAccess.AVAILABLE
+        } else {
+            CallbackNotificationAccess.APP_BLOCKED
+        }
+
     fun post(id: String): Boolean
 
     fun cancel(id: String)
+}
+
+internal enum class CallbackNotificationAccess {
+    AVAILABLE,
+    PERMISSION_REQUIRED,
+    APP_BLOCKED,
+    CHANNEL_BLOCKED,
 }
 
 internal enum class CallbackChange {

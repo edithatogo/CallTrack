@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -87,7 +88,7 @@ internal fun AnnotationListPanel(
         OutlinedTextField(
             value = state.query,
             onValueChange = onSearch,
-            modifier = Modifier.fillMaxWidth().testTag("annotations_search"),
+            modifier = Modifier.fillMaxWidth().testTag("annotations_search").sensitiveContent(),
             singleLine = true,
             label = { Text(stringResource(R.string.annotations_search)) },
         )
@@ -98,9 +99,11 @@ internal fun AnnotationListPanel(
                     record.note.ifBlank { stringResource(R.string.annotations_without_note) },
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag("annotation_note_$index"),
+                    modifier = Modifier.testTag("annotation_note_$index").sensitiveContent(),
                 )
-                if (record.tags.isNotEmpty()) Text(record.tags.joinToString(", "))
+                if (record.tags.isNotEmpty()) {
+                    Text(record.tags.joinToString(", "), Modifier.sensitiveContent())
+                }
                 Text(annotationOutcomeLabel(record.outcome))
                 if (record.reference != null) {
                     Text(stringResource(R.string.annotations_historical_short))

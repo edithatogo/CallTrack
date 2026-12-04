@@ -153,6 +153,7 @@ class CallbackQueueViewModelTest {
                         fixture.store,
                         fixture.coordinator,
                         fixture.notifications,
+                        CallbackContacts { emptyList() },
                     )
                 }
             }

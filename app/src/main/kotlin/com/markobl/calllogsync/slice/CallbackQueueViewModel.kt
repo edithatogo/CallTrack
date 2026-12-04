@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -30,6 +31,7 @@ internal enum class CallbackAction {
     NEWER,
     OLDER,
     PERMISSION,
+    NOTIFICATION_SETTINGS,
 }
 
 @Immutable
@@ -40,10 +42,13 @@ internal data class CallbackUiState(
     val pages: Int = 1,
     val completed: Boolean = false,
     val busy: Boolean = false,
-    val notificationsAllowed: Boolean = false,
+    val notificationAccess: CallbackNotificationAccess =
+        CallbackNotificationAccess.PERMISSION_REQUIRED,
     val draft: CallbackDraft? = null,
     val dialog: CallbackRecord? = null,
     val dial: Boolean = false,
+    val pickingContact: Boolean = false,
+    val contactChoices: CallbackPhoneChoices? = null,
     @get:StringRes val status: Int = R.string.callback_ready,
 )
 
@@ -54,11 +59,13 @@ constructor(
     private val store: CallbackStore,
     private val coordinator: CallbackCoordinator,
     private val notifications: CallbackNotifications,
+    private val contacts: CallbackContacts,
 ) : ViewModel() {
     private val state = MutableStateFlow(CallbackUiState())
     val uiState = state.asStateFlow()
     private var records = emptyList<CallbackRecord>()
     private var editing: CallbackRecord? = null
+    private var contactDraft: CallbackDraft? = null
 
     init {
         viewModelScope.launch {
@@ -76,7 +83,7 @@ constructor(
     }
 
     fun resume() {
-        state.value = state.value.copy(notificationsAllowed = notifications.permitted())
+        state.value = state.value.copy(notificationAccess = notifications.access())
         viewModelScope.launch {
             try {
                 coordinator.reconcile()
@@ -89,7 +96,67 @@ constructor(
     }
 
     fun pause() {
+        if (state.value.contactChoices != null) chooseContactNumber(null)
         state.value = state.value.copy(dialog = null)
+    }
+
+    fun beginContactPick(launch: () -> Unit) {
+        val current = state.value
+        if (current.busy || contactDraft != null) return
+        contactDraft = current.draft ?: return
+        state.value = current.copy(pickingContact = true)
+        try {
+            launch()
+        } catch (_: RuntimeException) {
+            chooseContactNumber(null)
+            reportStatus(R.string.callback_contact_unavailable)
+        }
+    }
+
+    fun contactResult(uri: Uri?) {
+        val expected = contactDraft ?: return
+        if (uri == null) {
+            chooseContactNumber(null)
+            return
+        }
+        viewModelScope.launch {
+            val numbers =
+                try {
+                    contacts.numbers(uri)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: RuntimeException) {
+                    emptyList()
+                }
+            if (contactDraft !== expected) return@launch
+            state.value = state.value.copy(contactChoices = CallbackPhoneChoices(numbers))
+            when (numbers.size) {
+                0 -> {
+                    chooseContactNumber(null)
+                    reportStatus(R.string.callback_contact_unavailable)
+                }
+
+                1 -> chooseContactNumber(numbers.single())
+
+                else -> Unit
+            }
+        }
+    }
+
+    fun chooseContactNumber(number: String?) {
+        val expected = contactDraft
+        contactDraft = null
+        val current = state.value
+        val draft = current.draft
+        val sameField = draft?.id == expected?.id && draft?.number == expected?.number
+        val selected = number?.takeIf { it in current.contactChoices?.numbers.orEmpty() }
+        val resolved =
+            if (sameField && selected != null && !current.busy) {
+                draft?.copy(number = selected)
+            } else {
+                draft
+            }
+        state.value = current.copy(draft = resolved, pickingContact = false, contactChoices = null)
     }
 
     fun draft(value: CallbackDraft) {
@@ -109,7 +176,7 @@ constructor(
     }
 
     fun act(action: CallbackAction, row: CallbackRecord?, annotationId: String?) {
-        if (state.value.busy) return
+        if (state.value.busy || state.value.pickingContact) return
         when (action) {
             CallbackAction.NEW -> {
                 editing = null
@@ -164,6 +231,7 @@ constructor(
             }
 
             CallbackAction.PERMISSION,
+            CallbackAction.NOTIFICATION_SETTINGS,
             CallbackAction.CONFIRM_DIAL -> Unit
         }
     }
@@ -179,8 +247,8 @@ constructor(
         return row.number?.let(CallbackPolicy::dialable)
     }
 
-    fun dialFailed() {
-        state.value = state.value.copy(status = R.string.callback_dial_failed)
+    fun reportStatus(@StringRes message: Int) {
+        state.value = state.value.copy(status = message)
     }
 
     private fun save() {

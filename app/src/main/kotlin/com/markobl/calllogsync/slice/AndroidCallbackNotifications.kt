@@ -15,12 +15,20 @@ import com.markobl.calllogsync.R
 internal class AndroidCallbackNotifications(private val context: Context) : CallbackNotifications {
     private val manager = checkNotNull(context.getSystemService(NotificationManager::class.java))
 
-    override fun permitted(): Boolean =
-        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED &&
-            manager.areNotificationsEnabled() &&
-            manager.getNotificationChannel(CHANNEL)?.importance !=
-                NotificationManager.IMPORTANCE_NONE
+    override fun permitted(): Boolean = access() == CallbackNotificationAccess.AVAILABLE
+
+    override fun access(): CallbackNotificationAccess =
+        when {
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED -> CallbackNotificationAccess.PERMISSION_REQUIRED
+
+            !manager.areNotificationsEnabled() -> CallbackNotificationAccess.APP_BLOCKED
+
+            manager.getNotificationChannel(CHANNEL)?.importance ==
+                NotificationManager.IMPORTANCE_NONE -> CallbackNotificationAccess.CHANNEL_BLOCKED
+
+            else -> CallbackNotificationAccess.AVAILABLE
+        }
 
     override fun post(id: String): Boolean {
         require(CallbackPolicy.validId(id)) { "Invalid callback identifier" }

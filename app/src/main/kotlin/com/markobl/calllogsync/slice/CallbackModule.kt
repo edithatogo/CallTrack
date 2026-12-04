@@ -29,6 +29,10 @@ internal object CallbackModule {
         AndroidCallbackNotifications(context)
 
     @Provides
+    fun contacts(@ApplicationContext context: Context): CallbackContacts =
+        CallbackContactSource(context)
+
+    @Provides
     @Singleton
     fun coordinator(
         store: CallbackStore,
