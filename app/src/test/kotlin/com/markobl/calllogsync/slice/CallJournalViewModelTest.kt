@@ -4,6 +4,8 @@ package com.markobl.calllogsync.slice
 import com.markobl.calllogsync.R
 import java.io.IOException
 import java.nio.charset.StandardCharsets
+import java.time.DayOfWeek
+import java.time.LocalTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
@@ -19,6 +21,42 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CallJournalViewModelTest {
+    @Test
+    fun workingHoursChangeOnlyTheSummaryOfAppliedCalls() = runTest {
+        val data = JournalTestFixture()
+        withJournalModel(data) { model ->
+            loadJournal(model)
+            val initial = requireNotNull(model.uiState.value.results)
+            val hours =
+                JournalWorkingHours(
+                    setOf(DayOfWeek.TUESDAY),
+                    LocalTime.of(21, 50),
+                    LocalTime.of(22, 10),
+                )
+
+            model.setWorkingHours(hours)
+            val configured = requireNotNull(model.uiState.value.results)
+            assertEquals(initial.rows, configured.rows)
+            assertEquals(initial.summary.seconds, configured.summary.seconds)
+            assertEquals("UTC", configured.summary.workingHours?.timezone)
+            assertEquals(1, configured.summary.workingHours?.outsideCount)
+            assertEquals(2, configured.summary.workingHours?.selectedCount)
+            assertTrue(model.uiState.value.canExport)
+
+            model.changeFilters(JournalFilter(text = "First"))
+            model.setWorkingHours(null)
+            assertEquals(hours, model.uiState.value.workingHours)
+            model.applyFilters()
+            val filtered = model.uiState.value.results?.summary?.workingHours
+            assertEquals(1, filtered?.outsideCount)
+            assertEquals(1, filtered?.selectedCount)
+            model.setWorkingHours(null)
+            assertNull(model.uiState.value.results?.summary?.workingHours)
+            assertEquals(1, data.reads)
+            assertEquals(0, data.attempts)
+        }
+    }
+
     @Test
     fun staleReadCannotRestoreResultsAfterPermissionRevocation() = runTest {
         val started = CompletableDeferred<Unit>()

@@ -80,6 +80,7 @@ internal data class JournalUiState(
     val dateReferenceDay: LocalDate? = null,
     val dirty: Boolean = false,
     val results: JournalResults? = null,
+    val workingHours: JournalWorkingHours? = null,
     val detail: JournalDetail? = null,
     val exportOptions: JournalExportOptions = JournalExportOptions(),
     val savedFilters: JournalSavedFiltersUiState? = null,
@@ -451,6 +452,26 @@ constructor(
         applySnapshotFilters()
     }
 
+    val setWorkingHours: (JournalWorkingHours?) -> Unit = ::updateWorkingHours
+
+    @MainThread
+    private fun updateWorkingHours(hours: JournalWorkingHours?) {
+        if (!data.hasAccess()) {
+            revoke()
+            return
+        }
+        val current = state.value
+        val results = current.results ?: return
+        val unavailable =
+            current.busy || current.dirty || current.choosingDocument || current.detail != null
+        if (unavailable) {
+            return
+        }
+        val updated = JournalSummary.of(matched, results.timezone, hours)
+        summary = updated
+        state.value = current.copy(workingHours = hours, results = results.copy(summary = updated))
+    }
+
     private fun applySnapshotFilters() {
         val loaded = snapshot ?: return
         cancelDeliveryReview()
@@ -461,7 +482,7 @@ constructor(
         try {
             matched = loaded.matching(state.value.filters)
             applied = state.value.filters
-            summary = JournalSummary.of(matched, loaded.timezone)
+            summary = JournalSummary.of(matched, loaded.timezone, state.value.workingHours)
             page = 0
             present(savedFilterNeedsApply = false)
         } catch (_: RuntimeException) {
@@ -698,6 +719,7 @@ constructor(
                 access = false,
                 busy = false,
                 choosingDocument = false,
+                workingHours = null,
                 status =
                     if (partial) {
                         R.string.journal_export_permission_partial

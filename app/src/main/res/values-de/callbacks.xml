@@ -37,6 +37,13 @@
     <string name="callback_reminder_blocked">Erinnerung durch Benachrichtigungseinstellungen blockiert. Öffne diese Liste nach dem Erlauben erneut.</string>
     <string name="callback_reminder_posted">Erinnerung an Android übergeben. Dies bestätigt nicht, dass du sie gesehen hast.</string>
     <string name="callback_reminder_retry">Abbruch oder Planung von Benachrichtigungen ist unbestätigt. Öffne diese Liste erneut, um ausstehende Vorgänge erneut zu versuchen.</string>
+    <string name="callback_work_unavailable">Der Status der Android-Aufgabe ist nicht verfügbar.</string>
+    <string name="callback_work_enqueued">Die Android-Aufgabe ist eingereiht. Der Startzeitpunkt kann sich ändern.</string>
+    <string name="callback_work_blocked">Die Android-Aufgabe wartet auf eine Voraussetzung.</string>
+    <string name="callback_work_running">Die Android-Aufgabe wird ausgeführt.</string>
+    <string name="callback_work_succeeded">Die Android-Aufgabe ist beendet. Die Zustellung der Erinnerung ist nicht bestätigt.</string>
+    <string name="callback_work_failed">Die Android-Aufgabe ist fehlgeschlagen.</string>
+    <string name="callback_work_cancelled">Die Android-Aufgabe wurde abgebrochen.</string>
     <string name="callback_channel">Rückruferinnerungen</string>
     <string name="callback_notification_title">Ein Rückruf ist fällig</string>
     <string name="callback_notification_body">Öffne deine gespeicherte Rückrufliste, um ihn zu prüfen.</string>
