@@ -10,21 +10,21 @@ internal enum class AuthoredKind(val maximumRecords: Int) {
     CALLBACKS(CallbackPolicy.MAX_RECORDS),
 }
 
-internal enum class RetentionRange(val days: Long?) {
+internal enum class RetentionRange(val days: Int?) {
     MONTH(MONTH_DAYS),
     QUARTER(QUARTER_DAYS),
     YEAR(YEAR_DAYS),
     ALL(null),
 }
 
-private const val MONTH_DAYS = 30L
-private const val QUARTER_DAYS = 90L
-private const val YEAR_DAYS = 365L
+private const val MONTH_DAYS = 30
+private const val QUARTER_DAYS = 90
+private const val YEAR_DAYS = 365
 
 internal data class ErasureScope(val kind: AuthoredKind, val range: RetentionRange) {
     fun cutoff(now: Long): Long? {
         require(now >= 0) { "Invalid retention clock" }
-        return range.days?.let { (now - Duration.ofDays(it).toMillis()).coerceAtLeast(0) }
+        return range.days?.let { (now - Duration.ofDays(it.toLong()).toMillis()).coerceAtLeast(0) }
     }
 }
 

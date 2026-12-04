@@ -15,7 +15,7 @@
     <string name="portable_cancelled">Abgebrochen. Die vorübergehende Vorschau und Auswahl wurden geleert.</string>
     <string name="portable_review_export">Prüfen Sie diese gespeicherte Kopie und wählen Sie die gewünschten Einträge.</string>
     <string name="portable_review_restore">Prüfen Sie die eingehenden Einträge und wählen Sie neue Einträge zur Wiederherstellung. Bei Konflikten bleibt die gespeicherte Version erhalten.</string>
-    <string name="portable_preview_count">%1$d von %2$d Einträgen in der Vorschau. Bis zu %3$d Einträge pro Datei.</string>
+    <string name="portable_preview_count">Einträge in der Vorschau: %1$d von %2$d. Höchstzahl pro Datei: %3$d.</string>
     <string name="portable_page">Vorschauseite %1$d von %2$d</string>
     <string name="portable_previous">Vorherige Vorschauseite</string>
     <string name="portable_next">Nächste Vorschauseite</string>

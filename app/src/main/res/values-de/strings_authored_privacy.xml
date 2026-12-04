@@ -3,9 +3,11 @@
     <string name="authored_privacy_title">Aufbewahrung und Löschung</string>
     <string name="authored_privacy_scope">Prüfen Sie gespeicherte Notizen oder Rückrufe vor der Löschung aus CallTrack. Anrufverlauf, Kalenderereignisse, Übertragungsbelege und exportierte Kopien werden separat verwaltet.</string>
     <string name="authored_privacy_kind">Einträge zur Prüfung</string>
-    <string name="authored_privacy_annotations">Gespeicherte Notizen</string>
     <string name="authored_privacy_age">Letzte gespeicherte Änderung</string>
-    <string name="authored_privacy_older">Älter als %1$d Tage</string>
+    <plurals name="authored_privacy_older">
+        <item quantity="one">Älter als %1$d Tag</item>
+        <item quantity="other">Älter als %1$d Tage</item>
+    </plurals>
     <string name="authored_privacy_all">Alle Zeiträume</string>
     <string name="authored_privacy_callback_age">Die altersbasierte Prüfung umfasst abgeschlossene Rückrufe. Alle Zeiträume umfassen auch offene Rückrufe.</string>
     <string name="authored_privacy_preview">Löschung prüfen</string>

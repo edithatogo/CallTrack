@@ -3,9 +3,11 @@
     <string name="authored_privacy_title">Retention and erasure</string>
     <string name="authored_privacy_scope">Review saved annotations or callbacks for deletion from CallTrack. Android call history, calendar events, delivery receipts and exported copies have separate controls.</string>
     <string name="authored_privacy_kind">Records to review</string>
-    <string name="authored_privacy_annotations">Saved annotations</string>
     <string name="authored_privacy_age">Last saved update</string>
-    <string name="authored_privacy_older">Older than %1$d days</string>
+    <plurals name="authored_privacy_older">
+        <item quantity="one">Older than %1$d day</item>
+        <item quantity="other">Older than %1$d days</item>
+    </plurals>
     <string name="authored_privacy_all">All ages</string>
     <string name="authored_privacy_callback_age">Age-based review includes completed callbacks. All ages also includes pending callbacks.</string>
     <string name="authored_privacy_preview">Preview deletion</string>

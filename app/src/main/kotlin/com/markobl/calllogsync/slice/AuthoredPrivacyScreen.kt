@@ -12,6 +12,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -25,7 +26,7 @@ import java.time.ZoneId
 
 @Composable
 internal fun AuthoredPrivacyScreen(model: AuthoredPrivacyViewModel = hiltViewModel()) {
-    LifecycleResumeEffect(model) { onPauseOrDispose { model.clearUnconfirmed() } }
+    LifecycleResumeEffect(model.uiState) { onPauseOrDispose { model.clearUnconfirmed() } }
     val state by model.uiState.collectAsStateWithLifecycle()
     AuthoredPrivacyForm(
         state,
@@ -186,7 +187,7 @@ private fun PrivacyStatus(label: String) {
 private fun authoredKindLabel(kind: AuthoredKind): String =
     stringResource(
         when (kind) {
-            AuthoredKind.ANNOTATIONS -> R.string.authored_privacy_annotations
+            AuthoredKind.ANNOTATIONS -> R.string.annotations_title
             AuthoredKind.CALLBACKS -> R.string.callback_title
         },
     )
@@ -194,5 +195,5 @@ private fun authoredKindLabel(kind: AuthoredKind): String =
 @Composable
 @ReadOnlyComposable
 private fun retentionRangeLabel(range: RetentionRange): String =
-    range.days?.let { stringResource(R.string.authored_privacy_older, it) }
+    range.days?.let { pluralStringResource(R.plurals.authored_privacy_older, it, it) }
         ?: stringResource(R.string.authored_privacy_all)

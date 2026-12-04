@@ -15,7 +15,7 @@
     <string name="portable_cancelled">Cancelled. The temporary preview and selection have been cleared.</string>
     <string name="portable_review_export">Review this saved copy and select the records to include.</string>
     <string name="portable_review_restore">Review the incoming records and select new ones to restore. Existing records win conflicts.</string>
-    <string name="portable_preview_count">Reviewing %1$d of %2$d records. Up to %3$d records per file.</string>
+    <string name="portable_preview_count">Records in review: %1$d of %2$d. Maximum per file: %3$d.</string>
     <string name="portable_page">Review page %1$d of %2$d</string>
     <string name="portable_previous">Previous review page</string>
     <string name="portable_next">Next review page</string>
