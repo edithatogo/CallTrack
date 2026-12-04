@@ -1,7 +1,7 @@
 {
   "scope": "disposable-synthetic-hybrid-signing",
-  "revision": "6eca88b6b8b51d15ab966ee3fd2536d14473a781",
-  "script_sha256": "1b702a904508b4294d788040877953bfd752b5553301662f9d182bf82acb2b52",
+  "revision": "d468697bfcd45ffe97889eecc58456f3f8474724",
+  "script_sha256": "5dffb4a51f1f757174925e4c123f749865efc2562a183fe3d6b0c6bb6411d148",
   "fixture_package": "org.calltrack.frontier.signingfixture",
   "sdk": 37,
   "avd": "calltrack-android17-local",
@@ -9,6 +9,7 @@
   "release_ready": false,
   "rollback_qualified": false,
   "result": "passed",
+  "jdk_archive_sha256": "248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b",
   "tool_sha256": {
     "apksigner_jar": "2defad215d7ff52968a409cde528cdaef7918b115e276b8e3378ca7a178e4180",
     "aapt2": "13a206c0b022ba3b92f21b6f142f3a4b2d0f3bb1ac0bddfa820ee2c6b00c4c99",
@@ -20,14 +21,14 @@
     "unsigned fixture reproduced",
     "official verifier confirmed v3 and v3.2",
     "baseline installed and hybrid update accepted",
-    "foreign signer and ordinary baseline downgrade rejected",
+    "foreign and old signers rejected, including with downgrade flag",
     "encrypted disposable stores restored and update accepted"
   ],
   "cleanup_complete": true,
   "unsigned_fixture_sha256": "e02efc84f8f0c83b876d94d337c249027f7261ef3f496ebdaef65fe3d4d343f4",
   "hybrid_signer_sha256": {
-    "Classical": "3be7fac4d862a461adc1e947a9093b3d89328c5622db0bbd6956765f60297c8c",
-    "PQC": "609fa3860a1bc37786f76a99ca1a5d0c69579980ffd4845c5291c5aefba16db0"
+    "Classical": "346e32bbadea34e7680109f4e5662c093d471736f3b8f58c04a3bafa2d79c886",
+    "PQC": "fbd023b3bf4afbb2532e5170d6cec041ca538a93bdf21ac4da60a3ed48b38a27"
   },
-  "hybrid_apk_sha256": "352a6f6e53bf71c41ed27350e480e066600eac993f7916ae10f56ad3b0a535da"
+  "hybrid_apk_sha256": "db99c9bc0e868fe2ad497b779e2d3d1c4848763fc520dce61b78c109b8f54aeb"
 }
