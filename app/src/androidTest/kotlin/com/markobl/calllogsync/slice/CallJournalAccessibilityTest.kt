@@ -74,6 +74,7 @@ class CallJournalAccessibilityTest {
     fun journalWorkingHoursRequireApplyAndStayAccessibleAtLargeText() {
         check(Build.HARDWARE == "ranchu")
         compose.enableAccessibilityChecks()
+        var editable by mutableStateOf(true)
         var hours by mutableStateOf<JournalWorkingHours?>(null)
         compose.setContent {
             val density = LocalDensity.current.density
@@ -87,7 +88,7 @@ class CallJournalAccessibilityTest {
                             hours?.let {
                                 JournalWorkingHoursSummary(emptyList(), ZoneOffset.UTC, it)
                             },
-                            enabled = true,
+                            enabled = editable,
                             onApply = { hours = it },
                         )
                     }
@@ -109,16 +110,8 @@ class CallJournalAccessibilityTest {
         ui.capture("journal-working-hours-dialog-large-text-rtl")
         compose.onNodeWithTag("journal_hours_dialog").assertIsDisplayed()
         compose.onNodeWithTag("journal_hours_dialog").tryPerformAccessibilityChecks()
-        compose
-            .onNodeWithTag("journal_hours_start_time")
-            .performScrollTo()
-            .assertIsDisplayed()
-            .assertHeightIsAtLeast(48.dp)
-        compose
-            .onNodeWithTag("journal_hours_end_time")
-            .performScrollTo()
-            .assertIsDisplayed()
-            .assertHeightIsAtLeast(48.dp)
+        assertWorkingHoursFieldReachable("journal_hours_start_time")
+        assertWorkingHoursFieldReachable("journal_hours_end_time")
         ui.tapId("journal_hours_apply")
         compose.onNodeWithTag("journal_hours_outside").assertIsDisplayed()
         assertRenderedControl(
@@ -126,8 +119,23 @@ class CallJournalAccessibilityTest {
             "journal_hours_clear",
             "journal-working-hours-summary-large-text-rtl",
         )
+        ui.tapId("journal_working_hours")
+        compose.onNodeWithTag("journal_hours_dialog").assertIsDisplayed()
+        compose.runOnIdle { editable = false }
+        compose.onNodeWithTag("journal_hours_dialog").assertDoesNotExist()
+        compose.runOnIdle { editable = true }
+        compose.onNodeWithTag("journal_hours_dialog").assertDoesNotExist()
+        compose.onNodeWithTag("journal_hours_outside").assertIsDisplayed()
         ui.tapId("journal_hours_clear")
         compose.onNodeWithTag("journal_hours_outside").assertDoesNotExist()
+    }
+
+    private fun assertWorkingHoursFieldReachable(tag: String) {
+        compose
+            .onNodeWithTag(tag)
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test

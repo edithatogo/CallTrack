@@ -45,7 +45,7 @@ internal fun JournalWorkingHoursControls(
     enabled: Boolean,
     onApply: (JournalWorkingHours?) -> Unit,
 ) {
-    var editing by remember { mutableStateOf(false) }
+    var editing by remember(enabled) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (summary != null) {
             Text(
