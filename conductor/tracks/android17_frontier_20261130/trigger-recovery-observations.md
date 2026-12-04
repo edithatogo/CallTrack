@@ -15,12 +15,14 @@ then killed and confirmed absent; its registered job survived, one tagged call
 was inserted, and a new app process appeared. A replacement job remained pending
 for another content change. Scoped fixture and package cleanup passed. An
 independent local run with the same two earlier completed probe requests reproduced
-that failure. A fresh-work-database pass does not qualify this sequence.
+that failure. A [focused hosted comparison](https://github.com/edithatogo/CallTrack/actions/runs/47391684366)
+also reproduced it after those two requests and verified cleanup. A
+fresh-work-database pass does not qualify this sequence.
 
 A local debug-logging reproduction captured the test app's WorkManager database
 before the kill: two completed requests still had system-job mappings, alongside
-the enqueued trigger. After restart, the log showed job reconciliation,
-`onStartJob`, rescheduling of the same request, `onStopJob`, and a replacement
+the enqueued trigger. After restart, the log showed `onStartJob`, job
+reconciliation, rescheduling of the same request, `onStopJob`, and a replacement
 job. The after snapshot still had the two completed mappings and the trigger was
 `ENQUEUED` under a new system job ID. Inspection of the official
 [WorkManager 2.12.0 source archive](https://dl.google.com/dl/android/maven2/androidx/work/work-runtime/2.12.0/work-runtime-2.12.0-sources.jar)
