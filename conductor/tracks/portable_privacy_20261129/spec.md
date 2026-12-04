@@ -33,15 +33,14 @@ selection before every restore. The approved [Nimbus decision](encrypted-recover
 uses Android document access and crypto providers with a portable passphrase.
 The signed release and external-provider acceptance retain their own gates.
 
-## Supported settings candidate
+## Saved-filter version 1
 
 The [saved-filter increment](supported-settings-increment.md) defines a separate,
-bounded settings file. Only the existing All sources journal-filter choices are
-portable. Restore fills explicitly selected empty slots in one DataStore
+bounded settings file. The first version transfers All sources journal-filter
+choices. Restore fills explicitly selected empty slots in one DataStore
 transaction and keeps existing or concurrently edited slots. No calendar binding,
 automatic activation, execution state, notification authority or callback enters
 that file. Authored annotation JSON/JWE recovery retains its existing contracts.
-Track 30 coordination and native acceptance remain explicit pending gates.
 
 ## Source-specific saved-filter transfer
 
