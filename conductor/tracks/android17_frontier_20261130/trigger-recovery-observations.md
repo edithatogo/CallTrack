@@ -28,6 +28,20 @@ started the content-trigger job after the app process was killed with signal 9,
 then a replacement job remained pending for another content change while the
 same WorkManager request stayed `ENQUEUED`. Cleanup passed. The original
 [hosted acceptance failure](https://github.com/edithatogo/CallTrack/actions/runs/47370603843)
-remains blocking. A local shell-driven process-death probe subsequently passed;
-its hosted comparison is pending. Do not infer the cause or enable production
-content triggers until that comparison and the existing gates pass.
+remains blocking for that PR head. A shell-driven process-death probe then passed
+on the local emulator and on a [fresh hosted Android 17 emulator](https://github.com/edithatogo/CallTrack/actions/runs/47383160695).
+It checked the registered job and absent process, inserted one tagged synthetic
+call, observed the app restart, and verified that the exact request succeeded
+with the CallLog authority. Cleanup passed. This comparison is not the full
+hosted acceptance suite and does not enable production content triggers.
+
+A [second hosted diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/47381689344)
+captured WorkManager's debug output for the same synthetic request. After the
+new app process received `onStartJob`, startup reconciliation scheduled the
+same request again; Android then sent `onStopJob` and WorkManager left the
+request `ENQUEUED` under a replacement job awaiting another content change.
+The instrumentation driver ran in a separate app process; the shell-driven
+comparison did not start it and passed once on each emulator. That suggests
+driver interference, but does not establish that every cold-start race is
+resolved. The production design must not depend on a single notification
+surviving this recovery sequence until its own lifecycle gates are covered.

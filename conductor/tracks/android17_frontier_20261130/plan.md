@@ -47,11 +47,11 @@ record the API assessments, proposed paths, selectors and prerequisites.
   On the dedicated Android 17 emulator, a debug-only worker woke from synthetic
   phone and unified-provider changes. The test confirmed each registration across
   Android job namespaces, observed the CallLog authority in the worker, rearmed
-  the second request, and removed the fixture rows. A separate test registered
-  the probe, killed the stopped app process, and confirmed that a synthetic
-  phone-provider change restarted the absent process and completed the same
-  work. The probe makes no automatic delivery attempt. Production rearming
-  across process death, reboot, permissions and activation changes, and real
+  the second request, and removed the fixture rows. On the local emulator, a
+  separate test registered the probe, killed the stopped app process, and
+  confirmed that a synthetic phone-provider change restarted the absent process
+  and completed the same work. The probe makes no automatic delivery attempt.
+  Production rearming across process death, reboot, permissions and activation changes, and real
   calling-app emissions need their own evidence.
   The [recovery observations](trigger-recovery-observations.md) include a local
   debug-only reboot pass and an unresolved hosted process-death failure. Existing

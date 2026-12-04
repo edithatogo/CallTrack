@@ -10,9 +10,5 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/journal_export_paths" />
         </provider>
-        <provider
-            android:name=".slice.WorkManagerProbeProvider"
-            android:authorities="${applicationId}.workmanager.fixture"
-            android:exported="false" />
     </application>
 </manifest>
