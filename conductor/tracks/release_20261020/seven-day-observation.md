@@ -29,10 +29,11 @@ requires separately accounted route windows; alternating calendars during one we
 does not establish seven days on both. Do not run duplicate writers or replay the
 same receipts to manufacture cross-route coverage.
 
-Private state starts at `.local/release-evidence/observation-20261022/state.json`.
-It has null start/end dates and outcome counts, seven pending intervals and accepted
-days0. Preserve that journal and supporting receipts; commit only aggregate outcomes
-and aliases, never phone numbers, account identifiers or private event content.
+The retained journal at `.local/release-evidence/observation-20261022/state.json`
+records an earlier candidate with no observation start and zero accepted intervals.
+Preserve that journal. When the prerequisites pass, start a cohort record for the
+accepted signed candidate. Commit only aggregate outcomes and aliases. Keep phone
+numbers, account identifiers and private event content in the private record.
 
 ## Real time and exposure
 
@@ -111,6 +112,24 @@ closing against observations from the preceding build.
 Original production signing, hosted/channel/source/support and wider-device gates
 remain independent. Passing this window does not publish a release or complete M4
 unless every original requirement is satisfied.
+
+## Release handoff
+
+The physical retest is deferred and zero intervals are accepted. The staged
+`c2219dd1` signed APK, source archive and checksums passed local readback on
+4 December 2026. The source archive's 1,042 tracked files matched the frozen Git
+tree, and all 1,283 manifest digests matched. The GitHub draft still contains the
+earlier `a2c7a8a2` asset set.
+[Signed candidate evidence](verification.md#local-signed-candidate-and-hosted-reproduction--2026-12-04)
+
+After the seven accepted intervals are reconciled and the remaining release
+gates pass, prepare the GitHub draft with the accepted revision, signed APK,
+matching source archive and checksums. Retain the earlier draft's artifacts.
+Read back the GitHub draft's target and assets. Verify the APK digest and signer
+and the source archive's digest and revision against the accepted candidate.
+Publish, verify the published downloads, then close the release, Kotlin K07
+and Compose checkpoints for Tracks 5, 6 and 14.
+[D01–D09 gates](requirements.md) · [Release runbook](../../../RELEASING.md#publication-handoff)
 
 ## Scheduled follow-up
 

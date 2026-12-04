@@ -39,9 +39,10 @@ The owner-signed local APK SHA-256 is
 `2ff002382429a1d83be8babfc3f1c46eaa5c62a4d094a1b7bda53ca0934d063c`; its
 certificate fingerprint is
 `8afa1f6256d889f24e63233c8e982980c152cc690ba49fc873df63d46839c669`. The
-signed APK bytes match the corresponding entry in the source archive, 16 KiB
-alignment passed, and v2/v3 signatures were present. This is a local candidate;
-no release asset was uploaded or changed.
+signing check matched all 201 ZIP payload entries to the reproduced unsigned
+APK. The signed APK passed 16 KiB alignment and v2/v3 signature verification.
+The corresponding-source archive identifies the same Git revision, and the
+staged release checksums cover both files.
 
 The exact signed APK was exercised on the dedicated Android 17 emulator with
 one simulated missed carrier call. The one-minute marker matched the Google
@@ -71,8 +72,9 @@ rehearsal completes manual emulator qualification below.
 
 The existing unpublished 0.1.0 GitHub draft remains bound to
 `a2c7a8a2650134c7bb45311efbdd477f22e69a8d`, with its existing APK digest and
-source asset recorded in the preceding section. It has not been retargeted to
-this local candidate. Preserve the earlier draft and candidate history.
+source asset. The release handoff records the current staging readback and
+the conditions for promoting it.
+[Earlier draft checkpoint](#current-signed-draft--2026-11-30) · [Observation and release handoff](seven-day-observation.md#release-handoff)
 
 ## Signed Android 17 rehearsal — 2026-12-04
 
