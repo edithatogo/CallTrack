@@ -65,9 +65,6 @@ advance while the physical-call retest remains deferred.
 
 ### Independent work while the physical gate is deferred
 
-- **Track 25.** Complete the focused Material 3 date-picker coverage in English
-  and German, at large text and in RTL, including system Back and the
-  independent date bounds. Reuse the existing Journal accessibility and export cases.
 - **Tracks 23 and 31.** Match the writable Outlook calendar to independent
   readback for that same account. Qualify DAVx5 when a writable calendar and
   server readback are available. Use attributable existing call history for

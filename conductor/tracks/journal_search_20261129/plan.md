@@ -103,11 +103,23 @@ Remote calendar acceptance remains with [Track 23](../android17_call_routing_202
   semantics at Apply. Keep typed dates and all five existing relative shortcuts.
   A missing snapshot or busy/picker state cannot open the dialog. Losing the
   loaded reference discards it.
-- [ ] Complete picker-specific English/German, large-text/RTL and system-Back
-  coverage. Confirm changes only the selected field, and Cancel or Back leaves
-  filters untouched. Preserve the existing Android 17 journal accessibility,
-  explicit Apply and unchanged export checks. The picker uses the standard
-  1900–2100 year range.
+- [x] Qualify the picker in English and in German at 200% text with RTL.
+  Select a new start date and scroll to a date in the final calendar row for
+  the end date. Confirm updates only the selected bound. Cancel and system Back
+  discard the pending selection. Applying the draft remains an explicit action.
+
+At 200% text, the original dialog clipped calendar dates and a month navigation
+button. The fix retains the Material 3 picker in a scrollable dialog with
+abbreviated, localized month headings.
+[Implementation](https://github.com/edithatogo/CallTrack/commit/1ec8eae509497538d614e3f5829b5fd8da9c9a26)
+
+The Android 17 settings suite runs English on the default phone and German in
+a 360 × 720 dp window, with accessibility checks enabled. The harness restores
+the app locale, system font scale and display size. The local Android 17 run
+also passed German at the default phone and 720 × 900 dp sizes and passed the
+existing Journal keyboard journey. The existing JVM tests cover UTC conversion
+and the 1900–2100 year range.
+[Picker coverage](https://github.com/edithatogo/CallTrack/commit/2a1f7ed64fe6dc0f369ea72c6f1f7af2c52f3)
 
 ## Saved-filter controls
 

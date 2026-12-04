@@ -1,27 +1,50 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import android.accessibilityservice.AccessibilityService
+import android.icu.text.DateFormat
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import android.icu.util.TimeZone
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.LayoutDirection
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.waitUntilDoesNotExist
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Date
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -331,40 +354,131 @@ class CallJournalPanelTest {
     }
 
     @Test
-    fun calendarPickerRequiresConfirmationAndLeavesOtherDateBoundaryUnchanged() {
-        var value by mutableStateOf("2026-11-29")
-        var changes = 0
+    fun calendarPickerRequiresConfirmationAndLeavesOtherDateBoundaryUnchanged() =
+        verifyCalendarPicker("en-US", "Use selected date", LayoutDirection.Ltr, 1f)
+
+    @Test
+    fun calendarPickerGermanRtlAtLargeTextKeepsBothBoundsAccessible() =
+        verifyCalendarPicker("de-DE", "Ausgewähltes Datum übernehmen", LayoutDirection.Rtl, 2f)
+
+    private fun verifyCalendarPicker(
+        languageTag: String,
+        confirmLabel: String,
+        layoutDirection: LayoutDirection,
+        fontScale: Float,
+    ) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val deviceConfiguration = instrumentation.targetContext.resources.configuration
+        assertEquals(languageTag, deviceConfiguration.locales[0].toLanguageTag())
+        assertEquals(fontScale, deviceConfiguration.fontScale, 0f)
+        val initial = JournalFilter(fromDate = "2026-11-04", toDate = "2026-11-10")
+        var state by
+            mutableStateOf(
+                JournalUiState(
+                    access = true,
+                    filters = initial,
+                    dateReferenceDay = LocalDate.of(2026, 11, 29),
+                ),
+            )
+        compose.enableAccessibilityChecks()
+        showCalendarPickerJournal(
+            DeviceConfigurationOverride.LayoutDirection(layoutDirection),
+            { state },
+        ) {
+            state = state.copy(filters = it, dirty = true)
+        }
+
+        val start = "journal_from_picker"
+        val end = "journal_to_picker"
+        val confirm = "journal_picker_confirm"
+        val cancel = "journal_picker_cancel"
+        val calendar =
+            DateFormat.getInstanceForSkeleton("yMMMMEEEEd", Locale.forLanguageTag(languageTag))
+        calendar.timeZone = TimeZone.getTimeZone("UTC")
+
+        val ui = RenderedUi(instrumentation)
+        compose.onNodeWithTag(start).performScrollTo().tapPickerControl()
+        compose.onNodeWithTag(confirm).assertTextEquals(confirmLabel)
+        assertPickerGridOrder(calendar, layoutDirection)
+        ui.capture("journal-date-picker-${languageTag.lowercase()}")
+        pickerDay(calendar, 5).tapPickerControl().assertIsSelected()
+        compose.onNodeWithTag(cancel).tapPickerControl()
+        compose.runOnIdle {
+            assertEquals(initial, state.filters)
+            assertFalse(state.dirty)
+        }
+
+        compose.onNodeWithTag(start).performScrollTo().tapPickerControl()
+        pickerDay(calendar, 4).assertIsSelected()
+        pickerDay(calendar, 5).tapPickerControl().assertIsSelected()
+        compose.onNodeWithTag(confirm).tapPickerControl()
+        val changedStart = initial.copy(fromDate = "2026-11-05")
+        compose.runOnIdle {
+            assertEquals(changedStart, state.filters)
+            assertTrue(state.dirty)
+        }
+
+        compose.onNodeWithTag(end).performScrollTo().tapPickerControl()
+        pickerDay(calendar, 10).assertIsSelected()
+        pickerDay(calendar, 30).performScrollTo().tapPickerControl().assertIsSelected()
+        assertTrue(ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+        compose.waitUntilDoesNotExist(hasTestTag(confirm), timeoutMillis = 5_000)
+        compose.runOnIdle { assertEquals(changedStart, state.filters) }
+
+        compose.onNodeWithTag(end).performScrollTo().tapPickerControl()
+        pickerDay(calendar, 10).assertIsSelected()
+        pickerDay(calendar, 30).performScrollTo().tapPickerControl().assertIsSelected()
+        compose.onNodeWithTag(confirm).tapPickerControl()
+        compose.runOnIdle { assertEquals(changedStart.copy(toDate = "2026-11-30"), state.filters) }
+    }
+
+    private fun assertPickerGridOrder(calendar: DateFormat, direction: LayoutDirection) {
+        val thursday = pickerDay(calendar, 5).assertIsDisplayed().getUnclippedBoundsInRoot().left
+        val friday = pickerDay(calendar, 6).assertIsDisplayed().getUnclippedBoundsInRoot().left
+        assertTrue(
+            "The calendar grid must follow $direction",
+            if (direction == LayoutDirection.Rtl) thursday > friday else thursday < friday,
+        )
+    }
+
+    private fun pickerDay(calendar: DateFormat, day: Int): SemanticsNodeInteraction {
+        val instant = LocalDate.of(2026, 11, day).atStartOfDay(ZoneOffset.UTC).toInstant()
+        return compose.onNode(
+            hasClickAction() and hasText(calendar.format(Date.from(instant)), substring = true),
+        )
+    }
+
+    private fun showCalendarPickerJournal(
+        configuration: DeviceConfigurationOverride,
+        state: () -> JournalUiState,
+        onFilters: (JournalFilter) -> Unit,
+    ) {
         compose.setContent {
-            CallTrackTheme {
-                CallTrackScaffold(R.string.journal_title, null) {
-                    JournalDateField(
-                        value,
-                        R.string.journal_from,
-                        R.string.journal_picker_start,
-                        "journal_from",
-                        true,
-                        LocalDate.parse("2026-11-30"),
-                        {
-                            value = it
-                            changes++
-                        },
-                    )
+            DeviceConfigurationOverride(configuration) {
+                CallTrackTheme {
+                    CallTrackScaffold(R.string.journal_title, null) {
+                        CallJournalForm(
+                            state(),
+                            onRead = { error("Picking a date must not reload history") },
+                            onFilters = onFilters,
+                            onDatePreset = { error("Picking a date must not apply a preset") },
+                            onApply = { error("Picking a date must not apply the draft") },
+                            onPage = { error("Picking a date must not page history") },
+                            onExportOptions = { error("Picking a date must not change export") },
+                            onExport = { error("Picking a date must not export") },
+                        )
+                    }
                 }
             }
         }
-        compose.onNodeWithTag("journal_from_picker").performScrollTo().performClick()
-        compose.onNodeWithTag("journal_picker_cancel").performClick()
-        compose.runOnIdle {
-            assertEquals("2026-11-29", value)
-            assertEquals(0, changes)
-        }
-        compose.onNodeWithTag("journal_from_picker").performClick()
-        compose.onNodeWithTag("journal_picker_confirm").performClick()
-        compose.runOnIdle {
-            assertEquals("2026-11-29", value)
-            assertEquals(1, changes)
-        }
     }
+
+    private fun SemanticsNodeInteraction.tapPickerControl(): SemanticsNodeInteraction =
+        assertIsDisplayed()
+            .assertIsEnabled()
+            .assertHeightIsAtLeast(48.dp)
+            .assertWidthIsAtLeast(48.dp)
+            .performTouchInput { click() }
 
     private fun assertUnappliedFiltersKeepIdentityChoices(
         readState: () -> JournalUiState,
