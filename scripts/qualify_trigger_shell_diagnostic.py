@@ -61,6 +61,7 @@ try:
         assert 'Success' in cmd('install', apk, timeout=180)
         assert 'Success' in cmd('shell', 'cmd', 'package', 'compile', '-m', 'speed', name)
     cmd('shell', 'pm', 'grant', package, 'android.permission.READ_CALL_LOG')
+    check('callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges')
     check('prepareCallLogTriggerForProcessDeath')
     work_id = cmd('shell', 'run-as', package, 'cat', 'cache/trigger-probe-' + token)
     assert uuid.UUID(work_id)
