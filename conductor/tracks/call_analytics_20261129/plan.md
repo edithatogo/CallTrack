@@ -27,16 +27,19 @@ source; PR #155's original checkpoint retains the baseline evidence.
 - [x] Merge and test the optional working-hours calculation with local windows
   and daylight saving changes. It classifies call starts outside configured
   hours and preserves the selected window and denominator. [PR #180](https://github.com/edithatogo/CallTrack/pull/180) · [Android 17 result](https://github.com/edithatogo/CallTrack/actions/runs/46554167390)
-- [~] Add explicit user-defined working-hours settings and present the result in
+- [x] Add explicit user-defined working-hours settings and present the result in
   the Journal. Qualify labels, time zones, large text and accessibility on the
   integrating source. The completed baseline summaries remain available.
 
-Local commit `cae3f3f8` adds reviewed working days and times to the active
-Journal session. Apply updates the outside-hours count from the current
-selection and its snapshot time zone. Cancel leaves the applied hours in
-place, and Clear removes them. The state lives in the Journal session.
+[PR #194](https://github.com/edithatogo/CallTrack/pull/194) merged reviewed
+working days and times for the active Journal session. Apply updates the
+outside-hours count from the current selection and snapshot time zone.
+Cancel preserves the applied hours, and Clear removes them.
 
-Strict Gradle checks and screenshot verification passed. The Android 17
-phone and expanded captures passed explicit accessibility checks at
-200% text in a right-to-left layout. Both dialog actions were visible.
-Hosted integration remains pending.
+Local strict Gradle checks and screenshot verification passed. The original
+phone and expanded captures passed explicit accessibility checks at 200%
+text in RTL. Review follow-up `3991ed4` closes the editor when the control is
+disabled. The existing native journey now verifies that re-enabling it
+leaves the editor closed and preserves the applied result. The receiving
+[hosted Android 17 run](https://github.com/edithatogo/CallTrack/actions/runs/47258296840)
+executed that journey on PR head `fb5b38eb`. The protected checks passed.

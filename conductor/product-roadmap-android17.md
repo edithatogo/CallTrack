@@ -15,7 +15,7 @@ Android successors are indefinitely deferred.
 | Order / track | Deliverable | Current disposition | Requirement |
 |---|---|---|---|
 | A · 25 | [Call journal and search](tracks/journal_search_20261129/plan.md) | Bounded journal, details, dates, saved filters and local delivery review accepted in PRs #155, #165, #174, #175 and #182 | R28 |
-| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/plan.md) | Bounded summaries and readable durations accepted. PR #180 added the calculation. Journal session controls passed local Android 17 qualification and await protected integration | R29 |
+| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/plan.md) | Bounded summaries and readable durations accepted. PR #180 added the calculation. Journal session controls and the editor lifecycle regression merged in PR #194 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable and encrypted annotation backup, plus [All sources saved-filter transfer](tracks/portable_privacy_20261129/supported-settings-increment.md). Source mapping, callback transfer, retention and bulk erasure remain open | R32 |
@@ -51,14 +51,14 @@ intact; this decision activates no additional operating system or direct cloud A
 
 ## Remaining execution order
 
-The 4 December 2026 reconciliation found local and GitHub `main` at
-`c2219dd1`, with all 18 check runs successful and no open pull requests.
+The 4 December 2026 execution baseline was `c2219dd1`. The callback and
+Journal changes have since passed their protected checks and merged.
 Track 5 owns the release sequence. The independent development lanes can
 advance while the physical-call retest remains deferred.
 
 | Phase | Tracks | Tasks and exit condition |
 |---|---|---|
-| 1. Receive the qualified changes | 26, 32 | Submit the Journal working-hours commit `cae3f3f8` and the callback-work status commit `63adc5ac` as separate PRs. Reuse their exact local Gradle, phone, expanded-layout and accessibility results. Run the existing protected hosted checks before each merge. Receive this Conductor update as documentation. |
+| 1. Qualified changes received | 26, 32 | Callback work status [PR #193](https://github.com/edithatogo/CallTrack/pull/193) and Journal working hours [PR #194](https://github.com/edithatogo/CallTrack/pull/194) merged after the existing protected checks passed, including hosted Android 17. |
 | 2. Finish the signed rehearsal | 5, 6, 14 | Use the signed `c2219dd1` candidate and [retained release evidence](tracks/release_20261020/verification.md#local-signed-candidate-and-hosted-reproduction--2026-12-04). Finish full manual accessibility and the supported install, upgrade and recovery cases for that artifact. Reuse its signing, Mac/Linux reproduction, synthetic Google readback and reminder-reboot results. Keep any later app-binary change bound to a new candidate and affected qualification. |
 | 3. Run the controlled physical baseline | 5, 23, 30, 31 | When the deferred physical call test resumes, verify the approved carrier cases and independent Google readback on the selected Android 17 phone. Use that device window to exercise affected routing, preservation and duplicate recovery and to verify actual notification delivery and queue navigation. Retain the evidence requirements for each scenario. |
 | 4. Observe and release | 5, 6, 14 | Start the [controlled Google observation](tracks/release_20261020/seven-day-observation.md) after the existing prerequisites pass. Collect seven accounted 24-hour intervals and review the outcomes. Verify the draft assets and corresponding source against the accepted candidate. Publish through the approved GitHub channel after the release gates pass, then close the release, Kotlin K07 and Compose checkpoints. |
