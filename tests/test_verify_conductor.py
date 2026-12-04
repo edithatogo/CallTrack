@@ -45,6 +45,9 @@ class VerificationFailures(unittest.TestCase):
         vector = Path('app/src/test/resources/synthetic-jwe-v1.json')
         (self.root / vector.parent).mkdir(parents=True)
         shutil.copy2(MODULE.parent.parent / vector, self.root / vector)
+        hybrid_script = Path('scripts/qualify_frontier_hybrid_signing.py')
+        (self.root / hybrid_script.parent).mkdir(parents=True)
+        shutil.copy2(MODULE.parent.parent / hybrid_script, self.root / hybrid_script)
         for source in [*MODULE.parent.parent.glob('*.md'), MODULE.parent.parent / 'LICENSE']:
             if source.exists():
                 shutil.copy2(source, self.root / source.name)
