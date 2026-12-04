@@ -3,17 +3,20 @@
 The [active conversion checkpoint](active-migration-handoff.md#implemented-and-reviewed)
 records completion of K06 with the documented nullable-label bridge. K07 remains
 open for supported upgrade, recovery and operational acceptance. The
-[signed 0.1.0 candidate](../release_20261020/verification.md#calltrack-community-010-candidate)
-is the first-install baseline. Development upgrade and process recovery have
-their own evidence. Close M5 after the remaining
+[first signed 0.1.0 candidate](../release_20261020/verification.md#calltrack-community-010-candidate)
+is the historical first-install baseline. Development upgrade and process
+recovery have their own evidence. Close M5 against the selected candidate after
+the remaining
 [Track 5 release gates](../release_20261020/verification.md#active-release-gates)
 pass.
 
 The [K07 host qualification checkpoint](k07-qualification-20261201.md) repairs the
 standalone lifecycle observer for Proto DataStore, verifies its host contracts
 and reuses source-equivalent Android 17 migration/UI recovery evidence. The
-affected native lifecycle journey passed on the recorded integrated tree;
-candidate-bound release and the other K07 gates remain open.
+affected native lifecycle journey passed on the integrated tree in
+[PR #187](https://github.com/edithatogo/CallTrack/pull/187) and again in the
+[merged-main lifecycle run](https://github.com/edithatogo/CallTrack/actions/runs/46756792958).
+Candidate-bound release and the other K07 gates remain open.
 
 ## Phase 1: Discovery and mapping
 

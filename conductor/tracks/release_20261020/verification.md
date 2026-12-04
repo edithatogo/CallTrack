@@ -20,6 +20,62 @@ in [the evidence packet](readback-20261201.json). No release asset was changed,
 no new Android build or signing occurred, and device/account/observation gates
 remain open. Earlier source-bound receipts retain their original scope.
 
+## Local signed candidate and hosted reproduction — 2026-12-04
+
+The local signed candidate is bound to source commit
+`c2219dd1f3a4d6ca2f66c1821f1a0be795b02e8a`. The hosted cold-Linux
+reproduction succeeded in [run 47125897611](https://github.com/edithatogo/CallTrack/actions/runs/47125897611)
+and published the `cold-linux-release-evidence` Actions artifact. Its unsigned
+APK SHA-256 is
+`3c09d45408e4362cd9bc3fa743d89d1d6b17430a080bd1d6814eea2182d8a33f`, matching
+the two clean macOS builds. Each macOS build and the cold-Linux run passed 358
+release unit tests. The source-and-notices archive SHA-256 is
+`433a6d0cc180f393989d529752b670e9792293afde8e3ac222b43683745373e6` (1,284
+files, including 105 runtime source records); archive readback and repeatability
+passed. These receipts do not establish independent dependency-from-source
+rebuild, and this candidate is not release-ready.
+
+The owner-signed local APK SHA-256 is
+`2ff002382429a1d83be8babfc3f1c46eaa5c62a4d094a1b7bda53ca0934d063c`; its
+certificate fingerprint is
+`8afa1f6256d889f24e63233c8e982980c152cc690ba49fc873df63d46839c669`. The
+signed APK bytes match the corresponding entry in the source archive, 16 KiB
+alignment passed, and v2/v3 signatures were present. This is a local candidate;
+no release asset was uploaded or changed.
+
+The exact signed APK was exercised on the dedicated Android 17 emulator with
+one simulated missed carrier call. The one-minute marker matched the Google
+Calendar server event at second precision, had no attendees, and produced one
+remote event. Force-stop and manual replay retained the same event, and the
+Journal displayed the simulated missed call. The fixture call and calendar row
+were removed from Android. Google independently returned the same server event
+as cancelled, with no active event in its original time window.
+
+On a separate clean Android 17 emulator, the exact signed APK started with
+call-history, calendar and notification access denied. Two hardware Tab presses
+focused Saved annotations and then Call journal. After opting into notifications,
+one synthetic callback with no number survived a guest reboot. Android posted
+one generic notification one second after its due time, before CallTrack reopened.
+Tapping it opened the saved callback queue and dismissed the notification. The
+test removed the callback through the confirmation screen. Call-history and
+calendar access stayed denied.
+
+The [hosted UI suite](https://github.com/edithatogo/CallTrack/actions/runs/46756793470),
+[lifecycle recovery](https://github.com/edithatogo/CallTrack/actions/runs/46756792958)
+and [callback crash windows](https://github.com/edithatogo/CallTrack/actions/runs/46756792905)
+passed at the same source commit using development builds. The signed APK's
+missed-call and reminder journeys provide separate emulator evidence. The
+selected-account Outlook cloud, physical answered-call, full manual accessibility
+and seven-day gates remain open. The clean signed emulator showed TalkBack
+focus on the main title and Journal Back control. Switch Access setup accepted
+two keyboard switches, but scanning and activation in CallTrack remain
+unverified. Both accessibility services were returned to their initial state.
+
+The existing unpublished 0.1.0 GitHub draft remains bound to
+`a2c7a8a2650134c7bb45311efbdd477f22e69a8d`, with its existing APK digest and
+source asset recorded in the preceding section. It has not been retargeted to
+this local candidate. Preserve the earlier draft and candidate history.
+
 ## Current signed draft — 2026-11-30
 
 The current unpublished 0.1.0 draft targets source commit
@@ -183,7 +239,7 @@ Date: 2026-10-20. This track implements community preparation documents/template
 not app behaviour. No new runtime or build plugin dependency is added. No APK was
 installed, permission granted, call made, account registered or artifact uploaded.
 
-## Current readback
+### Preparation readback — 2026-10-20
 
 - Track4 metadata/plan confirm unfinished automatic scheduling, paging/import and
   full recovery; its bounded store-foundation evidence cannot satisfy M3/M4.
@@ -199,7 +255,7 @@ installed, permission granted, call made, account registered or artifact uploade
   Versioned Gradle8.13 documentation could not be opened with the web tool; current
   docs were used for concepts only, not untested configuration changes.
 
-## Required before release acceptance
+### Requirements identified at preparation
 
 D01–D09 in requirements remain explicit gates. No signed release candidate,
 independent bitwise reproduction, upgrade/rollback execution, provider-cloud

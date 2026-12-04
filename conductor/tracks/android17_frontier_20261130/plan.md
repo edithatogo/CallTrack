@@ -5,11 +5,10 @@ proceed in focused increments using the existing owner tracks. Hardware, model o
 preview access limitations affect the relevant qualification only. Existing
 release, accessibility and recovery checks remain in force.
 
-The 1 December 2026 [execution ledger](opportunity-plan.md) scopes all ten
-opportunities. The [first shortcut decision](shortcut-decision.md) and
-[handoff](handoff.md) distinguish implemented source from pending Android
-qualification. The [four experiments](experiments.md) record current official
-availability, proposed paths, selectors and unresolved prerequisites.
+The [execution ledger](opportunity-plan.md) scopes all ten opportunities.
+The [first shortcut decision](shortcut-decision.md) and [initial handoff](handoff.md)
+retain the design and early evidence. The [four experiments](experiments.md)
+record the API assessments, proposed paths, selectors and prerequisites.
 
 ## 1. Responsiveness, diagnosis and privacy
 
@@ -18,11 +17,18 @@ availability, proposed paths, selectors and unresolved prerequisites.
   Exercise attribution, changes during scheduling, repeated wakes, process death,
   reboot, denied permissions and inactive routes. Retain periodic recovery and
   the existing per-calendar duplicate, edited-event and uncertain-write checks.
-- [ ] Extend the existing status and callback screens with WorkManager status,
+- [~] Extend the existing status and callback screens with WorkManager status,
   notification settings and supported Android 17 pending-job diagnostics.
   Verify delayed, stopped, blocked and unavailable cases, and disclose that the
   next eligible time is not a delivery guarantee. Keep the
   [Track 30](../callback_workflow_20261129/plan.md) notification and recovery gates.
+  [PR #193](https://github.com/edithatogo/CallTrack/pull/193) merged read-only
+  status for the unique work associated with a pending reminder and generation.
+  The local Android 17 phone and expanded layouts passed explicit accessibility
+  checks and captured the unavailable state. The exact PR passed
+  [hosted Android 17](https://github.com/edithatogo/CallTrack/actions/runs/47254847194)
+  and the existing lifecycle and callback crash-window checks. Notification
+  settings and broader pending-job diagnostics remain open.
 - [ ] Add the Android 17 contact picker to the callback editor. Qualify a
   selected phone number, cancellation, temporary URI lifetime, multiple numbers,
   work-profile restrictions, recreation, manual entry, reviewed dialing and
@@ -37,9 +43,13 @@ availability, proposed paths, selectors and unresolved prerequisites.
   compact, tablet, foldable, desktop and small app-bubble windows. Qualify
   keyboard focus, pointer input, edge-to-edge insets, screen reader navigation,
   and predictive-back completion and cancellation with unsaved drafts.
-- [~] Implement and qualify the first generic static Journal shortcut already
-  planned by [Track 14](../compose_app_20261021/plan.md), with focused host,
-  Robolectric and native tests. Source is implemented; native evidence is pending.
+- [x] Implement and qualify the first generic static Journal shortcut. It opens
+  Journal without access or automatic work, survives recreation and resumes the
+  same Journal task on repeated entry. The two native selectors and the existing
+  accessibility and recovery suites passed in the [receiving Android 17 run](https://github.com/edithatogo/CallTrack/actions/runs/46503926413).
+  [PR #186](https://github.com/edithatogo/CallTrack/pull/186) merged the tested
+  tree as `88a8c373`. Both selectors also passed in the
+  [combined main run](https://github.com/edithatogo/CallTrack/actions/runs/46756793470).
 - [ ] Add callback and delivery-review shortcuts only after owner handoffs
   qualify entry without implicit reminder reconciliation or payload expiry;
   retain their existing recovery and retention behavior.

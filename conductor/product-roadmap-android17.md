@@ -14,30 +14,29 @@ Android successors are indefinitely deferred.
 
 | Order / track | Deliverable | Current disposition | Requirement |
 |---|---|---|---|
-| A · 25 | [Call journal and search](tracks/journal_search_20261129/index.md) | Initial journal accepted; date-shortcut follow-up natively qualified · PR #165 | R28 |
-| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/index.md) | Initial summaries accepted; readable-duration follow-up natively qualified · PR #165 | R29 |
+| A · 25 | [Call journal and search](tracks/journal_search_20261129/plan.md) | Bounded journal, details, dates, saved filters and local delivery review accepted in PRs #155, #165, #174, #175 and #182 | R28 |
+| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/plan.md) | Bounded summaries and readable durations accepted. PR #180 added the calculation. Journal session controls and the editor lifecycle regression merged in PR #194 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable and encrypted annotation backup, plus [All sources saved-filter transfer](tracks/portable_privacy_20261129/supported-settings-increment.md). Source mapping, callback transfer, retention and bulk erasure remain open | R32 |
-| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/index.md) | Native/migration increment accepted and merged · PR #162; physical/release gates remain | R33 |
-| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/index.md) | Bounded native increment accepted and merged · PR #157; physical/account and release gates remain | R34 |
-| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/index.md) | Planned practical improvements and experimental AI, AppFunctions, handoff and hybrid signing | R35 |
+| F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/plan.md) | Queue, migration, emulator reboot and crash-window recovery accepted. Physical delivery, autonomous timing and release qualification remain open | R33 |
+| G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/plan.md) | Bounded native rules and follow-up qualification accepted. Physical/account and release gates remain open | R34 |
+| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Journal launcher shortcut accepted in PR #186. Callback work status merged in PR #193. The broader diagnostics, other practical improvements and four experiments remain open | R35 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
 journal, summaries and explicit export increment. Track 28 and the bounded first
 increments of Tracks 29–31 are accepted and merged, completing the original
-Tracks 25–31 increment. Tracks 29–31 remain in progress for their explicitly unfinished privacy,
-recovery, physical/account and release scope. Future bounded changes retain their
-own exact-source qualification and owner issue/PR thread; completed development
-acceptance does not transfer automatically to later source.
+Tracks 25–31 increment. The [track registry](tracks.md) records their remaining
+scope. Every follow-up retains its own exact-source qualification and owner
+issue or PR.
 
 On 30 November the owner requested that the Android 17 opportunities and all
 experimental recommendations be incorporated. [Track 32](tracks/android17_frontier_20261130/index.md)
 plans provider-triggered scans, work diagnostics, contact selection, screen
-privacy, adaptive interaction and launcher access, followed by on-device AI,
-AppFunctions, Android handoff and hybrid signing. These are planned increments;
-the original Tracks 25–31 and release qualification retain their current status.
+privacy and adaptive interaction alongside the qualified generic Journal
+shortcut. It also plans further launcher entry points and the on-device AI,
+AppFunctions, Android handoff and hybrid-signing experiments.
 
 The original product ordering is retained above. Track 30's technical dependency
 is Track 28's authored repository and navigation contract; it does not require
@@ -49,6 +48,54 @@ participating-app and calendar-route acceptance. Development of a read-only
 journal does not wait for a physical test call, and it does not complete those
 external gates. The historical KMP/macOS/iOS sequence and completed research stay
 intact; this decision activates no additional operating system or direct cloud API.
+
+## Remaining execution order
+
+The 4 December 2026 execution baseline was `c2219dd1`. The callback and
+Journal changes have since passed their protected checks and merged.
+Track 5 owns the release sequence. The independent development lanes can
+advance while the physical-call retest remains deferred.
+
+| Phase | Tracks | Tasks and exit condition |
+|---|---|---|
+| 1. Qualified changes received | 26, 32 | Callback work status [PR #193](https://github.com/edithatogo/CallTrack/pull/193) and Journal working hours [PR #194](https://github.com/edithatogo/CallTrack/pull/194) merged after the existing protected checks passed, including hosted Android 17. |
+| 2. Finish the signed rehearsal | 5, 6, 14 | Use the signed `c2219dd1` candidate and [retained release evidence](tracks/release_20261020/verification.md#local-signed-candidate-and-hosted-reproduction--2026-12-04). Finish full manual accessibility and the supported install, upgrade and recovery cases for that artifact. Reuse its signing, Mac/Linux reproduction, synthetic Google readback and reminder-reboot results. Keep any later app-binary change bound to a new candidate and affected qualification. |
+| 3. Run the controlled physical baseline | 5, 23, 30, 31 | When the deferred physical call test resumes, verify the approved carrier cases and independent Google readback on the selected Android 17 phone. Use that device window to exercise affected routing, preservation and duplicate recovery and to verify actual notification delivery and queue navigation. Retain the evidence requirements for each scenario. |
+| 4. Observe and release | 5, 6, 14 | Start the [controlled Google observation](tracks/release_20261020/seven-day-observation.md) after the existing prerequisites pass. Collect seven accounted 24-hour intervals and review the outcomes. Verify the draft assets and corresponding source against the accepted candidate. Publish through the approved GitHub channel after the release gates pass, then close the release, Kotlin K07 and Compose checkpoints. |
+
+### Independent work while the physical gate is deferred
+
+- **Track 25.** Complete the focused Material 3 date-picker coverage in English
+  and German, at large text and in RTL, including system Back and the
+  independent date bounds. Reuse the existing Journal accessibility and export cases.
+- **Tracks 23 and 31.** Match the writable Outlook calendar to independent
+  readback for that same account. Qualify DAVx5 when a writable calendar and
+  server readback are available. Use attributable existing call history for
+  selected third-party routes where it satisfies the route criteria. Obtain a
+  controlled app call for any remaining delivery claim. Share the routing and
+  recovery evidence across both tracks. The first release observation covers
+  the selected Google Calendar.
+- **Track 29.** Qualify reviewed source-specific filter mapping first. Add
+  callback portability with restored reminders off until explicit reactivation.
+  Then qualify retention and bulk erasure with preview, recovery and clear
+  boundaries for authored data, call history and calendar events. Encrypted
+  annotation backup and All sources saved-filter transfer already passed.
+- **Track 32.** Finish the remaining work diagnostics, then use the native
+  contact picker and qualify sensitive-screen protection. Evaluate the
+  WorkManager provider trigger against existing routing and recovery before
+  changing scheduling. Follow with adaptive Journal, details and notes,
+  callback/delivery-review shortcuts and the Glance widget. Keep the
+  on-device AI, AppFunctions, Handoff and hybrid-signing experiments subject
+  to their own prerequisites and focused acceptance in the
+  [Track 32 plan](tracks/android17_frontier_20261130/plan.md).
+- **Maintenance.** Qualify updates as they arrive from
+  [Renovate #91](https://github.com/edithatogo/CallTrack/issues/91).
+  For the first protected-main hardware benchmark run, the repository still
+  needs the labelled runner, the selected Android 17 phone and the workflow's
+  enable variable. Use the existing private raw-trace procedure in the
+  [contributor guide](../CONTRIBUTING.md#reproduce-the-development-build).
+  [Latest scheduled benchmark](https://github.com/edithatogo/CallTrack/actions/runs/46613048881)
+  was skipped.
 
 ## First increment: journal, summaries and exports
 
@@ -117,16 +164,11 @@ existing tracks with call-detail/context flow, privacy and recovery increments,
 callback review, journal conveniences, status/navigation and DAVx5 interoperability.
 It maps every increment to an existing owner and acceptance boundary. It does not
 replace the shared implementation checkpoint or create a duplicate work lane.
-Notes #158, notes-only portability #159, callbacks #162 and routing #157 have now
-merged, with the #163 callback persistence follow-up. In particular, #159's JSON
-format remains unencrypted and excludes settings, callbacks and delivery state.
-Broader portable recovery remains separately pending. Journal date shortcuts and
-readable durations are implemented and natively qualified on the existing snapshot.
-Their [follow-up record](tracks/journal_search_20261129/plan.md#journal-usability-increment)
-links one immutable source/artifact checkpoint, preserving initial acceptance and
-the separate physical/account and public-release boundaries. The roadmap and Apache
-transition merged in [PR #160](https://github.com/edithatogo/CallTrack/pull/160) with
-its qualified source tree unchanged.
+The [execution sequence](#execution-sequence) records the merged follow-ups
+and pending scope, including the separate readable and encrypted annotation
+formats and All sources filter transfer. The roadmap and Apache transition
+merged in [PR #160](https://github.com/edithatogo/CallTrack/pull/160) with its
+qualified source tree unchanged.
 The current original project code is Apache-2.0; its [licensing scope](../LICENSING.md)
 and source review preserve third-party terms and historical GPL provenance.
 
@@ -162,7 +204,7 @@ Planning baseline: main `729df8d2aec4ae20964e081924557aeba6ec4599`.
 Tracks 25–27 are natively qualified and merged in PR #155; the acceptance checkpoint below supersedes the earlier failed qualification attempts.
 Track 28 is accepted and merged, including the corrected editor lifecycle.
 Portability, callbacks and routing each passed source-bound native acceptance
-and merged in dependency order. The approved sequence is complete:
+and merged in dependency order for the original bounded increments:
 [journal #155](https://github.com/edithatogo/CallTrack/pull/155),
 [notes #158](https://github.com/edithatogo/CallTrack/pull/158),
 [portability #159](https://github.com/edithatogo/CallTrack/pull/159),
@@ -175,9 +217,8 @@ Track 31's five native cases passed, including the live review-dialog, Cancel,
 explicit activation and per-calendar provider boundaries. The
 [track checkpoint](tracks/routing_rules_20261129/native-checkpoint.json) and
 [plan](tracks/routing_rules_20261129/plan.md) bind this acceptance to its source
-and preserve earlier partial runs separately. Broader Track 29 privacy work,
-Track 30 recovery/physical-notification gates and Track 31 physical/account and
-release gates remain open.
+and preserve earlier partial runs separately. The
+[execution sequence](#execution-sequence) records later qualification and pending work.
 The first increment adds `CallJournal`, `JournalSummary`,
 `AndroidJournalDataSource`, a Hilt journal ViewModel/Navigation 3 destination,
 CSV/JSON/ICS encoding and document creation, English/German resources, and

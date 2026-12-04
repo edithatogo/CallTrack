@@ -115,8 +115,10 @@ and controlled observation remain open. Prior signed-candidate qualification
 does not transfer to this source. The separately authored callback
 process-persistence test is outside the accepted `044590` source and did not
 execute in this run; it requires its own combined qualification. Broader
-Track 29 privacy and Track 30 reboot/reminder-crash/physical-notification work
-also remains separate.
+Track 29 privacy work and Track 30 physical notification and timing
+qualification also remain separate. The
+[callback plan](../callback_workflow_20261129/plan.md) records its passed
+emulator restart and crash-window recovery.
 
 Technical track dependencies remain Tracks 23 and 25. Use the
 [shared checkpoint](../../product-roadmap-android17.md#implementation-checkpoint)
@@ -129,9 +131,7 @@ qualification.
 The [scoped host evidence packet](synthetic-qualification-20261201.md) records
 57 passing synthetic JVM tests: 51 existing tests and six new composed
 policy/privacy/recovery cases. No production defect was demonstrated or production
-code changed. The single integrator owns receiving-source qualification and
-merging; native, affected physical/account routes and release acceptance remain
-open, with the task above unchecked and `production_adopted: false` unchanged.
+code changed in that increment. The later receiving result is recorded below.
 
 ### Review-dialog fixture follow-up
 
@@ -145,5 +145,12 @@ The receiving fixture now reveals Apply, requires its full bounds to remain
 inside the viewport across an idle observation, and performs the original
 single physical touch. If it fails, bounded geometry and click-event categories
 are retained without user content. The cause of the earlier failure remains
-unproven; all dialog, Cancel, activation, accessibility and recovery assertions
-and fresh hosted qualification remain required.
+unproven. The dialog, Cancel, activation, accessibility and recovery assertions
+remain in hosted qualification.
+
+[PR #184](https://github.com/edithatogo/CallTrack/pull/184) merged the six
+follow-up tests after its [receiving run](https://github.com/edithatogo/CallTrack/actions/runs/46509620950)
+passed. The subsequent
+[combined main run](https://github.com/edithatogo/CallTrack/actions/runs/46756793470)
+passed the existing native suites with the corrected dialog fixture. Affected
+physical/account and signed-release acceptance remain open.
