@@ -1,7 +1,7 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
-composeBom = "2026.11.01"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
 activity = "1.13.0"
 datastore = "1.3.0"
 glance = "1.2.0"
@@ -17,7 +17,7 @@ androidxJunit = "1.3.0"
 androidxRules = "1.7.0"
 espresso = "3.7.0"
 coroutines = "1.11.0"
-hilt = "2.60.1"
+hilt = "2.61"
 protobuf = "4.36.2"
 ksp = "2.3.15"
 protobufPlugin = "0.10.1"
@@ -30,8 +30,6 @@ robolectric = "4.18.1"
 benchmark = "1.5.0"
 uiAutomator = "2.4.1"
 androidxRunner = "1.7.0"
-composeMultiplatform = "1.12.2"
-material3Multiplatform = "1.9.0"
 
 [libraries]
 android-gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -93,7 +91,6 @@ roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose"
 robolectric-sdk = "org.robolectric:android-all-instrumented:17-robolectric-16653203-i7"
 javaparser = "com.github.javaparser:javaparser-core:3.28.2"
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
-multiplatform-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3Multiplatform" }
 
 [plugins]
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
@@ -102,8 +99,5 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
-android-multiplatform = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
