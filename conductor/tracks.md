@@ -13,7 +13,7 @@ The owner approved the [Android product sequence](product-roadmap-android17.md) 
 
 ## Approved Android product sequence
 
-- [~] **Track 25 — Call journal and search**: The bounded journal, details, related history, date controls, saved filters and verified local delivery review are accepted. Focused date-picker accessibility coverage remains. [Track and evidence](tracks/journal_search_20261129/plan.md)
+- [x] **Track 25 — Call journal and search**: The bounded journal, details, related history, date controls, saved filters and verified local delivery review are accepted. Android 17 date-picker qualification covers English, German, large text, RTL, system Back and independent date bounds. [Track and evidence](tracks/journal_search_20261129/plan.md)
 - [x] **Track 26 — Call summaries and analysis**: Bounded summaries and localized durations are accepted. The working-hours calculation is merged. The session controls and accessibility regression merged in [PR #194](https://github.com/edithatogo/CallTrack/pull/194). [Track and follow-up](tracks/call_analytics_20261129/plan.md)
 - [x] **Track 27 — Explicit CSV, JSON and ICS exports**: [Track](tracks/call_exports_20261129/index.md) — reviewed document creation with identifiers excluded by default; no restore or delivery authority.
 - [x] **Track 28 — Notes, tags and call outcomes**: [Track](tracks/call_annotations_20261129/index.md) — independent Room store and explicit editing accepted and merged in PR #158, including fresh cancel-after-recreation qualification. Development complete; production adoption remains false.
