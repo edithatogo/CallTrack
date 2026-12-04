@@ -4,6 +4,34 @@ Updated 2026-11-24. The first release qualification uses a selected physical
 Android 17 phone and the owner's dedicated Google Calendar. Phone participation
 and the selected calendar's visibility on that phone are required.
 
+## Next physical session
+
+The physical call retest is deferred. When it resumes, use one session on the
+selected Android 17 phone and the dedicated Google Calendar. Use the existing
+installation and destination checks to match the phone's APK and signer to the
+[signed c2219dd1 rehearsal](verification.md#signed-android-17-rehearsal--2026-12-04).
+Record the starting routing, notification and device state once.
+
+1. Run PC01–PC03. Match each controlled carrier call in Android's phone history
+   and CallTrack, then match its local calendar event, durable receipt and
+   independent Google server readback. Verify actual direction and connected
+   duration for answered calls.
+2. Run PC04–PC09 after the basic route passes. Use the
+   [Track 31 review and activation flow](../routing_rules_20261129/plan.md)
+   to check the selected route and applicable privacy rules. Reuse identified
+   test events for retry, edit and deletion checks, and use new controlled
+   calls where the matrix requires them.
+3. Use the sync wait to exercise [Track 30](../callback_workflow_20261129/plan.md).
+   Save a synthetic callback with no number or annotation link. In a period
+   with CallTrack backgrounded, observe one generic notification from normal
+   Android scheduling. Record due and posted times, tap it to verify the
+   saved queue and callback, and verify that the notification dismisses.
+4. Record individual outcomes and restore the agreed settings as described
+   below. [Track 23](../android17_call_routing_20261125/plan.md) retains the
+   evidence requirements for named apps and other account routes. The
+   [seven-day window](seven-day-observation.md) starts after its prerequisites
+   and participant readiness are verified.
+
 ## Historical development preparation
 
 On 2026-10-22 ADB exposed only the two retained emulators. The exact
