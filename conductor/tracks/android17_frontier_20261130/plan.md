@@ -12,12 +12,7 @@ record the API assessments, proposed paths, selectors and prerequisites.
 
 ## 1. Responsiveness, diagnosis and privacy
 
-- [ ] Add and qualify a WorkManager content-URI-triggered scan for eligible
-  Android call-history updates with [Track 23](../android17_call_routing_20261125/plan.md).
-  Exercise attribution, changes during scheduling, repeated wakes, process death,
-  reboot, denied permissions and inactive routes. Retain periodic recovery and
-  the existing per-calendar duplicate, edited-event and uncertain-write checks.
-- [~] Extend the existing status and callback screens with WorkManager status,
+- [x] Extend the existing status and callback screens with WorkManager status,
   notification settings and supported Android 17 pending-job diagnostics.
   Verify delayed, stopped, blocked and unavailable cases, and disclose that the
   next eligible time is not a delivery guarantee. Keep the
@@ -27,15 +22,42 @@ record the API assessments, proposed paths, selectors and prerequisites.
   The local Android 17 phone and expanded layouts passed explicit accessibility
   checks and captured the unavailable state. The exact PR passed
   [hosted Android 17](https://github.com/edithatogo/CallTrack/actions/runs/47254847194)
-  and the existing lifecycle and callback crash-window checks. Notification
-  settings and broader pending-job diagnostics remain open.
-- [ ] Add the Android 17 contact picker to the callback editor. Qualify a
-  selected phone number, cancellation, temporary URI lifetime, multiple numbers,
-  work-profile restrictions, recreation, manual entry, reviewed dialing and
-  keyboard and accessibility behaviour without broad contacts permission.
-- [ ] Add sensitive-content protection to relevant Compose call, note and
-  callback surfaces. Verify supported screen sharing, accessibility, existing
-  screenshot tests, activity recreation and the privacy behaviour of exports.
+  and the existing lifecycle and callback crash-window checks. The follow-up
+  displays the owned periodic logging request and generation-specific callback
+  work, including earliest eligibility and documented previous stop reasons.
+  The callback screen distinguishes permission, app and channel controls and
+  opens the relevant Android settings. JobScheduler reason statistics require
+  a supported link from WorkManager's request UUID to a system job ID.
+- [x] Add the Android 17 contact picker to the callback editor. It requests
+  phone data only, reads the temporary selection and fills the current draft.
+  The Android 17 fixture selected one of two numbers and reported that number
+  through the session without broad contacts permission. The system picker
+  cancel path and the manual entry and reviewed dialing controls remain available.
+  Managed work-profile policy still needs an eligible profile for readback.
+- [~] Apply Compose's sensitive-content hint to displayed call details and
+  numbers, saved notes and tags, and callback fields and confirmations. The
+  Android 17 test verified that opening and closing an editor adds and removes
+  the platform view sensitivity marker. Phone and expanded accessibility and
+  keyboard checks use the same controls. Actual screen-share masking still
+  needs a supported capture session.
+- [~] Qualify a WorkManager content-URI-triggered scan for eligible Android
+  call-history updates with [Track 23](../android17_call_routing_20261125/plan.md).
+  On the dedicated Android 17 emulator, a debug-only worker woke from synthetic
+  phone and unified-provider changes. The test confirmed each registration across
+  Android job namespaces, observed the CallLog authority in the worker, rearmed
+  the second request, and removed the fixture rows. The probe makes no automatic
+  delivery attempt. Production rearming across process death, reboot, permissions
+  and activation changes, and real calling-app emissions need their own evidence.
+  Existing periodic recovery and durable per-calendar delivery remain authoritative.
+
+### Android 17 development checkpoint
+
+Source `78866cd` passed the dedicated 16 KiB Android 17 emulator checks for
+picker selection and cancellation, WorkManager trigger delivery and explicit
+rearming, status and notification intent routing, the sensitive view marker,
+and retained callback, Journal and note accessibility. The phone and 720 dp
+profiles used the same application and instrumentation APKs. The hosted settings
+suite includes these cases alongside the original import and recovery gates.
 
 ## 2. Adaptive interaction and entry points
 

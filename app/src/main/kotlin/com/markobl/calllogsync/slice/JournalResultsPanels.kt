@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
 import java.math.BigInteger
@@ -137,8 +138,8 @@ internal fun JournalRowsPanel(
         if (results.count == 0) Text(stringResource(R.string.journal_empty))
         results.rows.forEachIndexed { index, row ->
             StatusCard {
-                Text(row.label, Modifier.testTag("journal_row_$index"))
-                if (row.number.isNotBlank()) Text(row.number)
+                Text(row.label, Modifier.testTag("journal_row_$index").sensitiveContent())
+                if (row.number.isNotBlank()) Text(row.number, Modifier.sensitiveContent())
                 Text(row.date)
                 Text(journalSourceLabel(row.source))
                 Text(
@@ -232,7 +233,7 @@ internal fun JournalDetailPanel(
 
 @Composable
 private fun JournalDetailFacts(row: JournalRow) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.sensitiveContent(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(row.label)
         if (row.number.isNotBlank()) Text(row.number)
         Text(row.date)

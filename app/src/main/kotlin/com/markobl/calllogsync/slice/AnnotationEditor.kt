@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
 import java.time.Instant
@@ -99,7 +100,7 @@ private fun AnnotationTextFields(
                     onChange(it, editor.tags, editor.outcome)
                 }
             },
-            modifier = Modifier.fillMaxWidth().testTag("annotation_note"),
+            modifier = Modifier.fillMaxWidth().testTag("annotation_note").sensitiveContent(),
             enabled = enabled,
             minLines = 4,
             maxLines = 8,
@@ -110,7 +111,7 @@ private fun AnnotationTextFields(
             onValueChange = {
                 if (it.length <= MAX_TAG_INPUT) onChange(editor.note, it, editor.outcome)
             },
-            modifier = Modifier.fillMaxWidth().testTag("annotation_tags"),
+            modifier = Modifier.fillMaxWidth().testTag("annotation_tags").sensitiveContent(),
             enabled = enabled,
             minLines = 2,
             maxLines = 4,

@@ -12,6 +12,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
 import java.time.Instant
@@ -24,6 +25,7 @@ internal fun CallbackEditor(
     draft: CallbackDraft,
     enabled: Boolean,
     onDraft: (CallbackDraft) -> Unit,
+    onPickContact: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeading(stringResource(R.string.callback_editor))
@@ -31,7 +33,7 @@ internal fun CallbackEditor(
         OutlinedTextField(
             value = draft.label,
             onValueChange = { onDraft(draft.copy(label = it)) },
-            modifier = Modifier.fillMaxWidth().testTag("callback_label"),
+            modifier = Modifier.fillMaxWidth().testTag("callback_label").sensitiveContent(),
             enabled = enabled,
             singleLine = true,
             label = { Text(stringResource(R.string.callback_label)) },
@@ -39,11 +41,20 @@ internal fun CallbackEditor(
         OutlinedTextField(
             value = draft.number,
             onValueChange = { onDraft(draft.copy(number = it)) },
-            modifier = Modifier.fillMaxWidth().testTag("callback_number"),
+            modifier = Modifier.fillMaxWidth().testTag("callback_number").sensitiveContent(),
             enabled = enabled,
             singleLine = true,
             label = { Text(stringResource(R.string.callback_number)) },
         )
+        if (onPickContact != null) {
+            ActionButton(
+                stringResource(R.string.callback_contact_pick),
+                "callback_contact_pick",
+                enabled,
+                onPickContact,
+                style = ButtonStyle.Outlined,
+            )
+        }
         OutlinedTextField(
             value = draft.date,
             onValueChange = { onDraft(draft.copy(date = it)) },
@@ -81,11 +92,11 @@ internal fun CallbackRowPanel(
     onAction: (CallbackAction, CallbackRecord?) -> Unit,
 ) {
     StatusCard {
-        Text(row.label, Modifier.testTag("callback_row_${row.id}"))
+        Text(row.label, Modifier.testTag("callback_row_${row.id}").sensitiveContent())
         Text(CallbackPresentation.due(row))
         Text(callbackReminderLabel(row.reminderState))
         CallbackWorkStatusPanel(row)
-        if (row.number != null) Text(row.number)
+        if (row.number != null) Text(row.number, Modifier.sensitiveContent())
         if (row.annotationId != null) Text(stringResource(R.string.callback_annotation_link))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (row.pending) {

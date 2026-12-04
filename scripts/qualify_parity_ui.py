@@ -800,6 +800,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallJournalDocumentTest')
             check('systemDocumentPickerCancellationClearsJournalWithoutSaving',
                   'com.markobl.calllogsync.slice.CallJournalPickerTest')
+            check('callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges',
+                  'com.markobl.calllogsync.slice.CallHistoryTriggerTest')
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
             # Authored callbacks remain usable without source/calendar or notification access.
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
@@ -812,6 +814,12 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   runner='com.markobl.calllogsync.slice.ProcessRecoveryRunner')
             check('callbackEditorLargeTextRtlKeepsOptInAndSaveExplicit',
                   'com.markobl.calllogsync.slice.CallbackQueueUiTest')
+            check('contactPickerAndScreenSensitivityFollowTheCallbackEditor',
+                  'com.markobl.calllogsync.slice.Track32DeviceTest')
+            check('systemSettingsAndContactIntentsRequestOnlyTheirScopedFields',
+                  'com.markobl.calllogsync.slice.Track32DeviceTest')
+            check('systemPickerGrantsOnlyTheSelectedNumberFromAMultipleNumberContact',
+                  'com.markobl.calllogsync.slice.AndroidContactPickerTest')
             check('schemaOneNotesSurviveMigrationAndCallbacksSurviveNoteDeletionAndReopen',
                   'com.markobl.calllogsync.slice.CallbackPersistenceTest')
             check('selectedCallbackRestoreRollsBackAndReopensWithRemindersOff',

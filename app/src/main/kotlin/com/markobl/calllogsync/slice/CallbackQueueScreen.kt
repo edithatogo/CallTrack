@@ -2,6 +2,8 @@
 package com.markobl.calllogsync.slice
 
 import android.Manifest
+import android.app.Activity
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -10,10 +12,13 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +32,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -48,10 +54,20 @@ internal fun CallbackQueueScreen(
             annotationId,
             model::act,
             model::takeDialNumber,
-            model::dialFailed,
+            model::reportStatus,
             model::resume,
         )
-    CallbackQueueForm(state, model::draft, action)
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            model.contactResult(it.data?.data?.takeIf { _ -> it.resultCode == Activity.RESULT_OK })
+        }
+    CallbackQueueForm(
+        state,
+        model::draft,
+        onPickContact = { model.beginContactPick { picker.launch(callbackContactPickerIntent()) } },
+        onChooseNumber = model::chooseContactNumber,
+        onAction = action,
+    )
 }
 
 @Composable
@@ -59,7 +75,7 @@ private fun rememberCallbackActions(
     annotationId: String?,
     onAction: (CallbackAction, CallbackRecord?, String?) -> Unit,
     takeDialNumber: () -> String?,
-    onDialFailure: () -> Unit,
+    reportStatus: (Int) -> Unit,
     onPermissionResult: () -> Unit,
 ): (CallbackAction, CallbackRecord?) -> Unit {
     val context = LocalContext.current
@@ -77,14 +93,23 @@ private fun rememberCallbackActions(
                         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                             PackageManager.PERMISSION_GRANTED
                 ) {
-                    notificationSettings(context, onDialFailure)
+                    openCallbackSettings(context, reportStatus)
                 } else {
                     permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
 
+            CallbackAction.NOTIFICATION_SETTINGS -> openCallbackSettings(context, reportStatus)
+
             CallbackAction.CONFIRM_DIAL ->
-                takeDialNumber()?.let { number -> openDialer(context, number, onDialFailure) }
+                takeDialNumber()?.let { number ->
+                    openCallbackActivity(
+                        context,
+                        callbackDialIntent(number),
+                        R.string.callback_dial_failed,
+                        reportStatus,
+                    )
+                }
 
             else -> onAction(action, row, annotationId)
         }
@@ -94,26 +119,46 @@ private fun rememberCallbackActions(
 internal fun callbackDialIntent(number: String): Intent =
     Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", CallbackPolicy.dialable(number), null))
 
-private fun openDialer(context: Context, number: String, onFailure: () -> Unit) {
-    try {
-        context.startActivity(callbackDialIntent(number))
-    } catch (_: ActivityNotFoundException) {
-        onFailure()
-    } catch (_: SecurityException) {
-        onFailure()
+internal fun callbackNotificationSettingsIntent(
+    packageName: String,
+    channelExists: Boolean,
+): Intent {
+    val action =
+        if (channelExists) {
+            Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS
+        } else {
+            Settings.ACTION_APP_NOTIFICATION_SETTINGS
+        }
+    return Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, packageName).apply {
+        if (channelExists) putExtra(Settings.EXTRA_CHANNEL_ID, AndroidCallbackNotifications.CHANNEL)
     }
 }
 
-private fun notificationSettings(context: Context, onFailure: () -> Unit) {
+private fun openCallbackSettings(context: Context, reportStatus: (Int) -> Unit) {
+    val manager = context.getSystemService(NotificationManager::class.java)
+    val channelExists =
+        manager?.getNotificationChannel(AndroidCallbackNotifications.CHANNEL) != null
+    val appAllowed = manager?.areNotificationsEnabled() == true
+    openCallbackActivity(
+        context,
+        callbackNotificationSettingsIntent(context.packageName, channelExists && appAllowed),
+        R.string.callback_settings_failed,
+        reportStatus,
+    )
+}
+
+private fun openCallbackActivity(
+    context: Context,
+    intent: Intent,
+    @StringRes failure: Int,
+    reportStatus: (Int) -> Unit,
+) {
     try {
-        context.startActivity(
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-        )
+        context.startActivity(intent)
     } catch (_: ActivityNotFoundException) {
-        onFailure()
+        reportStatus(failure)
     } catch (_: SecurityException) {
-        onFailure()
+        reportStatus(failure)
     }
 }
 
@@ -121,6 +166,8 @@ private fun notificationSettings(context: Context, onFailure: () -> Unit) {
 internal fun CallbackQueueForm(
     state: CallbackUiState,
     onDraft: (CallbackDraft) -> Unit,
+    onPickContact: (() -> Unit)? = null,
+    onChooseNumber: (String?) -> Unit = {},
     onAction: (CallbackAction, CallbackRecord?) -> Unit,
 ) {
     val focus = LocalFocusManager.current
@@ -131,12 +178,13 @@ internal fun CallbackQueueForm(
         CallbackAccessPanel(state, onAction)
         val draft = state.draft
         if (draft != null) {
-            CallbackEditor(draft, !state.busy, onDraft)
+            val editable = !state.busy && !state.pickingContact
+            CallbackEditor(draft, editable, onDraft, onPickContact)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionButton(
                     stringResource(R.string.callback_save),
                     "callback_save",
-                    !state.busy,
+                    editable,
                     {
                         focus.clearFocus()
                         keyboard?.hide()
@@ -146,7 +194,7 @@ internal fun CallbackQueueForm(
                 ActionButton(
                     stringResource(android.R.string.cancel),
                     "callback_cancel",
-                    !state.busy,
+                    editable,
                     {
                         focus.clearFocus()
                         keyboard?.hide()
@@ -178,6 +226,35 @@ internal fun CallbackQueueForm(
     state.dialog?.let { selected ->
         CallbackConfirmation(state.dial, selected, onAction)
     }
+    state.contactChoices?.let { CallbackNumberChoice(it, onChooseNumber) }
+}
+
+@Composable
+private fun CallbackNumberChoice(choices: CallbackPhoneChoices, onChoose: (String?) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onChoose(null) },
+        title = { Text(stringResource(R.string.callback_contact_choose)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()).sensitiveContent()) {
+                choices.numbers.forEachIndexed { index, number ->
+                    ActionButton(
+                        number,
+                        "callback_contact_number_$index",
+                        true,
+                        { onChoose(number) },
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            ActionButton(
+                stringResource(android.R.string.cancel),
+                "callback_contact_cancel",
+                true,
+                { onChoose(null) },
+            )
+        },
+    )
 }
 
 @Composable
@@ -211,9 +288,22 @@ private fun CallbackAccessPanel(
     state: CallbackUiState,
     onAction: (CallbackAction, CallbackRecord?) -> Unit,
 ) {
-    if (!state.notificationsAllowed) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.callback_notifications_blocked))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val status =
+            when (state.notificationAccess) {
+                CallbackNotificationAccess.AVAILABLE -> R.string.callback_notifications_available
+
+                CallbackNotificationAccess.PERMISSION_REQUIRED ->
+                    R.string.callback_notifications_blocked
+
+                CallbackNotificationAccess.APP_BLOCKED ->
+                    R.string.callback_notifications_app_blocked
+
+                CallbackNotificationAccess.CHANNEL_BLOCKED ->
+                    R.string.callback_notifications_channel_blocked
+            }
+        Text(stringResource(status), Modifier.testTag("callback_notification_access"))
+        if (state.notificationAccess == CallbackNotificationAccess.PERMISSION_REQUIRED) {
             ActionButton(
                 stringResource(R.string.callback_permission),
                 "callback_permission",
@@ -221,6 +311,13 @@ private fun CallbackAccessPanel(
                 { onAction(CallbackAction.PERMISSION, null) },
             )
         }
+        ActionButton(
+            stringResource(R.string.callback_settings),
+            "callback_notification_settings",
+            !state.busy,
+            { onAction(CallbackAction.NOTIFICATION_SETTINGS, null) },
+            style = ButtonStyle.Outlined,
+        )
     }
 }
 
@@ -241,6 +338,7 @@ private fun CallbackConfirmation(
                     if (dial) R.string.callback_dial_review else R.string.callback_delete_review,
                     if (dial) row.number.orEmpty() else row.label,
                 ),
+                Modifier.sensitiveContent(),
             )
         },
         confirmButton = {

@@ -65,6 +65,9 @@ private fun ColumnScope.HomeStatusDetails(status: HomeLoggingStatus) {
     val policyLabel =
         if (status.policyEnabled) R.string.home_status_enabled else R.string.home_status_disabled
     AutomaticStatusLine(stringResource(policyLabel), "home_status_policy", announceChanges = true)
+    if (status.policyEnabled) {
+        PendingWorkStatusPanel(AutomaticScheduling.PERIODIC, "home_periodic_work_status")
+    }
     val attempt = status.lastAttempt
     AutomaticStatusLine(stringResource(workerMessage(attempt?.code?.name)), "home_status_attempt")
     if (attempt != null) {
