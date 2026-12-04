@@ -67,6 +67,11 @@ class CallbackCleanupTest {
         val workAttempts = fixture.scheduler.cancelled.size
         assertEquals(CallbackChange.DELETION_RETRY, fixture.coordinator.delete(original))
         assertNotNull(fixture.store.get(original.id))
+        assertFalse(checkNotNull(fixture.store.get(original.id)).reminderEnabled)
+        assertEquals(
+            CallbackDelivery.IGNORED,
+            fixture.coordinator.deliver(original.id, original.generation),
+        )
         assertEquals(workAttempts + 1, fixture.scheduler.cancelled.size)
         fixture.notifications.failCancel = false
         fixture.scheduler.failCancel = true

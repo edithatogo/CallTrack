@@ -4,9 +4,9 @@
     <string name="settings_portable_title">Saved filter settings</string>
     <string name="settings_portable_open">Transfer saved filter settings</string>
     <string name="settings_portable_back">Back to annotation files</string>
-    <string name="settings_portable_scope">Transfer up to three saved journal filters that use All sources. Each filter includes its slot, relative date choice and call types. Source-specific filters stay on this device and are excluded in full.</string>
+    <string name="settings_portable_scope">Transfer up to three saved journal filters. Review the source on this device before restoring a source-specific filter.</string>
     <string name="settings_portable_no_activation">Restoring only fills selected empty slots. Existing slots are kept, and filters still need Apply in the journal. Calendar destinations, automatic logging, reminders, callbacks, account identities and permissions are never imported or activated.</string>
-    <string name="settings_portable_privacy">This separate JSON file is readable and unencrypted. It contains no notes, search text or call history. Your document provider may sync it. Clearing a preview does not delete a saved file, provider copies or settings already restored.</string>
+    <string name="settings_portable_privacy">The readable JSON file includes source app identifiers when selected. Your document provider may sync it. Clearing a preview leaves saved documents and restored settings in place.</string>
     <string name="settings_portable_ready">Review saved filters to export, or choose a saved-filter file to preview.</string>
     <string name="settings_portable_load">Review filters for export</string>
     <string name="settings_portable_import">Open saved-filter file</string>
@@ -27,7 +27,8 @@
     <string name="settings_portable_working">Working on the requested filter transfer…</string>
     <string name="settings_portable_result">Restored: %1$d. Already present: %2$d. Existing conflicting slots kept: %3$d.</string>
     <string name="settings_portable_count">Filters in this review: %1$d of at most 3.</string>
-    <string name="settings_portable_excluded">Source-specific filters excluded: %1$d. They have not been changed to All sources.</string>
+    <string name="settings_portable_map_source">Choose a source on this device</string>
+    <string name="settings_portable_target_missing">A matching source is unavailable. Reopen the file to review available sources.</string>
     <string name="settings_portable_selected">Selected filters: %1$d. Nothing is selected automatically.</string>
     <string name="settings_portable_save">Export selected filters</string>
     <string name="settings_portable_restore">Restore selected filters</string>

@@ -128,7 +128,50 @@ class PortableSettingsUiTest {
             .assertIsDisplayed()
     }
 
-    private fun render() {
+    @Test
+    fun sourceMappingUnlocksSelectionAtLargeTextWithRtlLayout() {
+        val original =
+            checkNotNull(state.review).rows.first().preset.copy(source = "org.example.old")
+        val target =
+            CalendarDestinationOption("org.example.local", "Fixture app (org.example.local)")
+        val incoming = PortableSettingsRow(original, PortableDisposition.NEW)
+        state =
+            state.copy(
+                review =
+                    PortableSettingsReview(
+                        PortableReviewMode.RESTORE,
+                        listOf(incoming),
+                        listOf(target),
+                    ),
+            )
+        render { slot, source ->
+            assertEquals(1, slot)
+            assertEquals(target.token, source)
+            state =
+                state.copy(
+                    review =
+                        PortableSettingsReview(
+                            PortableReviewMode.RESTORE,
+                            listOf(incoming.copy(mappedSource = source)),
+                            listOf(target),
+                        ),
+                )
+        }
+        val slot = compose.onNodeWithTag("settings_portable_select_1")
+        slot.performScrollTo().assertIsNotEnabled()
+        val picker = compose.onNodeWithTag("settings_portable_source_1_picker")
+        picker.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        compose
+            .onNodeWithTag("settings_portable_source_1_option_0")
+            .performScrollTo()
+            .performClick()
+        slot.performScrollTo().assertIsEnabled().assertIsOff().performClick()
+        assertEquals(0, restores)
+        compose.onNodeWithTag("settings_portable_restore").performScrollTo().performClick()
+        assertEquals(1, restores)
+    }
+
+    private fun render(onMap: (Int, String) -> Unit = { _, _ -> }) {
         check(Build.HARDWARE == "ranchu") { "Settings portability fixture requires an emulator" }
         compose.enableAccessibilityChecks()
         compose.setContent {
@@ -164,6 +207,7 @@ class PortableSettingsUiTest {
                                         status = R.string.settings_portable_cancelled,
                                     )
                             },
+                            onMapSource = onMap,
                         )
                     }
                 }

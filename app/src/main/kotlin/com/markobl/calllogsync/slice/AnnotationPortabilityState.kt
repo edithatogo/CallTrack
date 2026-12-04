@@ -18,32 +18,42 @@ internal enum class PortableDisposition {
     CONFLICT,
 }
 
+internal interface PortableAuthoredRecord {
+    val id: String
+}
+
+internal typealias PortableAnnotationRow = PortableArchiveRow<AnnotationRecord>
+
+internal typealias PortableReview = PortableArchiveReview<AnnotationRecord>
+
+internal typealias AnnotationPortabilityState = PortableArchiveState<AnnotationRecord>
+
 /** No authored text in generated diagnostics or navigation state. */
-internal class PortableAnnotationRow(
-    val record: AnnotationRecord,
+internal class PortableArchiveRow<T : PortableAuthoredRecord>(
+    val record: T,
     val disposition: PortableDisposition,
-    val existing: AnnotationRecord? = null,
+    val existing: T? = null,
 ) {
     val selectable: Boolean
         get() = disposition == PortableDisposition.SAVED || disposition == PortableDisposition.NEW
 }
 
-internal class PortableReview(
+internal class PortableArchiveReview<T : PortableAuthoredRecord>(
     val mode: PortableReviewMode,
-    rows: List<PortableAnnotationRow>,
+    rows: List<PortableArchiveRow<T>>,
     val available: Int,
 ) {
-    val rows: List<PortableAnnotationRow> = Collections.unmodifiableList(ArrayList(rows))
+    val rows: List<PortableArchiveRow<T>> = Collections.unmodifiableList(ArrayList(rows))
 }
 
 @Immutable
-internal data class AnnotationPortabilityState(
+internal data class PortableArchiveState<T : PortableAuthoredRecord>(
     val busy: Boolean = false,
     val choosingDocument: Boolean = false,
     val passphraseFor: PortableReviewMode? = null,
-    val review: PortableReview? = null,
+    val review: PortableArchiveReview<T>? = null,
     val selected: Set<String> = emptySet(),
-    val restored: AnnotationRestoreResult? = null,
+    val restored: PortableRestoreResult? = null,
     @get:StringRes val status: Int = R.string.portable_ready,
 ) {
     val enabled: Boolean

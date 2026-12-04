@@ -2,11 +2,11 @@
 
 The bounded authored-annotation JSON increment is accepted at source
 `4d52e542c51e2013f965b03d9777610c1238de12` and merged through
-[PR 159](https://github.com/edithatogo/CallTrack/pull/159). The broader Track 29
-remains **in progress**. Encrypted annotation recovery and All sources
-saved-filter transfer have their own qualification below. Source-specific
-filter mapping, callback transfer, age-based retention and bulk erasure remain
-open. Production adoption remains false.
+[PR 159](https://github.com/edithatogo/CallTrack/pull/159). Encrypted annotation
+recovery and All sources saved-filter transfer have their own qualification
+below. The final [development increment](#source-mapping-callback-transfer-and-erasure)
+covers source mapping, callback transfer, retention and bulk erasure.
+Production adoption remains false.
 
 - [x] Define versioned portability fields and privacy controls independently of delivery receipts; see [format and ownership](formats.md).
 - [x] Reuse the existing document/Room boundaries. Platform JSON, strict JsonReader, SAF, Compose, Hilt and the annotation repository suffice; no encryption dependency is added.
@@ -118,10 +118,10 @@ production observation remain separate release gates.
 - [x] Qualify the separate JSON transfer for All sources filters on Android 17.
   The phone and tablet checks covered explicit selection, conflict preservation,
   picker cancellation, activity recreation and accessible review. [Results and PR checks](supported-settings-increment.md#android-17-integration--2-december-2026)
-- [ ] Specify and qualify a reviewed mapping for source-specific filters.
-- [ ] Support callback transfer with an explicit reactivation step. Restoring
+- [x] Specify and qualify a reviewed mapping for source-specific filters.
+- [x] Support callback transfer with an explicit reactivation step. Restoring
   callbacks alone must not enable reminders or additional privileges.
-- [ ] Implement and qualify age-based retention and bulk erasure for the
+- [x] Implement and qualify age-based retention and bulk erasure for the
   selected app-owned data, preserving existing release gates and the
   [data ownership boundaries](../../product-review-20261129.md#privacy-and-data-ownership).
 
@@ -176,3 +176,31 @@ then exposed ktlint formatting conflicts in that fixture. The affected files
 were adjusted to pass both configured formatters and the Detekt core rules;
 the coordinator regression still passes. These focused local checks do not
 replace the full hosted acceptance run.
+
+## Source mapping, callback transfer and erasure
+
+The implementation at `81d41b3` uses native Android app discovery and the
+existing DataStore restore transaction for local source mappings. Encrypted
+callback transfer reuses the Android document picker and passphrase workflow.
+Selected callbacks restore in one Room transaction with reminders off. A later
+edit, reminder toggle and save use the existing callback coordinator.
+
+Retention is a user-run preview for saved annotations and completed callbacks
+last updated more than 30, 90 or 365 days ago. All ages also offers pending
+callbacks. Confirm deletes only the reviewed revisions. Annotations and tags are removed in one
+transaction. Callbacks whose notification or work cleanup fails remain available
+for another cleanup attempt with reminders disabled. Android call history,
+calendar events, delivery receipts and exported copies have separate controls.
+
+The exact application and instrumentation APKs for `81d41b3` passed ten local
+invocations on the dedicated 16 KiB Android 17 emulator, seven at phone width
+and three at 720 dp. The three rendered reviews used double-size text, RTL,
+and Android accessibility checks. The native database fixtures confirmed
+callback rollback, keep-existing conflicts and reminders off after reopening,
+plus exact age boundaries, changed-revision preservation and failed reminder
+cleanup. The existing system picker cancel/recreate journey passed. Both test
+packages were removed and the display returned to its original size.
+
+The protected integration runs the existing settings, import, recovery and
+accessibility suites. The track has its development scope complete. Existing
+signed-candidate, physical and production-observation gates apply at release.

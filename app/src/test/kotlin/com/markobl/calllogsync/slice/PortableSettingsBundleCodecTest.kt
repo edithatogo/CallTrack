@@ -54,14 +54,20 @@ class PortableSettingsBundleCodecTest {
     }
 
     @Test
-    fun sourceSpecificFiltersAreRejectedWithoutBroadeningTheirScope() {
+    fun version2PreservesSourcesAndVersion1RejectsSourceFields() {
         for (source in listOf(CallRecord.PHONE, CallJournal.UNKNOWN_SOURCE, "org.example.calls")) {
-            assertThrows(IllegalArgumentException::class.java) {
-                PortableSettingsCodec.encode(listOf(preset(1).copy(source = source)), 0)
-            }
+            val scoped = preset(1).copy(source = source)
+            val encoded = PortableSettingsCodec.encode(listOf(scoped, preset(2)), 0)
+            assertEquals(2, JSONObject(String(encoded, StandardCharsets.UTF_8)).getInt("version"))
+            assertEquals(listOf(scoped, preset(2)), PortableSettingsCodec.decode(encoded).presets)
         }
         for (source in listOf<Any>(JSONObject.NULL, "phone", "org.example.calls")) {
             val document = document()
+            document.getJSONArray("saved_filters").getJSONObject(0).put("source", source)
+            assertRejected(document.toString())
+        }
+        for (source in listOf<Any>(JSONObject.NULL, "", "all", "not a package", 1)) {
+            val document = document().put("version", 2)
             document.getJSONArray("saved_filters").getJSONObject(0).put("source", source)
             assertRejected(document.toString())
         }
@@ -72,7 +78,7 @@ class PortableSettingsBundleCodecTest {
         for (change in
             listOf<(JSONObject) -> Unit>(
                 { it.put("schema", AnnotationBundleCodec.SCHEMA) },
-                { it.put("version", 2) },
+                { it.put("version", 3) },
                 { it.put("automatic", JSONObject().put("enabled", true)) },
                 { it.put("calendars", JSONArray()) },
                 { it.put("reminder_enabled", true) },

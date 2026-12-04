@@ -12,9 +12,6 @@ internal interface AnnotationDao {
     @Query("SELECT * FROM annotations WHERE id = :id")
     suspend fun get(id: String): AnnotationEntity?
 
-    @Query("SELECT * FROM annotations ORDER BY updated_at DESC, id ASC LIMIT :limit")
-    suspend fun all(limit: Int): List<AnnotationEntity>
-
     @Query(
         """
         SELECT * FROM annotations
@@ -67,4 +64,9 @@ internal interface AnnotationDao {
 
     @Query("DELETE FROM annotations WHERE id = :id AND revision = :expected")
     suspend fun delete(id: String, expected: Long): Int
+
+    @Query(
+        "SELECT id, revision FROM annotations WHERE :cutoff IS NULL OR updated_at < :cutoff ORDER BY id LIMIT :limit",
+    )
+    suspend fun erasureCandidates(cutoff: Long?, limit: Int): List<AuthoredRevision>
 }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -40,6 +41,10 @@ internal sealed interface CallTrackRoute : NavKey {
     @Serializable data object Annotations : CallTrackRoute
 
     @Serializable data object AnnotationPortability : CallTrackRoute
+
+    @Serializable data object CallbackPortability : CallTrackRoute
+
+    @Serializable data object AuthoredPrivacy : CallTrackRoute
 
     @Serializable data class Callbacks(val annotationId: String? = null) : CallTrackRoute
 }
@@ -111,11 +116,7 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                         stack.openFrom(CallTrackRoute.Annotations, section)
                     }
                 }
-                entry<CallTrackRoute.AnnotationPortability> {
-                    CallTrackScaffold(R.string.portable_title, navigateUp) {
-                        AnnotationPortabilityScreen()
-                    }
-                }
+                portabilityEntries(stack, navigateUp)
                 entry<CallTrackRoute.Callbacks> { route ->
                     CallbackEntry(route.annotationId, navigateUp)
                 }
@@ -131,6 +132,40 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 }
             },
     )
+}
+
+private fun EntryProviderScope<NavKey>.portabilityEntries(
+    stack: MutableList<NavKey>,
+    navigateUp: () -> Unit,
+) {
+    entry<CallTrackRoute.AnnotationPortability> {
+        CallTrackScaffold(R.string.portable_title, navigateUp) {
+            AnnotationPortabilityScreen(
+                onOpenCallbackTransfer = {
+                    stack.openFrom(
+                        CallTrackRoute.AnnotationPortability,
+                        CallTrackRoute.CallbackPortability,
+                    )
+                },
+                onOpenPrivacy = {
+                    stack.openFrom(
+                        CallTrackRoute.AnnotationPortability,
+                        CallTrackRoute.AuthoredPrivacy,
+                    )
+                },
+            )
+        }
+    }
+    entry<CallTrackRoute.CallbackPortability> {
+        CallTrackScaffold(R.string.callback_transfer_title, navigateUp) {
+            CallbackPortabilityScreen()
+        }
+    }
+    entry<CallTrackRoute.AuthoredPrivacy> {
+        CallTrackScaffold(R.string.authored_privacy_title, navigateUp) {
+            AuthoredPrivacyScreen()
+        }
+    }
 }
 
 @Composable

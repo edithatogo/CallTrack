@@ -20,6 +20,11 @@ import java.nio.charset.StandardCharsets
 import java.text.ParseException
 import java.util.Base64
 
+internal enum class PortableBackupKind(val mediaType: String, val maximumPlaintext: Int) {
+    ANNOTATIONS("calltrack-annotations-v1+jwe", AnnotationBundleCodec.MAX_BYTES),
+    CALLBACKS("calltrack-callbacks-v1+jwe", CallbackBundleCodec.MAX_BYTES),
+}
+
 /** Only a validated compact JWE can reach password derivation. */
 internal class EncryptedAnnotationBackup private constructor(private val archive: JWEObject) {
     fun decrypt(passphrase: CharArray): ByteArray =
@@ -47,15 +52,22 @@ internal class EncryptedAnnotationBackup private constructor(private val archive
                     MIN_PASSPHRASE_LENGTH &&
                 passphrase.any { !it.isWhitespace() }
 
-        fun encrypt(plaintext: ByteArray, passphrase: CharArray): ByteArray {
-            require(plaintext.size in 1..AnnotationBundleCodec.MAX_BYTES) {
-                "Annotation bundle exceeds the encrypted backup limit"
+        fun documentLimit(kind: PortableBackupKind): Int =
+            MAX_DOCUMENT_BYTES - MAX_CIPHERTEXT_LENGTH + ciphertextLimit(kind.maximumPlaintext)
+
+        fun encrypt(
+            plaintext: ByteArray,
+            passphrase: CharArray,
+            kind: PortableBackupKind = PortableBackupKind.ANNOTATIONS,
+        ): ByteArray {
+            require(plaintext.size in 1..kind.maximumPlaintext) {
+                "Bundle exceeds the encrypted backup limit"
             }
             require(strongEnough(CharBuffer.wrap(passphrase))) { "Invalid backup passphrase" }
             return withBackupPassword(passphrase) { password ->
                 val header =
                     JWEHeader.Builder(JWEAlgorithm.PBES2_HS512_A256KW, EncryptionMethod.A256GCM)
-                        .type(JOSEObjectType(BACKUP_TYPE))
+                        .type(JOSEObjectType(kind.mediaType))
                         .contentType(AnnotationBundleCodec.MIME_TYPE)
                         .build()
                 val archive = JWEObject(header, Payload(plaintext))
@@ -64,12 +76,15 @@ internal class EncryptedAnnotationBackup private constructor(private val archive
             }
         }
 
-        fun parse(bytes: ByteArray): EncryptedAnnotationBackup {
-            require(bytes.size in 1..MAX_DOCUMENT_BYTES) { "Encrypted backup exceeds size limit" }
+        fun parse(
+            bytes: ByteArray,
+            kind: PortableBackupKind = PortableBackupKind.ANNOTATIONS,
+        ): EncryptedAnnotationBackup {
+            require(bytes.size in 1..documentLimit(kind)) { "Encrypted backup exceeds size limit" }
             val compact = String(bytes, StandardCharsets.US_ASCII)
             val segments = compact.split('.', limit = COMPACT_SEGMENT_COUNT + 1)
-            validateSegments(segments)
-            validateHeader(segments[0])
+            validateSegments(segments, ciphertextLimit(kind.maximumPlaintext))
+            validateHeader(segments[0], kind)
             val archive =
                 try {
                     JWEObject.parse(compact)
@@ -98,7 +113,7 @@ internal inline fun <T> withBackupPassword(passphrase: CharArray, operation: (By
     }
 }
 
-private fun validateSegments(segments: List<String>) {
+private fun validateSegments(segments: List<String>, maxCiphertext: Int) {
     require(segments.size == COMPACT_SEGMENT_COUNT) { "Invalid compact backup" }
     require(segments.first().length in 1..MAX_HEADER_LENGTH) { "Invalid backup header length" }
     require(
@@ -108,7 +123,7 @@ private fun validateSegments(segments: List<String>) {
         "Invalid backup key or nonce length"
     }
     require(
-        segments[CIPHERTEXT_INDEX].length in 1..MAX_CIPHERTEXT_LENGTH &&
+        segments[CIPHERTEXT_INDEX].length in 1..maxCiphertext &&
             segments.last().length == TAG_LENGTH,
     ) {
         "Invalid backup ciphertext or tag length"
@@ -116,7 +131,7 @@ private fun validateSegments(segments: List<String>) {
     require(segments.all(String::canonicalBase64Url)) { "Invalid backup encoding" }
 }
 
-private fun validateHeader(segment: String) {
+private fun validateHeader(segment: String, kind: PortableBackupKind) {
     val header =
         StandardCharsets.UTF_8.newDecoder()
             .decode(ByteBuffer.wrap(Base64.getUrlDecoder().decode(segment)))
@@ -126,7 +141,7 @@ private fun validateHeader(segment: String) {
         while (reader.hasNext()) {
             val field = reader.nextName()
             require(seen.add(field)) { "Duplicate backup header field" }
-            validateHeaderField(reader, field)
+            validateHeaderField(reader, field, kind)
         }
         reader.endObject()
         require(seen.size == BACKUP_HEADER_FIELD_COUNT && reader.peek() == JsonToken.END_DOCUMENT) {
@@ -135,7 +150,7 @@ private fun validateHeader(segment: String) {
     }
 }
 
-private fun validateHeaderField(reader: JsonReader, field: String) {
+private fun validateHeaderField(reader: JsonReader, field: String, kind: PortableBackupKind) {
     if (field == "p2c") {
         require(reader.peek() == JsonToken.NUMBER) { "Invalid backup work factor" }
         val literal = reader.nextString()
@@ -152,7 +167,7 @@ private fun validateHeaderField(reader: JsonReader, field: String) {
         when (field) {
             "alg" -> value == JWEAlgorithm.PBES2_HS512_A256KW.name
             "enc" -> value == EncryptionMethod.A256GCM.name
-            "typ" -> value == BACKUP_TYPE
+            "typ" -> value == kind.mediaType
             "cty" -> value == AnnotationBundleCodec.MIME_TYPE
             "p2s" -> value.length == SALT_LENGTH && value.canonicalBase64Url()
             else -> false
@@ -172,7 +187,10 @@ private fun String.canonicalBase64Url(): Boolean {
     }
 }
 
-private const val BACKUP_TYPE = "calltrack-annotations-v1+jwe"
+private fun ciphertextLimit(plaintextBytes: Int): Int =
+    (plaintextBytes * BASE64_GROUP_LENGTH + TWO_BYTE_TAIL_LENGTH) / BASE64_DATA_BYTES
+
+private const val BASE64_DATA_BYTES = 3
 private const val BACKUP_HEADER_FIELD_COUNT = 6
 private const val COMPACT_SEGMENT_COUNT = 5
 private const val WRAPPED_KEY_INDEX = 1

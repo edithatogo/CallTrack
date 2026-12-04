@@ -18,7 +18,7 @@ Android successors are indefinitely deferred.
 | B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/plan.md) | Bounded summaries and readable durations accepted. PR #180 added the calculation. Journal session controls and the editor lifecycle regression merged in PR #194 | R29 |
 | C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
 | D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Readable and encrypted annotation backup, plus [All sources saved-filter transfer](tracks/portable_privacy_20261129/supported-settings-increment.md). Source mapping, callback transfer, retention and bulk erasure remain open | R32 |
+| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Android 17 development complete. Annotation backup, reviewed saved-filter source mapping, encrypted callback transfer with reminders off, and previewed retention and bulk erasure are qualified | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/plan.md) | Queue, migration, emulator reboot and crash-window recovery accepted. Physical delivery, autonomous timing and release qualification remain open | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/plan.md) | Bounded native rules and follow-up qualification accepted. Physical/account and release gates remain open | R34 |
 | H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Journal launcher shortcut accepted in PR #186. Callback work status merged in PR #193. The broader diagnostics, other practical improvements and four experiments remain open | R35 |
@@ -72,11 +72,6 @@ advance while the physical-call retest remains deferred.
   controlled app call for any remaining delivery claim. Share the routing and
   recovery evidence across both tracks. The first release observation covers
   the selected Google Calendar.
-- **Track 29.** Qualify reviewed source-specific filter mapping first. Add
-  callback portability with restored reminders off until explicit reactivation.
-  Then qualify retention and bulk erasure with preview, recovery and clear
-  boundaries for authored data, call history and calendar events. Encrypted
-  annotation backup and All sources saved-filter transfer already passed.
 - **Track 32.** Finish the remaining work diagnostics, then use the native
   contact picker and qualify sensitive-screen protection. Evaluate the
   WorkManager provider trigger against existing routing and recovery before
@@ -455,15 +450,15 @@ protected path as
 [`3a4657a768fbde385dd029b1e108b221a6d8b749`](https://github.com/edithatogo/CallTrack/commit/3a4657a768fbde385dd029b1e108b221a6d8b749)
 after its own required checks passed. Its tree matches the accepted source;
 the earlier identical-content `6e608325` result remains historical provenance.
-This acceptance does not qualify the separate routing candidate. Track 29 remains
-in progress: encrypted archives, settings/callback transfer, age-based retention
-and bulk erasure remain outside the accepted readable-JSON scope.
+This checkpoint records the initial readable-JSON scope. Routing has its
+own [qualification checkpoint](#implementation-checkpoint).
 
 The [authored encrypted recovery increment](tracks/portable_privacy_20261129/plan.md#encrypted-recovery)
 adds a portable passphrase and authenticates the file before the same conflict
-preview and atomic restore. Settings/callback transfer, age-based retention and
-bulk erasure are open in the broader track. Signed-candidate release acceptance
-has its own checkpoint.
+preview and atomic restore. The [source mapping, callback transfer and erasure
+increment](tracks/portable_privacy_20261129/plan.md#source-mapping-callback-transfer-and-erasure)
+completes Track 29 development. Signed-candidate acceptance follows the
+[release checkpoint](tracks/release_20261020/verification.md#active-release-gates).
 
 ## Callback recovery candidate — Track 30
 

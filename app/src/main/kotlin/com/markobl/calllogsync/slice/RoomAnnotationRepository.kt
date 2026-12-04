@@ -22,7 +22,7 @@ internal constructor(
         check(size.bytes <= MAX_SNAPSHOT_BYTES && size.count <= AnnotationContract.MAX_RECORDS) {
             "Annotation snapshot is too large"
         }
-        records(dao.all(AnnotationContract.MAX_RECORDS))
+        records(dao.page("", null, null, AnnotationContract.MAX_RECORDS))
     }
 
     override suspend fun page(query: String, before: AnnotationCursor?): AnnotationPage {

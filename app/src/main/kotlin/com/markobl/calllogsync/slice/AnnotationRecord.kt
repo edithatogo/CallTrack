@@ -22,7 +22,7 @@ internal data class AnnotationDraft(
 
 /** Authored identity and revision never depend on the lifetime of a call-provider row. */
 internal data class AnnotationRecord(
-    val id: String,
+    override val id: String,
     val revision: Long,
     val createdAtMilliseconds: Long,
     val updatedAtMilliseconds: Long,
@@ -30,7 +30,7 @@ internal data class AnnotationRecord(
     val tags: List<String>,
     val outcome: AnnotationOutcome,
     val reference: HistoricalCallReference? = null,
-) {
+) : PortableAuthoredRecord {
     override fun toString(): String =
         "AnnotationRecord(revision=$revision, tags=${tags.size}, outcome=$outcome)"
 }

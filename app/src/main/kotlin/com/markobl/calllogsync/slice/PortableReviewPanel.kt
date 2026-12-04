@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -22,6 +23,18 @@ internal fun PortableReviewPanel(
     state: AnnotationPortabilityState,
     enabled: Boolean,
     onSelection: (Set<String>, Boolean) -> Unit,
+) =
+    AuthoredArchiveReviewPanel(state, enabled, onSelection, R.string.portable_annotation) {
+        PortableAuthoredContent(it)
+    }
+
+@Composable
+internal fun <T : PortableAuthoredRecord> AuthoredArchiveReviewPanel(
+    state: PortableArchiveState<T>,
+    enabled: Boolean,
+    onSelection: (Set<String>, Boolean) -> Unit,
+    @StringRes heading: Int,
+    content: @Composable (T) -> Unit,
 ) {
     val review = state.review ?: return
     var page by remember(review) { mutableIntStateOf(0) }
@@ -44,9 +57,15 @@ internal fun PortableReviewPanel(
         val shown = review.rows.drop(page * REVIEW_PAGE_SIZE).take(REVIEW_PAGE_SIZE)
         shown.forEachIndexed { index, row ->
             val ordinal = page * REVIEW_PAGE_SIZE + index
-            PortableRowPanel(row, ordinal, row.record.id in state.selected, enabled) {
-                onSelection(setOf(row.record.id), it)
-            }
+            PortableRowPanel(
+                row,
+                ordinal,
+                row.record.id in state.selected,
+                enabled,
+                heading,
+                onSelect = { onSelection(setOf(row.record.id), it) },
+                content = content,
+            )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ActionButton(
@@ -68,8 +87,8 @@ internal fun PortableReviewPanel(
 }
 
 @Composable
-private fun PortableSelectionActions(
-    state: AnnotationPortabilityState,
+private fun <T : PortableAuthoredRecord> PortableSelectionActions(
+    state: PortableArchiveState<T>,
     enabled: Boolean,
     onSelection: (Set<String>, Boolean) -> Unit,
 ) {
@@ -93,27 +112,22 @@ private fun PortableSelectionActions(
 }
 
 @Composable
-private fun PortableRowPanel(
-    row: PortableAnnotationRow,
+private fun <T : PortableAuthoredRecord> PortableRowPanel(
+    row: PortableArchiveRow<T>,
     ordinal: Int,
     selected: Boolean,
     enabled: Boolean,
+    @StringRes heading: Int,
     onSelect: (Boolean) -> Unit,
+    content: @Composable (T) -> Unit,
 ) {
     StatusCard {
-        SectionHeading(stringResource(R.string.portable_annotation, ordinal + 1))
-        PortableAuthoredContent(row.record)
-        val status =
-            when (row.disposition) {
-                PortableDisposition.SAVED -> null
-                PortableDisposition.NEW -> R.string.portable_new
-                PortableDisposition.UNCHANGED -> R.string.portable_unchanged
-                PortableDisposition.CONFLICT -> R.string.portable_conflict
-            }
-        status?.let { Text(stringResource(it), Modifier.testTag("portable_disposition_$ordinal")) }
-        if (row.disposition == PortableDisposition.CONFLICT) {
-            SectionHeading(stringResource(R.string.portable_existing))
-            row.existing?.let { PortableAuthoredContent(it) }
+        SectionHeading(stringResource(heading, ordinal + 1))
+        val conflict = row.existing.takeIf { row.disposition == PortableDisposition.CONFLICT }
+        listOfNotNull(row.record, conflict).forEachIndexed { index, record ->
+            if (index > 0) SectionHeading(stringResource(R.string.portable_existing))
+            content(record)
+            if (index == 0) PortableDispositionLabel(row.disposition, ordinal)
         }
         CallTypeOption(
             "portable_select_$ordinal",
@@ -123,6 +137,18 @@ private fun PortableRowPanel(
             enabled = enabled && row.selectable,
         )
     }
+}
+
+@Composable
+private fun PortableDispositionLabel(disposition: PortableDisposition, ordinal: Int) {
+    val status =
+        when (disposition) {
+            PortableDisposition.SAVED -> return
+            PortableDisposition.NEW -> R.string.portable_new
+            PortableDisposition.UNCHANGED -> R.string.portable_unchanged
+            PortableDisposition.CONFLICT -> R.string.portable_conflict
+        }
+    Text(stringResource(status), Modifier.testTag("portable_disposition_$ordinal"))
 }
 
 @Composable

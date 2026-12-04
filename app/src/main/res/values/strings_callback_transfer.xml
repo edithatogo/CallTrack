@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="callback_transfer_title">Transfer callbacks</string>
+    <string name="callback_transfer_intro">Transfer selected callbacks in an encrypted backup. Restored callbacks are standalone with reminders off. To reactivate a reminder, open the saved callback, enable its reminder and save.</string>
+    <string name="callback_transfer_load">Review saved callbacks</string>
+    <string name="callback_transfer_import">Open encrypted callback backup</string>
+    <string name="callback_transfer_restore">Restore selected callbacks</string>
+    <string name="callback_transfer_record">Callback %1$d</string>
+    <string name="callback_transfer_due">Due %1$s</string>
+    <string name="callback_transfer_completed">Completed %1$s</string>
+</resources>

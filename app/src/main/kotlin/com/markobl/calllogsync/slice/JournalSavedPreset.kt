@@ -62,4 +62,4 @@ internal data class JournalSavedPreset(
     }
 }
 
-private const val MAX_PRESET_SOURCE_LENGTH = 255
+internal const val MAX_PRESET_SOURCE_LENGTH = 255

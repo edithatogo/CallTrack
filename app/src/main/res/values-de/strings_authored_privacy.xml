@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authored_privacy_title">Aufbewahrung und Löschung</string>
+    <string name="authored_privacy_scope">Prüfen Sie gespeicherte Notizen oder Rückrufe vor der Löschung aus CallTrack. Anrufverlauf, Kalenderereignisse, Übertragungsbelege und exportierte Kopien werden separat verwaltet.</string>
+    <string name="authored_privacy_kind">Einträge zur Prüfung</string>
+    <string name="authored_privacy_age">Letzte gespeicherte Änderung</string>
+    <plurals name="authored_privacy_older">
+        <item quantity="one">Älter als %1$d Tag</item>
+        <item quantity="other">Älter als %1$d Tage</item>
+    </plurals>
+    <string name="authored_privacy_all">Alle Zeiträume</string>
+    <string name="authored_privacy_callback_age">Die altersbasierte Prüfung umfasst abgeschlossene Rückrufe. Alle Zeiträume umfassen auch offene Rückrufe.</string>
+    <string name="authored_privacy_preview">Löschung prüfen</string>
+    <string name="authored_privacy_cutoff">Vor %1$s aktualisiert</string>
+    <string name="authored_privacy_count">Für die Löschung geprüfte Einträge: %1$d</string>
+    <string name="authored_privacy_confirm">Geprüfte Einträge aus CallTrack löschen</string>
+    <string name="authored_privacy_loading">Vorschau der Löschung wird vorbereitet…</string>
+    <string name="authored_privacy_deleting">Geprüfte Einträge werden gelöscht…</string>
+    <string name="authored_privacy_failed">Der Vorgang konnte nicht abgeschlossen werden. Prüfen Sie die verbleibenden Einträge erneut.</string>
+    <string name="authored_privacy_result">Gelöscht: %1$d. Geändert oder bereits gelöscht: %2$d. Für die Bereinigung von Erinnerungen behalten: %3$d.</string>
+    <string name="authored_privacy_choose_again">Einträge erneut auswählen</string>
+</resources>

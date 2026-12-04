@@ -164,8 +164,8 @@ private fun callbackReminderLabel(state: CallbackReminderState): String =
 internal object CallbackPresentation {
     private val dateTime = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm XXX VV")
 
-    fun due(row: CallbackRecord): String =
-        dateTime
-            .withZone(ZoneId.of(row.timezone))
-            .format(Instant.ofEpochMilli(row.dueAtMilliseconds))
+    fun due(row: CallbackRecord): String = time(row.dueAtMilliseconds, row.timezone)
+
+    fun time(value: Long, timezone: String): String =
+        dateTime.withZone(ZoneId.of(timezone)).format(Instant.ofEpochMilli(value))
 }

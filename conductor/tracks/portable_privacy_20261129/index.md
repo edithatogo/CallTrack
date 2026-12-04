@@ -5,12 +5,15 @@
 Transfer reviewed authored annotations through a versioned readable JSON file
 or a passphrase-protected [encrypted backup](formats.md#encrypted-annotation-backup).
 Preview and explicit selection precede atomic restoration. The separate
-[saved-filter transfer](supported-settings-increment.md#android-17-integration--2-december-2026)
-uses readable JSON for up to three All sources filters. Restore fills selected
-empty slots. The journal still requires Apply. Callback transfer, source-specific
-filter mapping, retention and bulk erasure remain open.
+[saved-filter transfer](formats.md#saved-journal-filters) uses readable JSON for
+up to three filters. Restore reviews source-specific slots against this device
+and fills selected empty slots. The journal still requires Apply.
+
+[Encrypted callback transfer](formats.md#encrypted-callback-transfer) restores
+selected callbacks with reminders off. [Retention and erasure](formats.md#retention-and-erasure)
+preview app-owned annotations and callbacks by age or across all ages before
+deleting the confirmed revisions.
 
 Approved as part of the [Android product sequence](../../product-roadmap-android17.md).
-Implementation is in progress. Shared qualification results belong in the
-[current checkpoint](../../product-roadmap-android17.md#implementation-checkpoint);
-authored code and local static/API checks are not a public-release claim.
+See the [development qualification](plan.md#source-mapping-callback-transfer-and-erasure)
+and the [signed release gates](../release_20261020/verification.md#active-release-gates).

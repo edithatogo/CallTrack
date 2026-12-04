@@ -6,21 +6,31 @@ import androidx.compose.runtime.Immutable
 import com.markobl.calllogsync.R
 import java.util.Collections
 
-internal class PortableSettingsRow(
+internal data class PortableSettingsRow(
     val preset: JournalSavedPreset,
     val disposition: PortableDisposition,
     val existing: JournalSavedPreset? = null,
+    val mappedSource: String? = null,
 ) {
     val selectable: Boolean
-        get() = disposition == PortableDisposition.SAVED || disposition == PortableDisposition.NEW
+        get() =
+            disposition == PortableDisposition.SAVED ||
+                (disposition == PortableDisposition.NEW &&
+                    (preset.source == null || mappedSource != null))
 }
 
 internal class PortableSettingsReview(
     val mode: PortableReviewMode,
     rows: List<PortableSettingsRow>,
-    val excluded: Int = 0,
+    apps: List<CalendarDestinationOption> = emptyList(),
 ) {
     val rows: List<PortableSettingsRow> = Collections.unmodifiableList(ArrayList(rows))
+    val appSources: List<CalendarDestinationOption> = Collections.unmodifiableList(ArrayList(apps))
+
+    fun optionsFor(source: String): List<CalendarDestinationOption> {
+        if (CallRecord.isAppSource(source)) return appSources
+        return listOf(CalendarDestinationOption(source, source))
+    }
 }
 
 @Immutable

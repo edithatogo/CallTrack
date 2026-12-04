@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="callback_transfer_title">Rückrufe übertragen</string>
+    <string name="callback_transfer_intro">Übertragen Sie ausgewählte Rückrufe in einer verschlüsselten Sicherung. Wiederhergestellte Rückrufe sind unverknüpft und haben keine aktive Erinnerung. Öffnen Sie einen Rückruf, aktivieren Sie die Erinnerung und speichern Sie Ihre Änderung.</string>
+    <string name="callback_transfer_load">Gespeicherte Rückrufe prüfen</string>
+    <string name="callback_transfer_import">Verschlüsselte Rückrufsicherung öffnen</string>
+    <string name="callback_transfer_restore">Ausgewählte Rückrufe wiederherstellen</string>
+    <string name="callback_transfer_record">Rückruf %1$d</string>
+    <string name="callback_transfer_due">Fällig am %1$s</string>
+    <string name="callback_transfer_completed">Abgeschlossen am %1$s</string>
+</resources>

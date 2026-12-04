@@ -34,6 +34,7 @@ internal enum class AnnotationDocumentFormat(
     val mime: String,
     val fileName: String,
     val maxBytes: Int,
+    val encryption: PortableBackupKind? = null,
 ) {
     JSON(
         AnnotationBundleCodec.MIME_TYPE,
@@ -44,6 +45,13 @@ internal enum class AnnotationDocumentFormat(
         EncryptedAnnotationBackup.MIME_TYPE,
         EncryptedAnnotationBackup.FILE_NAME,
         EncryptedAnnotationBackup.MAX_DOCUMENT_BYTES,
+        PortableBackupKind.ANNOTATIONS,
+    ),
+    CALLBACKS(
+        EncryptedAnnotationBackup.MIME_TYPE,
+        CallbackBundleCodec.FILE_NAME,
+        EncryptedAnnotationBackup.documentLimit(PortableBackupKind.CALLBACKS),
+        PortableBackupKind.CALLBACKS,
     ),
 }
 
@@ -94,21 +102,23 @@ constructor(@ApplicationContext private val context: Context) : AnnotationDocume
             }
             val uri = destination.toUri()
             require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "Choose a document provider" }
-            val output =
-                context.contentResolver.openOutputStream(uri, "wt")
-                    ?: throw IOException("Document unavailable")
-            output.use {
-                var offset = 0
-                while (offset < bytes.size) {
-                    currentCoroutineContext().ensureActive()
-                    val count = minOf(DOCUMENT_CHUNK_BYTES, bytes.size - offset)
-                    it.write(bytes, offset, count)
-                    offset += count
+            PortableSettingsDocumentWrites.serialized {
+                val output =
+                    context.contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IOException("Document unavailable")
+                output.use {
+                    var offset = 0
+                    while (offset < bytes.size) {
+                        currentCoroutineContext().ensureActive()
+                        val count = minOf(DOCUMENT_CHUNK_BYTES, bytes.size - offset)
+                        it.write(bytes, offset, count)
+                        offset += count
+                    }
+                    it.flush()
                 }
-                it.flush()
+                // Providers may fail while closing; report success only after close completes.
+                currentCoroutineContext().ensureActive()
             }
-            // Providers may fail while closing; success is reported only after close completes.
-            currentCoroutineContext().ensureActive()
         }
 }
 
