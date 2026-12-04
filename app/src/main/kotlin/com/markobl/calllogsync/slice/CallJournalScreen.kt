@@ -89,6 +89,7 @@ internal fun CallJournalScreen(
                     onAnnotate = annotate,
                     onDetails = model.details.open,
                     onSavedFilters = model.editSavedFilters,
+                    onWorkingHours = model.setWorkingHours,
                 )
             }
         }
@@ -154,6 +155,7 @@ internal fun CallJournalForm(
     onAnnotate: ((String) -> Unit)? = null,
     onDetails: ((String) -> Unit)? = null,
     onSavedFilters: ((JournalSavedFilterAction) -> Unit)? = null,
+    onWorkingHours: ((JournalWorkingHours?) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.journal_intro, CallJournal.MAX_CALLS))
@@ -200,7 +202,7 @@ internal fun CallJournalForm(
         JournalFilterActions(state, enabled, onApply, onSavedFilters)
         if (state.dirty) Text(stringResource(R.string.journal_dirty))
         if (results != null) {
-            JournalSummaryPanel(results)
+            JournalSummaryPanel(results, enabled && !state.dirty, onWorkingHours)
             JournalExportPanel(state, onExportOptions, onExport)
             JournalRowsPanel(
                 results,

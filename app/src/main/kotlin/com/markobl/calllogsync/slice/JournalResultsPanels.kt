@@ -21,7 +21,11 @@ import java.math.BigInteger
 import java.util.Locale
 
 @Composable
-internal fun JournalSummaryPanel(results: JournalResults) {
+internal fun JournalSummaryPanel(
+    results: JournalResults,
+    canChangeWorkingHours: Boolean,
+    onWorkingHours: ((JournalWorkingHours?) -> Unit)?,
+) {
     StatusCard {
         SectionHeading(stringResource(R.string.journal_summary))
         Text(
@@ -48,6 +52,9 @@ internal fun JournalSummaryPanel(results: JournalResults) {
             ),
         )
         Text(stringResource(R.string.journal_duration_explanation))
+        if (onWorkingHours != null) {
+            JournalWorkingHoursControls(totals.workingHours, canChangeWorkingHours, onWorkingHours)
+        }
         SectionHeading(stringResource(R.string.journal_by_source))
         totals.sources.take(SUMMARY_GROUP_LIMIT).forEach {
             Text(

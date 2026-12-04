@@ -57,6 +57,15 @@
     <string name="journal_actual_seconds">Gesamte erfasste Dauer: %1$s</string>
     <string name="journal_counts">Eingehend: %1$d · Ausgehend: %2$d · Verpasst: %3$d · Andere: %4$d</string>
     <string name="journal_duration_explanation">Jeder Quelleintrag wird einmal gezählt. Die Dauer entspricht den tatsächlich erfassten Sekunden, einschließlich null; Darstellungsmarker im Kalender und Abrechnungsrundungen ändern sie nicht. Anrufe zählen zum Tag ihres Beginns. Zeitliche Überschneidungen werden nicht abgezogen.</string>
+    <string name="journal_working_hours">Arbeitszeiten</string>
+    <string name="journal_hours_scope">Wählen Sie die Tage mit Arbeitsbeginn und die Zeiten für diese Journalsitzung. Liegt das Ende vor dem Beginn, reicht die Arbeitszeit bis zum nächsten Tag.</string>
+    <string name="journal_hours_start">Beginn</string>
+    <string name="journal_hours_end">Ende</string>
+    <string name="journal_hours_invalid_time">Geben Sie eine Uhrzeit im 24-Stunden-Format von 00:00 bis 23:59 ein.</string>
+    <string name="journal_hours_distinct_times">Wählen Sie unterschiedliche Zeiten für Beginn und Ende.</string>
+    <string name="journal_hours_apply">Zeiten anwenden</string>
+    <string name="journal_hours_clear">Zeiten löschen</string>
+    <string name="journal_hours_outside">Anrufe mit Beginn außerhalb der Arbeitszeiten (%1$d von %2$d)</string>
     <string name="journal_by_source">Nach Anrufquelle</string>
     <string name="journal_group">%1$s · Anrufe: %2$d · Erfasste Dauer: %3$s</string>
     <string name="journal_more_sources">Es werden nur die ersten 20 Quellengruppen angezeigt. Die Summen berücksichtigen alle passenden Quellen.</string>
