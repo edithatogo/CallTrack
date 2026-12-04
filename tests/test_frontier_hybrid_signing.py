@@ -35,10 +35,11 @@ class HybridSigningSafetyTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'missing or changed'):
                 hybrid.require_tool_hash(tool, expected)
 
-    def test_emulator_port_is_bounded_and_numeric(self):
+    def test_emulator_port_uses_only_qualified_values(self):
+        self.assertEqual('emulator-5554', hybrid.emulator_serial(5554))
         self.assertEqual('emulator-5564', hybrid.emulator_serial(5564))
-        for port in (5553, 5555, 5684):
-            with self.subTest(port=port), self.assertRaisesRegex(RuntimeError, 'even'):
+        for port in (5553, 5555, 5682):
+            with self.subTest(port=port), self.assertRaisesRegex(RuntimeError, 'qualified'):
                 hybrid.emulator_serial(port)
 
     def test_only_the_exact_dedicated_emulator_is_accepted(self):

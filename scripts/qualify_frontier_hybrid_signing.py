@@ -61,9 +61,11 @@ def require_tool_hash(path, expected):
 
 
 def emulator_serial(port):
-    if not 5554 <= port <= 5682 or port % 2:
-        raise RuntimeError('Expected an even Android emulator console port')
-    return f'emulator-{port:d}'
+    if port == 5554:
+        return 'emulator-5554'
+    if port == 5564:
+        return 'emulator-5564'
+    raise RuntimeError('Expected a qualified Android emulator console port')
 
 
 def package_present(adb):

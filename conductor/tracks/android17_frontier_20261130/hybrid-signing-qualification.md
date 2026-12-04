@@ -50,5 +50,5 @@ them. With the dedicated emulator running, invoke:
 ```
 
 The result is written to a new random directory under
-`.local/frontier-signing-evidence`. The port is bounded and must identify the
-exact dedicated AVD; an existing fixture is never replaced.
+`.local/frontier-signing-evidence`. Ports 5554 and 5564 are permitted and must
+identify the exact dedicated AVD; an existing fixture is never replaced.
