@@ -35,13 +35,14 @@ class ReceiptRecoveryActivity : ComponentActivity() {
 internal fun ReceiptRecoveryScreen(
     activity: ComponentActivity,
     model: ReceiptRecoveryViewModel = hiltViewModel(),
+    expireOnEntry: Boolean = true,
 ) {
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             model.permissionsChanged()
         }
     LifecycleResumeEffect(model.uiState) {
-        model.setResumed(true)
+        model.setResumed(true, expireOnEntry)
         onPauseOrDispose { model.setResumed(false) }
     }
     val state by model.uiState.collectAsStateWithLifecycle()

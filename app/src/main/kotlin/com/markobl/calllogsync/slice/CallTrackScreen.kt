@@ -106,6 +106,7 @@ internal fun CallTrackScaffold(
     @StringRes title: Int,
     onNavigateUp: (() -> Unit)?,
     screenTag: String = "calltrack_screen",
+    scrollContent: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val windowInfo = LocalWindowInfo.current
@@ -133,13 +134,16 @@ internal fun CallTrackScaffold(
             Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
             contentAlignment = Alignment.TopCenter,
         ) {
+            val width = if (scrollContent) Modifier.widthIn(max = formWidth) else Modifier
+            val scroll =
+                if (scrollContent) Modifier.verticalScroll(rememberScrollState()) else Modifier
             Column(
                 modifier =
-                    Modifier.widthIn(max = formWidth)
+                    width
                         .fillMaxWidth()
                         .fillMaxHeight()
                         .testTag(screenTag)
-                        .verticalScroll(rememberScrollState())
+                        .then(scroll)
                         .padding(horizontal = formGutter, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,

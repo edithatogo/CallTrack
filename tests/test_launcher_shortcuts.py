@@ -8,11 +8,15 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 ENTRY = "com.markobl.calllogsync.slice.LauncherShortcutActivity"
-ACTION = "com.markobl.calllogsync.action.OPEN_JOURNAL"
+ACTIONS = {
+    "open_journal": "com.markobl.calllogsync.action.OPEN_JOURNAL",
+    "open_callbacks": "com.markobl.calllogsync.action.OPEN_CALLBACKS",
+    "open_recovery": "com.markobl.calllogsync.action.OPEN_RECOVERY",
+}
 
 
 class LauncherShortcutMetadataTest(unittest.TestCase):
-    def test_every_package_variant_has_one_explicit_generic_entry(self):
+    def test_every_package_variant_has_only_the_reviewed_generic_entries(self):
         packages = {
             "main": "org.calltrack.community.dev",
             "community": "io.github.edithatogo.calltrack",
@@ -24,24 +28,23 @@ class LauncherShortcutMetadataTest(unittest.TestCase):
                     ROOT / f"app/src/{source_set}/res/xml/launcher_shortcuts.xml"
                 ).getroot()
                 self.assertEqual(root.tag, "shortcuts")
-                self.assertEqual(len(root), 1)
-                shortcut = root[0]
-                self.assertEqual(shortcut.tag, "shortcut")
-                self.assertEqual(shortcut.get(ANDROID + "shortcutId"), "open_journal")
-                self.assertEqual(shortcut.get(ANDROID + "enabled"), "true")
-                self.assertEqual(len(shortcut), 1)
-                intent = shortcut[0]
-                self.assertEqual(intent.tag, "intent")
-                # No URI, extras, conversation capability, grants or caller-derived fields.
-                self.assertEqual(
-                    intent.attrib,
-                    {
-                        ANDROID + "action": ACTION,
-                        ANDROID + "targetClass": ENTRY,
-                        ANDROID + "targetPackage": package,
-                    },
-                )
-                self.assertEqual(len(intent), 0)
+                ids = [shortcut.get(ANDROID + "shortcutId") for shortcut in root]
+                self.assertCountEqual(ids, ACTIONS)
+                for shortcut, action in zip(root, ids, strict=True):
+                    self.assertEqual(shortcut.tag, "shortcut")
+                    self.assertEqual(shortcut.get(ANDROID + "enabled"), "true")
+                    self.assertEqual(len(shortcut), 1)
+                    intent = shortcut[0]
+                    self.assertEqual(intent.tag, "intent")
+                    self.assertEqual(
+                        intent.attrib,
+                        {
+                            ANDROID + "action": ACTIONS[action],
+                            ANDROID + "targetClass": ENTRY,
+                            ANDROID + "targetPackage": package,
+                        },
+                    )
+                    self.assertEqual(len(intent), 0)
 
     def test_launcher_metadata_and_tasks_preserve_internal_screen_boundary(self):
         application = ET.parse(ROOT / "app/src/main/AndroidManifest.xml").getroot().find(
@@ -66,6 +69,14 @@ class LauncherShortcutMetadataTest(unittest.TestCase):
         self.assertEqual(journal.get(ANDROID + "exported"), "false")
         self.assertEqual(journal.get(ANDROID + "taskAffinity"), "${applicationId}.journal_shortcut")
         self.assertEqual(journal.findall("intent-filter"), [])
+        for component, affinity in (
+            ("CallbackShortcutActivity", "callback_shortcut"),
+            ("RecoveryShortcutActivity", "recovery_shortcut"),
+        ):
+            entry = activities[f".slice.{component}"]
+            self.assertEqual(entry.get(ANDROID + "exported"), "false")
+            self.assertEqual(entry.get(ANDROID + "taskAffinity"), "${applicationId}." + affinity)
+            self.assertEqual(entry.findall("intent-filter"), [])
         for name in (".slice.CallbackQueueActivity", ".slice.ReceiptRecoveryActivity"):
             self.assertEqual(activities[name].get(ANDROID + "exported"), "false")
 
@@ -91,7 +102,6 @@ class LauncherShortcutMetadataTest(unittest.TestCase):
 
     def test_labels_are_localized_resource_references_with_bounded_lengths(self):
         root = ET.parse(ROOT / "app/src/main/res/xml/launcher_shortcuts.xml").getroot()
-        shortcut = root[0]
         for locale in ("values", "values-de"):
             labels = {
                 element.get("name"): element.text
@@ -99,15 +109,16 @@ class LauncherShortcutMetadataTest(unittest.TestCase):
                     ROOT / f"app/src/main/res/{locale}/launcher_shortcuts.xml"
                 ).getroot()
             }
-            for attribute, maximum in (("shortcutShortLabel", 10), ("shortcutLongLabel", 25)):
-                reference = shortcut.get(ANDROID + attribute)
-                self.assertTrue(reference.startswith("@string/"))
-                value = labels[reference.removeprefix("@string/")]
-                self.assertTrue(value and value.strip())
-                self.assertLessEqual(len(value), maximum)
-        icon = shortcut.get(ANDROID + "icon")
-        self.assertTrue(icon.startswith("@drawable/"))
-        self.assertTrue((ROOT / f"app/src/main/res/drawable/{icon.split('/')[1]}.xml").is_file())
+            for shortcut in root:
+                for attribute, maximum in (("shortcutShortLabel", 10), ("shortcutLongLabel", 25)):
+                    reference = shortcut.get(ANDROID + attribute)
+                    self.assertTrue(reference.startswith("@string/"))
+                    value = labels[reference.removeprefix("@string/")]
+                    self.assertTrue(value and value.strip())
+                    self.assertLessEqual(len(value), maximum)
+                icon = shortcut.get(ANDROID + "icon")
+                self.assertTrue(icon.startswith("@drawable/"))
+                self.assertTrue((ROOT / f"app/src/main/res/drawable/{icon.split('/')[1]}.xml").is_file())
 
 
 if __name__ == "__main__":

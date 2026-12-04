@@ -12,7 +12,11 @@ class JournalShortcutActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setCallTrackContent {
-            CallTrackScaffold(R.string.journal_title, onNavigateUp = { finish() }) {
+            CallTrackScaffold(
+                R.string.journal_title,
+                onNavigateUp = { finish() },
+                scrollContent = false,
+            ) {
                 // Keep resumable entry out of callback/recovery screens with open-time effects.
                 CallJournalScreen(onOpenAnnotations = null)
             }

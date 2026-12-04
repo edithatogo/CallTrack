@@ -2,4 +2,8 @@
 <resources>
     <string name="shortcut_journal_short">Journal</string>
     <string name="shortcut_journal_long">Open call journal</string>
+    <string name="shortcut_callbacks_short">Callbacks</string>
+    <string name="shortcut_callbacks_long">Open callback queue</string>
+    <string name="shortcut_recovery_short">Delivery</string>
+    <string name="shortcut_recovery_long">Review delivery records</string>
 </resources>

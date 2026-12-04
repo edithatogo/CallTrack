@@ -34,12 +34,14 @@ record the API assessments, proposed paths, selectors and prerequisites.
   through the session without broad contacts permission. The system picker
   cancel path and the manual entry and reviewed dialing controls remain available.
   Managed work-profile policy still needs an eligible profile for readback.
-- [~] Apply Compose's sensitive-content hint to displayed call details and
+- [x] Apply Compose's sensitive-content hint to displayed call details and
   numbers, saved notes and tags, and callback fields and confirmations. The
   Android 17 test verified that opening and closing an editor adds and removes
   the platform view sensitivity marker. Phone and expanded accessibility and
-  keyboard checks use the same controls. Actual screen-share masking still
-  needs a supported capture session.
+  keyboard checks use the same controls. A consented, non-exempt Android
+  MediaProjection session hid a synthetic callback draft and exposed the
+  generic screen again after the editor closed. Android exempts its built-in
+  screen recorder from that protection. [Framework exemption](https://android.googlesource.com/platform/frameworks/base/+/caa556be3233cf62484577f04e19bcda0614a5d1/services/core/java/com/android/server/SensitiveContentProtectionManagerService.java#185)
 - [~] Qualify a WorkManager content-URI-triggered scan for eligible Android
   call-history updates with [Track 23](../android17_call_routing_20261125/plan.md).
   On the dedicated Android 17 emulator, a debug-only worker woke from synthetic
@@ -58,13 +60,19 @@ rearming, status and notification intent routing, the sensitive view marker,
 and retained callback, Journal and note accessibility. The phone and 720 dp
 profiles used the same application and instrumentation APKs. The hosted settings
 suite includes these cases alongside the original import and recovery gates.
+[PR #199](https://github.com/edithatogo/CallTrack/pull/199) merged the tested
+tree after the protected hosted checks passed.
 
 ## 2. Adaptive interaction and entry points
 
-- [ ] Extend Navigation 3 adaptive scenes to journal, details and notes for
+- [~] Extend Navigation 3 adaptive scenes to journal, details and notes for
   compact, tablet, foldable, desktop and small app-bubble windows. Qualify
   keyboard focus, pointer input, edge-to-edge insets, screen reader navigation,
-  and predictive-back completion and cancellation with unsaved drafts.
+  and predictive-back completion and cancellation with unsaved drafts. The
+  current increment adds list, detail and editor scenes and preserves the
+  existing draft and navigation actions. Android 17 phone and 900 dp tests
+  passed for the adaptive editor and the actual Journal and annotation
+  journeys. Further form-factor and gesture qualification remains open.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -72,13 +80,24 @@ suite includes these cases alongside the original import and recovery gates.
   [PR #186](https://github.com/edithatogo/CallTrack/pull/186) merged the tested
   tree as `88a8c373`. Both selectors also passed in the
   [combined main run](https://github.com/edithatogo/CallTrack/actions/runs/46756793470).
-- [ ] Add callback and delivery-review shortcuts only after owner handoffs
+- [x] Add callback and delivery-review shortcuts only after owner handoffs
   qualify entry without implicit reminder reconciliation or payload expiry;
-  retain their existing recovery and retention behavior.
-- [ ] Add a separately scoped Glance widget with generic status and screen
-  entry points after dependency review. Verify
-  launcher updates, resize, accessibility, permission denial, process restart,
-  cleanup and absence of private call details in launcher-visible content.
+  retain their existing recovery and retention behavior. The candidate adds
+  fixed, payload-free routes and a read-only projection for expired payloads.
+  Android 17 opened each route. A native synthetic fixture verified that opening
+  the shortcuts neither reconciled a pending reminder nor cleared an expired
+  stored payload. The delivery view showed the expired state without offering
+  reapproval.
+- [x] Add a separately scoped Glance widget with generic status and screen
+  entry points after dependency review. The candidate uses Glance 1.2.0 and
+  shows a generic Journal button with no call or calendar data or widget-specific
+  state. Android 17
+  displayed it at 200% text size with RTL forced, retained its accessible
+  action label and a target larger than 48 dp, resized it horizontally and
+  opened Journal with call and calendar permissions denied. The final build
+  reopened Journal after app process termination and launcher restart. An
+  earlier build survived an emulator reboot. Test packages and widgets were
+  removed from the dedicated emulator after qualification.
 
 ## 3. Experimental opportunities
 

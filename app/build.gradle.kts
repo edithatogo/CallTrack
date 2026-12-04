@@ -111,6 +111,8 @@ dependencies {
         }
         implementation(libs.androidx.tracing)
         implementation(libs.androidx.window)
+        implementation("androidx.datastore:datastore-preferences:${libs.versions.datastore.get()}")
+        implementation("androidx.work:work-runtime-ktx:${libs.versions.work.get()}")
         androidTestImplementation(libs.androidx.test.rules)
         androidTestImplementation("com.google.android.material:material:1.14.0") {
             because("The accessibility checker uses the supported Material Views release")
@@ -124,6 +126,7 @@ dependencies {
     implementation(libs.androidx.compose.adaptive.navigation)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.datastore)
+    implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.hilt.compose)
     implementation(libs.androidx.lifecycle.compose)
     implementation(libs.androidx.lifecycle.navigation)

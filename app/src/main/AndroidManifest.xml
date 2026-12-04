@@ -41,6 +41,18 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".slice.CallTrackJournalWidgetReceiver"
+            android:exported="false"
+            android:label="@string/shortcut_journal_long">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/calltrack_journal_widget" />
+        </receiver>
+
         <activity android:name=".slice.ReceiptRecoveryActivity" android:exported="false" />
         <activity
             android:name=".slice.CallbackQueueActivity"
@@ -62,6 +74,15 @@
             android:exported="false"
             android:taskAffinity="${applicationId}.journal_shortcut"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".slice.CallbackShortcutActivity"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.callback_shortcut"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".slice.RecoveryShortcutActivity"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.recovery_shortcut" />
         <activity
             android:name=".slice.CalendarSliceActivity"
             android:exported="true"

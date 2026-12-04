@@ -11,4 +11,26 @@
             android:targetPackage="io.github.edithatogo.calltrack"
             android:targetClass="com.markobl.calllogsync.slice.LauncherShortcutActivity" />
     </shortcut>
+    <shortcut
+        android:shortcutId="open_callbacks"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_callbacks"
+        android:shortcutShortLabel="@string/shortcut_callbacks_short"
+        android:shortcutLongLabel="@string/shortcut_callbacks_long">
+        <intent
+            android:action="com.markobl.calllogsync.action.OPEN_CALLBACKS"
+            android:targetPackage="io.github.edithatogo.calltrack"
+            android:targetClass="com.markobl.calllogsync.slice.LauncherShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_recovery"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_recovery"
+        android:shortcutShortLabel="@string/shortcut_recovery_short"
+        android:shortcutLongLabel="@string/shortcut_recovery_long">
+        <intent
+            android:action="com.markobl.calllogsync.action.OPEN_RECOVERY"
+            android:targetPackage="io.github.edithatogo.calltrack"
+            android:targetClass="com.markobl.calllogsync.slice.LauncherShortcutActivity" />
+    </shortcut>
 </shortcuts>

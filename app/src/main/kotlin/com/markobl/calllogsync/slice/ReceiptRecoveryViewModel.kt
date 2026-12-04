@@ -78,7 +78,7 @@ constructor(@param:ApplicationContext private val context: Context) : ViewModel(
     @Volatile private var approvalSession: Any? = null
 
     @MainThread
-    fun setResumed(resumed: Boolean) {
+    fun setResumed(resumed: Boolean, expireOnEntry: Boolean = true) {
         if (!resumed) {
             approvalSession = null
             pendingReview?.let { resolveReview(it.review, confirmed = false) }
@@ -88,7 +88,7 @@ constructor(@param:ApplicationContext private val context: Context) : ViewModel(
         updateControls()
         if (!opened) {
             opened = true
-            load(null)
+            load(null, expirePayloads = expireOnEntry)
         }
     }
 
@@ -334,15 +334,15 @@ constructor(@param:ApplicationContext private val context: Context) : ViewModel(
         }
     }
 
-    private fun load(cursor: SqliteLedger.RecoveryCursor?) {
+    private fun load(cursor: SqliteLedger.RecoveryCursor?, expirePayloads: Boolean = true) {
         if (busy) return
         busy = true
         updateControls()
         viewModelScope.launch(worker) {
             try {
                 SqliteLedger(context).use { ledger ->
-                    ledger.expirePayloads(RECEIPT_RETENTION_BATCH_SIZE)
-                    val items = ledger.recoveryPage(cursor, RECOVERY_PAGE_SIZE + 1)
+                    if (expirePayloads) ledger.expirePayloads(RECEIPT_RETENTION_BATCH_SIZE)
+                    val items = ledger.recoveryPage(cursor, RECOVERY_PAGE_SIZE + 1, expirePayloads)
                     val labels = readCalendarLabels(items)
                     withContext(Dispatchers.Main.immediate) {
                         busy = false
