@@ -239,7 +239,7 @@ Date: 2026-10-20. This track implements community preparation documents/template
 not app behaviour. No new runtime or build plugin dependency is added. No APK was
 installed, permission granted, call made, account registered or artifact uploaded.
 
-## Current readback
+### Preparation readback — 2026-10-20
 
 - Track4 metadata/plan confirm unfinished automatic scheduling, paging/import and
   full recovery; its bounded store-foundation evidence cannot satisfy M3/M4.
@@ -255,7 +255,7 @@ installed, permission granted, call made, account registered or artifact uploade
   Versioned Gradle8.13 documentation could not be opened with the web tool; current
   docs were used for concepts only, not untested configuration changes.
 
-## Required before release acceptance
+### Requirements identified at preparation
 
 D01–D09 in requirements remain explicit gates. No signed release candidate,
 independent bitwise reproduction, upgrade/rollback execution, provider-cloud

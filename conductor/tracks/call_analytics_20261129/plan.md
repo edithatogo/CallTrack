@@ -27,11 +27,9 @@ source; PR #155's original checkpoint retains the baseline evidence.
 - [x] Merge and test the optional working-hours calculation with local windows
   and daylight saving changes. It classifies call starts outside configured
   hours and preserves the selected window and denominator. [PR #180](https://github.com/edithatogo/CallTrack/pull/180) · [Android 17 result](https://github.com/edithatogo/CallTrack/actions/runs/46554167390)
-- [ ] Add explicit user-defined working-hours settings and present the result in
+- [~] Add explicit user-defined working-hours settings and present the result in
   the Journal. Qualify labels, time zones, large text and accessibility on the
   integrating source. The completed baseline summaries remain available.
-
-## Working-hours follow-up
 
 Local commit `cae3f3f8` adds reviewed working days and times to the active
 Journal session. Apply updates the outside-hours count from the current

@@ -17,7 +17,7 @@ record the API assessments, proposed paths, selectors and prerequisites.
   Exercise attribution, changes during scheduling, repeated wakes, process death,
   reboot, denied permissions and inactive routes. Retain periodic recovery and
   the existing per-calendar duplicate, edited-event and uncertain-write checks.
-- [ ] Extend the existing status and callback screens with WorkManager status,
+- [~] Extend the existing status and callback screens with WorkManager status,
   notification settings and supported Android 17 pending-job diagnostics.
   Verify delayed, stopped, blocked and unavailable cases, and disclose that the
   next eligible time is not a delivery guarantee. Keep the

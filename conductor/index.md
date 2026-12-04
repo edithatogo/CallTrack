@@ -39,7 +39,8 @@
 
 ## Current checkpoint
 
-Use the [Android 17 scope](active-scope.json) and [track registry](tracks.md) to select work.
+Use the [remaining execution order](product-roadmap-android17.md#remaining-execution-order),
+[Android 17 scope](active-scope.json) and [track registry](tracks.md) to select work.
 
 | Track | Remaining work |
 |---|---|
