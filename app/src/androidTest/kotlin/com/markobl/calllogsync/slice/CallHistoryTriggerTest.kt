@@ -142,10 +142,6 @@ class CallHistoryTriggerTest {
             )
             val afterRestart = describeJob(jobs, workId)
             val exitReason = describeExit(context, original.pid)
-            android.util.Log.i(
-                "CallTrackProbe",
-                "before=$beforeDeath; restarted=$afterRestart; exit=$exitReason",
-            )
             assertProbeCompleted(
                 context,
                 account,
@@ -264,7 +260,10 @@ class CallHistoryTriggerTest {
         val completed = checkNotNull(probeState(context, account, "awaitCompletion"))
         val registered = isRegistered(jobs, Calls.CONTENT_URI)
         val after = describeJob(jobs, workId)
-        android.util.Log.i("CallTrackProbe", "after=$after; state=${completed.getString("state")}")
+        android.util.Log.i(
+            "CallTrackProbe",
+            "$diagnostics; after=$after; state=${completed.getString("state")}",
+        )
         assertEquals(
             "Triggered work did not finish; matching jobs=$registered; $diagnostics; after=$after",
             WorkInfo.State.SUCCEEDED.name,

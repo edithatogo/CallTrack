@@ -182,7 +182,9 @@ jobs:
             instrument cleanupCallLogProcessDeathProbe androidx.test.runner.AndroidJUnitRunner
             adb -s "$serial" uninstall "$test_package"
             adb -s "$serial" uninstall "$package"
-            adb -s "$serial" logcat -d -s CallTrackProbe:I > .local/slice-evidence/trigger-diagnostic/logcat.txt
+            adb -s "$serial" logcat -d -s CallTrackProbe:I WM-ForceStopRunnable:D \
+              WM-SystemJobService:D WM-SystemJobScheduler:D WM-WorkerWrapper:D \
+              WM-Processor:D WM-WorkManagerImpl:D > .local/slice-evidence/trigger-diagnostic/logcat.txt
           }
           trap cleanup EXIT
           test -z "$(adb -s "$serial" shell pm list packages "$package" | tr -d '\r')"
