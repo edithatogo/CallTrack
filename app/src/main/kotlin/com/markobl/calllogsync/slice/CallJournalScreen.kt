@@ -2,7 +2,6 @@
 package com.markobl.calllogsync.slice
 
 import android.Manifest.permission.READ_CALL_LOG
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -48,50 +47,60 @@ internal fun CallJournalScreen(
     }
     val state by model.uiState.collectAsStateWithLifecycle()
     val authored by annotations.uiState.collectAsStateWithLifecycle()
-    BackHandler(
-        enabled = state.detail != null && authored.editor == null,
-        onBack = model.details.close,
-    )
     val annotate: (String) -> Unit = { token ->
         model.annotationCall(token)?.let { annotations.open(call = it) }
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val detail = state.detail
-        when {
-            authored.editor != null ->
-                AnnotationEditorPanel(
-                    authored,
-                    annotations::change,
-                    annotations::save,
-                    annotations::cancel,
-                    annotations::delete,
-                    annotations::detachSource,
-                )
+    val detail = state.detail
+    val editing = authored.editor != null
+    AdaptiveRecordReview(
+        detailOpen = detail != null,
+        editorOpen = editing,
+        onBack = { if (editing) annotations.cancel() else model.details.close() },
+        list = {
+            JournalAnnotationHeader(onOpenAnnotations?.takeUnless { editing }, authored.status)
+            CallJournalForm(
+                if (editing) state.copy(busy = true) else state,
+                onRead = {
+                    if (state.access) model.refresh() else permission.launch(READ_CALL_LOG)
+                },
+                onFilters = model::changeFilters,
+                onDatePreset = model::selectDatePreset,
+                onApply = model::applyFilters,
+                onPage = model::changePage,
+                onExportOptions = model::changeExportOptions,
+                onExport = export,
+                onAnnotate = annotate,
+                onDetails = model.details.open,
+                onSavedFilters = model.editSavedFilters,
+                onWorkingHours = model.setWorkingHours,
+            )
+        },
+        detail = {
+            JournalDetailPane(detail, model.details.close, annotate, model.reviewDelivery)
+        },
+        editor = {
+            AnnotationEditorPanel(
+                authored,
+                annotations::change,
+                annotations::save,
+                annotations::cancel,
+                annotations::delete,
+                annotations::detachSource,
+            )
+        },
+    )
+}
 
-            detail != null ->
-                JournalDetailPanel(detail, onClose = model.details.close, onAnnotate = annotate) {
-                    model.reviewDelivery(detail.selected.annotationToken)
-                }
-
-            else -> {
-                JournalAnnotationHeader(onOpenAnnotations, authored.status)
-                CallJournalForm(
-                    state,
-                    onRead = {
-                        if (state.access) model.refresh() else permission.launch(READ_CALL_LOG)
-                    },
-                    onFilters = model::changeFilters,
-                    onDatePreset = model::selectDatePreset,
-                    onApply = model::applyFilters,
-                    onPage = model::changePage,
-                    onExportOptions = model::changeExportOptions,
-                    onExport = export,
-                    onAnnotate = annotate,
-                    onDetails = model.details.open,
-                    onSavedFilters = model.editSavedFilters,
-                    onWorkingHours = model.setWorkingHours,
-                )
-            }
+@Composable
+private fun JournalDetailPane(
+    detail: JournalDetail?,
+    onClose: () -> Unit,
+    onAnnotate: (String) -> Unit,
+    onReview: (String) -> Unit,
+) {
+    if (detail != null) {
+        JournalDetailPanel(detail, onClose, onAnnotate) {
+            onReview(detail.selected.annotationToken)
         }
     }
 }

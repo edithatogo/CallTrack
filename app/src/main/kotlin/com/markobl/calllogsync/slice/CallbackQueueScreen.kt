@@ -43,9 +43,11 @@ import com.markobl.calllogsync.R
 internal fun CallbackQueueScreen(
     annotationId: String? = null,
     model: CallbackQueueViewModel = hiltViewModel(),
+    reconcileOnResume: Boolean = true,
 ) {
+    val resume = if (reconcileOnResume) model::resume else model::refreshNotificationAccess
     LifecycleResumeEffect(model.uiState) {
-        model.resume()
+        resume()
         onPauseOrDispose { model.pause() }
     }
     val state by model.uiState.collectAsStateWithLifecycle()
@@ -55,7 +57,7 @@ internal fun CallbackQueueScreen(
             model::act,
             model::takeDialNumber,
             model::reportStatus,
-            model::resume,
+            resume,
         )
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {

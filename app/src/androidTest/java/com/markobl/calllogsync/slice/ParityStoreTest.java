@@ -874,6 +874,21 @@ public class ParityStoreTest {
             }
             time.set(base + PayloadRetention.WINDOW_MILLIS);
             try (SqliteLedger ledger = new SqliteLedger(context(), name, time::get)) {
+                SqliteLedger.RecoveryItem preview =
+                        ledger.recoveryPage(null, 10, false).stream()
+                                .filter(item -> call.key().equals(item.intent.key))
+                                .findFirst()
+                                .orElseThrow();
+                assertEquals(DurableDelivery.State.EXPIRED_READY, preview.intent.state);
+                assertNull(preview.intent.payload);
+                try (Cursor cursor =
+                        RoomFixtures.query(
+                                ledger,
+                                "SELECT payload_title FROM outbox WHERE source=?",
+                                new String[] {call.key()})) {
+                    assertTrue(cursor.moveToFirst());
+                    assertNotNull(cursor.getString(0));
+                }
                 assertEquals(1, ledger.expirePayloads(1));
                 DurableDelivery.Intent expired = ledger.outbox().get(call.key(), 7);
                 assertEquals(DurableDelivery.State.EXPIRED_READY, expired.state);

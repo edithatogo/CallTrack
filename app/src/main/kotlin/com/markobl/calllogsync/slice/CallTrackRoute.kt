@@ -90,7 +90,7 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
     NavDisplay(
         backStack = stack,
         onBack = popEntry,
-        sceneStrategies = rememberSettingsScenes(),
+        sceneStrategies = rememberListDetailScenes(),
         entryDecorators =
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -170,14 +170,14 @@ private fun EntryProviderScope<NavKey>.portabilityEntries(
 
 @Composable
 private fun JournalEntry(navigateUp: () -> Unit, onOpenAnnotations: () -> Unit) {
-    CallTrackScaffold(R.string.journal_title, navigateUp) {
+    CallTrackScaffold(R.string.journal_title, navigateUp, scrollContent = false) {
         CallJournalScreen(onOpenAnnotations = onOpenAnnotations)
     }
 }
 
 @Composable
 private fun AnnotationEntry(navigateUp: () -> Unit, onOpenSection: (CallTrackRoute) -> Unit) {
-    CallTrackScaffold(R.string.annotations_title, navigateUp) {
+    CallTrackScaffold(R.string.annotations_title, navigateUp, scrollContent = false) {
         AnnotationScreen(
             onOpenPortability = { onOpenSection(CallTrackRoute.AnnotationPortability) },
             onOpenCallbacks = { annotationId ->
@@ -217,7 +217,7 @@ private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRout
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-private fun rememberSettingsScenes(): List<SceneStrategy<NavKey>> {
+internal fun rememberListDetailScenes(): List<SceneStrategy<NavKey>> {
     val window = currentWindowAdaptiveInfoV2()
     val directive =
         remember(window) {
@@ -241,12 +241,12 @@ private fun rememberSettingsScenes(): List<SceneStrategy<NavKey>> {
             directive = directive,
         )
     return remember(listDetail) {
-        val settingsScene =
+        val pairedScene =
             SceneStrategy<NavKey> { entries ->
-                // Use the wide scene only for a real pair, leaving standalone routes full width.
-                with(listDetail) { calculateScene(entries) }?.takeIf { it.entries.size == 2 }
+                // Leave standalone routes full width while retaining list and detail history.
+                with(listDetail) { calculateScene(entries) }?.takeIf { it.entries.size >= 2 }
             }
-        listOf(settingsScene)
+        listOf(pairedScene)
     }
 }
 

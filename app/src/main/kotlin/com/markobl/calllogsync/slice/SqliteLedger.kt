@@ -48,14 +48,19 @@ class SqliteLedger(context: Context?, name: String?, private val clock: LongSupp
         @JvmField val intent: DurableDelivery.Intent?,
     )
 
-    fun recoveryPage(after: RecoveryCursor?, limit: Int): List<RecoveryItem> {
+    @JvmOverloads
+    fun recoveryPage(
+        after: RecoveryCursor?,
+        limit: Int,
+        expirePayloads: Boolean = true,
+    ): List<RecoveryItem> {
         require(limit in 1..MAX_RECEIPT_PAGE_SIZE) { "Invalid receipt page" }
         val rows = runBlocking {
             dao.recoveryPage(after?.started, after?.key, after?.calendar, limit)
         }
         val items = rows.mapNotNull { row ->
             val point = RecoveryCursor(row.started, row.source, row.calendar)
-            readIntent(point.key, point.calendar)?.let { RecoveryItem(point, it) }
+            readIntent(point.key, point.calendar, expirePayloads)?.let { RecoveryItem(point, it) }
         }
         return Collections.unmodifiableList(items)
     }
@@ -212,7 +217,11 @@ class SqliteLedger(context: Context?, name: String?, private val clock: LongSupp
         }
     }
 
-    internal fun readIntent(key: String?, calendar: Long): DurableDelivery.Intent? =
+    internal fun readIntent(
+        key: String?,
+        calendar: Long,
+        expirePayloads: Boolean = true,
+    ): DurableDelivery.Intent? =
         synchronized(DurableDelivery.DELIVERY_LOCK) {
             runBlocking {
                 val row = dao.intent(key, calendar)
@@ -234,7 +243,7 @@ class SqliteLedger(context: Context?, name: String?, private val clock: LongSupp
                     current.payload != null && PayloadRetention.expired(row.payloadSavedAt, now())
                 ) {
                     val cleared = PayloadRetention.clear(current)
-                    writeIntent(cleared)
+                    if (expirePayloads) writeIntent(cleared)
                     cleared
                 } else {
                     current

@@ -31,24 +31,31 @@ internal fun AnnotationScreen(
         onPauseOrDispose { model.pause() }
     }
     val state by model.uiState.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (state.editor == null) {
+    val editing = state.editor != null
+    AdaptiveRecordReview(
+        detailOpen = false,
+        editorOpen = editing,
+        onBack = model::cancel,
+        list = {
             Text(stringResource(R.string.annotations_intro))
             AnnotationListPanel(
-                state,
+                if (editing) state.copy(busy = true) else state,
                 { model.open(it) },
                 model::search,
                 { model.refresh() },
                 { model.refresh(true) },
             )
-            if (onOpenPortability != null) {
+            if (!editing && onOpenPortability != null) {
                 NavigationItem(
                     stringResource(R.string.annotations_portability),
                     "open_annotation_portability",
                     onOpenPortability,
                 )
             }
-        } else {
+            if (!editing) AnnotationCallbackLink(null, state.busy, onOpenCallbacks)
+        },
+        detail = {},
+        editor = {
             AnnotationEditorPanel(
                 state,
                 model::change,
@@ -57,14 +64,19 @@ internal fun AnnotationScreen(
                 model::delete,
                 model::detachSource,
             )
-        }
-        if (onOpenCallbacks != null && !state.busy) {
-            NavigationItem(
-                stringResource(R.string.annotations_callbacks),
-                "open_annotation_callbacks",
-            ) {
-                onOpenCallbacks(state.editor?.id)
-            }
+            AnnotationCallbackLink(state.editor?.id, state.busy, onOpenCallbacks)
+        },
+    )
+}
+
+@Composable
+private fun AnnotationCallbackLink(id: String?, busy: Boolean, onOpen: ((String?) -> Unit)?) {
+    if (onOpen != null && !busy) {
+        NavigationItem(
+            stringResource(R.string.annotations_callbacks),
+            "open_annotation_callbacks",
+        ) {
+            onOpen(id)
         }
     }
 }

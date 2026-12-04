@@ -731,6 +731,12 @@ def qualify(serial, suite="settings", receipt_dir=None):
             for method in ('packagedShortcutOpensWithoutAccessOrAutomaticWorkAndSurvivesRecreation',
                            'repeatedShortcutResumesTheSameJournalTaskWithoutOtherWorkflowEntryPoints'):
                 check(method, 'com.markobl.calllogsync.slice.LauncherShortcutNavigationTest')
+            check('recordDetailsAndEditorFollowAdaptiveNavigationAndSystemBack',
+                  'com.markobl.calllogsync.slice.AdaptiveRecordReviewTest')
+            check('journalWidgetIsDiscoverableAndHasNoPeriodicRefresh',
+                  'com.markobl.calllogsync.slice.JournalWidgetTest')
+            check('shortcutsOpenWithoutReconcilingRemindersOrExpiringPayloads',
+                  'com.markobl.calllogsync.slice.ReviewShortcutNavigationTest')
         for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
         fixture_possible = True
@@ -861,6 +867,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                            'futureSchemaRefusalPreservesAuthoredRows'):
                 check(method, 'com.markobl.calllogsync.slice.AnnotationStoreTest')
             check('kotlinMappingRecognisesPreservedJavaReceiptWithoutReinsert',
+                  'com.markobl.calllogsync.slice.ParityStoreTest')
+            check('payloadStorageAgeSurvivesTransitionsAndExpiryPreservesRecoveryMetadata',
                   'com.markobl.calllogsync.slice.ParityStoreTest')
             check('schemaOneMigrationPreservesAggregateProgressWithoutInventingOutcomes',
                   'com.markobl.calllogsync.slice.HistoricalImportStoreTest')

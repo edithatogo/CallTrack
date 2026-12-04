@@ -21,6 +21,30 @@ import org.robolectric.annotation.Config
 @Config(sdk = [37], application = Application::class)
 class LauncherShortcutActivityTest {
     @Test
+    fun reviewShortcutsForwardOnlyTheirFixedInternalDestinations() {
+        val destinations =
+            mapOf(
+                OPEN_CALLBACKS_SHORTCUT to CallbackShortcutActivity::class.java,
+                OPEN_RECOVERY_SHORTCUT to RecoveryShortcutActivity::class.java,
+            )
+        for ((action, destination) in destinations) {
+            val incoming = Intent(action).putExtra("callbackId", "synthetic-only")
+            val controller =
+                Robolectric.buildActivity(LauncherShortcutActivity::class.java, incoming)
+            val activity = controller.create().get()
+            val launched = checkNotNull(shadowOf(activity).nextStartedActivity)
+            assertTrue(activity.isFinishing)
+            assertEquals(ComponentName(activity, destination), launched.component)
+            assertEquals(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                launched.flags,
+            )
+            assertNull(launched.extras)
+            controller.destroy()
+        }
+    }
+
+    @Test
     fun genericEntryDiscardsCallerDataAndTaskClearingFlags() {
         val incoming =
             Intent(OPEN_JOURNAL_SHORTCUT).apply {

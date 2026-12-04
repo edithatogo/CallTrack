@@ -82,8 +82,12 @@ constructor(
         }
     }
 
-    fun resume() {
+    fun refreshNotificationAccess() {
         state.value = state.value.copy(notificationAccess = notifications.access())
+    }
+
+    fun resume() {
+        refreshNotificationAccess()
         viewModelScope.launch {
             try {
                 coordinator.reconcile()
