@@ -110,6 +110,14 @@ class CallHistoryTriggerTest {
                 { ui.find("open_callbacks", true) != null },
                 "App did not render before process death",
             )
+            val work =
+                context.contentResolver.call(
+                    android.net.Uri.parse("content://${context.packageName}.workmanager.fixture"),
+                    "awaitWork",
+                    probeFile(context, account).readText(),
+                    null,
+                )
+            assertEquals(WorkInfo.State.ENQUEUED.name, checkNotNull(work).getString("state"))
             awaitRegistration(jobs, Calls.CONTENT_URI)
             val original = checkNotNull(mainProcess(context))
             assertNotEquals(
