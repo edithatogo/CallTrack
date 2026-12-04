@@ -50,7 +50,7 @@ qualification, not tests run for this document.
 | **7. Local authored-note AI — assessed/planned** | Synthetic, non-clinical selected-note capability and preview state machine; no automatic downloads, inference or saves. Note ownership, model availability, terms, foreground limits and fidelity remain gates. |
 | **8. AppFunctions — assessed/planned** | Disabled, narrowly scoped Journal entry returning an immutable explicit intent capability. Separate library availability from Connected Apps enrollment and version-specific authorization. Callback entry waits for its no-write contract. |
 | **9. Handoff — assessed/planned** | Non-sensitive destination-only context; receiving device resolves its own data. Two eligible devices, supported API and interruption/recovery evidence remain unproved. |
-| **10. Hybrid signing — assessed/planned** | Disposable test keys and isolated test lineage only. Verify tool support, install/update/rollback and reproducibility without touching release signing or the existing candidate. |
+| **10. Hybrid signing — partially qualified** | [Disposable API 37 test](hybrid-signing-qualification.md) verified official hybrid signatures, streamed install/update, signer rejection and local restoration of encrypted test stores. Managed rollback, incremental install, CTS and production lineage remain open; the release candidate is unchanged. |
 
 See [experimental protocols and official sources](experiments.md) for all four.
 
