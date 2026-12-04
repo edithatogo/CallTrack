@@ -119,8 +119,14 @@ def check_call_history_process_recovery(command, check, token):
         if not original:
             raise RuntimeError('App process was not present before the probe')
         command('shell', 'input', 'keyevent', 'KEYCODE_HOME')
-        time.sleep(2)
-        if pid() != original or not pending_probe():
+        def cached():
+            importance = command('shell', 'cmd', 'activity', 'package-importance', PACKAGE)
+            if not re.fullmatch(r'[0-9]{1,4}', importance):
+                raise RuntimeError('Unexpected app process importance')
+            return pid() == original and 400 <= int(importance) < 1000
+
+        await_condition(cached, 'App process did not become cached', 15)
+        if not pending_probe():
             raise RuntimeError('App process or registered trigger changed before the signal')
         command('shell', 'run-as', PACKAGE, 'kill', '-9', original)
         await_condition(lambda: not pid(), 'App process survived the signal', 15)

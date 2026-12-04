@@ -40,6 +40,25 @@ class UiSafety(unittest.TestCase):
         self.assertFalse(any('kill' in call.args for call in command.call_args_list))
         self.assertEqual(check.call_args.args[0], 'cleanupCallLogProcessDeathProbe')
 
+    def test_call_history_process_probe_never_signals_a_foreground_app(self):
+        def command(*args):
+            if args[:4] == ('shell', 'run-as', device.PACKAGE, 'cat'):
+                return '00000000-0000-0000-0000-000000000001'
+            if args[:4] == ('shell', 'am', 'start', '-W'):
+                return 'Status: ok'
+            if args == ('shell', 'pidof ' + device.PACKAGE + ' || true'):
+                return '123'
+            if args == ('shell', 'cmd', 'activity', 'package-importance', device.PACKAGE):
+                return '100'
+            self.assertNotIn('kill', args)
+            return ''
+
+        check = Mock()
+        with patch.object(device.time, 'sleep'), patch.object(device.time, 'monotonic', side_effect=[0, 16]):
+            with self.assertRaisesRegex(RuntimeError, 'did not become cached'):
+                device.check_call_history_process_recovery(command, check, 'a' * 32)
+        self.assertEqual(check.call_args.args[0], 'cleanupCallLogProcessDeathProbe')
+
     def test_call_history_process_probe_requires_absent_process_and_exact_work_result(self):
         token = 'a' * 32
         pids = iter(['123', '123', '', '', '456'])
@@ -59,6 +78,8 @@ class UiSafety(unittest.TestCase):
                 return 'Status: ok'
             if args == ('shell', 'pidof ' + device.PACKAGE + ' || true'):
                 return next(pids)
+            if args == ('shell', 'cmd', 'activity', 'package-importance', device.PACKAGE):
+                return '400'
             if len(args) == 2 and args[1].startswith('dumpsys jobscheduler'):
                 return next(jobs)
             if len(args) == 2 and args[1].startswith('content query'):
@@ -603,6 +624,8 @@ class UiSafety(unittest.TestCase):
             output = 'Status: ok'
         elif args == ['shell', 'pidof ' + device.PACKAGE + ' || true']:
             output = next(self.probe_pids)
+        elif args == ['shell', 'cmd', 'activity', 'package-importance', device.PACKAGE]:
+            output = '400'
         elif len(args) == 2 and args[1].startswith('dumpsys jobscheduler'):
             output = next(self.probe_jobs)
         elif len(args) == 2 and args[1].startswith('content query'):
