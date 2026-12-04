@@ -8,20 +8,30 @@ qualify Android rollback, a production signing lineage, or a release.
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
+import platform
 import re
 import secrets
 import shutil
 import signal
 import subprocess
 import tempfile
+import uuid
 
+from audit_release_toolchain import qualified_java_environment, qualified_local_jdk
 from parity_targets import ANDROID17_LOCAL_AVD
 from verify_python_runtime import verify as verify_python
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.frontier.signingfixture'
+SDK = ROOT / '.local/frontier-signing-sdk'
+EXPECTED_TOOLS = {
+    'platform-tools/adb': 'a1c4253c2f7336dd3e600689aef1c451ca0c74a614ea8495a79058fcd7299de3',
+    'build-tools/37.0.0/apksigner': 'b47549e373b895ce6ca620d0c7887e674d9615ffa837a86ac601dcfd04adb0f0',
+    'build-tools/37.0.0/aapt2': '13a206c0b022ba3b92f21b6f142f3a4b2d0f3bb1ac0bddfa820ee2c6b00c4c99',
+    'build-tools/37.0.0/lib/apksigner.jar': '2defad215d7ff52968a409cde528cdaef7918b115e276b8e3378ca7a178e4180',
+    'platforms/android-37.1/android.jar': 'd827b4304f0144ad6332f7a236ccf0659f6bd845f5ba739db475d9e822272c85',
+}
 
 
 def digest(path):
@@ -43,6 +53,17 @@ def require_hybrid_support(help_text):
     required = ('--hybrid-signer-role', '--hybrid-min-sdk-version', '--signer-lineage')
     if any(option not in help_text for option in required):
         raise RuntimeError('Installed apksigner lacks required hybrid signing options')
+
+
+def require_tool_hash(path, expected):
+    if not path.is_file() or digest(path) != expected:
+        raise RuntimeError('A qualified local Android signing tool is missing or changed')
+
+
+def emulator_serial(port):
+    if not 5554 <= port <= 5682 or port % 2:
+        raise RuntimeError('Expected an even Android emulator console port')
+    return f'emulator-{port:d}'
 
 
 def package_present(adb):
@@ -100,32 +121,42 @@ def verify_hybrid(output):
     return dict(fingerprints)
 
 
-def qualify(serial, build_tools, android_jar, jdk, output):
+def qualify(port):
     verify_python()
-    if run(['git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no']).stdout.strip():
+    if platform.system() != 'Darwin' or platform.machine() != 'arm64':
+        raise RuntimeError('This disposable toolchain is qualified on macOS ARM64 only')
+    serial = emulator_serial(port)
+    jdk, jdk_evidence = qualified_local_jdk()
+    env = qualified_java_environment(jdk)
+    env.update(PATH=str(jdk / 'bin') + ':/usr/bin:/bin:/usr/sbin:/sbin',
+               CT_FIXTURE_PASSWORD=secrets.token_urlsafe(24))
+    if run(['/usr/bin/git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no'], env=env).stdout.strip():
         raise RuntimeError('Commit tracked source before qualifying it')
-    revision = run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD']).stdout.strip()
-    tracked_script = run(['git', '-C', str(ROOT), 'show', 'HEAD:scripts/qualify_frontier_hybrid_signing.py']).stdout
-    if hashlib.sha256(tracked_script.encode()).hexdigest() != digest(__file__):
+    revision = run(['/usr/bin/git', '-C', str(ROOT), 'rev-parse', 'HEAD'], env=env).stdout.strip()
+    tracked_script = subprocess.run(
+        ['/usr/bin/git', '-C', str(ROOT), 'show', 'HEAD:scripts/qualify_frontier_hybrid_signing.py'],
+        env=env, capture_output=True, check=True, timeout=120).stdout
+    if hashlib.sha256(tracked_script).hexdigest() != digest(__file__):
         raise RuntimeError('Qualifying script differs from the committed source')
-    signer = build_tools / 'apksigner'
-    aapt = build_tools / 'aapt2'
+    for relative, expected in EXPECTED_TOOLS.items():
+        require_tool_hash(SDK / relative, expected)
+    build_tools = SDK / 'build-tools/37.0.0'
+    android_jar = SDK / 'platforms/android-37.1/android.jar'
+    signer, aapt = build_tools / 'apksigner', build_tools / 'aapt2'
     signer_jar = build_tools / 'lib/apksigner.jar'
     java, keytool = jdk / 'bin/java', jdk / 'bin/keytool'
-    adb_path = shutil.which('adb')
-    if not adb_path or not all(path.is_file() for path in (signer, aapt, signer_jar, java, keytool, android_jar)):
-        raise RuntimeError('Explicit installed Android build tools, platform and JDK are required')
-    env = dict(os.environ, JAVA_HOME=str(jdk), CT_FIXTURE_PASSWORD=secrets.token_urlsafe(24))
-    env['PATH'] = str(jdk / 'bin') + os.pathsep + env.get('PATH', '')
+    adb_path = SDK / 'platform-tools/adb'
     require_hybrid_support(run([str(signer), 'sign', '--help'], env=env).stdout)
     def adb(*args, expected=0):
-        return run([adb_path, '-s', serial, *args], expected=expected)
+        return run([str(adb_path), '-s', serial, *args], env=env, expected=expected)
     require_device(adb, serial)
+    output = ROOT / '.local/frontier-signing-evidence' / uuid.uuid4().hex
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     receipt = {'scope': 'disposable-synthetic-hybrid-signing', 'revision': revision,
                'script_sha256': digest(__file__), 'fixture_package': PACKAGE,
                'sdk': 37, 'avd': ANDROID17_LOCAL_AVD, 'production_signing': False,
                'release_ready': False, 'rollback_qualified': False, 'result': 'failed',
+               'jdk_archive_sha256': jdk_evidence['archive_sha256'],
                'tool_sha256': {'apksigner_jar': digest(signer_jar), 'aapt2': digest(aapt),
                                'java': digest(java), 'android_jar': digest(android_jar)},
                'steps': [], 'cleanup_complete': False}
@@ -194,7 +225,7 @@ def qualify(serial, build_tools, android_jar, jdk, output):
             require_rejection(rejected, 'INSTALL_FAILED_UPDATE_INCOMPATIBLE')
             if 'versionCode=2 ' not in adb('shell', 'dumpsys', 'package', PACKAGE).stdout:
                 raise RuntimeError('Rejected fixture update changed installed version')
-            receipt['steps'].append('foreign signer and ordinary baseline downgrade rejected')
+            receipt['steps'].append('foreign and old signers rejected, including with downgrade flag')
             # Restore only the newly generated encrypted PKCS#12 test stores.
             backup = work / 'backup'
             backup.mkdir(mode=0o700)
@@ -230,14 +261,10 @@ def qualify(serial, build_tools, android_jar, jdk, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--serial', required=True)
-    parser.add_argument('--build-tools', type=Path, required=True)
-    parser.add_argument('--android-jar', type=Path, required=True)
-    parser.add_argument('--jdk', type=Path, required=True)
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--emulator-port', type=int, default=5564)
     args = parser.parse_args()
     try:
-        result = qualify(args.serial, args.build_tools, args.android_jar, args.jdk, args.output)
+        result = qualify(args.emulator_port)
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f'{error}\n')
     print(json.dumps(result, indent=2))

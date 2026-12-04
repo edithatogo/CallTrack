@@ -1,6 +1,8 @@
 """Safety and verification contracts for the isolated hybrid signing fixture."""
 import importlib.util
+import hashlib
 from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -22,6 +24,22 @@ class HybridSigningSafetyTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'lacks required'):
             hybrid.require_hybrid_support('--hybrid-signer-role --signer-lineage')
         hybrid.require_hybrid_support('--hybrid-signer-role --hybrid-min-sdk-version --signer-lineage')
+
+    def test_tool_must_match_the_pinned_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            tool = Path(directory) / 'tool'
+            tool.write_bytes(b'qualified fixture')
+            expected = hashlib.sha256(b'qualified fixture').hexdigest()
+            hybrid.require_tool_hash(tool, expected)
+            tool.write_bytes(b'different fixture')
+            with self.assertRaisesRegex(RuntimeError, 'missing or changed'):
+                hybrid.require_tool_hash(tool, expected)
+
+    def test_emulator_port_is_bounded_and_numeric(self):
+        self.assertEqual('emulator-5564', hybrid.emulator_serial(5564))
+        for port in (5553, 5555, 5684):
+            with self.subTest(port=port), self.assertRaisesRegex(RuntimeError, 'even'):
+                hybrid.emulator_serial(port)
 
     def test_only_the_exact_dedicated_emulator_is_accepted(self):
         calls = []
