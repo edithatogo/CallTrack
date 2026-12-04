@@ -287,7 +287,8 @@ constructor(
     private suspend fun installedAppTargets(
         presets: List<JournalSavedPreset>,
     ): List<CalendarDestinationOption> {
-        val requested = presets.mapNotNull { it.source }.filter { CallRecord.isAppSource(it) }.toSet()
+        val requested =
+            presets.mapNotNull { it.source }.filter { CallRecord.isAppSource(it) }.toSet()
         return if (requested.isEmpty()) emptyList() else sourceCatalog.apps(requested)
     }
 

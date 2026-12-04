@@ -117,6 +117,15 @@ internal abstract class CallbackDao {
 
     @Query(
         """
+        SELECT id, revision FROM callbacks WHERE :cutoff IS NULL OR
+        (completedAtMilliseconds IS NOT NULL AND updatedAtMilliseconds < :cutoff)
+        ORDER BY id LIMIT :limit
+        """,
+    )
+    abstract suspend fun erasureCandidates(cutoff: Long?, limit: Int): List<AuthoredRevision>
+
+    @Query(
+        """
         UPDATE callbacks SET reminderState=:state,
         notifiedGeneration=CASE WHEN :delivered THEN :generation ELSE notifiedGeneration END
         WHERE id=:id AND generation=:generation

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authored_privacy_title">Retention and erasure</string>
+    <string name="authored_privacy_scope">Review saved annotations or callbacks for deletion from CallTrack. Android call history, calendar events, delivery receipts and exported copies have separate controls.</string>
+    <string name="authored_privacy_kind">Records to review</string>
+    <string name="authored_privacy_annotations">Saved annotations</string>
+    <string name="authored_privacy_age">Last saved update</string>
+    <string name="authored_privacy_older">Older than %1$d days</string>
+    <string name="authored_privacy_all">All ages</string>
+    <string name="authored_privacy_callback_age">Age-based review includes completed callbacks. All ages also includes pending callbacks.</string>
+    <string name="authored_privacy_preview">Preview deletion</string>
+    <string name="authored_privacy_cutoff">Updated before %1$s</string>
+    <string name="authored_privacy_count">Records reviewed for deletion: %1$d</string>
+    <string name="authored_privacy_confirm">Delete reviewed records from CallTrack</string>
+    <string name="authored_privacy_loading">Preparing the deletion preview…</string>
+    <string name="authored_privacy_deleting">Deleting reviewed records…</string>
+    <string name="authored_privacy_failed">The operation could not finish. Review the remaining records again.</string>
+    <string name="authored_privacy_result">Deleted: %1$d. Changed or already removed: %2$d. Kept for reminder cleanup: %3$d.</string>
+    <string name="authored_privacy_choose_again">Choose records again</string>
+</resources>

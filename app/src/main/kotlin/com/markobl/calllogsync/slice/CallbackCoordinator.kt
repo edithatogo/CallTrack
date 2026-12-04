@@ -90,18 +90,24 @@ internal class CallbackCoordinator(
         persist(record, expected.revision)
     }
 
-    suspend fun delete(expected: CallbackRecord): CallbackChange = gate.withLock {
-        val current = store.get(expected.id)
-        if (current == null || current.revision != expected.revision) {
+    suspend fun delete(expected: CallbackRecord): CallbackChange =
+        delete(expected.id, expected.revision)
+
+    suspend fun delete(id: String, expectedRevision: Long): CallbackChange = gate.withLock {
+        val current = store.get(id)
+        if (current == null || current.revision != expectedRevision) {
             return@withLock CallbackChange.CONFLICT
         }
-        if (!markCleanup(current)) return@withLock CallbackChange.DELETION_RETRY
-        if (!cancelEffects(current.id)) {
-            retry(current)
+        // Recover cancellation of existing effects without reactivating a callback under erasure.
+        val disabled =
+            current.copy(reminderEnabled = false, reminderState = CallbackReminderState.RETRY)
+        if (!store.save(disabled, expectedRevision)) return@withLock CallbackChange.CONFLICT
+        if (!cancelEffects(id)) {
+            retry(disabled)
             return@withLock CallbackChange.DELETION_RETRY
         }
         // Keep the durable identity until both cancellation paths have been confirmed.
-        if (!store.delete(current.id, current.revision)) return@withLock CallbackChange.CONFLICT
+        if (!store.delete(id, expectedRevision)) return@withLock CallbackChange.CONFLICT
         try {
             stopRecoveryIfIdle()
             CallbackChange.SAVED

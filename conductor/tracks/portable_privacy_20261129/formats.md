@@ -13,9 +13,8 @@ activation setting, callback queue, reminder and general setting. Restored recor
 start unlinked. Import has no calendar writer, provider permission request or
 scheduler dependency.
 
-Settings and callback portability are deferred. Their restoration needs a separate
-reviewed contract for device/account changes and explicit reactivation; this
-increment neither serializes them nor infers authority from an incoming file.
+Settings and callbacks use the separate [saved-filter](#saved-journal-filters)
+and [encrypted callback](#encrypted-callback-transfer) contracts below.
 
 ## Envelope
 
@@ -155,3 +154,46 @@ An in-flight picker request survives the picker transition, while process death
 requires a fresh request. Please reselect the file after an authentication or
 format failure. Provider copies and partial external files follow the same
 document-provider rules as the readable export.
+
+## Saved journal filters
+
+The [version 1 settings file](supported-settings-increment.md) represents All
+sources filters. Version 2 adds an optional `source` to each saved slot. It
+accepts a built-in Phone or Unattributed token or an Android package token. An
+absent token represents All sources. Selecting only All sources slots still
+produces version 1, which older CallTrack versions can read.
+
+Restore reviews each incoming source against a local source category or visible
+Android app. It starts with that source unmapped, even if the same app is
+installed. Changing the mapping clears the slot selection. Confirmation checks
+the selected targets again before the atomic keep-existing DataStore update.
+Restored slots still require Apply in the journal.
+
+## Encrypted callback transfer
+
+`calltrack-callbacks.jwe` uses the same passphrase and JWE algorithm as encrypted
+annotations, with the distinct authenticated type `calltrack-callbacks-v1+jwe`.
+The UTF-8 payload is at most 2 MiB with up to 1,000 callbacks and the fields
+`schema`, `version`, `exported_at_ms`, `record_count` and `callbacks`. The schema
+is `io.github.edithatogo.calltrack.callbacks` and the version is `1`.
+
+Each record contains `id`, `revision`, `created_at_ms`, `updated_at_ms`, `label`,
+`number`, `due_at_ms`, `timezone` and `completed_at_ms`. Number and completion
+can be null. Import validates the complete file, rejects unexpected fields and
+keeps existing UUIDs at commit. Selected new callbacks enter Room in one
+transaction. They start without annotation links and with reminders off. To
+schedule a pending callback, edit it, enable its reminder and save.
+
+## Retention and erasure
+
+Choose notes and tags in saved annotations or choose callbacks, then preview a
+30-, 90- or 365-day cutoff or all ages. The cutoff uses the last saved update and
+includes only completed callbacks. All ages can include pending callbacks. This
+is a user-run cleanup action. Leaving the screen clears an unconfirmed preview.
+
+Only unchanged records in the confirmed preview are eligible for deletion.
+Annotations and their tags are removed in one Room transaction. Callback
+erasure disables the reminder and confirms cancellation of queued work and the
+notification before removing each row. A row with failed cancellation stays
+available for cleanup and is reported in the result. Android call history,
+calendar events, delivery receipts and exported copies are outside this action.

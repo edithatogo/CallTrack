@@ -771,7 +771,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                            'serializerFailuresLeaveTheWholeBatchAndOtherSettingsUnchangedAcrossReopen'):
                 check(method, 'com.markobl.calllogsync.slice.PortableSettingsRepositoryTest')
             for method in ('largeTextRtlReviewRequiresExplicitSelectionAndKeepsConflictingSlotsDisabled',
-                           'clearingASelectedPreviewNeverConfirmsRestoreOrExportsAFile'):
+                           'clearingASelectedPreviewNeverConfirmsRestoreOrExportsAFile',
+                           'sourceMappingUnlocksSelectionAtLargeTextWithRtlLayout'):
                 check(method, 'com.markobl.calllogsync.slice.PortableSettingsUiTest')
             # Journal browsing and export controls need no calendar permission or delivery work.
             for method in ('journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls',
@@ -813,6 +814,16 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallbackQueueUiTest')
             check('schemaOneNotesSurviveMigrationAndCallbacksSurviveNoteDeletionAndReopen',
                   'com.markobl.calllogsync.slice.CallbackPersistenceTest')
+            check('selectedCallbackRestoreRollsBackAndReopensWithRemindersOff',
+                  'com.markobl.calllogsync.slice.CallbackPersistenceTest')
+            check('ageAndBulkEraseKeepAnEditedRevisionAndTheOtherRecordKind',
+                  'com.markobl.calllogsync.slice.AuthoredErasureTest')
+            check('ageReviewExcludesPendingCallbacksAndBulkEraseRetainsFailedCleanup',
+                  'com.markobl.calllogsync.slice.AuthoredErasureTest')
+            check('erasureReviewAndConfirmationAreSeparateAtLargeTextWithRtlLayout',
+                  'com.markobl.calllogsync.slice.PortabilityFollowupUiTest')
+            check('callbackTransferReviewRequiresExplicitSelectionAtLargeText',
+                  'com.markobl.calllogsync.slice.PortabilityFollowupUiTest')
             check('completedCleanupSurvivesReopenWithoutPermittingAnotherNotification',
                   'com.markobl.calllogsync.slice.CallbackCleanupStoreTest')
             check('deniedNotificationPermissionProducesNoReminder',

@@ -64,7 +64,7 @@ internal object CallbackPolicy {
     const val MAX_NUMBER = 64
     const val DATE_LENGTH = 10
     const val TIME_LENGTH = 5
-    private const val MAX_YEAR = 9_999
+    const val MAX_YEAR = 9_999
     const val SNOOZE_MILLISECONDS = 60 * 60 * 1_000L
     private val numberCharacters = Regex("[+0-9 ().-]+")
     private val dialNumber = Regex("\\+?[0-9]{3,32}")

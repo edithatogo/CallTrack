@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
+import androidx.room3.useWriterConnection
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
@@ -17,6 +18,79 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CallbackPersistenceTest {
+    @Test
+    fun selectedCallbackRestoreRollsBackAndReopensWithRemindersOff() = runBlocking {
+        check(Build.HARDWARE == "ranchu")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertDenied(context)
+        val filename = "callback-transfer-${UUID.randomUUID()}.db"
+        val first =
+            PortableCallback(
+                "00000000-0000-4000-8000-000000000011",
+                2,
+                1,
+                2,
+                "First fixture",
+                null,
+                4,
+                "UTC",
+                null,
+            )
+        val second =
+            first.copy(id = "00000000-0000-4000-8000-000000000012", label = "Second fixture")
+        try {
+            val room = AnnotationStorage.open(context, filename)
+            try {
+                val store = RoomCallbackStore(room.callbackDao())
+                val archive = CallbackArchive(room, store)
+                assertTransferRollback(room, archive, first, second)
+                assertEquals(PortableRestoreResult(2, 0, 0), archive.restore(listOf(first, second)))
+                assertEquals(
+                    PortableRestoreResult(0, 1, 1),
+                    archive.restore(listOf(first, second.copy(label = "Conflict"))),
+                )
+            } finally {
+                room.close()
+            }
+            val reopened = AnnotationStorage.open(context, filename)
+            try {
+                val store = RoomCallbackStore(reopened.callbackDao())
+                assertEquals(first.restored(), store.get(first.id))
+                assertEquals(second.restored(), store.get(second.id))
+                assertTrue(store.pendingReminders().isEmpty())
+            } finally {
+                reopened.close()
+            }
+            assertDenied(context)
+        } finally {
+            assertTrue(
+                "Owned callback transfer fixture cleanup failed",
+                context.deleteDatabase(filename),
+            )
+        }
+    }
+
+    private suspend fun assertTransferRollback(
+        room: AnnotationRoomDatabase,
+        archive: CallbackArchive,
+        first: PortableCallback,
+        second: PortableCallback,
+    ) {
+        room.useWriterConnection {
+            it.usePrepared(
+                "CREATE TRIGGER reject_callback BEFORE INSERT ON callbacks " +
+                    "WHEN NEW.id = '${second.id}' BEGIN SELECT RAISE(ABORT, 'fixture'); END",
+            ) { statement ->
+                statement.step()
+            }
+        }
+        assertTrue(runCatching { archive.restore(listOf(first, second)) }.isFailure)
+        assertNull(room.callbackDao().get(first.id))
+        room.useWriterConnection {
+            it.usePrepared("DROP TRIGGER reject_callback") { statement -> statement.step() }
+        }
+    }
+
     @Test
     fun schemaOneNotesSurviveMigrationAndCallbacksSurviveNoteDeletionAndReopen() = runBlocking {
         check(Build.HARDWARE == "ranchu") { "Authored migration fixture requires an emulator" }

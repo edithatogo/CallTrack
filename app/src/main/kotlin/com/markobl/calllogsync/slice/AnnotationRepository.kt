@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
-internal data class AnnotationRestoreResult(
+internal data class PortableRestoreResult(
     val imported: Int,
     val unchanged: Int,
     val conflicts: Int,
 )
+
+internal typealias AnnotationRestoreResult = PortableRestoreResult
 
 internal data class AnnotationCursor(val updatedAtMilliseconds: Long, val id: String)
 

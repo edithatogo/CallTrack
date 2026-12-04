@@ -23,7 +23,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.markobl.calllogsync.R
 
 @Composable
-internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel = hiltViewModel()) {
+internal fun AnnotationPortabilityScreen(
+    onOpenCallbackTransfer: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+    model: AnnotationPortabilityViewModel = hiltViewModel(),
+) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     if (settingsOpen) {
         PortableSettingsScreen(onClose = { settingsOpen = false })
@@ -49,37 +53,70 @@ internal fun AnnotationPortabilityScreen(model: AnnotationPortabilityViewModel =
         onPauseOrDispose { model.pause() }
     }
     val state by model.uiState.collectAsStateWithLifecycle()
-    AnnotationPortabilityForm(
-        state,
-        onLoad = model::loadForExport,
-        onImport = { format ->
-            model.chooseImport(format) { input.launch(format.openDocumentMimeTypes()) }
-        },
-        onSelection = model::changeSelection,
-        onSave = { model.prepareExport { output.launch(it) } },
-        onEncrypt = { model.prepareExport() },
-        onRestore = model::restoreSelected,
-        onCancel = model::cancel,
-    )
-    state.passphraseFor?.let { mode ->
-        AnnotationBackupPassphraseDialog(
-            exporting = mode == PortableReviewMode.EXPORT,
-            onClose = model::cancel,
-            onSubmit = { passphrase ->
-                model.submitPassphrase(passphrase) { encryptedOutput.launch(it) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        AnnotationPortabilityForm(
+            state,
+            onLoad = model::loadForExport,
+            onImport = { format ->
+                model.chooseImport(format) { input.launch(format.openDocumentMimeTypes()) }
             },
+            onSelection = model::changeSelection,
+            onSave = { model.prepareExport { output.launch(it) } },
+            onEncrypt = { model.prepareExport() },
+            onRestore = model::restoreSelected,
+            onCancel = model::cancel,
+        )
+        state.passphraseFor?.let { mode ->
+            AnnotationBackupPassphraseDialog(
+                exporting = mode == PortableReviewMode.EXPORT,
+                onClose = model::cancel,
+                onSubmit = { passphrase ->
+                    model.submitPassphrase(passphrase) { encryptedOutput.launch(it) }
+                },
+            )
+        }
+        PortableDestinations(
+            enabled = state.enabled && state.review == null,
+            onOpenSettings = {
+                model.cancel()
+                settingsOpen = true
+            },
+            onOpenCallbackTransfer = onOpenCallbackTransfer,
+            onOpenPrivacy = onOpenPrivacy,
         )
     }
-    ActionButton(
-        stringResource(R.string.settings_portable_open),
-        "settings_portable_open",
-        state.enabled && state.review == null,
-        {
-            model.cancel()
-            settingsOpen = true
-        },
-        style = ButtonStyle.Outlined,
-    )
+}
+
+@Composable
+private fun PortableDestinations(
+    enabled: Boolean,
+    onOpenSettings: () -> Unit,
+    onOpenCallbackTransfer: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ActionButton(
+            stringResource(R.string.settings_portable_open),
+            "settings_portable_open",
+            enabled,
+            onOpenSettings,
+            style = ButtonStyle.Outlined,
+        )
+        ActionButton(
+            stringResource(R.string.callback_transfer_title),
+            "callback_transfer_open",
+            enabled,
+            onOpenCallbackTransfer,
+            style = ButtonStyle.Outlined,
+        )
+        ActionButton(
+            stringResource(R.string.authored_privacy_title),
+            "authored_privacy_open",
+            enabled,
+            onOpenPrivacy,
+            style = ButtonStyle.Outlined,
+        )
+    }
 }
 
 private fun AnnotationDocumentFormat.openDocumentMimeTypes(): Array<String> =
