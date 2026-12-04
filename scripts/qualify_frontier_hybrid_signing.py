@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import signal
 import subprocess
 import tempfile
 
@@ -212,7 +213,7 @@ def qualify(serial, build_tools, android_jar, jdk, output):
             if 'versionCode=3 ' not in adb('shell', 'dumpsys', 'package', PACKAGE).stdout:
                 raise RuntimeError('Restored-key update version not installed')
             receipt['steps'].append('encrypted disposable stores restored and update accepted')
-            completed = True
+        completed = True
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         error = str(exc)
     finally:
@@ -242,5 +243,12 @@ def main():
     print(json.dumps(result, indent=2))
 
 
+def terminate(signum, _frame):
+    # Raise through the qualification's finally blocks instead of abandoning the
+    # fixture and temporary keys when an orchestrator stops this process.
+    raise SystemExit(f'Terminated by signal {signum}')
+
+
 if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, terminate)
     main()
