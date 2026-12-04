@@ -110,13 +110,7 @@ class CallHistoryTriggerTest {
                 { ui.find("open_callbacks", true) != null },
                 "App did not render before process death",
             )
-            val work =
-                context.contentResolver.call(
-                    android.net.Uri.parse("content://${context.packageName}.workmanager.fixture"),
-                    "awaitWork",
-                    probeFile(context, account).readText(),
-                    null,
-                )
+            val work = probeState(context, account, "awaitWork")
             assertEquals(WorkInfo.State.ENQUEUED.name, checkNotNull(work).getString("state"))
             awaitRegistration(jobs, Calls.CONTENT_URI)
             val original = checkNotNull(mainProcess(context))
@@ -144,9 +138,17 @@ class CallHistoryTriggerTest {
                 { mainProcess(context)?.pid?.let { it != original.pid } == true },
                 "Call-log change did not restart the app process",
             )
-            withTimeout(30_000) {
-                while (isRegistered(jobs, Calls.CONTENT_URI)) delay(100)
-            }
+            val completed = checkNotNull(probeState(context, account, "awaitCompletion"))
+            val registered = isRegistered(jobs, Calls.CONTENT_URI)
+            assertEquals(
+                "Triggered work did not finish; matching jobs=$registered",
+                WorkInfo.State.SUCCEEDED.name,
+                completed.getString("state"),
+            )
+            assertTrue(
+                "WorkManager omitted the CallLog authority",
+                completed.getBoolean("observed"),
+            )
         } finally {
             cleanup(context, account)
         }
@@ -254,6 +256,14 @@ class CallHistoryTriggerTest {
 
     private fun probeFile(context: Context, account: String) =
         context.cacheDir.resolve("trigger-probe-" + account.substringAfterLast('.'))
+
+    private fun probeState(context: Context, account: String, method: String) =
+        context.contentResolver.call(
+            android.net.Uri.parse("content://${context.packageName}.workmanager.fixture"),
+            method,
+            probeFile(context, account).readText(),
+            null,
+        )
 
     private fun mainProcess(context: Context): ActivityManager.RunningAppProcessInfo? =
         context.getSystemService(ActivityManager::class.java)?.runningAppProcesses?.firstOrNull {
