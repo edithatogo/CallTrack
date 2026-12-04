@@ -1,7 +1,7 @@
 {
   "scope": "disposable-synthetic-hybrid-signing",
-  "revision": "f5aff31ba5c1227a03fbf5476b266d227a31095f",
-  "script_sha256": "2f12659a697671aa913e57b2b33fe5d8df4a991247a2174d784e8cb37f1d0eab",
+  "revision": "6eca88b6b8b51d15ab966ee3fd2536d14473a781",
+  "script_sha256": "1b702a904508b4294d788040877953bfd752b5553301662f9d182bf82acb2b52",
   "fixture_package": "org.calltrack.frontier.signingfixture",
   "sdk": 37,
   "avd": "calltrack-android17-local",
@@ -26,8 +26,8 @@
   "cleanup_complete": true,
   "unsigned_fixture_sha256": "e02efc84f8f0c83b876d94d337c249027f7261ef3f496ebdaef65fe3d4d343f4",
   "hybrid_signer_sha256": {
-    "Classical": "78d3b50898e4ddf096cff7ecbe634c82d081409c952d4fc1e8dd60367ebade3d",
-    "PQC": "b2576dc7bbdef9d7ac208e168b560b7aaca12c982148554117c531583a24f3a1"
+    "Classical": "3be7fac4d862a461adc1e947a9093b3d89328c5622db0bbd6956765f60297c8c",
+    "PQC": "609fa3860a1bc37786f76a99ca1a5d0c69579980ffd4845c5291c5aefba16db0"
   },
-  "hybrid_apk_sha256": "f4ae8492130a98a5f547c07b7383e991556325df0be1094220ce329c4cf05e31"
+  "hybrid_apk_sha256": "352a6f6e53bf71c41ed27350e480e066600eac993f7916ae10f56ad3b0a535da"
 }
