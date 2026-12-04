@@ -10,7 +10,9 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 internal data class PortableSettingsRestoreResult(
     val imported: Int,
@@ -20,11 +22,30 @@ internal data class PortableSettingsRestoreResult(
 
 /** Settings persistence only: importing cannot access providers, reminders or calendar delivery. */
 internal interface PortableSettingsRepository {
-    /** Include unsupported source-specific slots so review can disclose every exclusion. */
     suspend fun snapshot(): List<JournalSavedPreset>
 
     /** One selected, atomic batch; current identical/conflicting slots always stay unchanged. */
     suspend fun restore(presets: List<JournalSavedPreset>): PortableSettingsRestoreResult
+}
+
+internal fun interface PortableSourceCatalog {
+    suspend fun apps(requested: Set<String>): List<CalendarDestinationOption>
+}
+
+internal class AndroidPortableSourceCatalog
+@Inject
+constructor(@ApplicationContext private val context: Context) : PortableSourceCatalog {
+    override suspend fun apps(requested: Set<String>): List<CalendarDestinationOption> =
+        withContext(Dispatchers.IO) {
+            AndroidCallSources.installedApps(context, requested)
+                .filter {
+                    it.packageName.length <= MAX_PRESET_SOURCE_LENGTH &&
+                        CallRecord.isAppSource(it.packageName)
+                }
+                .map {
+                    CalendarDestinationOption(it.packageName, "${it.label} (${it.packageName})")
+                }
+        }
 }
 
 internal class AndroidPortableSettingsRepository(private val settings: AndroidSettingsStore) :
@@ -74,4 +95,7 @@ internal abstract class PortableSettingsModule {
     abstract fun repository(
         implementation: AndroidPortableSettingsRepository,
     ): PortableSettingsRepository
+
+    @Binds
+    abstract fun sourceCatalog(implementation: AndroidPortableSourceCatalog): PortableSourceCatalog
 }

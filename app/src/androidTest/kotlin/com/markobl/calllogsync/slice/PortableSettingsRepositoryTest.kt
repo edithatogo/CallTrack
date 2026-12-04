@@ -159,7 +159,7 @@ class PortableSettingsRepositoryTest {
             for (invalid in
                 listOf(
                     listOf(preset(1), preset(1)),
-                    listOf(preset(1), preset(2).copy(source = CallRecord.PHONE)),
+                    listOf(preset(1), preset(1).copy(source = CallRecord.PHONE)),
                     List(4) { preset(1) },
                 )) {
                 val failure = runCatching { fixture.repository.restore(invalid) }.exceptionOrNull()

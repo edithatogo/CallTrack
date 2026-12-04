@@ -42,3 +42,45 @@ transaction and keeps existing or concurrently edited slots. No calendar binding
 automatic activation, execution state, notification authority or callback enters
 that file. Authored annotation JSON/JWE recovery retains its existing contracts.
 Track 30 coordination and native acceptance remain explicit pending gates.
+
+## Source-specific saved-filter transfer
+
+Keep reading version 1 and continue writing it for All sources selections. A
+version 2 file can also include a `source` token on a filter record. The token
+is the built-in Phone or Unattributed category or an Android package identifier.
+The JSON file discloses these identifiers before export. It carries no account
+identity, call rows, calendar bindings or permissions.
+
+A source-specific row starts unmapped during restore. Review the incoming token
+and explicitly choose a local source of the same kind before selecting the slot.
+Phone and Unattributed map to their matching categories. App sources can map to
+an app visible to Android package discovery, including the exact incoming app
+when present. Show the package with its label so similarly named apps can be
+distinguished. The restore reads no call history. A missing app leaves the row
+unavailable until a valid mapping is reviewed. Recheck selected app targets
+before the existing atomic keep-existing DataStore write.
+
+## Callback transfer
+
+Use a separate encrypted callback document and the existing reviewed Android
+document and Nimbus encryption flow. Transfer explicitly selected authored
+identity, revision, timestamps, label, optional number, due instant, time zone
+and completion. Restore these as standalone callbacks. Local annotation linkage,
+notification state, permissions and scheduling generations belong to the
+destination installation. Insert selected new callbacks in one Room transaction.
+Existing UUIDs win, including when a slot changes after review. Restored rows
+are off. A later explicit reminder edit and save uses the existing callback
+coordinator and permission handling.
+
+## Retention and erasure
+
+Offer an explicit age cutoff and an all-records preview for saved annotations and
+callbacks. The age cutoff uses the last saved update and covers completed
+callbacks. The all-records scope can also include pending callbacks. Freeze the
+reviewed identities and revisions. Clear an unconfirmed review when leaving the
+screen. At confirmation, remove only the reviewed revisions and report rows
+preserved after an edit or failed cleanup. Annotation deletion uses one Room
+transaction. Callback deletion uses the existing durable notification and work
+cancellation path and keeps rows whose cleanup is pending. Name Android call
+history, delivery evidence, calendar events and exported copies separately so the
+review describes the exact records affected.

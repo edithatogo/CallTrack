@@ -23,6 +23,7 @@ internal class PortableSettingsBundle(
 internal object PortableSettingsCodec {
     const val SCHEMA = "io.github.edithatogo.calltrack.saved-filters"
     const val VERSION = 1
+    const val SOURCE_VERSION = 2
     const val MAX_BYTES = 16 * 1024
     const val MIME_TYPE = "application/json"
     const val FILE_NAME = "calltrack-saved-filters.json"
@@ -38,13 +39,17 @@ internal object PortableSettingsCodec {
                     .put("incoming", preset.incoming)
                     .put("outgoing", preset.outgoing)
                     .put("missed", preset.missed)
-                    .put("other", preset.other),
+                    .put("other", preset.other)
+                    .apply { preset.source?.let { put("source", it) } },
             )
         }
         val document =
             JSONObject()
                 .put("schema", SCHEMA)
-                .put("version", VERSION)
+                .put(
+                    "version",
+                    if (bundle.presets.any { it.source != null }) SOURCE_VERSION else VERSION,
+                )
                 .put("exported_at_ms", bundle.exportedAtMilliseconds)
                 .put("record_count", bundle.presets.size)
                 .put("saved_filters", rows)
@@ -66,7 +71,7 @@ internal object PortableSettingsCodec {
 }
 
 internal object PortableSettingsContract {
-    /** Freeze before suspension; dropping an unsupported source would broaden its filter. */
+    /** Freeze the reviewed slots before suspension. */
     fun freeze(presets: List<JournalSavedPreset>): List<JournalSavedPreset> {
         val snapshot = ArrayList(presets)
         require(snapshot.size <= JournalSavedPreset.SLOTS.count()) { "Too many saved filters" }
@@ -74,7 +79,6 @@ internal object PortableSettingsContract {
         for (preset in snapshot) {
             require(preset.slot in JournalSavedPreset.SLOTS) { "Invalid saved filter slot" }
             require(slots.add(preset.slot)) { "Duplicate saved filter slot" }
-            require(preset.source == null) { "Source-specific filters are not portable" }
         }
         return Collections.unmodifiableList(snapshot.sortedBy { it.slot })
     }

@@ -43,8 +43,14 @@ internal class PortableSettingsReader(text: String) {
         require(fields.getString("schema") == PortableSettingsCodec.SCHEMA) {
             "Unsupported settings format"
         }
-        require(fields.getLong("version") == PortableSettingsCodec.VERSION.toLong()) {
-            "Unsupported settings version"
+        when (fields.getLong("version")) {
+            PortableSettingsCodec.VERSION.toLong() -> {
+                require(presets.none { it.source != null }) { "Version 1 does not support sources" }
+            }
+
+            PortableSettingsCodec.SOURCE_VERSION.toLong() -> Unit
+
+            else -> throw IllegalArgumentException("Unsupported settings version")
         }
         require(fields.getLong("record_count") == presets.size.toLong()) {
             "Saved filter count mismatch"
@@ -80,6 +86,8 @@ internal class PortableSettingsReader(text: String) {
 
                 "date_preset" -> fields.put(name, readText(MAX_DATE_LENGTH))
 
+                "source" -> fields.put(name, readText(MAX_PRESET_SOURCE_LENGTH))
+
                 "incoming",
                 "outgoing",
                 "missed",
@@ -89,7 +97,10 @@ internal class PortableSettingsReader(text: String) {
             }
         }
         reader.endObject()
-        require(seen == setOf("slot", "date_preset", "incoming", "outgoing", "missed", "other")) {
+        require(
+            seen - "source" ==
+                setOf("slot", "date_preset", "incoming", "outgoing", "missed", "other"),
+        ) {
             "Missing saved filter field"
         }
         val slot = fields.getLong("slot")
@@ -101,7 +112,7 @@ internal class PortableSettingsReader(text: String) {
         return JournalSavedPreset(
             slot.toInt(),
             JournalDatePreset.valueOf(fields.getString("date_preset")),
-            null,
+            fields.optString("source").takeIf { fields.has("source") },
             fields.getBoolean("incoming"),
             fields.getBoolean("outgoing"),
             fields.getBoolean("missed"),

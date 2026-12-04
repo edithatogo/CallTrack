@@ -29,7 +29,27 @@ internal object AndroidCallSources {
         )
 
     fun apps(context: Context, configured: Set<String> = emptySet()): List<App> {
-        val manager = context.packageManager
+        val observed =
+            try {
+                AndroidCallLogSource(context, true).observedAppPackages()
+            } catch (_: RuntimeException) {
+                // Discovery can still show installed candidates while history access is
+                // unavailable.
+                emptySet()
+            }
+        return catalog(context.packageManager, configured, observed, configured)
+    }
+
+    /** Restore can review installed apps without inspecting call rows. */
+    fun installedApps(context: Context, requested: Set<String>): List<App> =
+        catalog(context.packageManager, requested, emptySet(), emptySet())
+
+    private fun catalog(
+        manager: PackageManager,
+        requested: Set<String>,
+        observed: Set<String>,
+        retainUnavailable: Set<String>,
+    ): List<App> {
         val advertised =
             try {
                 manager
@@ -42,15 +62,7 @@ internal object AndroidCallSources {
                 // The optional callback catalog must not block other discovery sources.
                 emptyList()
             }
-        val observed =
-            try {
-                AndroidCallLogSource(context, true).observedAppPackages()
-            } catch (_: RuntimeException) {
-                // Discovery can still show installed candidates while history access is
-                // unavailable.
-                emptySet()
-            }
-        return (common + advertised + observed + configured - CallRecord.PHONE)
+        return (common + advertised + observed + requested - CallRecord.PHONE)
             .mapNotNull { id ->
                 val label =
                     try {
@@ -63,7 +75,9 @@ internal object AndroidCallSources {
                     } catch (_: RuntimeException) {
                         null
                     }
-                if (label == null && id !in observed && id !in configured) return@mapNotNull null
+                if (label == null && id !in observed && id !in retainUnavailable) {
+                    return@mapNotNull null
+                }
                 App(id, label ?: id, id in observed)
             }
             .sortedWith(compareBy({ it.label }, { it.packageName }))

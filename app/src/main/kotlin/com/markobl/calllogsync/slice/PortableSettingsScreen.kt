@@ -76,6 +76,7 @@ internal fun PortableSettingsScreen(
         onSave = { model.prepareExport { output.launch(it) } },
         onRestore = model::restoreSelected,
         onCancel = model::cancel,
+        onMapSource = model::mapSource,
     )
     ActionButton(
         stringResource(R.string.settings_portable_back),
@@ -95,6 +96,7 @@ internal fun PortableSettingsForm(
     onSave: () -> Unit,
     onRestore: () -> Unit,
     onCancel: () -> Unit,
+    onMapSource: (Int, String) -> Unit = { _, _ -> },
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeading(stringResource(R.string.settings_portable_title))
@@ -134,7 +136,7 @@ internal fun PortableSettingsForm(
             )
         }
         state.review?.let { review ->
-            PortableSettingsReviewPanel(review, state, onSelection, onSave, onRestore)
+            PortableSettingsReviewPanel(review, state, onSelection, onSave, onRestore, onMapSource)
         }
         ActionButton(
             stringResource(R.string.settings_portable_cancel),
@@ -153,14 +155,14 @@ private fun PortableSettingsReviewPanel(
     onSelection: (Int, Boolean) -> Unit,
     onSave: () -> Unit,
     onRestore: () -> Unit,
+    onMapSource: (Int, String) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.settings_portable_count, review.rows.size))
-        if (review.excluded > 0) {
-            Text(stringResource(R.string.settings_portable_excluded, review.excluded))
-        }
         Text(stringResource(R.string.settings_portable_selected, state.selected.size))
-        review.rows.forEach { row -> PortableSettingsRowPanel(row, state, onSelection) }
+        review.rows.forEach { row ->
+            PortableSettingsRowPanel(row, state, review, onSelection, onMapSource)
+        }
         if (review.mode == PortableReviewMode.EXPORT) {
             ActionButton(
                 stringResource(R.string.settings_portable_save),
@@ -183,7 +185,9 @@ private fun PortableSettingsReviewPanel(
 private fun PortableSettingsRowPanel(
     row: PortableSettingsRow,
     state: PortableSettingsState,
+    review: PortableSettingsReview,
     onSelection: (Int, Boolean) -> Unit,
+    onMapSource: (Int, String) -> Unit,
 ) {
     val slot = row.preset.slot
     StatusCard {
@@ -202,6 +206,33 @@ private fun PortableSettingsRowPanel(
             row.existing?.let {
                 PortableSettingsSummary(it, "settings_portable_existing_$slot")
             }
+        }
+        val incoming = row.preset.source
+        if (
+            review.mode == PortableReviewMode.RESTORE &&
+                row.disposition == PortableDisposition.NEW &&
+                incoming != null
+        ) {
+            val choices =
+                review.optionsFor(incoming).map { option ->
+                    if (CallRecord.isAppSource(option.token)) {
+                        option
+                    } else {
+                        option.copy(label = journalSourceLabel(option.token))
+                    }
+                }
+            CalendarDestinationPicker(
+                state = CalendarDestinationUiState(choices, row.mappedSource, state.enabled),
+                chooseLabel = stringResource(R.string.settings_portable_map_source),
+                tagPrefix = "settings_portable_source_$slot",
+                unavailableLabel =
+                    if (choices.isEmpty()) {
+                        stringResource(R.string.settings_portable_target_missing)
+                    } else {
+                        null
+                    },
+                onSelect = { onMapSource(slot, it) },
+            )
         }
         PortableSettingsSelection(
             slot = slot,

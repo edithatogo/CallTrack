@@ -55,26 +55,56 @@ class PortableSettingsViewModelTest {
     }
 
     @Test
-    fun sourceSpecificFiltersAreExcludedWholeInsteadOfSilentlyBroadened() = runTest {
+    fun sourceSpecificFiltersExportTheirReviewedScope() = runTest {
         val specific = second.copy(source = CallRecord.PHONE)
         val repository = Repository(listOf(first, specific, third))
         val documents = Documents()
         withModel(repository, documents) { model ->
             load(model)
             val review = checkNotNull(model.uiState.value.review)
-            assertEquals(1, review.excluded)
-            assertEquals(listOf(first, third), review.rows.map { it.preset })
+            assertEquals(listOf(first, specific, third), review.rows.map { it.preset })
             model.changeSelection(specific.slot, true)
-            assertTrue(model.uiState.value.selected.isEmpty())
             model.changeSelection(first.slot, true)
             prepare(model)
             model.saveExport(DESTINATION)
             idle(model)
             assertEquals(
-                listOf(first),
+                listOf(first, specific),
                 PortableSettingsCodec.decode(documents.saved.single()).presets,
             )
             assertEquals(specific, repository.saved[specific.slot])
+        }
+    }
+
+    @Test
+    fun restoreRequiresAReviewedAvailableSourceAndRechecksItAtConfirmation() = runTest {
+        val incoming = first.copy(source = "org.example.old")
+        val target = CalendarDestinationOption("org.example.new", "Test app")
+        var available =
+            listOf(target, CalendarDestinationOption("org.example.second", "Second app"))
+        val repository = Repository(emptyList())
+        val catalog = PortableSourceCatalog { available }
+        withModel(repository, Documents(listOf(incoming)), catalog) { model ->
+            preview(model)
+            model.changeSelection(incoming.slot, true)
+            model.mapSource(incoming.slot, CallRecord.PHONE)
+            assertFalse(model.uiState.value.canProceed)
+            model.mapSource(incoming.slot, target.token)
+            model.changeSelection(incoming.slot, true)
+            assertTrue(model.uiState.value.canProceed)
+            model.mapSource(incoming.slot, available.last().token)
+            assertFalse(model.uiState.value.canProceed)
+            model.mapSource(incoming.slot, target.token)
+            model.changeSelection(incoming.slot, true)
+            available = emptyList()
+            model.restoreSelected()
+            idle(model)
+            assertEquals(0, repository.restores)
+            assertEquals(R.string.settings_portable_target_missing, model.uiState.value.status)
+            available = listOf(target)
+            model.restoreSelected()
+            idle(model)
+            assertEquals(incoming.copy(source = target.token), repository.saved[incoming.slot])
         }
     }
 
@@ -465,12 +495,13 @@ class PortableSettingsViewModelTest {
     private suspend fun TestScope.withModel(
         repository: Repository,
         documents: Documents,
+        catalog: PortableSourceCatalog = PortableSourceCatalog { emptyList() },
         verify: suspend (PortableSettingsViewModel) -> Unit,
     ) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
         val factory = viewModelFactory {
-            initializer { PortableSettingsViewModel(repository, documents) }
+            initializer { PortableSettingsViewModel(repository, documents, catalog) }
         }
         try {
             verify(ViewModelProvider.create(store, factory)[PortableSettingsViewModel::class])

@@ -20,13 +20,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 
-/** Saved preferences only: no calendar, call provider, activation or reminder dependencies. */
+/** Saved preferences and installed-source review. */
 @HiltViewModel
 internal class PortableSettingsViewModel
 @Inject
 constructor(
     private val repository: PortableSettingsRepository,
     private val documents: PortableSettingsDocuments,
+    private val sourceCatalog: PortableSourceCatalog,
 ) : ViewModel() {
     private val state = MutableStateFlow(PortableSettingsState())
     val uiState = state.asStateFlow()
@@ -43,14 +44,12 @@ constructor(
         runWork(R.string.settings_portable_load_failed) {
             val saved = repository.snapshot()
             currentCoroutineContext().ensureActive()
-            val supported = saved.filter { it.source == null }
             state.value =
                 state.value.copy(
                     review =
                         PortableSettingsReview(
                             PortableReviewMode.EXPORT,
-                            supported.map { PortableSettingsRow(it, PortableDisposition.SAVED) },
-                            excluded = saved.size - supported.size,
+                            saved.map { PortableSettingsRow(it, PortableDisposition.SAVED) },
                         ),
                     status = R.string.settings_portable_review_export,
                 )
@@ -91,6 +90,7 @@ constructor(
                 val bundle =
                     withContext(Dispatchers.Default) { PortableSettingsCodec.decode(bytes) }
                 val saved = repository.snapshot().associateBy { it.slot }
+                val apps = installedAppTargets(bundle.presets)
                 currentCoroutineContext().ensureActive()
                 val rows =
                     bundle.presets.map { incoming ->
@@ -105,13 +105,36 @@ constructor(
                     }
                 state.value =
                     state.value.copy(
-                        review = PortableSettingsReview(PortableReviewMode.RESTORE, rows),
+                        review = PortableSettingsReview(PortableReviewMode.RESTORE, rows, apps),
                         status = R.string.settings_portable_review_restore,
                     )
             } finally {
                 bytes.fill(0)
             }
         }
+    }
+
+    @MainThread
+    fun mapSource(slot: Int, target: String) {
+        val current = state.value
+        if (!current.enabled) return
+        val review = current.review ?: return
+        if (review.mode != PortableReviewMode.RESTORE) return
+        val row = review.rows.firstOrNull { it.preset.slot == slot } ?: return
+        val incoming = row.preset.source ?: return
+        if (
+            row.disposition != PortableDisposition.NEW ||
+                review.optionsFor(incoming).none { it.token == target } ||
+                row.mappedSource == target
+        ) {
+            return
+        }
+        val rows = review.rows.map { if (it == row) it.copy(mappedSource = target) else it }
+        state.value =
+            current.copy(
+                review = PortableSettingsReview(review.mode, rows, review.appSources),
+                selected = current.selected - slot,
+            )
     }
 
     @MainThread
@@ -180,6 +203,16 @@ constructor(
     fun restoreSelected() {
         val presets = selectedPresets(PortableReviewMode.RESTORE) ?: return
         runWork(R.string.settings_portable_restore_failed) {
+            val installed = installedAppTargets(presets).mapTo(HashSet()) { it.token }
+            if (
+                presets.any { preset ->
+                    val source = preset.source
+                    source != null && CallRecord.isAppSource(source) && source !in installed
+                }
+            ) {
+                fail(R.string.settings_portable_target_missing)
+                return@runWork
+            }
             val result = repository.restore(presets)
             currentCoroutineContext().ensureActive()
             state.value =
@@ -242,7 +275,20 @@ constructor(
         if (review.mode != mode) return null
         return review.rows
             .filter { it.selectable && it.preset.slot in state.value.selected }
-            .map { it.preset }
+            .map { row ->
+                if (mode == PortableReviewMode.RESTORE && row.preset.source != null) {
+                    row.preset.copy(source = checkNotNull(row.mappedSource))
+                } else {
+                    row.preset
+                }
+            }
+    }
+
+    private suspend fun installedAppTargets(
+        presets: List<JournalSavedPreset>,
+    ): List<CalendarDestinationOption> {
+        val requested = presets.mapNotNull { it.source }.filter { CallRecord.isAppSource(it) }.toSet()
+        return if (requested.isEmpty()) emptyList() else sourceCatalog.apps(requested)
     }
 
     private fun runWork(

@@ -4,9 +4,9 @@
     <string name="settings_portable_title">Gespeicherte Journalfilter</string>
     <string name="settings_portable_open">Gespeicherte Journalfilter übertragen</string>
     <string name="settings_portable_back">Zurück zu den Notizdateien</string>
-    <string name="settings_portable_scope">Du kannst bis zu drei Journalfilter für „Alle Quellen“ übertragen. Jeder Filter enthält seinen Speicherplatz, den relativen Zeitraum und die Anrufarten. Filter für einzelne Quellen bleiben vollständig auf diesem Gerät.</string>
+    <string name="settings_portable_scope">Du kannst bis zu drei gespeicherte Journalfilter übertragen. Prüfe die Quelle auf diesem Gerät, bevor du einen Filter für eine einzelne Quelle wiederherstellst.</string>
     <string name="settings_portable_no_activation">Nur ausgewählte leere Speicherplätze werden belegt. Vorhandene Filter bleiben erhalten. Um einen Filter im Journal zu verwenden, wähle „Filter anwenden“. Kalenderziele, automatische Protokollierung, Erinnerungen, Rückrufe, Konten und Berechtigungen werden weder übertragen noch aktiviert.</string>
-    <string name="settings_portable_privacy">Die separate JSON-Datei ist lesbar und unverschlüsselt. Sie enthält weder Notizen noch Suchtext oder Anrufverlauf. Dein Dateianbieter kann sie synchronisieren. Beim Schließen der Vorschau bleiben gespeicherte Dateien, Kopien beim Anbieter und bereits wiederhergestellte Einstellungen erhalten.</string>
+    <string name="settings_portable_privacy">Die lesbare JSON-Datei enthält die Kennungen ausgewählter Quell-Apps. Dein Dateianbieter kann die Datei synchronisieren. Gespeicherte Dateien und wiederhergestellte Einstellungen bleiben beim Schließen der Vorschau erhalten.</string>
     <string name="settings_portable_ready">Prüfe gespeicherte Filter für den Export oder öffne eine Filterdatei zur Vorschau.</string>
     <string name="settings_portable_load">Filter für den Export prüfen</string>
     <string name="settings_portable_import">Filterdatei öffnen</string>
@@ -27,7 +27,8 @@
     <string name="settings_portable_working">Filterübertragung läuft…</string>
     <string name="settings_portable_result">%1$d wiederhergestellt, %2$d bereits vorhanden, %3$d abweichende Filter beibehalten.</string>
     <string name="settings_portable_count">%1$d von höchstens 3 Filtern in der Vorschau.</string>
-    <string name="settings_portable_excluded">%1$d Filter für einzelne Quellen ausgelassen. Ihre Quellenauswahl bleibt erhalten.</string>
+    <string name="settings_portable_map_source">Quelle auf diesem Gerät auswählen</string>
+    <string name="settings_portable_target_missing">Eine passende Quelle ist derzeit nicht verfügbar. Öffne die Datei erneut, um die verfügbaren Quellen zu prüfen.</string>
     <string name="settings_portable_selected">%1$d Filter ausgewählt. Du bestimmst die Auswahl selbst.</string>
     <string name="settings_portable_save">Ausgewählte Filter exportieren</string>
     <string name="settings_portable_restore">Ausgewählte Filter wiederherstellen</string>
