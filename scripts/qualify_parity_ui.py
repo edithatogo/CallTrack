@@ -735,6 +735,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.AdaptiveRecordReviewTest')
             check('journalWidgetIsDiscoverableAndHasNoPeriodicRefresh',
                   'com.markobl.calllogsync.slice.JournalWidgetTest')
+            check('journalWidgetFitsLargeTextAtMinimumSizeInRtl',
+                  'com.markobl.calllogsync.slice.JournalWidgetTest')
             check('shortcutsOpenWithoutReconcilingRemindersOrExpiringPayloads',
                   'com.markobl.calllogsync.slice.ReviewShortcutNavigationTest')
         for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):

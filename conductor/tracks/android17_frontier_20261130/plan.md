@@ -70,8 +70,9 @@ tree after the protected hosted checks passed.
   keyboard focus, pointer input, edge-to-edge insets, screen reader navigation,
   and predictive-back completion and cancellation with unsaved drafts. The
   current increment adds list, detail and editor scenes and preserves the
-  existing draft and navigation actions. Further form-factor and gesture
-  qualification remains open.
+  existing draft and navigation actions. Android 17 phone and 900 dp tests
+  passed for the adaptive editor and the actual Journal and annotation
+  journeys. Further form-factor and gesture qualification remains open.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -89,7 +90,8 @@ tree after the protected hosted checks passed.
   reapproval.
 - [x] Add a separately scoped Glance widget with generic status and screen
   entry points after dependency review. The candidate uses Glance 1.2.0 and
-  shows a generic Journal button with no call or calendar data. Android 17
+  shows a generic Journal button with no call or calendar data or widget-specific
+  state. Android 17
   displayed it at 200% text size with RTL forced, retained its accessible
   action label and a target larger than 48 dp, resized it horizontally and
   opened Journal with call and calendar permissions denied. The final build

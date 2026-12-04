@@ -23,11 +23,13 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
+import androidx.glance.state.GlanceStateDefinition
 import com.markobl.calllogsync.R
 
 /** Static launcher entry. Widget rendering has no history, calendar or scheduler dependency. */
 internal class CallTrackJournalWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
+    override val stateDefinition: GlanceStateDefinition<*>? = null
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
