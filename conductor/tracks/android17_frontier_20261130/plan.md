@@ -48,9 +48,12 @@ record the API assessments, proposed paths, selectors and prerequisites.
   phone and unified-provider changes. The test confirmed each registration across
   Android job namespaces, observed the CallLog authority in the worker, rearmed
   the second request, and removed the fixture rows. The probe makes no automatic
-  delivery attempt. Production rearming across process death, reboot, permissions
-  and activation changes, and real calling-app emissions need their own evidence.
-  Existing periodic recovery and durable per-calendar delivery remain authoritative.
+  delivery attempt. A [process-recovery probe](trigger-recovery-observations.md)
+  fails after prior completed WorkManager requests on both local and hosted
+  Android 17 emulators. Production rearming across process death, reboot,
+  permissions and activation changes, and real calling-app emissions need their
+  own evidence. Existing periodic recovery and durable per-calendar delivery
+  remain authoritative.
 
 ### Android 17 development checkpoint
 
@@ -69,10 +72,14 @@ tree after the protected hosted checks passed.
   compact, tablet, foldable, desktop and small app-bubble windows. Qualify
   keyboard focus, pointer input, edge-to-edge insets, screen reader navigation,
   and predictive-back completion and cancellation with unsaved drafts. The
-  current increment adds list, detail and editor scenes and preserves the
+  [PR #200](https://github.com/edithatogo/CallTrack/pull/200) added list, detail
+  and editor scenes and preserves the
   existing draft and navigation actions. Android 17 phone and 900 dp tests
   passed for the adaptive editor and the actual Journal and annotation
-  journeys. Further form-factor and gesture qualification remains open.
+  journeys. [Additional emulator checks](trigger-recovery-observations.md#adaptive-emulator-checks)
+  cover the component and actual Journal and note journeys at small and expanded
+  sizes, plus three reported foldable postures. Further form-factor and gesture
+  qualification remains open.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -82,14 +89,14 @@ tree after the protected hosted checks passed.
   [combined main run](https://github.com/edithatogo/CallTrack/actions/runs/46756793470).
 - [x] Add callback and delivery-review shortcuts only after owner handoffs
   qualify entry without implicit reminder reconciliation or payload expiry;
-  retain their existing recovery and retention behavior. The candidate adds
+  retain their existing recovery and retention behavior. PR #200 added
   fixed, payload-free routes and a read-only projection for expired payloads.
   Android 17 opened each route. A native synthetic fixture verified that opening
   the shortcuts neither reconciled a pending reminder nor cleared an expired
   stored payload. The delivery view showed the expired state without offering
   reapproval.
 - [x] Add a separately scoped Glance widget with generic status and screen
-  entry points after dependency review. The candidate uses Glance 1.2.0 and
+  entry points after dependency review. PR #200 uses Glance 1.2.0 and
   shows a generic Journal button with no call or calendar data or widget-specific
   state. Android 17
   displayed it at 200% text size with RTL forced, retained its accessible
