@@ -13,6 +13,16 @@ from parity_targets import RECOVERY_AVD, TRACK14_UI_AVD
 
 
 class UiSafety(unittest.TestCase):
+    def test_call_history_restart_failure_still_cleans_owned_probe(self):
+        check = Mock(side_effect=[None, RuntimeError('Restart failed'), None])
+        with self.assertRaisesRegex(RuntimeError, 'Restart failed'):
+            device.check_call_history_process_recovery(check)
+        self.assertEqual(
+            [call.args[0] for call in check.call_args_list],
+            ['prepareCallLogTriggerForProcessDeath', 'restartProcessAndTriggerCallLogProbe',
+             'cleanupCallLogProcessDeathProbe'],
+        )
+
     def test_adaptive_windows_restore_original_override_after_failed_accessibility_check(self):
         physical = 'Physical size: 1080x2400'
         original = physical + '\nOverride size: 1200x2500'

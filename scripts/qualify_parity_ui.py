@@ -69,6 +69,17 @@ def check_adaptive_windows(command, check):
                       'com.markobl.calllogsync.slice.AdaptiveCallTrackNavigationTest')
 
 
+def check_call_history_process_recovery(check):
+    test_class = 'com.markobl.calllogsync.slice.CallHistoryTriggerTest'
+    try:
+        check('prepareCallLogTriggerForProcessDeath', test_class)
+        check('restartProcessAndTriggerCallLogProbe', test_class,
+              runner='com.markobl.calllogsync.slice.ProcessRecoveryRunner')
+        check('verifyCallLogTriggerAfterProcessDeath', test_class)
+    finally:
+        check('cleanupCallLogProcessDeathProbe', test_class)
+
+
 def check_journal_date_pickers(command, check):
     # The dialog is an Android window, so qualify its native resources and font scale.
     locales = ('shell', 'cmd', 'locale', 'get-app-locales', PACKAGE)
@@ -810,6 +821,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallJournalPickerTest')
             check('callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges',
                   'com.markobl.calllogsync.slice.CallHistoryTriggerTest')
+            check_call_history_process_recovery(check)
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
             # Authored callbacks remain usable without source/calendar or notification access.
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')

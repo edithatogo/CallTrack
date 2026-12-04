@@ -47,9 +47,12 @@ record the API assessments, proposed paths, selectors and prerequisites.
   On the dedicated Android 17 emulator, a debug-only worker woke from synthetic
   phone and unified-provider changes. The test confirmed each registration across
   Android job namespaces, observed the CallLog authority in the worker, rearmed
-  the second request, and removed the fixture rows. The probe makes no automatic
-  delivery attempt. Production rearming across process death, reboot, permissions
-  and activation changes, and real calling-app emissions need their own evidence.
+  the second request, and removed the fixture rows. A separate test registered
+  the probe in the app process, killed and restored the stopped process, then
+  verified that a synthetic phone-provider change completed the registered work.
+  The probe makes no automatic delivery attempt. Firing while the process remains
+  absent, production rearming across process death, reboot, permissions and
+  activation changes, and real calling-app emissions need their own evidence.
   Existing periodic recovery and durable per-calendar delivery remain authoritative.
 
 ### Android 17 development checkpoint
