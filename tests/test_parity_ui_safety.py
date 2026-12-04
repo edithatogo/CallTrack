@@ -481,10 +481,13 @@ class UiSafety(unittest.TestCase):
         self.files = 'screen.png\nscreen.txt'
         self.fail_cleanup = False
         self.fail_ui = False
+        self.fail_journal_picker = False
         self.install_timeout = False
         self.app_permission = ''
         self.avd = RECOVERY_AVD
         self.display_override = None
+        self.app_locales = ''
+        self.font_scale = '1.0'
 
     def command(self, command, **kwargs):
         args = command[3:]
@@ -504,6 +507,16 @@ class UiSafety(unittest.TestCase):
             self.display_override = None if args[3] == 'reset' else args[3]
         elif args == ['shell', 'wm', 'density']:
             output = 'Physical density: 420'
+        elif args == ['shell', 'cmd', 'locale', 'get-app-locales', device.PACKAGE]:
+            output = f'Locales for {device.PACKAGE} for user 0 are [{self.app_locales}]'
+        elif args[:5] == ['shell', 'cmd', 'locale', 'set-app-locales', device.PACKAGE]:
+            self.app_locales = args[6] if len(args) == 7 else ''
+        elif args == ['shell', 'settings', 'get', 'system', 'font_scale']:
+            output = self.font_scale
+        elif args[:5] == ['shell', 'settings', 'put', 'system', 'font_scale']:
+            self.font_scale = args[5]
+        elif args == ['shell', 'settings', 'delete', 'system', 'font_scale']:
+            self.font_scale = 'null'
         elif args == ['shell', 'dumpsys', 'window']:
             output = 'mCurrentFocus=Window{Application Not Responding: com.android.systemui}' if self.systemui_anr else 'mCurrentFocus=Window{Launcher}'
         elif args[0] == 'install' and self.install_timeout:
@@ -513,7 +526,8 @@ class UiSafety(unittest.TestCase):
         elif args[:4] == ['shell', 'cmd', 'package', 'compile']:
             output = 'Success'
         elif args[:3] == ['shell', 'am', 'instrument']:
-            if self.fail_ui and 'renderedAccessibilityLabelsTargetsAndKeyboardFocus' in ' '.join(args):
+            if ((self.fail_ui and 'renderedAccessibilityLabelsTargetsAndKeyboardFocus' in ' '.join(args))
+                    or (self.fail_journal_picker and 'calendarPickerGermanRtlAtLargeText' in ' '.join(args))):
                 output = 'FAILURES!!!\nINSTRUMENTATION_STATUS_CODE: -1\nprivate display text'
             else:
                 output = 'FAILURES' if self.fail_cleanup and ('renderedPermissions' in ' '.join(args) or 'cleanupFixture' in ' '.join(args)) else 'OK (1 test)'
@@ -816,6 +830,21 @@ class UiSafety(unittest.TestCase):
             self.assertEqual('revoke', permission_state['android.permission.' + permission])
         self.assertIn(['shell', 'pm', 'grant', device.PACKAGE, 'android.permission.POST_NOTIFICATIONS'],
                       self.calls[index + 1:])
+
+    def test_journal_picker_restores_native_profile_after_failed_compact_case(self):
+        self.display_override = '1200x2500'
+        self.font_scale = 'null'
+        self.fail_journal_picker = True
+        self.assertEqual(1, self.run_fixture())
+        german = next(index for index, args in enumerate(self.calls)
+                      if any('CallJournalPanelTest#calendarPickerGermanRtlAtLargeText' in arg for arg in args))
+        self.assertIn(['shell', 'cmd', 'locale', 'set-app-locales', device.PACKAGE,
+                       '--locales', 'de-DE'], self.calls[:german])
+        self.assertIn(['shell', 'settings', 'put', 'system', 'font_scale', '2.0'], self.calls[:german])
+        self.assertIn(['shell', 'wm', 'size', '945x1890'], self.calls[:german])
+        self.assertEqual('1200x2500', self.display_override)
+        self.assertEqual('null', self.font_scale)
+        self.assertEqual('', self.app_locales)
 
     def test_saved_filter_transfer_runs_each_native_case_without_provider_access(self):
         self.assertEqual(0, self.run_fixture())

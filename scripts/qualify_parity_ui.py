@@ -7,6 +7,7 @@ failure attempts scoped fixture recovery BEFORE uninstalling its cleanup code.
 from parity_targets import is_dedicated_ui_avd
 from parity_health import require_healthy_boot
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -30,7 +31,8 @@ RECEIPT_NAMES = {
 }
 
 
-def check_adaptive_windows(command, check):
+@contextmanager
+def resizable_display(command):
     # Resize the dedicated display itself so ATF measures the same device pixels
     # as Compose. A virtual Compose density can shrink a 48 dp target in Android.
     original = command('shell', 'wm', 'size')
@@ -40,22 +42,65 @@ def check_adaptive_windows(command, check):
     if not size or not density:
         raise RuntimeError('Unqualified emulator dimensions')
     scale = int(density[2] or density[1]) / 160
+
+    def resize(width, height):
+        pixels = f'{round(width * scale)}x{round(height * scale)}'
+        command('shell', 'wm', 'size', pixels)
+        if f'Override size: {pixels}' not in command('shell', 'wm', 'size').splitlines():
+            raise RuntimeError('Emulator dimensions not confirmed')
+
     try:
+        yield resize
+    finally:
+        command('shell', 'wm', 'size', size[1] or 'reset')
+        if command('shell', 'wm', 'size') != original:
+            raise RuntimeError('Emulator dimensions were not restored')
+
+
+def check_adaptive_windows(command, check):
+    with resizable_display(command) as resize:
         for profile, width, height in (('compact', 360, 720), ('medium', 720, 900),
                                        ('expanded', 1200, 1260)):
-            pixels = f'{round(width * scale)}x{round(height * scale)}'
-            command('shell', 'wm', 'size', pixels)
-            if f'Override size: {pixels}' not in command('shell', 'wm', 'size').splitlines():
-                raise RuntimeError(f'Emulator {profile} dimensions not confirmed')
+            resize(width, height)
             check(f'{profile}WindowKeepsPrimaryActionAccessible',
                   'com.markobl.calllogsync.slice.AdaptiveCallTrackScreenTest')
             if profile == 'expanded':
                 check('expandedSettingsShowsOneActiveDetailWithAccessibleNavigation',
                       'com.markobl.calllogsync.slice.AdaptiveCallTrackNavigationTest')
+
+
+def check_journal_date_pickers(command, check):
+    # The dialog is an Android window, so qualify its native resources and font scale.
+    locales = ('shell', 'cmd', 'locale', 'get-app-locales', PACKAGE)
+    set_locales = ('shell', 'cmd', 'locale', 'set-app-locales', PACKAGE)
+    original_locales = command(*locales)
+    if not original_locales.endswith('are []'):
+        raise RuntimeError('Expected no app locale on the fresh Journal fixture')
+    font_scale = ('shell', 'settings', 'get', 'system', 'font_scale')
+    original_scale = command(*font_scale)
+    if not re.fullmatch(r'null|\d+(?:\.\d+)?', original_scale):
+        raise RuntimeError('Unrecognised emulator font scale')
+
+    def check_profile(language, scale, method):
+        command(*set_locales, '--locales', language)
+        command('shell', 'settings', 'put', 'system', 'font_scale', scale)
+        check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
+
+    try:
+        check_profile('en-US', '1.0', 'calendarPickerRequiresConfirmationAndLeavesOtherDateBoundaryUnchanged')
+        with resizable_display(command) as resize:
+            resize(360, 720)
+            check_profile('de-DE', '2.0', 'calendarPickerGermanRtlAtLargeTextKeepsBothBoundsAccessible')
     finally:
-        command('shell', 'wm', 'size', size[1] or 'reset')
-        if command('shell', 'wm', 'size') != original:
-            raise RuntimeError('Emulator dimensions were not restored')
+        try:
+            command(*set_locales)
+        finally:
+            if original_scale == 'null':
+                command('shell', 'settings', 'delete', 'system', 'font_scale')
+            else:
+                command('shell', 'settings', 'put', 'system', 'font_scale', original_scale)
+        if command(*locales) != original_locales or command(*font_scale) != original_scale:
+            raise RuntimeError('Journal locale and font scale were not restored')
 
 
 def write_receipt(directory, expected, suite, receipt, replace):
@@ -732,9 +777,9 @@ def qualify(serial, suite="settings", receipt_dir=None):
             for method in ('journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls',
                            'changedFiltersBlockExportsAndIdentityChoicesStayIndependent',
                            'visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation',
-                           'detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction',
-                           'calendarPickerRequiresConfirmationAndLeavesOtherDateBoundaryUnchanged'):
+                           'detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction'):
                 check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
+            check_journal_date_pickers(command, check)
             check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
             check('journalWorkingHoursRequireApplyAndStayAccessibleAtLargeText',
