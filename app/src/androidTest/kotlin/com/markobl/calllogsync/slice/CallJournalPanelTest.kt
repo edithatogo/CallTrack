@@ -420,14 +420,14 @@ class CallJournalPanelTest {
 
         compose.onNodeWithTag(end).performScrollTo().tapPickerControl()
         pickerDay(calendar, 10).assertIsSelected()
-        pickerDay(calendar, 30).tapPickerControl().assertIsSelected()
+        pickerDay(calendar, 30).performScrollTo().tapPickerControl().assertIsSelected()
         assertTrue(ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
         compose.waitUntilDoesNotExist(hasTestTag(confirm), timeoutMillis = 5_000)
         compose.runOnIdle { assertEquals(changedStart, state.filters) }
 
         compose.onNodeWithTag(end).performScrollTo().tapPickerControl()
         pickerDay(calendar, 10).assertIsSelected()
-        pickerDay(calendar, 30).tapPickerControl().assertIsSelected()
+        pickerDay(calendar, 30).performScrollTo().tapPickerControl().assertIsSelected()
         compose.onNodeWithTag(confirm).tapPickerControl()
         compose.runOnIdle { assertEquals(changedStart.copy(toDate = "2026-11-30"), state.filters) }
     }
