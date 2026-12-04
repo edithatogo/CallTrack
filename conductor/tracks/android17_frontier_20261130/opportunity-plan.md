@@ -27,19 +27,21 @@ qualification, not tests run for this document.
   open the existing Journal without loading records on entry. The
   [shortcut decision](shortcut-decision.md) records the entry contract and the
   [plan](plan.md#2-adaptive-interaction-and-entry-points) links the native result.
-- **6a callback queue/delivery review — Android 17 verified.** Fixed shortcut
+- **6a callback queue/delivery review — merged.** Fixed shortcut
   routes open the existing views without reconciling a synthetic pending reminder
   or persisting payload expiry on entry. Explicit actions retain their existing
-  behavior. Hosted acceptance remains part of integration.
-- **6b widget — Android 17 verified.** The candidate uses stable
+  behavior. [PR #200](https://github.com/edithatogo/CallTrack/pull/200) passed
+  the protected [Android 17 run](https://github.com/edithatogo/CallTrack/actions/runs/47350703244)
+  and merged.
+- **6b widget — merged.** The implementation uses stable
   [Glance 1.2.0](https://developer.android.com/jetpack/androidx/releases/glance)
   for a generic Journal entry without private call details. Android 17 displayed
   and resized the current build at 200% text size with RTL forced, exposed its
   accessible label and opened Journal with call and calendar access denied.
   The final build reopened Journal after app process termination and launcher
-  restart. An earlier build survived reboot. Hosted acceptance remains part of
-  integration. Widget rendering and refresh must not activate call logging or
-  reminders.
+  restart. An earlier build survived reboot. The same protected Android 17 run
+  passed for PR #200, which merged. Widget rendering and refresh must not
+  activate call logging or reminders.
 
 ## Experimental increments
 
