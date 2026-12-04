@@ -2,6 +2,8 @@
 package com.markobl.calllogsync.slice
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityService
+import android.app.ActivityManager
 import android.app.job.JobScheduler
 import android.content.ContentValues
 import android.content.Context
@@ -22,6 +24,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -106,9 +110,32 @@ class CallHistoryTriggerTest {
                 { ui.find("open_callbacks", true) != null },
                 "App did not render before process death",
             )
-            ui.killStoppedProcessAndReturn(CalendarSliceActivity::class.java)
             awaitRegistration(jobs, Calls.CONTENT_URI)
+            val original = checkNotNull(mainProcess(context))
+            assertNotEquals(
+                "Driver must use a separate process",
+                android.os.Process.myPid(),
+                original.pid,
+            )
+            assertTrue(ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME))
+            ui.await(
+                {
+                    val process = mainProcess(context)
+                    process?.pid == original.pid &&
+                        process.importance >=
+                            ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED
+                },
+                "App process did not become eligible for background death",
+            )
+            android.os.Process.killProcess(original.pid)
+            ui.await({ mainProcess(context) == null }, "App process survived the background kill")
+            awaitRegistration(jobs, Calls.CONTENT_URI)
+            assertNull("App restarted before the provider change", mainProcess(context))
             insertFixture(context, account, unified = false)
+            ui.await(
+                { mainProcess(context)?.pid?.let { it != original.pid } == true },
+                "Call-log change did not restart the app process",
+            )
             withTimeout(30_000) {
                 while (isRegistered(jobs, Calls.CONTENT_URI)) delay(100)
             }
@@ -219,6 +246,11 @@ class CallHistoryTriggerTest {
 
     private fun probeFile(context: Context, account: String) =
         context.cacheDir.resolve("trigger-probe-" + account.substringAfterLast('.'))
+
+    private fun mainProcess(context: Context): ActivityManager.RunningAppProcessInfo? =
+        context.getSystemService(ActivityManager::class.java)?.runningAppProcesses?.firstOrNull {
+            it.processName == context.packageName
+        }
 
     private fun cleanup(context: Context, account: String) {
         FixtureCallLog.asShell {
