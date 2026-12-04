@@ -113,6 +113,8 @@ class CallHistoryTriggerTest {
             val work = probeState(context, account, "awaitWork")
             assertEquals(WorkInfo.State.ENQUEUED.name, checkNotNull(work).getString("state"))
             awaitRegistration(jobs, Calls.CONTENT_URI)
+            val workId = probeFile(context, account).readText()
+            val beforeDeath = describeJob(jobs, workId)
             val original = checkNotNull(mainProcess(context))
             assertNotEquals(
                 "Driver must use a separate process",
@@ -138,16 +140,14 @@ class CallHistoryTriggerTest {
                 { mainProcess(context)?.pid?.let { it != original.pid } == true },
                 "Call-log change did not restart the app process",
             )
-            val completed = checkNotNull(probeState(context, account, "awaitCompletion"))
-            val registered = isRegistered(jobs, Calls.CONTENT_URI)
-            assertEquals(
-                "Triggered work did not finish; matching jobs=$registered",
-                WorkInfo.State.SUCCEEDED.name,
-                completed.getString("state"),
-            )
-            assertTrue(
-                "WorkManager omitted the CallLog authority",
-                completed.getBoolean("observed"),
+            val afterRestart = describeJob(jobs, workId)
+            val exitReason = describeExit(context, original.pid)
+            assertProbeCompleted(
+                context,
+                account,
+                jobs,
+                workId,
+                "before=$beforeDeath; restarted=$afterRestart; exit=$exitReason",
             )
         } finally {
             cleanup(context, account)
@@ -249,6 +249,47 @@ class CallHistoryTriggerTest {
         jobs.pendingJobsInAllNamespaces.values.flatten().any { job ->
             job.triggerContentUris?.any { it.uri == uri } == true
         }
+
+    private fun assertProbeCompleted(
+        context: Context,
+        account: String,
+        jobs: JobScheduler,
+        workId: String,
+        diagnostics: String,
+    ) {
+        val completed = checkNotNull(probeState(context, account, "awaitCompletion"))
+        val registered = isRegistered(jobs, Calls.CONTENT_URI)
+        val after = describeJob(jobs, workId)
+        assertEquals(
+            "Triggered work did not finish; matching jobs=$registered; $diagnostics; after=$after",
+            WorkInfo.State.SUCCEEDED.name,
+            completed.getString("state"),
+        )
+        assertTrue("WorkManager omitted the CallLog authority", completed.getBoolean("observed"))
+    }
+
+    private fun describeJob(jobs: JobScheduler, workId: String): String = runCatching {
+        jobs.pendingJobsInAllNamespaces.entries
+            .flatMap { (namespace, entries) ->
+                val scheduler = if (namespace == null) jobs else jobs.forNamespace(namespace)
+                entries
+                    .filter { it.extras.getString("EXTRA_WORK_SPEC_ID") == workId }
+                    .map { job ->
+                        val reasons = scheduler.getPendingJobReasons(job.id).joinToString()
+                        val stats = scheduler.getPendingJobReasonStats(job.id)
+                        "namespace=$namespace,id=${job.id},reasons=[$reasons],stats=$stats"
+                    }
+            }
+            .joinToString(prefix = "[", postfix = "]")
+    }
+        .getOrElse { "unavailable:${it.javaClass.simpleName}" }
+
+    private fun describeExit(context: Context, pid: Int): String = runCatching {
+        checkNotNull(context.getSystemService(ActivityManager::class.java))
+            .getHistoricalProcessExitReasons(context.packageName, pid, 1)
+            .joinToString { "reason=${it.reason},status=${it.status}" }
+    }
+        .getOrElse { "unavailable:${it.javaClass.simpleName}" }
 
     private suspend fun awaitRegistration(jobs: JobScheduler, uri: android.net.Uri) {
         withTimeout(10_000) { while (!isRegistered(jobs, uri)) delay(100) }
