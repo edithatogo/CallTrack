@@ -157,59 +157,53 @@ jobs:
           # The import test opens the real IME while the emulator has a hardware keyboard.
           adb -s emulator-5554 shell settings put secure show_ime_with_hard_keyboard 1
           test "$(adb -s emulator-5554 shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')" = 1
-      - name: Run API ${{ matrix.api-level }} settings, import, recovery and accessibility journeys
-        env:
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-          RUN_ID: ${{ github.run_id }}
+      # Diagnostic branch only: the protected PR keeps its original full gate.
+      - name: Isolate the synthetic process trigger failure
         run: |
           set -euo pipefail
-          receipt_root=".local/slice-evidence/track14-hosted-${RUN_ID}-${RUN_ATTEMPT}"
-          mkdir -p "$receipt_root"
-          for suite in settings imports recovery accessibility; do
-            .venv/bin/python scripts/qualify_parity_ui.py \
-              --serial emulator-5554 --suite "$suite" \
-              --receipt-dir "$receipt_root/$suite"
-          done
-          for suite in settings imports recovery accessibility; do
-            receipt="$receipt_root/$suite/parity-ui-${suite}-receipt.json"
-            if [ "$suite" = settings ]; then receipt="$receipt_root/$suite/parity-ui-receipt.json"; fi
-            jq -e --arg suite "$suite" \
-              '.suite == $suite and .result == "passed" and .fixture_cleanup_verified == true and .packages_removed == true and ((.ui_files // {} | to_entries | map(select(.key | endswith(".png"))) | length) > 0)' \
-              "$receipt" >/dev/null
-            jq -c '{suite, result, android, sdk, fixture_cleanup_verified, packages_removed, instrumented_methods: [.steps[] | select(.args[0:3] == ["shell", "am", "instrument"]) | .args[(.args | index("class")) + 1]], screenshot_hashes: [(.ui_files // {} | to_entries[] | select(.key | endswith(".png")) | .value.sha256)]}' "$receipt"
-          done
-      - name: Exercise startup and history benchmarks on the job-owned emulator
-        id: benchmark
-        env:
-          ANDROID_SERIAL: emulator-5554
-        run: |
-          ./gradlew :macrobenchmark:verifyBenchmark \
-            -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true
-      - name: Retain failed benchmark reports
-        if: failure() && steps.benchmark.outcome == 'failure'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: android17-hosted-benchmark-failure-${{ github.run_attempt }}
-          path: |
-            macrobenchmark/build/outputs/androidTest-results/connected/benchmark/TEST-*.xml
-            macrobenchmark/build/reports/androidTests/connected/benchmark/
-          if-no-files-found: warn
-          retention-days: 30
-      - name: Retain source-bound build and native acceptance evidence
+          mkdir -p .local/slice-evidence/trigger-diagnostic
+          package=org.calltrack.community.dev
+          test_package="$package.test"
+          serial=emulator-5554
+          fixture="$(.venv/bin/python -c 'import uuid; print(uuid.uuid4().hex)')"
+          klass=com.markobl.calllogsync.slice.CallHistoryTriggerTest
+          instrument() {
+            method="$1"
+            runner="$2"
+            adb -s "$serial" shell am instrument -w -r -e fixtureToken "$fixture" \
+              -e class "$klass#$method" "$test_package/$runner" \
+              > ".local/slice-evidence/trigger-diagnostic/$method.txt" 2>&1
+            cat ".local/slice-evidence/trigger-diagnostic/$method.txt"
+            grep -q 'OK (1 test)' ".local/slice-evidence/trigger-diagnostic/$method.txt"
+            ! grep -q 'FAILURES!!!' ".local/slice-evidence/trigger-diagnostic/$method.txt"
+          }
+          cleanup() {
+            set +e
+            instrument cleanupCallLogProcessDeathProbe androidx.test.runner.AndroidJUnitRunner
+            adb -s "$serial" uninstall "$test_package"
+            adb -s "$serial" uninstall "$package"
+            adb -s "$serial" logcat -d -s CallTrackProbe:I > .local/slice-evidence/trigger-diagnostic/logcat.txt
+          }
+          trap cleanup EXIT
+          test -z "$(adb -s "$serial" shell pm list packages "$package" | tr -d '\r')"
+          adb -s "$serial" install app/build/outputs/apk/debug/app-debug.apk
+          adb -s "$serial" install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          adb -s "$serial" shell cmd package compile -m speed "$package"
+          adb -s "$serial" shell cmd package compile -m speed "$test_package"
+          adb -s "$serial" shell pm grant "$package" android.permission.READ_CALL_LOG
+          instrument callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges androidx.test.runner.AndroidJUnitRunner
+          instrument prepareCallLogTriggerForProcessDeath androidx.test.runner.AndroidJUnitRunner
+          instrument restartProcessAndTriggerCallLogProbe com.markobl.calllogsync.slice.ProcessRecoveryRunner
+          instrument verifyCallLogTriggerAfterProcessDeath androidx.test.runner.AndroidJUnitRunner
+      - name: Retain synthetic diagnostic evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android17-hosted-acceptance-${{ github.run_attempt }}
-          path: |
-            .local/slice-evidence/
-            app/build/reports/lint-results-debug.*
-            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
-            app/build/test-results/testDebugUnitTest/TEST-*.xml
-            app/schemas/**
+          name: trigger-diagnostic-${{ github.run_attempt }}
+          path: .local/slice-evidence/trigger-diagnostic/
           include-hidden-files: true
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 7
       - name: Stop the job-owned emulator
         if: always()
-        run: |
-          timeout 10 adb -s emulator-5554 emu kill || true
+        run: timeout 10 adb -s emulator-5554 emu kill || true
