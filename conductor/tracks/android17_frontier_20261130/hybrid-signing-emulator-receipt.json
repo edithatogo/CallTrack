@@ -1,0 +1,34 @@
+{
+  "scope": "disposable-synthetic-hybrid-signing",
+  "revision": "bf946721779a331ab7d1637e90b4f23c6ab81239",
+  "script_sha256": "ad36bca8549f3ccea0edf286199a9cafddbdf4ec500a1aab2bd0ed37e78c0756",
+  "fixture_package": "org.calltrack.frontier.signingfixture",
+  "sdk": 37,
+  "avd": "calltrack-android17-local",
+  "production_signing": false,
+  "release_ready": false,
+  "rollback_qualified": false,
+  "result": "passed",
+  "jdk_archive_sha256": "248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b",
+  "tool_sha256": {
+    "apksigner_jar": "2defad215d7ff52968a409cde528cdaef7918b115e276b8e3378ca7a178e4180",
+    "aapt2": "13a206c0b022ba3b92f21b6f142f3a4b2d0f3bb1ac0bddfa820ee2c6b00c4c99",
+    "java": "2aa0eebf17e59ae9494595aa166e4ffe695128c895e757e6ced7312af68063bb",
+    "android_jar": "d827b4304f0144ad6332f7a236ccf0659f6bd845f5ba739db475d9e822272c85"
+  },
+  "steps": [
+    "ML-DSA-65 provider available",
+    "unsigned fixture reproduced",
+    "official verifier confirmed v3 and v3.2",
+    "baseline installed and hybrid update accepted",
+    "foreign and old signers rejected, including with downgrade flag",
+    "encrypted disposable stores restored and update accepted"
+  ],
+  "cleanup_complete": true,
+  "unsigned_fixture_sha256": "e02efc84f8f0c83b876d94d337c249027f7261ef3f496ebdaef65fe3d4d343f4",
+  "hybrid_signer_sha256": {
+    "Classical": "5a38e18e4d86765440df061fac804ff7eef3631d193b8fca32da25a088962fed",
+    "PQC": "c94b7e7a1ef78d7fb46a848f119db577224d52c7ead4cf6638c10254415346e5"
+  },
+  "hybrid_apk_sha256": "06250df9a27e778c294b670c7edb82a7804c07f7e1fa0bd3d2ea05d7b9387c48"
+}

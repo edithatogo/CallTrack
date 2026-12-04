@@ -117,6 +117,9 @@ tree after the protected hosted checks passed.
   Verify Android 17 install and in-place update, signer lineage, rollback,
   reproducible artifacts and key recovery. Keep the current signed 0.1.0
   candidate and its [release qualification](../release_20261020/plan.md) distinct.
+  The [disposable emulator experiment](hybrid-signing-qualification.md)
+  verified streamed install and update with restored test stores; managed
+  rollback, incremental installation and CTS remain open.
 
 ## 4. Acceptance and integration
 
