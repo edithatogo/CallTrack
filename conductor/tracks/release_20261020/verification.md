@@ -39,9 +39,10 @@ The owner-signed local APK SHA-256 is
 `2ff002382429a1d83be8babfc3f1c46eaa5c62a4d094a1b7bda53ca0934d063c`; its
 certificate fingerprint is
 `8afa1f6256d889f24e63233c8e982980c152cc690ba49fc873df63d46839c669`. The
-signed APK bytes match the corresponding entry in the source archive, 16 KiB
-alignment passed, and v2/v3 signatures were present. This is a local candidate;
-no release asset was uploaded or changed.
+signing check matched all 201 ZIP payload entries to the reproduced unsigned
+APK. The signed APK passed 16 KiB alignment and v2/v3 signature verification.
+The corresponding-source archive identifies the same Git revision, and the
+staged release checksums cover both files.
 
 The exact signed APK was exercised on the dedicated Android 17 emulator with
 one simulated missed carrier call. The one-minute marker matched the Google
@@ -64,17 +65,38 @@ The [hosted UI suite](https://github.com/edithatogo/CallTrack/actions/runs/46756
 [lifecycle recovery](https://github.com/edithatogo/CallTrack/actions/runs/46756792958)
 and [callback crash windows](https://github.com/edithatogo/CallTrack/actions/runs/46756792905)
 passed at the same source commit using development builds. The signed APK's
-missed-call and reminder journeys provide separate emulator evidence. The
-selected-account Outlook cloud, physical answered-call, full manual accessibility
-and seven-day gates remain open. The clean signed emulator showed TalkBack
-focus on the main title and Journal Back control. Switch Access setup accepted
-two keyboard switches, but scanning and activation in CallTrack remain
-unverified. Both accessibility services were returned to their initial state.
+missed-call and reminder journeys provide separate emulator evidence. Its initial
+accessibility smoke check showed TalkBack focus on the main title and Journal
+Back control and accepted two Switch Access key assignments. The later signed
+rehearsal completes manual emulator qualification below.
 
 The existing unpublished 0.1.0 GitHub draft remains bound to
 `a2c7a8a2650134c7bb45311efbdd477f22e69a8d`, with its existing APK digest and
-source asset recorded in the preceding section. It has not been retargeted to
-this local candidate. Preserve the earlier draft and candidate history.
+source asset. The release handoff records the current staging readback and
+the conditions for promoting it.
+[Earlier draft checkpoint](#current-signed-draft--2026-11-30) · [Observation and release handoff](seven-day-observation.md#release-handoff)
+
+## Signed Android 17 rehearsal — 2026-12-04
+
+The frozen `c2219dd1` APK passed the rehearsal on a disposable Android 17
+arm64 guest with 16 KiB pages. The same signed bytes, owner certificate,
+Mac and Linux reproduction, simulated Google Calendar and reminder reboot
+evidence apply.
+
+| Case | Observed result |
+|---|---|
+| Fresh signed install | Android Package Installer installed the matching APK. First launch had denied runtime access, no selected destination, paused logging and an empty delivery review. |
+| Manual accessibility | Keyboard Tab, Shift+Tab and Enter worked. Live TalkBack and two USB Switch Access controls reached and opened Journal, Automatic logging, Historical imports and Delivery review. The expanded layout supported 200% text, RTL and the dark theme. The sampled light and dark labels met 4.5:1 contrast, and the checked touch targets met 48 dp. |
+| Same-key replacement | The earlier unpublished `a2c7a8a2` draft and candidate both use version code 1. In-place replacement retained the installation, selected calendar, paused automatic logging, two delivery records and an unapproved import preview. Android rejected a disposable wrong-signer APK. |
+| Preserving recovery | Read-only review flagged one edited event and one deleted event. The edit and original event ID survived, and the deleted event stayed absent. Revoked calendar access and a removed destination caused zero fallback writes. |
+| Interrupted import | After five of forty new events reached Calendar Provider, a force-stop ended the signed process. Reopening kept the partial batch and displayed resumable work. Explicit continuation yielded exactly forty new events and retained the first five IDs and three earlier event IDs. |
+| Uninstall and reinstall | The independently owned calendar event survived. Reinstalling the exact APK restarted with denied access, no destination and no delivery records. |
+
+The [first-release baseline](first-release-baseline.md) has an empty
+issued-predecessor set. Historical schema, downgrade and narrow crash-window
+fixtures retain their source-bound development evidence. Physical calls,
+applicable account readback, seven-day observation and publication remain
+open. The existing unpublished draft still targets its earlier source.
 
 ## Current signed draft — 2026-11-30
 
