@@ -53,7 +53,9 @@ record the API assessments, proposed paths, selectors and prerequisites.
   work. The probe makes no automatic delivery attempt. Production rearming
   across process death, reboot, permissions and activation changes, and real
   calling-app emissions need their own evidence.
-  Existing periodic recovery and durable per-calendar delivery remain authoritative.
+  The [recovery observations](trigger-recovery-observations.md) include a local
+  debug-only reboot pass and an unresolved hosted process-death failure. Existing
+  periodic recovery and durable per-calendar delivery remain authoritative.
 
 ### Android 17 development checkpoint
 
