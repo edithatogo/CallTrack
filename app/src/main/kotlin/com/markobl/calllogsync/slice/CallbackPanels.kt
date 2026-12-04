@@ -84,6 +84,7 @@ internal fun CallbackRowPanel(
         Text(row.label, Modifier.testTag("callback_row_${row.id}"))
         Text(CallbackPresentation.due(row))
         Text(callbackReminderLabel(row.reminderState))
+        CallbackWorkStatusPanel(row)
         if (row.number != null) Text(row.number)
         if (row.annotationId != null) Text(stringResource(R.string.callback_annotation_link))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
