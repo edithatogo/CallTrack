@@ -1,4 +1,4 @@
-# Tracks registry — current Android 17 scope (2026-11-30)
+# Tracks registry — current Android 17 scope (2026-12-05)
 
 **Authority:** [active-scope.json](active-scope.json) · [native architecture](architecture-android17.md). The [former nine-stage execution order](future-architecture.md) is a historical evidence ordering only. A deferred track is not active merely because an old plan has unchecked items.
 
@@ -20,9 +20,22 @@ The owner approved the [Android product sequence](product-roadmap-android17.md) 
 - [x] **Track 29 — Portability, restore and privacy controls**: Readable and encrypted annotation backup, local source mapping for saved filters, encrypted callback transfer with reminders off, and reviewed retention and bulk erasure passed Android 17 development qualification. [Track and evidence](tracks/portable_privacy_20261129/plan.md)
 - [~] **Track 30 — Callback queue and reminders**: Queue, preserving migration, normal emulator reboot and process-death crash windows passed. Autonomous timing, physical notification delivery and release qualification remain open. [Track and evidence](tracks/callback_workflow_20261129/plan.md)
 - [~] **Track 31 — Reviewed routing and privacy rules**: Typed exclusions, time profiles, caller-detail rules and their native follow-up passed. Affected physical/account routes and signed-release gates remain. [Track and evidence](tracks/routing_rules_20261129/plan.md)
-- [~] **Track 32 — Android 17 usability, reliability and emerging APIs**. The Journal and review shortcuts, widget, work diagnostics, callback contact picker and screen-sharing protection have Android 17 development evidence. The synthetic provider trigger probe passed. Adaptive scenes are in qualification. Production trigger recovery, wider form-factor checks and four experiments remain open. [Track and evidence](tracks/android17_frontier_20261130/plan.md)
+- [~] **Track 32 — Android 17 usability, reliability and emerging APIs**. The Journal and review shortcuts, widget, work diagnostics, callback contact picker and screen-sharing protection have Android 17 development evidence. The synthetic provider trigger probe passed. Adaptive scenes are in qualification. Production trigger recovery is blocked in PR #201; broader form-factor/gesture checks, three unstarted experiments and remaining hybrid-signing qualification (PR #203) are open. [Track and evidence](tracks/android17_frontier_20261130/plan.md)
 
 The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) preserves the original bounded merge sequence and its exact source and test evidence. The [execution sequence](product-roadmap-android17.md#execution-sequence) links the follow-ups and their remaining gates. Use the [release verification](tracks/release_20261020/verification.md#active-release-gates) for production acceptance.
+
+## Execution issue reconciliation
+
+As at 5 December, main `4ce1cc5d` includes PR #204. The active acceptance and next-work queues are linked below; the individual track plans and immutable receipts remain authoritative for completion.
+
+| Scope | GitHub work | Exit boundary |
+|---|---|---|
+| Tracks 5, 6, 14, 23, 30, 31 | [issue #205](https://github.com/edithatogo/CallTrack/issues/205) | Signed source, actual physical/account/reminder acceptance, seven accepted intervals and authorised distribution; close only evidence-supported scope. |
+| Track 32 | [issue #206](https://github.com/edithatogo/CallTrack/issues/206) · [PR #201](https://github.com/edithatogo/CallTrack/pull/201) | Production trigger recovery, adaptive qualification and bounded experiments; no experimental delivery authority. |
+| Engineering maintenance | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
+| Post-release improvements | [issue #208](https://github.com/edithatogo/CallTrack/issues/208) | Small vertical slices within existing owner tracks; no release blocker or automatic scope expansion. |
+
+The earlier issues #115, #116 and #117 are closed development records, not outstanding release acceptance. A merged implementation, qualified development build, signed-candidate rehearsal, physical acceptance and publication are distinct states. Do not close an execution issue solely because a PR merges. Keep signed `c2219dd1`, draft `a2c7a8a2` and subsequent main separate; zero observation intervals have been accepted. See [release verification](tracks/release_20261020/verification.md) and [observation protocol](tracks/release_20261020/seven-day-observation.md).
 
 ## Deferred: no active implementation or automatic CI
 
