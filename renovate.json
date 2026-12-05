@@ -1,7 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":dependencyDashboard", "local>edithatogo/renovate-config"],
-  "gradle-wrapper": { "enabled": true },
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    "local>edithatogo/renovate-config"
+  ],
+  "gradle-wrapper": {
+    "enabled": true
+  },
   "ignoreUnstable": true,
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
@@ -9,14 +15,34 @@
   "platformAutomerge": true,
   "packageRules": [
     {
-      "description": "Keep the Kotlin compiler, AndroidX and Compose BOM in one checked PR",
-      "matchManagers": ["gradle"],
-      "matchPackageNames": ["androidx.**", "org.jetbrains.kotlin**", "org.jetbrains.compose**"],
+      "description": "Keep AndroidX, Compose and Kotlinx library updates in their existing group independently of Kotlin compiler qualification",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "androidx.**",
+        "org.jetbrains.compose**",
+        "org.jetbrains.kotlinx**"
+      ],
       "groupName": "AndroidX & Compose Ecosystem",
       "separateMajorMinor": false,
       "separateMinorPatch": false,
       "dependencyDashboardApproval": false,
       "automerge": true
+    },
+    {
+      "description": "Review Kotlin compiler and plugins separately: CodeQL 2.27.6 cannot analyse Kotlin 2.5 (issue #207, PR #202); keep freshness and security reporting enabled",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.kotlin(?:[:.]|$)/"
+      ],
+      "groupName": "Kotlin compiler and plugins",
+      "separateMajorMinor": false,
+      "separateMinorPatch": false,
+      "dependencyDashboardApproval": true,
+      "automerge": false
     }
   ]
 }
