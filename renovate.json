@@ -15,13 +15,14 @@
   "platformAutomerge": true,
   "packageRules": [
     {
-      "description": "Group AndroidX and Compose updates independently of Kotlin compiler qualification",
+      "description": "Keep AndroidX, Compose and Kotlinx library updates in their existing group independently of Kotlin compiler qualification",
       "matchManagers": [
         "gradle"
       ],
       "matchPackageNames": [
         "androidx.**",
-        "org.jetbrains.compose**"
+        "org.jetbrains.compose**",
+        "org.jetbrains.kotlinx**"
       ],
       "groupName": "AndroidX & Compose Ecosystem",
       "separateMajorMinor": false,
