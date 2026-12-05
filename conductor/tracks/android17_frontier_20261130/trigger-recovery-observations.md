@@ -42,6 +42,28 @@ write to settle and verifying an unlocked user and non-stopped app. It does not
 close the production reboot gate. The [draft PR](https://github.com/edithatogo/CallTrack/pull/201)
 links the earlier failures, standalone comparison and cleanup details.
 
+## Earlier diagnostic and reboot receipts
+
+On the dedicated Android 17 ARM64 emulator, a synthetic call-history request
+was registered before a reboot. The final exploratory run allowed Android's
+package-state write to settle, then confirmed the app was not stopped and the
+user was unlocked after reboot. A WorkManager job reappeared; a tagged synthetic
+call-log insertion was followed by the exact request reporting `SUCCEEDED` and
+the CallLog authority. Cleanup removed the fixture and packages. The earlier
+immediate-reboot attempts did not establish a regression: one had not confirmed
+user unlock, and another found the fresh app stopped after reboot.
+
+The debug app and test APKs were built from Android source at `6a95475`; their
+SHA-256 values were `a8fa50d279363ebf7c91c3af149b652d1be878feed1c76a45a4d1232c30d1339`
+and `118debc41b4f9034cf66ff94f38743ce764586514df24604481654b5927133f6`.
+The local exploratory runner and private receipt are retained in this
+qualification workspace; their SHA-256 values are
+`25991a81d1844f68a03c69907f7b35089aa972d5829732a0fb8cb331b52c7594`
+and `bc21c74f98bf1405dc3bfc55a080be31bea535c39f95b7d7a946787b5d163a2d`.
+This local result is not the protected hosted reboot gate.
+
+The [initial hosted failure](https://github.com/edithatogo/CallTrack/actions/runs/47370603843), [separate hosted diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/47376841728) and [debug-logging diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/47381689344) remain part of the failure history. The earlier instrumentation-interference hypothesis is superseded by the later shell-driven reproduction after completed work. None of these results proves a production fix.
+
 ## Adaptive emulator checks
 
 The component-level adaptive record test passed with accessibility checks at

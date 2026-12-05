@@ -10,6 +10,12 @@ the remaining
 [Track 5 release gates](../release_20261020/verification.md#active-release-gates)
 pass.
 
+The 4 December strict version audit requests Kotlin 2.5.0, but the current
+CodeQL 2.27.6 Java/Kotlin analyzer rejects that compiler. The tested upgrade is
+retained in [draft PR #202](https://github.com/edithatogo/CallTrack/pull/202).
+Keep the current compiler and both checks until a released CodeQL version
+supports the upgrade; this does not close K07 or the release gates.
+
 The [K07 host qualification checkpoint](k07-qualification-20261201.md) repairs the
 standalone lifecycle observer for Proto DataStore, verifies its host contracts
 and reuses source-equivalent Android 17 migration/UI recovery evidence. The

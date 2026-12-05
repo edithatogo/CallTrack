@@ -13,6 +13,7 @@ import json
 import os
 import re
 import stat
+import time
 from parity_environment import EmulatorDisplayEnvironment as EmulatorEnvironment
 from pathlib import Path
 import subprocess
@@ -67,6 +68,91 @@ def check_adaptive_windows(command, check):
             if profile == 'expanded':
                 check('expandedSettingsShowsOneActiveDetailWithAccessibleNavigation',
                       'com.markobl.calllogsync.slice.AdaptiveCallTrackNavigationTest')
+
+
+def check_call_history_process_recovery(command, check, token):
+    """Drive a synthetic change while no instrumentation process is running."""
+    if not re.fullmatch(r'[a-f0-9]{32}', token):
+        raise ValueError('Invalid synthetic fixture token')
+    test_class = 'com.markobl.calllogsync.slice.CallHistoryTriggerTest'
+    account = PACKAGE + '.parity.' + token
+
+    def pid():
+        value = command('shell', 'pidof ' + PACKAGE + ' || true')
+        if value and not re.fullmatch(r'[1-9][0-9]{0,8}', value):
+            raise RuntimeError('Unexpected app process identity')
+        return value
+
+    def pending_probe():
+        # Only retain lines for the fixed synthetic worker, not the system job dump.
+        lines = command('shell', "dumpsys jobscheduler | grep -F '#CallHistoryTriggerProbe#' "
+                        "| grep -F 'org.calltrack.community.dev/' || true")
+        return any(line.strip().startswith('JOB ') and PACKAGE in line and
+                   '#CallHistoryTriggerProbe#' in line for line in lines.splitlines())
+
+    def query_fixture():
+        return command('shell', 'content query --uri content://call_log/calls '
+                       '--projection _id --where "subscription_id=\'' + account + '\'"')
+
+    def await_condition(predicate, message, seconds):
+        deadline = time.monotonic() + seconds
+        while not predicate():
+            if time.monotonic() >= deadline:
+                raise RuntimeError(message)
+            time.sleep(0.5)
+
+    try:
+        check('prepareCallLogTriggerForProcessDeath', test_class)
+        work_id = command('shell', 'run-as', PACKAGE, 'cat', 'cache/trigger-probe-' + token)
+        try:
+            if str(uuid.UUID(work_id)) != work_id:
+                raise ValueError('Noncanonical UUID')
+        except ValueError as error:
+            raise RuntimeError('Unexpected probe work identity') from error
+        started = command('shell', 'am', 'start', '-W', '-n',
+                          PACKAGE + '/com.markobl.calllogsync.slice.CalendarSliceActivity')
+        if 'Status: ok' not in started:
+            raise RuntimeError('App did not start before the process-death probe')
+        # Match the qualified idle-process scenario before moving it to the background.
+        time.sleep(5)
+        original = pid()
+        if not original:
+            raise RuntimeError('App process was not present before the probe')
+        command('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+        def cached():
+            importance = command('shell', 'cmd', 'activity', 'package-importance', PACKAGE)
+            if not re.fullmatch(r'[0-9]{1,4}', importance):
+                raise RuntimeError('Unexpected app process importance')
+            return pid() == original and 400 <= int(importance) < 1000
+
+        await_condition(cached, 'App process did not become cached', 15)
+        if not pending_probe():
+            raise RuntimeError('App process or registered trigger changed before the signal')
+        command('shell', 'run-as', PACKAGE, 'kill', '-9', original)
+        await_condition(lambda: not pid(), 'App process survived the signal', 15)
+        if not pending_probe() or query_fixture() != 'No result found.' or pid():
+            raise RuntimeError('Synthetic trigger was not ready with the app absent')
+        date = int(time.time() * 1000)
+        result = command('shell', 'content insert --uri content://call_log/calls '
+                         '--bind subscription_id:s:' + account + ' --bind number:s:5550100 '
+                         '--bind date:l:' + str(date) + ' --bind type:i:2 '
+                         '--bind duration:l:2 --bind presentation:i:1')
+        if 'Exception' in result or 'Error' in result:
+            raise RuntimeError('Synthetic call fixture insert failed')
+        if not re.fullmatch(r'Row: 0 _id=[0-9]+', query_fixture()):
+            raise RuntimeError('Synthetic call fixture was not inserted exactly once')
+        restarted = False
+
+        def settled():
+            nonlocal restarted
+            current = pid()
+            restarted = restarted or bool(current and current != original)
+            return restarted and not pending_probe()
+
+        await_condition(settled, 'Triggered job did not settle after process death', 40)
+        check('verifyCallLogTriggerAfterProcessDeath', test_class)
+    finally:
+        check('cleanupCallLogProcessDeathProbe', test_class)
 
 
 def check_journal_date_pickers(command, check):
@@ -810,6 +896,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallJournalPickerTest')
             check('callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges',
                   'com.markobl.calllogsync.slice.CallHistoryTriggerTest')
+            check_call_history_process_recovery(command, check, receipt['fixture_token'])
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
             # Authored callbacks remain usable without source/calendar or notification access.
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
