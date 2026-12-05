@@ -59,7 +59,35 @@ def verify_future_sequence(conductor, tracks, locations):
         resolved.append(track['status'] == 'completed' or deferred)
 
 
-def verify(private_sources=False):
+def verify_execution_issues(conductor, live=False):
+    issues = json.loads((conductor / 'active-scope.json').read_text()).get('execution_issues')
+    assert isinstance(issues, dict) and issues, 'Missing active execution issue mapping'
+    numbers = list(issues.values())
+    assert all(type(number) is int and number > 0 for number in numbers), 'Invalid execution issue ID'
+    assert len(set(numbers)) == len(numbers), 'Duplicate execution issue ID'
+    registry = (conductor / 'tracks.md').read_text()
+    _, marker, section = registry.partition('## Execution issue reconciliation\n')
+    assert marker, 'Missing execution issue registry section'
+    links = re.findall(
+        r'(?m)^\|[^|\n]+\|\s*\[issue #(\d+)\]\(https://github\.com/edithatogo/CallTrack/issues/(\d+)\)',
+        section.split('\n## ', 1)[0],
+    )
+    assert all(label == target for label, target in links) and sorted(int(target) for _, target in links) == sorted(numbers), (
+        'Primary execution issue links do not match active scope'
+    )
+    if live:
+        for number in sorted(numbers):
+            issue = json.loads(subprocess.check_output(
+                ['gh', 'api', '--method', 'GET', '--hostname', 'github.com',
+                 f'repos/edithatogo/CallTrack/issues/{number}'], text=True, timeout=30,
+            ))
+            assert issue.get('number') == number and issue.get('state') == 'open' and 'pull_request' not in issue, (
+                f'Expected open active execution issue #{number}; reconcile scope and evidence'
+            )
+        print(f'PASS: {len(numbers)} active execution issues are open on GitHub; no acceptance inferred.')
+
+
+def verify(private_sources=False, live_execution_issues=False):
     conductor = ROOT / 'conductor'
     tracks = {}
     locations = {}
@@ -79,6 +107,7 @@ def verify(private_sources=False):
     for track_id in tracks:
         walk(track_id, [])
     verify_future_sequence(conductor, tracks, locations)
+    verify_execution_issues(conductor, live=live_execution_issues)
     documents = list(conductor.rglob('*.md'))
     for document in documents:
         for link in re.findall(r'\]\(([^)]+)\)', document.read_text()):
@@ -116,4 +145,6 @@ def verify(private_sources=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--private-sources', action='store_true')
-    verify(parser.parse_args().private_sources)
+    parser.add_argument('--live-execution-issues', action='store_true')
+    args = parser.parse_args()
+    verify(args.private_sources, args.live_execution_issues)

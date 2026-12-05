@@ -35,6 +35,8 @@ As at 5 December, main `4ce1cc5d` includes PR #204. The active acceptance and ne
 | Engineering maintenance | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
 | Post-release improvements | [issue #208](https://github.com/edithatogo/CallTrack/issues/208) | Small vertical slices within existing owner tracks; no release blocker or automatic scope expansion. |
 
+The existing Conductor verifier checks the primary issue links against `active-scope.json`. Its opt-in `--live-execution-issues` check reads the mapped issue numbers from GitHub; a scheduled/main-dispatch metadata-only job in the weekly audit runs it separately from Android dependency qualification. Missing, closed or PR-valued references fail the readback. It does not write issues, infer acceptance or replace track evidence.
+
 The earlier issues #115, #116 and #117 are closed development records, not outstanding release acceptance. A merged implementation, qualified development build, signed-candidate rehearsal, physical acceptance and publication are distinct states. Do not close an execution issue solely because a PR merges. Keep signed `c2219dd1`, draft `a2c7a8a2` and subsequent main separate; zero observation intervals have been accepted. See [release verification](tracks/release_20261020/verification.md) and [observation protocol](tracks/release_20261020/seven-day-observation.md).
 
 ## Deferred: no active implementation or automatic CI
