@@ -21,8 +21,8 @@ class ExecutionIssues(unittest.TestCase):
         self.registry = self.root / 'tracks.md'
         self.registry.write_text(
             '## Execution issue reconciliation\n\n'
-            '| Release | [issue #205](https://github.com/edithatogo/CallTrack/issues/205) | Open |\n'
-            '| Maintenance | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · '
+            '| Release | `release_acceptance` | [issue #205](https://github.com/edithatogo/CallTrack/issues/205) | Open |\n'
+            '| Maintenance | `engineering_maintenance` | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · '
             '[issue #91](https://github.com/edithatogo/CallTrack/issues/91) | Open |\n'
             '\n## Historical records\n'
         )
@@ -42,6 +42,16 @@ class ExecutionIssues(unittest.TestCase):
     def test_duplicate_issue_ids_are_rejected(self):
         self.write_mapping({'release_acceptance': 205, 'engineering_maintenance': 205})
         with self.assertRaisesRegex(AssertionError, 'Duplicate execution issue ID'):
+            VERIFY.verify_execution_issues(self.root)
+
+    def test_swapped_issue_owners_are_rejected(self):
+        self.write_mapping({'release_acceptance': 207, 'engineering_maintenance': 205})
+        with self.assertRaisesRegex(AssertionError, 'issue links'):
+            VERIFY.verify_execution_issues(self.root)
+
+    def test_duplicate_registry_owner_keys_are_rejected(self):
+        self.registry.write_text(self.registry.read_text().replace('`engineering_maintenance`', '`release_acceptance`'))
+        with self.assertRaisesRegex(AssertionError, 'issue links'):
             VERIFY.verify_execution_issues(self.root)
 
     def test_noninteger_or_nonpositive_issue_ids_are_rejected(self):

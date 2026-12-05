@@ -68,12 +68,16 @@ def verify_execution_issues(conductor, live=False):
     registry = (conductor / 'tracks.md').read_text()
     _, marker, section = registry.partition('## Execution issue reconciliation\n')
     assert marker, 'Missing execution issue registry section'
-    # Only the first issue link per row is its primary owner; later links are supporting references.
+    # Each row's owner key maps to its first issue link; later links are supporting references.
     links = re.findall(
-        r'(?m)^\|[^|\n]+\|\s*\[issue #(\d+)\]\(https://github\.com/edithatogo/CallTrack/issues/(\d+)\)',
+        r'(?m)^\|[^|\n]+\|\s*`([a-z][a-z0-9_]*)`\s*\|\s*'
+        r'\[issue #(\d+)\]\(https://github\.com/edithatogo/CallTrack/issues/(\d+)\)',
         section.split('\n## ', 1)[0],
     )
-    assert all(label == target for label, target in links) and sorted(int(target) for _, target in links) == sorted(numbers), (
+    assert (len(links) == len(issues)
+            and len({key for key, _, _ in links}) == len(links)
+            and all(label == target for _, label, target in links)
+            and {key: int(target) for key, _, target in links} == issues), (
         'Primary execution issue links do not match active scope'
     )
     if live:

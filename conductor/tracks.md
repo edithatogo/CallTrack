@@ -28,14 +28,14 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 As at 5 December, main `4ce1cc5d` includes PR #204. The active acceptance and next-work queues are linked below; the individual track plans and immutable receipts remain authoritative for completion.
 
-| Scope | GitHub work | Exit boundary |
-|---|---|---|
-| Tracks 5, 6, 14, 23, 30, 31 | [issue #205](https://github.com/edithatogo/CallTrack/issues/205) | Signed source, actual physical/account/reminder acceptance, seven accepted intervals and authorised distribution; close only evidence-supported scope. |
-| Track 32 | [issue #206](https://github.com/edithatogo/CallTrack/issues/206) · [PR #201](https://github.com/edithatogo/CallTrack/pull/201) | Production trigger recovery, adaptive qualification and bounded experiments; no experimental delivery authority. |
-| Engineering maintenance | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
-| Post-release improvements | [issue #208](https://github.com/edithatogo/CallTrack/issues/208) | Small vertical slices within existing owner tracks; no release blocker or automatic scope expansion. |
+| Scope | Owner key | GitHub work | Exit boundary |
+|---|---|---|---|
+| Tracks 5, 6, 14, 23, 30, 31 | `release_acceptance` | [issue #205](https://github.com/edithatogo/CallTrack/issues/205) | Signed source, actual physical/account/reminder acceptance, seven accepted intervals and authorised distribution; close only evidence-supported scope. |
+| Track 32 | `android17_frontier` | [issue #206](https://github.com/edithatogo/CallTrack/issues/206) · [PR #201](https://github.com/edithatogo/CallTrack/pull/201) | Production trigger recovery, adaptive qualification and bounded experiments; no experimental delivery authority. |
+| Engineering maintenance | `engineering_maintenance` | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
+| Post-release improvements | `post_release_roadmap` | [issue #208](https://github.com/edithatogo/CallTrack/issues/208) | Small vertical slices within existing owner tracks; no release blocker or automatic scope expansion. |
 
-The existing Conductor verifier checks the first (primary) issue link of each execution row against `active-scope.json`; later links are supplementary context, not mapped owners. Its opt-in `--live-execution-issues` check reads the mapped issue numbers from GitHub. The independent weekly metadata job runs on schedule or manual dispatch from main, intentionally not on each Gradle push; ordinary protected qualification always checks the static mapping. Missing, closed or PR-valued references and unavailable readback fail rather than infer acceptance. It does not write issues or replace track evidence.
+The existing Conductor verifier checks each owner key and first (primary) issue link against `active-scope.json`; later links are supplementary context, not mapped owners. Its opt-in `--live-execution-issues` check reads the mapped issue numbers from GitHub. The independent weekly metadata job runs on schedule or manual dispatch from main, intentionally not on each Gradle push; ordinary protected qualification always checks the static mapping. Missing, closed or PR-valued references and unavailable readback fail rather than infer acceptance. It does not write issues or replace track evidence.
 
 The earlier issues #115, #116 and #117 are closed development records, not outstanding release acceptance. A merged implementation, qualified development build, signed-candidate rehearsal, physical acceptance and publication are distinct states. Do not close an execution issue solely because a PR merges. Keep signed `c2219dd1`, draft `a2c7a8a2` and subsequent main separate; zero observation intervals have been accepted. See [release verification](tracks/release_20261020/verification.md) and [observation protocol](tracks/release_20261020/seven-day-observation.md).
 
