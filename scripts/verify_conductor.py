@@ -68,6 +68,7 @@ def verify_execution_issues(conductor, live=False):
     registry = (conductor / 'tracks.md').read_text()
     _, marker, section = registry.partition('## Execution issue reconciliation\n')
     assert marker, 'Missing execution issue registry section'
+    # Only the first issue link per row is its primary owner; later links are supporting references.
     links = re.findall(
         r'(?m)^\|[^|\n]+\|\s*\[issue #(\d+)\]\(https://github\.com/edithatogo/CallTrack/issues/(\d+)\)',
         section.split('\n## ', 1)[0],
@@ -77,11 +78,15 @@ def verify_execution_issues(conductor, live=False):
     )
     if live:
         for number in sorted(numbers):
-            issue = json.loads(subprocess.check_output(
-                ['gh', 'api', '--method', 'GET', '--hostname', 'github.com',
-                 f'repos/edithatogo/CallTrack/issues/{number}'], text=True, timeout=30,
-            ))
-            assert issue.get('number') == number and issue.get('state') == 'open' and 'pull_request' not in issue, (
+            try:
+                issue = json.loads(subprocess.check_output(
+                    ['gh', 'api', '--method', 'GET', '--hostname', 'github.com',
+                     f'repos/edithatogo/CallTrack/issues/{number}'], text=True, timeout=30,
+                ))
+            except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
+                raise RuntimeError(f'Could not read active execution issue #{number} from GitHub') from error
+            assert (isinstance(issue, dict) and issue.get('number') == number
+                    and issue.get('state') == 'open' and 'pull_request' not in issue), (
                 f'Expected open active execution issue #{number}; reconcile scope and evidence'
             )
         print(f'PASS: {len(numbers)} active execution issues are open on GitHub; no acceptance inferred.')

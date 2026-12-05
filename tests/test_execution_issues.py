@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -38,12 +39,22 @@ class ExecutionIssues(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'issue links'):
             VERIFY.verify_execution_issues(self.root)
 
-    def test_duplicate_and_noninteger_issue_ids_are_rejected(self):
-        for number in (205, True, '207', 0):
+    def test_duplicate_issue_ids_are_rejected(self):
+        self.write_mapping({'release_acceptance': 205, 'engineering_maintenance': 205})
+        with self.assertRaisesRegex(AssertionError, 'Duplicate execution issue ID'):
+            VERIFY.verify_execution_issues(self.root)
+
+    def test_noninteger_or_nonpositive_issue_ids_are_rejected(self):
+        for number in (True, '207', 0, -1):
             with self.subTest(number=number):
                 self.write_mapping({'release_acceptance': 205, 'engineering_maintenance': number})
-                with self.assertRaises(AssertionError):
+                with self.assertRaisesRegex(AssertionError, 'Invalid execution issue ID'):
                     VERIFY.verify_execution_issues(self.root)
+
+    def test_supplementary_issue_requires_its_own_primary_row_if_added_to_scope(self):
+        self.write_mapping({'release_acceptance': 205, 'engineering_maintenance': 207, 'dependency_dashboard': 91})
+        with self.assertRaisesRegex(AssertionError, 'issue links'):
+            VERIFY.verify_execution_issues(self.root)
 
     def test_mismatched_displayed_issue_is_rejected(self):
         self.registry.write_text(self.registry.read_text().replace('[issue #205]', '[issue #999]'))
@@ -61,11 +72,22 @@ class ExecutionIssues(unittest.TestCase):
     def test_live_closed_issue_or_pull_request_is_rejected(self):
         for result in ({'number': 205, 'state': 'closed'},
                        {'number': 205, 'state': 'open', 'pull_request': {}},
-                       {'number': 999, 'state': 'open'}):
+                       {'number': 999, 'state': 'open'}, []):
             with self.subTest(result=result), patch.object(
                 VERIFY.subprocess, 'check_output', return_value=json.dumps(result)
             ), self.assertRaisesRegex(AssertionError, 'active execution issue'):
                 VERIFY.verify_execution_issues(self.root, live=True)
+
+    def test_live_readback_failure_identifies_issue(self):
+        for error in (subprocess.CalledProcessError(1, ['gh']), subprocess.TimeoutExpired(['gh'], 30),
+                      FileNotFoundError('gh')):
+            with (self.subTest(error=error),
+                  patch.object(VERIFY.subprocess, 'check_output', side_effect=error),
+                  self.assertRaisesRegex(RuntimeError, 'Could not read active execution issue #205')):
+                VERIFY.verify_execution_issues(self.root, live=True)
+        with (patch.object(VERIFY.subprocess, 'check_output', return_value='not JSON'),
+              self.assertRaisesRegex(RuntimeError, 'Could not read active execution issue #205')):
+            VERIFY.verify_execution_issues(self.root, live=True)
 
 
 if __name__ == '__main__':
