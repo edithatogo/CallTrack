@@ -63,6 +63,8 @@ androidx-tracing = { module = "androidx.tracing:tracing", version.ref = "tracing
 androidx-window = { module = "androidx.window:window", version.ref = "window" }
 androidx-window-core = { module = "androidx.window:window-core", version.ref = "window" }
 androidx-work = { module = "androidx.work:work-runtime", version.ref = "work" }
+# Released WorkManager Room 2 ABI; instrumentation diagnostic only, not production persistence.
+androidx-workmanager-room-runtime = "androidx.room:room-runtime:2.7.0"
 androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidxJunit" }
 androidx-test-espresso = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
 androidx-test-rules = { module = "androidx.test:rules", version.ref = "androidxRules" }

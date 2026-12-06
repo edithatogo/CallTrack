@@ -164,7 +164,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.junit)
     // The isolated WorkManager 2.12.0 diagnostic needs its already-resolved Room 2 ABI.
     // This test-only edge does not replace the application's Room 3 database.
-    androidTestImplementation("androidx.room:room-runtime:2.7.0")
+    androidTestImplementation(libs.androidx.workmanager.room.runtime)
     androidTestImplementation(libs.androidx.test.espresso)
     androidTestImplementation(libs.androidx.compose.test.junit)
     androidTestImplementation(libs.androidx.compose.test.accessibility)

@@ -103,3 +103,26 @@ acceptance remain unchanged. Require a successful compile and observed
 intact control, then report the actual terminal/missing-work results.
 Receive #224's independent Rust-only changes from main without altering
 the diagnostic's dependency trust policy.
+
+### Diagnostic catalog and formatter correction
+
+The [revised diagnostic build](https://github.com/edithatogo/CallTrack/actions/runs/47661868764/job/146120987297)
+compiled the corrected released-library test, then failed Android lint
+`UseTomlInstead` for the literal Room 2.7.0 androidTest dependency.
+The exact existing version is now exposed via a distinct test-only catalog
+alias; the production Room 3.0.3 alias and dependency verification XML
+are unchanged. The static catalog contract reproduced the missing-alias
+failure before correction and passed afterward; the persistent Python
+regression and actual Android lint still need the hosted suite.
+
+The [strict formatting gate](https://github.com/edithatogo/CallTrack/actions/runs/47661868770/job/146120987344)
+also rejected the diagnostic Kotlin layout. Local DNS prevents obtaining
+the approved formatter. A temporary read-only PR-201 job uses the exact
+publisher ktfmt 0.65.1 JAR SHA-256 already in verification metadata,
+formats a copy and retains source revision, original/formatted blob
+identities and the formatted source. It does not mutate the checkout,
+waive ktfmtCheck or alter the native diagnostic. Apply only the verified
+formatting change after reviewing the original and formatted contents.
+Remove the receipt-only helper once it has served this purpose. Do not
+promote the draft or claim library regression results until the actual
+native diagnostic executes with the intact control.
