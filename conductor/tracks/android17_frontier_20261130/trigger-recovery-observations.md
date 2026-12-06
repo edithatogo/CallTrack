@@ -148,3 +148,5 @@ from missing unfinished jobs and preserve the valid content-trigger job
 and its schedule timestamp. No actual library test result or correction
 is claimed. Receive accepted main `cd500eb9e2d768039d48bd218f68d9c026f17737` without changing the
 existing app-level test assertions.
+
+The [direct published-library diagnostic](workmanager-reconciliation-regression.md#direct-published-library-diagnostic--7-december-2026) adds an isolated API 37 reproduction of the actual reconcile method, with a control and both desired-state regressions. Execution is pending. Original app-level recovery and production trigger-off boundary remain unchanged.

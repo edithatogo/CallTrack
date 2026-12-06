@@ -140,7 +140,10 @@ tasks.register('clean', Delete) {
 }
 
 // CodeQL's Gradle autobuilder requests the JVM lifecycle task for Kotlin DSL builds.
+// Include the same Java/Kotlin variants as the independent extraction experiment.
 tasks.register('testClasses') {
     group = 'build'
-    dependsOn ':app:assemble', ':app:compileDebugUnitTestJavaWithJavac'
+    dependsOn ':app:assemble', ':app:compileDebugUnitTestJavaWithJavac',
+        ':app:compileReleaseUnitTestJavaWithJavac', ':app:assembleDebugAndroidTest',
+        ':macrobenchmark:assembleBenchmark'
 }

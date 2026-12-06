@@ -51,3 +51,32 @@ application, native compilation, execution, generation controls and a runtime
 fix have not been performed. This environment has no qualified AndroidX
 checkout or accessible dedicated device. Periodic recovery and the
 production trigger-off policy are unchanged.
+
+## Direct published-library diagnostic — 7 December 2026
+
+A new test-only hosted workflow exercises WorkManager 2.12.0's actual
+`SystemJobScheduler.reconcileJobs` with the released library on a fresh
+API 37 emulator. This avoids needing a complete AndroidX source checkout
+for the initial RED. It uses `WorkDatabase.create(..., true)` for an
+isolated in-memory database and requires an empty WorkManager namespace,
+explicit instrumentation opt-in, a job-owned emulator and no call/calendar
+permissions. One synthetic job has a content trigger on an untouched
+fixture URI; no notification is generated. Missing mappings and states
+exist only in the in-memory database. Only its single synthetic job is
+cancelled; package absence is checked before installation and verified
+after cleanup. The driver retains raw instrumentation output, per-case
+outcomes and source-bound build receipt.
+
+Three cases run separately: intact active job control, retained terminal
+mapping, and missing unfinished work. The original desired timestamp
+and state assertions are not relaxed. A failed assertion or incomplete
+instrumentation makes the diagnostic job fail, but all three cases are
+attempted and evidence retained. The separate original protected app-level
+process-death test stays unchanged. No production DB, scheduler, permissions,
+library pin or release code is changed. The original upstream patch remains
+available for upstream qualification; this is not an upstream submission.
+Compilation and actual library RED/GREEN evidence are pending, not assumed.
+
+Receive Kotlin 2.5 main while preserving the original app-level assertion
+and upstream patch. The overlapping Kotlin track plan retains the accepted
+compiler audit checkpoint rather than the superseded pre-merge hold.

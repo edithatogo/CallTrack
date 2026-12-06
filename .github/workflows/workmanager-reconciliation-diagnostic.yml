@@ -1,0 +1,149 @@
+name: Isolated WorkManager reconciliation diagnostic
+# Diagnostic RED tests are not a production scheduler or required-check substitute.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/workmanager-reconciliation-diagnostic.yml'
+      - 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/WorkManagerReconciliationDiagnosticTest.kt'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  workmanager-reconciliation:
+    if: github.repository == 'edithatogo/CallTrack' && github.event.pull_request.number == 201 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+100000002.0.LTS'
+      # Downloaded dependencies only; never cache built APKs, task outputs or credentials.
+      # Gradle's checked-in verification metadata remains authoritative on every resolution.
+      - name: Restore verified-dependency artifact cache
+        id: gradle-artifact-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2/files-2.1
+          key: calltrack-gradle-artifacts-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'gradle/libs.versions.toml', '**/*.gradle', '**/*.gradle.kts', 'gradle.properties') }}
+      - name: Prepare the qualified tools and source-bound APKs
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"
+          java -version 2>&1 | grep -F 'Temurin-25.0.5.1+2'
+          test -e /dev/kvm
+          sudo chown "$(id -un)" /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$sdkmanager_path"
+          "$sdkmanager_path" "platforms;android-37.1" "build-tools;35.0.0" \
+            "build-tools;36.0.0" "system-images;android-37.2;google_apis_ps16k;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          mkdir -p .local/slice-evidence
+          ln -s "$ANDROID_HOME" .local/android-sdk
+          .venv/bin/python scripts/run_slice_build.py --jdk "$JAVA_HOME" --sdk "$ANDROID_HOME"
+      - name: Boot a fresh dedicated API 37 emulator
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/calltrack-workmanager-diagnostic-avd
+        run: |
+          set -euo pipefail
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          tools_dir="$(dirname "$sdkmanager_path")"
+          mkdir -p "$ANDROID_AVD_HOME"
+          "$tools_dir/avdmanager" create avd --name calltrack-workmanager-diagnostic \
+            --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
+            --device pixel_6 --path "$ANDROID_AVD_HOME/calltrack-workmanager-diagnostic.avd"
+          "$ANDROID_HOME/emulator/emulator" -avd calltrack-workmanager-diagnostic -port 5554 \
+            -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect \
+            > .local/slice-evidence/workmanager-reconcile-emulator.log 2>&1 &
+          timeout 180 "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 wait-for-device
+          for _ in $(seq 1 90); do
+            if [ "$(timeout 15 "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+              break
+            fi
+            sleep 2
+          done
+          test "$(timeout 15 "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
+      - name: Run isolated library regressions without provider permissions
+        run: |
+          set -euo pipefail
+          adb() { "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 "$@"; }
+          test "$(adb emu avd name | tr -d '\r' | head -n 1)" = calltrack-workmanager-diagnostic
+          test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 37
+          test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          app=org.calltrack.community.dev
+          testapp=org.calltrack.community.dev.test
+          out=.local/workmanager-reconcile-evidence
+          mkdir -p "$out"
+          absent() {
+            local packages
+            packages="$(adb shell pm list packages "$1" | tr -d '\r')" || return 2
+            ! grep -Fxq "package:$1" <<< "$packages"
+          }
+          absent "$app"
+          absent "$testapp"
+          cleanup() {
+            local result=$?
+            trap - EXIT
+            set +e
+            adb uninstall "$testapp" > "$out/test-uninstall.log" 2>&1
+            adb uninstall "$app" > "$out/app-uninstall.log" 2>&1
+            if absent "$testapp" && absent "$app"; then
+              echo 'verified' > "$out/package-cleanup.txt"
+            else
+              echo 'failed' > "$out/package-cleanup.txt"
+              result=1
+            fi
+            exit "$result"
+          }
+          trap cleanup EXIT
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          status=0
+          testclass=com.markobl.calllogsync.slice.WorkManagerReconciliationDiagnosticTest
+          for method in intactContentJobControl retainedTerminalMappingDoesNotResetValidContentJob missingUnfinishedJobResetsOnlyMissingWork; do
+            if adb shell am instrument -w -r -e workManagerReconciliationDiagnostic true \
+                -e class "$testclass#$method" "$testapp/androidx.test.runner.AndroidJUnitRunner" \
+                | tee "$out/$method.log"; then
+              if grep -Fq 'OK (1 test)' "$out/$method.log" && \
+                  grep -Fq 'WM_RECONCILE' "$out/$method.log"; then
+                printf '%s\tpassed\n' "$method" >> "$out/results.tsv"
+              else
+                printf '%s\tfailed-or-incomplete\n' "$method" >> "$out/results.tsv"
+                status=1
+              fi
+            else
+              printf '%s\tinstrumentation-failed\n' "$method" >> "$out/results.tsv"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Retain RED/GREEN source-bound diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workmanager-reconciliation-${{ github.run_attempt }}
+          path: |
+            .local/slice-evidence/
+            .local/workmanager-reconcile-evidence/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Stop the job-owned emulator
+        if: always()
+        run: timeout 10 "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 emu kill || true
