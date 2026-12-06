@@ -75,5 +75,11 @@
     "no implicit duplicate or calendar write",
     "physical phone and provider readback",
     "signing/licence/release gates"
-  ]
+  ],
+  "execution_issues": {
+    "release_acceptance": 205,
+    "android17_frontier": 206,
+    "engineering_maintenance": 207,
+    "post_release_roadmap": 208
+  }
 }

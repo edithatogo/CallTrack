@@ -120,7 +120,7 @@ tree after the protected hosted checks passed.
 - [ ] Implement and test supported Android 17 Handoff for non-sensitive screen
   context across two eligible Android devices. Verify unavailable destination
   data, no sensitive extras, lifecycle interruption and duplicate-free recovery.
-- [ ] Qualify hybrid APK signing with disposable keys and a test signing lineage.
+- [~] Qualify hybrid APK signing with disposable keys and a test signing lineage.
   Verify Android 17 install and in-place update, signer lineage, rollback,
   reproducible artifacts and key recovery. Keep the current signed 0.1.0
   candidate and its [release qualification](../release_20261020/plan.md) distinct.
@@ -129,6 +129,8 @@ tree after the protected hosted checks passed.
   rollback, incremental installation and CTS remain open.
 
 ## 4. Acceptance and integration
+
+Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) is merged partial signing evidence, not a completed signing promotion.
 
 - [ ] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`

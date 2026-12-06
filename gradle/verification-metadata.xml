@@ -10232,5 +10232,182 @@
             <sha256 value="08cbaf3325b54e0f8ef8da85e4eb596f7d946f843e5d1600385463f3268a4ef0" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="com.google.devtools.ksp" name="com.google.devtools.ksp.gradle.plugin" version="2.3.15">
+         <artifact name="com.google.devtools.ksp.gradle.plugin-2.3.15.pom">
+            <sha256 value="add69f5e7cbb5462929deb5d72da4d6f1bbd80ba931b59a72ae9243953f36de7" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.devtools.ksp" name="symbol-processing-api" version="2.3.15">
+         <artifact name="symbol-processing-api-2.3.15.jar">
+            <sha256 value="e163d606d942a37347c1dd9a9ccc65e6aeedbbc3de52c19e2cd93a394b94ca02" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="symbol-processing-api-2.3.15.module">
+            <sha256 value="620fe123a952beae09c59b5c8c02ee6a74062ea15a41434af17ece8a67181cc9" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.devtools.ksp" name="symbol-processing-common-deps" version="2.3.15">
+         <artifact name="symbol-processing-common-deps-2.3.15.jar">
+            <sha256 value="ed4cdfa6a9f0f4bbcc83e9c2e1156472118ad2caee095464fab3b2fbdf351f87" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="symbol-processing-common-deps-2.3.15.module">
+            <sha256 value="54c758e9ba430e95bb3f46aa539c6cf9c07a0645d97acb10d5edee423cf87300" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.devtools.ksp" name="symbol-processing-gradle-plugin" version="2.3.15">
+         <artifact name="symbol-processing-gradle-plugin-2.3.15.jar">
+            <sha256 value="fc9d877506c960f0290b34c94f0875af4d4903f75677358631fdeda51fb94817" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="symbol-processing-gradle-plugin-2.3.15.module">
+            <sha256 value="87cd332e2991445966f59f63aed3ffb2cc96bbc62c45828f6910a0a466e37dac" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.devtools.ksp" name="symbol-processing-aa-embeddable" version="2.3.15">
+         <artifact name="symbol-processing-aa-embeddable-2.3.15.jar">
+            <sha256 value="3136b474bce369e8ce582850ba1564f4bb69be7e484f84f6edf22f93c9fe6b6c" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="symbol-processing-aa-embeddable-2.3.15.pom">
+            <sha256 value="881616b6a8dbf2aca8cd942885a13f5e3e67bdaa42cea8e186bd427553a53164" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="io.github.takahirom.roborazzi.gradle.plugin" version="1.81.0">
+         <artifact name="io.github.takahirom.roborazzi.gradle.plugin-1.81.0.pom">
+            <sha256 value="ff6d940779fc217405e19287025612966da75accdf8abf3acb93a721e568d562" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-compose" version="1.81.0">
+         <artifact name="roborazzi-compose-1.81.0.aar">
+            <sha256 value="7f064c546264c830182de055d1c6517c68e71ea98248d3427878c3ef9d605530" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="roborazzi-compose-1.81.0.module">
+            <sha256 value="fdea941dbd7fe17131433c05c9fa635cca8e8d245dd10d69c4ad441b28456cba" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-core-android" version="1.81.0">
+         <artifact name="roborazzi-core-android-1.81.0.module">
+            <sha256 value="7c032761c91aed6915f993b284d4b5c0b8dc8c5e0d1d6923cb5326e82b7c2b86" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="roborazzi-core.aar">
+            <sha256 value="4a981f64b04675d4c6260827b9fb216de6b4c246cc7c2994337ab8c8de63faf0" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-core-jvm" version="1.81.0">
+         <artifact name="roborazzi-core-jvm-1.81.0.module">
+            <sha256 value="dac8b144e6a385da0c224ab25ac7f0d2660aea1072cdac7cd59c719d3cbf42db" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="roborazzi-core-jvm.jar">
+            <sha256 value="18d5a0957dccf38fed41f9270a8db55a74bccc146442e23e0423a25824581798" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-core" version="1.81.0">
+         <artifact name="roborazzi-core-1.81.0.module">
+            <sha256 value="18e50370f42e1f10d0d06b84364c162250ee99b688e36776b98edec062c4130d" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-gradle-plugin" version="1.81.0">
+         <artifact name="roborazzi-gradle-plugin-1.81.0.jar">
+            <sha256 value="c0658912ff197e2729b67fb283c474383fae236a77fec0bee4fc287a0bdd80c6" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="roborazzi-gradle-plugin-1.81.0.module">
+            <sha256 value="78120e23a89f8852c9aaf32c7de703e46aa7fb4c062e620367ff26d44f18efe5" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-painter-jvm" version="1.81.0">
+         <artifact name="roborazzi-painter-jvm-1.81.0.module">
+            <sha256 value="5558c5575602bde74586070cdca6e773f7461b5b4ee03bd1c1405c2dc598389f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="roborazzi-painter-jvm.jar">
+            <sha256 value="f2c35e57406db6a39be6f444e6ad362a6d8f1fad5044917164e8d840b104c8c8" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi-painter" version="1.81.0">
+         <artifact name="roborazzi-painter-1.81.0.module">
+            <sha256 value="b6804eff4923cafbdda2ecb4a11c9a8a4c0a95fac893b04f49636e65d75cd55c" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="io.github.takahirom.roborazzi" name="roborazzi" version="1.81.0">
+         <artifact name="roborazzi-1.81.0.aar">
+            <sha256 value="6d53540bac43c20b5ad1504ef4c360bf04286571baadd84690d3749d08de47e6" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="roborazzi-1.81.0.module">
+            <sha256 value="11285f57f2fa6d4a47884b690e1dc81d8a812851e1d14f37bc65b255d68328ce" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger.hilt.android" name="com.google.dagger.hilt.android.gradle.plugin" version="2.61">
+         <artifact name="com.google.dagger.hilt.android.gradle.plugin-2.61.pom">
+            <sha256 value="8f50eef23edb88eb8dc26ed2ba7bb9b6e64b666af1217b65b885270a1d698f7c" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="dagger-compiler" version="2.61">
+         <artifact name="dagger-compiler-2.61.jar">
+            <sha256 value="79d4676951f97d28356ac422b2f0c1dacb6da6283301ed18e40334935c5c1f76" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="dagger-compiler-2.61.pom">
+            <sha256 value="06abf6ffa32fe9b3d8e63fb43646d61617971eaefa322523092ecce6d900cb2b" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="dagger-lint-aar" version="2.61">
+         <artifact name="dagger-lint-aar-2.61.aar">
+            <sha256 value="50f251b302950582edc9fbeaf6565202f3e1e0a1142b555c4df1dd1fa11b55da" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="dagger-lint-aar-2.61.pom">
+            <sha256 value="ea7c87f897c26a6bc1bca0b6cd7aa88ba041dc817af3d2c9eb1360188c872fef" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="dagger-spi" version="2.61">
+         <artifact name="dagger-spi-2.61.jar">
+            <sha256 value="4313a797d3625a2474917871540d4de1a6f0c34638c691572711cb30eb6b6fb3" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="dagger-spi-2.61.pom">
+            <sha256 value="25c964033fcd0c2d829339c2399c4280316591047f9062bec431db9f278f2c43" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="dagger" version="2.61">
+         <artifact name="dagger-2.61.jar">
+            <sha256 value="d0267a9f157aa63c934a9591e5888a66e3e0979254eb48d7ef430a50d7feb02b" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="dagger-2.61.pom">
+            <sha256 value="c9944eb3f893593344beb683838bb05f990c4d7714fcab5ec436a0cb28559643" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="hilt-android-gradle-plugin" version="2.61">
+         <artifact name="hilt-android-gradle-plugin-2.61.jar">
+            <sha256 value="0e9043cfa6d1bd2c8fd047c041d461d7613379a72633bc8a660dcd4c77d2464e" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="hilt-android-gradle-plugin-2.61.pom">
+            <sha256 value="188b90835440737d3fedf387fb7cf482330f5e86ad6a14fafa98e45fac252a4a" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="hilt-android" version="2.61">
+         <artifact name="hilt-android-2.61.aar">
+            <sha256 value="e3cff58235dd2666c23301f6996bbf5cfba3a0afd2608d274d1a49168907f4a8" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="hilt-android-2.61.pom">
+            <sha256 value="56fdeb21917ced4ed16cf9c85fe7b42a0186b89b98ce3116c2a0675af6da8e04" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="hilt-compiler" version="2.61">
+         <artifact name="hilt-compiler-2.61.jar">
+            <sha256 value="ae58ad833edf546b37258aef32365fa230d864b87e049a0a1b802212792c797b" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="hilt-compiler-2.61.pom">
+            <sha256 value="bb714079c4a5a538a6d22de0d1b44371f8a0a3c2a323f1de456baf5a388e23b3" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.dagger" name="hilt-core" version="2.61">
+         <artifact name="hilt-core-2.61.jar">
+            <sha256 value="540b549ee9f8e9260b406e95384f486d4334d040150ce5b56776f6aa6b0fabce" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="hilt-core-2.61.pom">
+            <sha256 value="5e8d06f11028fb268ef3d5615ca73768524a1eff46a61e10fb970e0f7df52492" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
+      <component group="com.google.devtools.ksp" name="symbol-processing-api" version="2.3.12">
+         <artifact name="symbol-processing-api-2.3.12.jar">
+            <sha256 value="fc7d11cea3bcd873589c8914ad6320bdc877bce14cc7c2f717394646af56bd37" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="symbol-processing-api-2.3.12.module">
+            <sha256 value="99feed31146a0e8e6dae58281c26abcd266aaa4a98e98a74b4b3b1f6a8071290" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
    </components>
 </verification-metadata>

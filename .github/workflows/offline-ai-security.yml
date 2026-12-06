@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   offline-ai-security:
-    uses: edithatogo/repository-standards/.github/workflows/reusable-ai-sec-apple.yml@26e3ce78016a753ea5fb10dfed0950674f026c41
+    uses: edithatogo/repository-standards/.github/workflows/reusable-ai-sec-apple.yml@854f67ea377097d3f79ce8f7b78f3d98802bf52c
     permissions:
       contents: read
     with:
