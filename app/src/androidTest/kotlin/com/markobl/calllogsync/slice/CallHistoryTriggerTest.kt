@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PersistableBundle
 import android.provider.CallLog.Calls
+import androidx.startup.AppInitializer
 import androidx.work.Constraints
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
@@ -35,6 +36,7 @@ class CallHistoryTriggerTest {
         val fixture = ParityProviderTest()
         val context = fixture.context()
         val account = fixture.account()
+        assertTrue(AppInitializer.getInstance(context).isEagerlyInitialized(DiagnosticWorkManagerInitializer::class.java))
         val manager = WorkManager.getInstance(context)
         val jobs = checkNotNull(context.getSystemService(JobScheduler::class.java))
         assertEquals(
@@ -82,6 +84,7 @@ class CallHistoryTriggerTest {
         try {
             manager.enqueue(request).result.get(10, TimeUnit.SECONDS)
             awaitRegistration(jobs, Calls.CONTENT_URI)
+            assertTrue(jobs.pendingJobsInAllNamespaces.values.flatten().none { it.id == NATIVE_DIAGNOSTIC_JOB_ID })
             assertEquals(
                 WorkInfo.State.ENQUEUED,
                 manager.getWorkInfoById(request.id).get(10, TimeUnit.SECONDS)?.state,
@@ -144,6 +147,7 @@ class CallHistoryTriggerTest {
         val file = probeFile(context, account)
         val result = context.cacheDir.resolve("native-trigger-result-$token")
         val jobs = nativeJobs(context)
+        assertEquals("calltrack.trigger.diagnostic", jobs.namespace)
         assertEquals(
             PackageManager.PERMISSION_GRANTED,
             context.checkSelfPermission(Manifest.permission.READ_CALL_LOG),
@@ -161,7 +165,7 @@ class CallHistoryTriggerTest {
                 putString("probe", id)
             }
         val job =
-            JobInfo.Builder(1, ComponentName(context, NativeCallHistoryTriggerProbe::class.java))
+            JobInfo.Builder(NATIVE_DIAGNOSTIC_JOB_ID, ComponentName(context, NativeCallHistoryTriggerProbe::class.java))
                 .setExtras(extras)
                 .addTriggerContentUri(
                     JobInfo.TriggerContentUri(
@@ -175,13 +179,19 @@ class CallHistoryTriggerTest {
         try {
             file.writeText(id)
             assertEquals(JobScheduler.RESULT_SUCCESS, jobs.schedule(job))
-            val pending = checkNotNull(jobs.getPendingJob(1))
+            val pending = checkNotNull(jobs.getPendingJob(NATIVE_DIAGNOSTIC_JOB_ID))
             assertEquals(job.service, pending.service)
+            assertTrue(
+                checkNotNull(context.getSystemService(JobScheduler::class.java))
+                    .pendingJobsInAllNamespaces
+                    .filterKeys { it != jobs.namespace }
+                    .values.flatten().none { it.id == NATIVE_DIAGNOSTIC_JOB_ID },
+            )
             assertEquals(id, pending.extras.getString("probe"))
             assertEquals(Calls.CONTENT_URI, checkNotNull(pending.triggerContentUris).single().uri)
             assertFalse(result.exists())
         } catch (failure: Throwable) {
-            jobs.cancel(1)
+            jobs.cancel(NATIVE_DIAGNOSTIC_JOB_ID)
             file.delete()
             result.delete()
             throw failure
@@ -207,7 +217,7 @@ class CallHistoryTriggerTest {
         val account = fixture.account()
         val jobs = nativeJobs(context)
         try {
-            jobs.cancel(1)
+            jobs.cancel(NATIVE_DIAGNOSTIC_JOB_ID)
             assertTrue(jobs.allPendingJobs.isEmpty())
             for (file in listOf(
                 probeFile(context, account),
