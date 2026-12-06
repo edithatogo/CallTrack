@@ -26,7 +26,7 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-Reviewed on 6 December against main `cd500eb9e2d768039d48bd218f68d9c026f17737`.
+Reviewed on 6 December against main `ba37bdb3fdae9f1b649f54998ee183d4068a2f30`.
 The active acceptance and next-work queues are linked below; the individual track
 plans and immutable receipts remain authoritative for completion. The five open
 issues are the four execution owners below and the Renovate dashboard #91.
@@ -35,7 +35,7 @@ issues are the four execution owners below and the Renovate dashboard #91.
 |---|---|---|---|
 | Tracks 5, 6, 14, 23, 30, 31 | `release_acceptance` | [issue #205](https://github.com/edithatogo/CallTrack/issues/205) | Signed source, actual physical/account/reminder acceptance, seven accepted intervals and authorised distribution; close only evidence-supported scope. |
 | Track 32 | `android17_frontier` | [issue #206](https://github.com/edithatogo/CallTrack/issues/206) · [PR #201](https://github.com/edithatogo/CallTrack/pull/201) · [PR #219](https://github.com/edithatogo/CallTrack/pull/219) | Production trigger recovery, adaptive qualification and bounded experiments; no experimental delivery authority. |
-| Engineering maintenance | `engineering_maintenance` | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) · [PR #220](https://github.com/edithatogo/CallTrack/pull/220) · [PR #221](https://github.com/edithatogo/CallTrack/pull/221) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
+| Engineering maintenance | `engineering_maintenance` | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) · [PR #220](https://github.com/edithatogo/CallTrack/pull/220) · [PR #221](https://github.com/edithatogo/CallTrack/pull/221) · [PR #223](https://github.com/edithatogo/CallTrack/pull/223) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
 | Post-release improvements | `post_release_roadmap` | [issue #208](https://github.com/edithatogo/CallTrack/issues/208) | Small vertical slices within existing owner tracks; no release blocker or automatic scope expansion. |
 
 The existing Conductor verifier checks each owner key and first (primary) issue link against `active-scope.json`; later links are supplementary context, not mapped owners. Its opt-in `--live-execution-issues` check reads the mapped issue numbers from GitHub. The independent weekly metadata job runs on schedule or manual dispatch from main, intentionally not on each Gradle push; ordinary protected qualification always checks the static mapping. Missing, closed or PR-valued references and unavailable readback fail rather than infer acceptance. It does not write issues or replace track evidence.
@@ -63,8 +63,10 @@ analysis, 153/153 production files, no missing other tracked sources and
 zero SARIF results or warning/error notifications. This is not direct
 2.5 extractor support. The receiving candidate `7ad3f22e` extends the
 diagnostic to subsequent PRs and main pushes, with expiry and strict
-coverage/result checks; exact-head protected native and independent
-qualification remains pending. Main still uses 2.4.21. Keep all existing
+coverage/result checks. Both scans, both recovery suites and all 13
+required contexts passed on that earlier head. A concurrent receiving
+increment `27c495a6` adds #221 main; qualify the current head before
+integration. Main still uses 2.4.21. Keep all existing
 security and strict freshness gates; do not accept missing diagnostics.
 
 The optional offline scanner's per-run runner path is restored by merged
@@ -93,10 +95,11 @@ groups. PRs restore artifacts only; a successful main push seeds the exact
 Gradle dependency key. No compiled output, Gradle metadata or credentials are
 cached. The optional offline scan runs on PRs and main pushes rather than both
 the PR and its feature-branch push; manual dispatch remains. Non-PR feature
-branches no longer receive the optional automatic scan before a PR is opened
-under #218. [#221](https://github.com/edithatogo/CallTrack/pull/221) independently
-proposes restoring all-branch push scans with a regression guard. Do not
-treat that proposal as merged or remove another security event to optimise CI.
+branches initially lost the optional automatic scan before a PR was opened
+under #218. [#221](https://github.com/edithatogo/CallTrack/pull/221) restored
+all-branch push scans and added an event regression guard, merged at
+`ba37bdb3fdae9f1b649f54998ee183d4068a2f30`. Both exact-event offline scans passed on its
+candidate; do not remove another security event to optimise CI.
 
 The conflict observer adopts the central renderer at
 `3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806`, calling the same pinned reusable workflow.
@@ -116,17 +119,34 @@ matched SHA-256 `807d3b1683650350b9664cbdb685026f45446b17cfc1e3d2aac76419bbb984e
 One repository and four open PRs were completely enumerated; all were drafts,
 held without preparation or write/merge/model authority. That qualifies
 repository-local observation of the recorded state, not private-estate
-coverage, conflict repair, or all event types. Measure cache seeding/hits and
-runner savings with identical checks and observe manual/daily wakeups.
+coverage, conflict repair, or all event types. The initial [receiving-main Strict Compose run](https://github.com/edithatogo/CallTrack/actions/runs/47647912849/job/146077020019)
+missed then saved the exact dependency cache key. The subsequent [main run](https://github.com/edithatogo/CallTrack/actions/runs/47651139555/job/146087226216)
+restored the same key, 1,179,132,083 bytes; both passed. Job durations were
+947 and 912 seconds respectively; the 35-second difference is descriptive,
+not a paired causal speed estimate. Observe manual/daily wakeups and
+measure matched runner costs after the shared recovery integration.
 
 [PR #220](https://github.com/edithatogo/CallTrack/pull/220) is the shared-build
 pilot. The [original run](https://github.com/edithatogo/CallTrack/actions/runs/47646560723)
 passed its producer and both native consumers, but CodeQL flagged 17
 uncontrolled path expressions. Its receiving head `3b0a6c6a` fixes the
 checkout-relative transfer path and adds traversal/symlink regressions;
-eight focused tests passed locally on Python 3.13.5. Native requalification
-and a fresh managed CodeQL result remain necessary. No existing workflow
-has been replaced. Documentation-only native test reuse requires a previously
+eight focused tests passed locally on Python 3.13.5. The corrected [canary](https://github.com/edithatogo/CallTrack/actions/runs/47648320731)
+passed producer and both native consumers, with independently verified
+identical build receipts and 392 input identities. All 13 protected
+contexts also passed on `3b0a6c6a`. The new receiving head `df5ac428`
+retains all four candidate blobs unchanged and receives #221. Require
+new-head canary and protected acceptance before integrating.
+[Stacked draft #223](https://github.com/edithatogo/CallTrack/pull/223)
+reuses the existing Strict Compose debug build for selected lifecycle
+and callback consumers, preserves both manual standalone workflows,
+and makes the existing required slice context fail closed on missing
+or failed selected qualification. It retains the independent hosted UI
+and benchmark check. Six focused selector/aggregate tests passed on
+local Python 3.13.5; exact blobs match, hosted lint and host qualification
+passed, but integrated native and receiving-main security checks remain.
+Do not merge #223 into the unprotected feature branch; first receive #220
+into main, retarget and requalify. No existing workflow has been replaced. Documentation-only native test reuse requires a previously
 accepted baseline and exact build/harness input equivalence; no path-only
 skip or successful placeholder has been introduced.
 
