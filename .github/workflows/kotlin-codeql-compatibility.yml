@@ -44,6 +44,14 @@ jobs:
           tar --zstd -xf "$RUNNER_TEMP/codeql-java.tar.zst" -C "$RUNNER_TEMP/codeql-tool"
           test -x "$RUNNER_TEMP/codeql-tool/codeql/codeql"
           "$RUNNER_TEMP/codeql-tool/codeql/codeql" version --format=json > "$RUNNER_TEMP/codeql-compatibility/tool-version.json"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Create and verify the repository Python environment
+        run: |
+          set -euo pipefail
+          python -m venv .venv
+          .venv/bin/python scripts/verify_python_runtime.py > "$RUNNER_TEMP/codeql-compatibility/python-runtime.json"
       - name: Verify ordinary and analysis compiler selections without source edits
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -67,7 +75,7 @@ jobs:
             sh gradlew --no-daemon --console=plain -q \
             -I "$RUNNER_TEMP/verify-kotlin-catalog.gradle" help | tee "$out/analysis-catalog.log"
           git diff --exit-code HEAD
-          python3 - <<'PY'
+          .venv/bin/python - <<'PY'
           import datetime
           import hashlib
           import json
@@ -118,7 +126,7 @@ jobs:
           "$codeql" query run --database="$db" --output="$RUNNER_TEMP/source-coverage.bqrs" "$query"
           "$codeql" bqrs decode --format=csv --output="$out/source-coverage.csv" "$RUNNER_TEMP/source-coverage.bqrs"
           git diff --exit-code HEAD
-          python3 - <<'PY'
+          .venv/bin/python - <<'PY'
           import csv
           import json
           import os

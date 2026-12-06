@@ -164,3 +164,26 @@ diagnostic. The diagnostic check is not currently a GitHub branch-protection
 context; explicitly verify it on every proposed merge while the exception
 exists. An administrator can add it as a required context before promotion
 if available. Do not silently accept failed or missing diagnostic evidence.
+
+## Diagnostic runtime-policy correction — 6 December 2026
+
+Prior head `7ad3f22e` passed all 13 required contexts, both native recovery
+suites and the independent compatibility diagnostic. Receiving head
+`27c495a6` incorporates #221's restored offline scanning; both exact-event
+offline scans, managed Java/Kotlin analysis, lifecycle/callback and
+[diagnostic 47651717094](https://github.com/edithatogo/CallTrack/actions/runs/47651717094)
+passed at review. The previous diagnostic used the hosted image's global
+Python for its evidence and acceptance scripts, contrary to repository
+runtime policy. Do not treat that interpreter as qualified.
+
+Address the review by selecting `.python-version` through the existing
+pinned setup action, creating the repository-local environment, invoking
+`verify_python_runtime.py` before diagnostic acceptance and retaining the
+actual runtime JSON with the other artifacts. Both diagnostic heredocs
+now explicitly use `.venv/bin/python`. Two focused regressions ran RED
+against the exact prior workflow blob `39ffbb5e` and GREEN after correction
+on available local Python 3.13.5 (static workflow-contract tests only;
+the selected 3.15.2 and complete hosted qualification remain necessary).
+No compiler profile, expiry, extraction coverage, SARIF finding checks,
+dependency trust entries or other gates changed. Require the current
+head's new independent diagnostic and all protected checks before merging.
