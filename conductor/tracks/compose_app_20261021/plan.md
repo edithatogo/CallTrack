@@ -250,3 +250,39 @@ and critical path before claiming savings; consumers now wait for the
 producer and independent hosted UI remains parallel. An interrupted
 same-attempt handoff requires a complete rerun rather than a consumer
 using stale producer output.
+
+### Consolidated recovery qualification and runtime follow-up
+
+The [stacked run 47652462654](https://github.com/edithatogo/CallTrack/actions/runs/47652462654)
+on head `b9597489` passed the complete Strict Compose producer, both selected
+native recovery consumers and the protected-name `slice` aggregate.
+The three [producer](https://github.com/edithatogo/CallTrack/actions/runs/47652462654/artifacts/15989276660),
+[lifecycle](https://github.com/edithatogo/CallTrack/actions/runs/47652462654/artifacts/15988834445)
+and [callback](https://github.com/edithatogo/CallTrack/actions/runs/47652462654/artifacts/15989247663)
+archives were independently downloaded; their SHA-256 digests match GitHub's
+published digests. All three original build receipts are byte-identical,
+SHA-256 `476053da9f8fdd52593e043103e28d8377958674261a229945f7aac406bec724`,
+exit 0, 392 input identities, unchanged inputs and identical APK hashes.
+Both consumer manifests bind checkout `10a1b4219310d8afe1da1047ce155075ede5f32e`,
+tree `a5b8fe40777b8d552a96d4d453354f0b3469d45d`, run 47652462654/attempt 1,
+and receipt/APK digests. Lifecycle recovery, reboot, Doze, held process,
+restoration and cleanup passed; callback saved/scheduled/submitted cases and
+cleanup passed. The independent hosted UI check also passed. Managed CodeQL
+was not triggered on the feature-branch target; this is not main acceptance.
+
+The original producer used 696 seconds, lifecycle 370, callback 204 and
+aggregate 11 (1,281 runner-seconds, 21.35 minutes total). End-to-end
+producer/consumer/aggregate interval was 1,095 seconds (18.25 minutes).
+Compare against equivalent accepted-main runs after promotion; no matched
+causal cost or critical-path estimate yet. The original slice-build phase
+took 151.6 seconds in the retained producer receipt.
+
+The aggregate previously selected the manifest Python but invoked a global
+interpreter. The follow-up creates a repo-local .venv, verifies it with the
+existing runtime guard and runs the same acceptance predicate through
+.venv/bin/python. A focused static regression failed on the exact prior
+aggregate job fixture and passed after correction on available Python 3.13.5;
+the selected runtime and complete workflow must pass in hosted CI.
+No acceptance predicate, required check name, branch protection or
+application code changed. Keep this PR stacked and draft until #220 is
+received, then retarget to main and qualify every required context.

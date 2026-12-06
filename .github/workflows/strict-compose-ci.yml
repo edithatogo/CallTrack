@@ -378,5 +378,7 @@ jobs:
           CALLBACK_SELECTED: ${{ needs.compose-build.outputs.callback }}
           CALLBACK_RESULT: ${{ needs.callback-crash-windows.result }}
         run: |
-          test "$(python --version)" = "Python $(cat .python-version)"
-          python scripts/recovery_ci_scope.py gate
+          set -euo pipefail
+          python -m venv .venv
+          .venv/bin/python scripts/verify_python_runtime.py
+          .venv/bin/python scripts/recovery_ci_scope.py gate
