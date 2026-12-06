@@ -26,7 +26,7 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-Reviewed on 6 December against main `5bd256544a29a2fb1ebd74e09b72aab899359c4e`.
+Reviewed on 6 December against main `b9af55135e53880c75416ccfd4528a36e3598d51`.
 The active acceptance and next-work queues are linked below; the individual track
 plans and immutable receipts remain authoritative for completion. The five open
 issues are the four execution owners below and the Renovate dashboard #91.
@@ -46,10 +46,11 @@ The earlier issues #115, #116 and #117 are closed development records, not outst
 
 KSP 2.3.15 ([#210](https://github.com/edithatogo/CallTrack/pull/210)),
 Roborazzi 1.81.0 ([#213](https://github.com/edithatogo/CallTrack/pull/213)) and
-Hilt 2.61 ([#214](https://github.com/edithatogo/CallTrack/pull/214)) have merged
-independently of Kotlin 2.5. The separate Compose BOM candidate remains in
-[#216](https://github.com/edithatogo/CallTrack/pull/216) until its protected checks
-pass. [#211](https://github.com/edithatogo/CallTrack/pull/211) separates compiler
+Hilt 2.61 ([#214](https://github.com/edithatogo/CallTrack/pull/214)) and Compose BOM
+2026.12.00 ([#216](https://github.com/edithatogo/CallTrack/pull/216)) have merged
+independently of Kotlin 2.5. The Compose candidate `55e9a9c8` passed all 13
+required checks, including hosted Android 17, before integration at `b9af5513`.
+[#211](https://github.com/edithatogo/CallTrack/pull/211) separates compiler
 approval from those compatible updates. Kotlin 2.4.21 remains the qualified
 selection: CodeQL 2.27.6 rejects Kotlin 2.5.0, as reproduced in
 [run 47618369727](https://github.com/edithatogo/CallTrack/actions/runs/47618369727).

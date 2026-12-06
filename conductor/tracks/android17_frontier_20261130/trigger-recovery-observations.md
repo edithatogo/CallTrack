@@ -82,6 +82,15 @@ assertions, retry unchanged failing inputs, or promote the native control to
 production. [Issue #206](https://github.com/edithatogo/CallTrack/issues/206) and
 PR #201 remain open; periodic recovery remains authoritative.
 
+The subsequent [full protected run](https://github.com/edithatogo/CallTrack/actions/runs/47637789173/job/146044886431)
+at `6e109e6ef08cc82a51ec0789dc53c3dd935c2128` reproduced the same process-death
+timeout. Build, Room-schema binding and emulator setup passed. The settings
+receipt confirms fixture cleanup and package removal; subsequent suites and
+benchmarks were not accepted. All 392 build-input hashes in
+[artifact 15983726079](https://github.com/edithatogo/CallTrack/actions/runs/47637789173/artifacts/15983726079)
+matched that source; the archive SHA-256 was
+`4cceb85be24f8d889555dc07fb28bd1c6e20bedfd27a0655294c93fae6ec06c8`.
+
 ## Adaptive emulator checks
 
 The component-level adaptive record test passed with accessibility checks at
