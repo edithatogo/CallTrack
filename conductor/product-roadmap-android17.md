@@ -21,7 +21,7 @@ Android successors are indefinitely deferred.
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Android 17 development complete. Annotation backup, reviewed saved-filter source mapping, encrypted callback transfer with reminders off, and previewed retention and bulk erasure are qualified | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/plan.md) | Queue, migration, emulator reboot and crash-window recovery accepted. Physical delivery, autonomous timing and release qualification remain open | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/plan.md) | Bounded native rules and follow-up qualification accepted. Physical/account and release gates remain open | R34 |
-| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Journal launcher shortcut accepted in PR #186. Callback work status merged in PR #193. The broader diagnostics, other practical improvements and four experiments remain open | R35 |
+| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Launcher shortcuts, widget, diagnostics, picker and sensitive-screen protection merged in PRs #186, #193, #199 and #200. Adaptive qualification, process-death trigger recovery (#201), three unstarted experiments and residual hybrid-signing gates (#203) remain open | R35 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
@@ -72,14 +72,7 @@ advance while the physical-call retest remains deferred.
   controlled app call for any remaining delivery claim. Share the routing and
   recovery evidence across both tracks. The first release observation covers
   the selected Google Calendar.
-- **Track 32.** Finish the remaining work diagnostics, then use the native
-  contact picker and qualify sensitive-screen protection. Evaluate the
-  WorkManager provider trigger against existing routing and recovery before
-  changing scheduling. Follow with adaptive Journal, details and notes,
-  callback/delivery-review shortcuts and the Glance widget. Keep the
-  on-device AI, AppFunctions, Handoff and hybrid-signing experiments subject
-  to their own prerequisites and focused acceptance in the
-  [Track 32 plan](tracks/android17_frontier_20261130/plan.md).
+- **Track 32.** Diagnostics, contact picker, screen privacy, shortcuts and widget are merged; adaptive and process-recovery qualification remain open. Keep periodic recovery authoritative and the experimental provider trigger disabled. Follow [issue #206](https://github.com/edithatogo/CallTrack/issues/206) and the [Track 32 plan](tracks/android17_frontier_20261130/plan.md) for local AI, AppFunctions, Handoff and remaining hybrid-signing prerequisites.
 - **Maintenance.** Qualify updates as they arrive from
   [Renovate #91](https://github.com/edithatogo/CallTrack/issues/91).
   For the first protected-main hardware benchmark run, the repository still
@@ -88,6 +81,12 @@ advance while the physical-call retest remains deferred.
   [contributor guide](../CONTRIBUTING.md#reproduce-the-development-build).
   [Latest scheduled benchmark](https://github.com/edithatogo/CallTrack/actions/runs/46613048881)
   was skipped.
+
+## Owner-approved continuation — 5 December 2026
+
+Use [the reconciled issue queue](tracks.md#execution-issue-reconciliation) rather than additional parallel specifications. P0: [issue #205](https://github.com/edithatogo/CallTrack/issues/205) release acceptance and [issue #207](https://github.com/edithatogo/CallTrack/issues/207) engineering maintenance; P1: [issue #206](https://github.com/edithatogo/CallTrack/issues/206) frontier qualification. Release freeze and physical acceptance must not wait for new features.
+
+For [issue #208](https://github.com/edithatogo/CallTrack/issues/208), develop the smallest useful post-release increments in existing owners: a read-only follow-up inbox (25/28/30), calendar delivery coverage (23/31), explicit on-call/interval and interruption summaries (26/27), note templates and user-linked contact summaries (28/25), professional privacy controls (29/31), local selected-note AI (32), and measured performance/battery and alternative distribution (5/24). Each slice requires its own bounded specification, regression tests and exact-source acceptance. Preserve caller privacy, explicit action ownership, local/remote delivery distinction and duration denominators; call metadata is not workload, billable time or fatigue evidence. No new operating-system support, direct cloud APIs or recording. Use current native platform contracts and dependencies before adding infrastructure.
 
 ## First increment: journal, summaries and exports
 
