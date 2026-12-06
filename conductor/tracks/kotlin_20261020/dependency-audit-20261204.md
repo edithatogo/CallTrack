@@ -213,3 +213,25 @@ actual compiler selections, independent diagnostic and all existing checks
 on the receiving revision. No speed or rate-limit resolution is claimed
 until observed. Coordinate the independent change with Renovate #226 if
 its action-pin updates receive main first.
+
+### Rate-limit mitigation qualification
+
+The corrected [diagnostic 47660016273](https://github.com/edithatogo/CallTrack/actions/runs/47660016273/job/146115280894)
+on `252ff870` restored the same exact main dependency cache key and
+completed both catalog checks on their first attempts. Independently
+downloaded [artifact 15993095083](https://github.com/edithatogo/CallTrack/actions/runs/47660016273/artifacts/15993095083)
+matches SHA-256 `9dfdb55a9e0123dcec94d221170811369d8e1e6799977d1f896c1c07bbac18dc`.
+Its profile binds checkout `0d7aa6171ef53feb8751fc4090485c577e0c50d9`;
+verified repo-local Python 3.15.2, 153/153 production sources, no missing
+other tracked sources, zero findings and warning/error notifications.
+Both attempt and successful catalog logs are retained. This qualifies
+cache restoration and the ordinary hosted path; the retry branch has
+focused fault-injection evidence, not an observed hosted 429 recovery.
+
+Workflow lint passed following removal of the unused variable. The
+separate [Scorecard check](https://github.com/edithatogo/CallTrack/actions/runs/47660016281/job/146115174802)
+failed on GitHub's ListStatuses HTTP 502, not a reported vulnerability.
+Preserve the failure history and run receiving-head qualification rather
+than retrying the stale head. Receive the independently merged #224 Rust
+prototype patch at `b31738006dc86b7671dc338a71710672044a9810` without changing the rate-limit helper,
+regression tests, compiler profile or verification metadata.
