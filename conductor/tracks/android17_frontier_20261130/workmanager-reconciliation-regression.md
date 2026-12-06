@@ -80,3 +80,26 @@ Compilation and actual library RED/GREEN evidence are pending, not assumed.
 Receive Kotlin 2.5 main while preserving the original app-level assertion
 and upstream patch. The overlapping Kotlin track plan retains the accepted
 compiler audit checkpoint rather than the superseded pre-merge hold.
+
+### Released-library API correction
+
+The [initial isolated hosted compile](https://github.com/edithatogo/CallTrack/actions/runs/47660114375/job/146115578988)
+failed before any instrumentation. The released WorkManager 2.12.0 binary
+exposes `reconcileJobs(Context, WorkDatabase)` and does not expose the
+newer `setJobSchedulerPersistenceEnabled` builder method visible in the
+earlier upstream source comparison. Treat that source revision as a
+comparison, not the released ABI. The diagnostic now uses the observed
+two-argument method and default Configuration. Its compile classpath
+explicitly includes WorkManager's already verified legacy Room 2.7.0
+runtime as an androidTest-only dependency; the production Room 3.0.3
+selection and verification XML are byte-preserved. The [Detekt failure](https://github.com/edithatogo/CallTrack/actions/runs/47660114348/job/146115482186)
+also identified a 102-line diagnostic method; split fixture preparation,
+measurement and assertions into focused helpers without relaxing the
+desired-state or cleanup checks.
+
+These are corrections to real build failures, not a reported library RED
+or production fix. The original upstream patch and original process-death
+acceptance remain unchanged. Require a successful compile and observed
+intact control, then report the actual terminal/missing-work results.
+Receive #224's independent Rust-only changes from main without altering
+the diagnostic's dependency trust policy.
