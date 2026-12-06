@@ -1,0 +1,86 @@
+diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
+--- a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
++++ b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
+@@ -33,3 +33,5 @@
+ import androidx.work.Constraints
+ import androidx.work.OneTimeWorkRequest
++import androidx.work.WorkInfo
++import androidx.work.impl.model.WorkSpec
+ import androidx.work.testutils.TestEnv
+@@ -127,6 +129,75 @@
+     }
+-
++
++    @MediumTest
++    @Test
++    fun reconcileRetainedTerminalMappingDoesNotResetValidContentJob() {
++        val completed = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(completed.workSpec, active.workSpec)
++        val completedId = scheduledJobId(completed)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(completed.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        env.db.workSpecDao().setState(WorkInfo.State.SUCCEEDED, completed.stringId)
++        // Retain the terminal WorkSpec/mapping, but remove its backing platform job.
++        env.context.wmJobScheduler.cancel(completedId)
++        assertThat(scheduledJobId(completed)).isEqualTo(completedId)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
++
++        val reconciled = SystemJobScheduler.reconcileJobs(env.context, env.db, env.configuration)
++
++        assertThat(storedWork(completed).state).isEqualTo(WorkInfo.State.SUCCEEDED)
++        assertThat(storedWork(active).state).isEqualTo(WorkInfo.State.ENQUEUED)
++        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
++        assertThat(reconciled).isFalse()
++    }
++
++    @MediumTest
++    @Test
++    fun reconcileMissingUnfinishedJobResetsOnlyMissingWork() {
++        val missing = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(missing.workSpec, active.workSpec)
++        val missingId = scheduledJobId(missing)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(missing.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        env.context.wmJobScheduler.cancel(missingId)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
++
++        val reconciled = SystemJobScheduler.reconcileJobs(env.context, env.db, env.configuration)
++
++        assertThat(reconciled).isTrue()
++        assertThat(storedWork(missing).state).isEqualTo(WorkInfo.State.ENQUEUED)
++        assertThat(storedWork(missing).scheduleRequestedAt)
++            .isEqualTo(WorkSpec.SCHEDULE_NOT_REQUESTED_YET)
++        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
++    }
++
++    private fun scheduledJobId(request: OneTimeWorkRequest): Int =
++        requireNotNull(
++            env.db.systemIdInfoDao().getSystemIdInfo(request.stringId, request.workSpec.generation)
++        ).systemId
++
++    private fun storedWork(request: OneTimeWorkRequest): WorkSpec =
++        requireNotNull(env.db.workSpecDao().getWorkSpec(request.stringId))
++
++    private fun prepareContentTriggerSpec(): OneTimeWorkRequest {
++        val request =
++            OneTimeWorkRequest.Builder(TestWorker::class.java)
++                .setConstraints(
++                    Constraints.Builder()
++                        .addContentUriTrigger(Uri.parse("content://test"), false)
++                        .build()
++                )
++                .build()
++        env.db.workSpecDao().insertWorkSpec(request.workSpec)
++        return request
++    }
++
+     @SdkSuppress(minSdkVersion = 34)
+     @MediumTest
+     @Test
+     fun schedule_persistsJobWhenPersistenceEnabled() {

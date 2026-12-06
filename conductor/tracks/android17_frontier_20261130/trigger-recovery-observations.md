@@ -136,3 +136,15 @@ at PR #201 head `382e730f00119ac93c4c07e5ffd08fc84ab8ad53`, with SHA-256 values
 `a7bcc3f9e79c1dd050c5ebacdcab8bca095eea05122acbdcd777b4115b5983c4` respectively.
 Source-bound receipts and screenshots remain in the private qualification
 workspace; the PR description records the publicly shareable outcomes.
+
+## Upstream regression preparation
+
+The full [receiving-head run 47643780326](https://github.com/edithatogo/CallTrack/actions/runs/47643780326/job/146063911263)
+on `395141b4` reproduced the process-death timeout and verified fixture
+cleanup and package removal. The [test-only upstream proposal](workmanager-reconciliation-regression.md)
+contains two desired-behaviour regression cases for the pinned AndroidX
+JobSchedulerNamespaceTest. They distinguish retained terminal mappings
+from missing unfinished jobs and preserve the valid content-trigger job
+and its schedule timestamp. No actual library test result or correction
+is claimed. Receive accepted main `cd500eb9e2d768039d48bd218f68d9c026f17737` without changing the
+existing app-level test assertions.
