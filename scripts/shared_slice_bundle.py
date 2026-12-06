@@ -23,10 +23,13 @@ MAX_APK = 512 * 1024 * 1024
 
 def checked_path(root, relative):
     """All path components are fixed by this module, never by received metadata."""
+    candidate = Path(relative)
+    if candidate.is_absolute() or '..' in candidate.parts:
+        raise ValueError('Refusing path outside bundle root')
     path = root
     if root.is_symlink() or not root.is_dir():
         raise ValueError('Expected a real root directory')
-    for part in Path(relative).parts:
+    for part in candidate.parts:
         path = path / part
         if path.is_symlink():
             raise ValueError('Refusing symlink in bundle path')
@@ -118,14 +121,20 @@ def run_identity(root):
     return {'revision': revision, 'tree': tree, 'run_id': run_id, 'attempt': attempt}
 
 
+def ci_stage(root):
+    # Compare the advertised workspace as text only. Neither it nor RUNNER_TEMP
+    # supplies a filesystem path; the checkout containing this script owns it.
+    if os.environ.get('GITHUB_WORKSPACE') != str(root):
+        raise ValueError('Expected repository workflow workspace')
+    return checked_path(root, '.local/shared-slice-transfer')
+
+
 def main():
     from run_slice_build import ROOT, inputs
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('export', 'restore'))
     args = parser.parse_args()
-    if Path(os.environ['GITHUB_WORKSPACE']).resolve() != ROOT:
-        raise ValueError('Expected repository workflow workspace')
-    stage = Path(os.environ['RUNNER_TEMP']).resolve() / 'calltrack-shared-slice'
+    stage = ci_stage(ROOT)
     identity = run_identity(ROOT)
     action = export_bundle if args.mode == 'export' else restore_bundle
     action(ROOT, stage, identity, inputs())

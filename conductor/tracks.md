@@ -73,6 +73,44 @@ adds evidence for #201's startup-reconciliation investigation. It does not close
 the original hosted recovery gate or enable production content-trigger delivery.
 The blocked PRs #201 and #202 remain drafts; all four execution issues stay open.
 
+### CI and shared maintenance increment — 6 December 2026
+
+Under [#207](https://github.com/edithatogo/CallTrack/issues/207), the current
+maintenance increment adds PR-only supersession for the four expensive
+GitHub-hosted Android workflows, an exact-input dependency-artifact cache, full
+weekly lint report retention and one canonical read-only conflict observer.
+No required context, test selector, benchmark, Gradle verification or signing
+gate is removed. The main push and manual runs keep independent concurrency
+groups. PRs restore artifacts only; a successful main push seeds the exact
+Gradle dependency key. No compiled output, Gradle metadata or credentials are
+cached. The optional offline scan runs on PRs and main pushes rather than both
+the PR and its feature-branch push; manual dispatch remains. Non-PR feature
+branches no longer receive the optional automatic scan before a PR is opened.
+
+The conflict observer adopts the central renderer at
+`3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806`, calling the same pinned reusable workflow.
+It uses PR lifecycle, main-push, completed-workflow, daily and manual wakeups;
+a read-only token and bounded isolated Git objects; no PR-code execution,
+secrets inheritance, branch mutation, automatic merge or model execution.
+[Central contract](https://github.com/edithatogo/repository-standards/blob/3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806/docs/merge-conflict-automation.md).
+The central maintenance CI retry implementation is hard-bound to its own
+repository and workflow IDs; it is not a reusable CallTrack retry service.
+Do not enable unattended retries or broaden its credentials. Propose an
+upstream parameterized observer only after explicit per-repository allowlist
+and consumer qualification.
+
+Qualification remains pending for this increment. Measure cold/warm cache
+hits, saved/cancelled runs and wall clock with identical required checks.
+Check the actual post-merge observer report on a PR wakeup and manual/daily
+wakeups; detect unsupported or unavailable metadata without treating it as
+clear. The next speed increment is a source-bound APK handoff between native
+jobs, with independent exact-input/APK digest validation before accepting
+reuse. Documentation-only native test reuse requires an explicit previously
+accepted baseline and exact build/harness input equivalence; no path-only
+skip or successful placeholder has been introduced. The weekly freshness
+audit must keep failing on actual outdated dependencies; the full report is
+retained on failures rather than suppressing them.
+
 ## Deferred: no active implementation or automatic CI
 
 - [ ] **Track 15 — Kotlin Multiplatform shared core**: [Deferral](tracks/shared_core_20261021/deferral.md)

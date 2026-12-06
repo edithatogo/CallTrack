@@ -186,3 +186,23 @@ must pass in CI; Android execution and wall-clock/runner-minute savings have
 not yet been qualified. The existing protected hosted UI, lifecycle, callback,
 release, benchmark and security jobs remain unchanged. This is a canary,
 not promotion of shared artifacts or a reduction in test coverage.
+
+### Shared-build security follow-up — 6 December 2026
+
+The original [hosted canary](https://github.com/edithatogo/CallTrack/actions/runs/47646560723)
+on `7a10f343` passed its producer and both fresh-emulator consumers, including
+the existing lifecycle and callback crash-window tests. It is not accepted:
+managed CodeQL flagged 17 uncontrolled path-expression results in
+`scripts/shared_slice_bundle.py`, rooted in the environment-derived staging path.
+
+The corrected candidate uses one fixed checkout-relative
+`.local/shared-slice-transfer` path, treats the advertised workspace as a
+string equality check only, checks all path components for symlinks, rejects
+absolute/parent components and pre-existing consumer transfer locations.
+Upload includes the fixed hidden staging directory only. No rule is suppressed.
+The two added path-boundary regressions failed against the earlier module,
+then all eight focused tests passed on local Python 3.13.5. The selected
+Python 3.15.2 full host qualification, managed CodeQL and a new full native
+canary are required. The earlier successful artifact is not re-used as
+qualification of the corrected source. The required independent native UI
+workflow remains unchanged.

@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import shared_slice_bundle as bundle
@@ -40,6 +41,24 @@ class SharedSliceBundleTest(unittest.TestCase):
 
     def publish(self):
         bundle.export_bundle(self.source, self.stage, self.identity, self.inputs)
+
+    def test_ci_stage_ignores_runner_temp_and_rejects_workspace_mismatch(self):
+        with patch.dict('os.environ', {'GITHUB_WORKSPACE': str(self.source),
+                                       'RUNNER_TEMP': str(self.target)}):
+            self.assertEqual(self.source / '.local/shared-slice-transfer',
+                             bundle.ci_stage(self.source))
+        with patch.dict('os.environ', {'GITHUB_WORKSPACE': str(self.target)}):
+            with self.assertRaisesRegex(ValueError, 'workspace'):
+                bundle.ci_stage(self.source)
+
+    def test_ci_stage_refuses_symlinked_parent_and_absolute_or_parent_paths(self):
+        (self.target / '.local').symlink_to(self.source, target_is_directory=True)
+        with patch.dict('os.environ', {'GITHUB_WORKSPACE': str(self.target)}):
+            with self.assertRaisesRegex(ValueError, 'symlink'):
+                bundle.ci_stage(self.target)
+        for relative in ('../escape', '/escape'):
+            with self.subTest(relative=relative), self.assertRaises(ValueError):
+                bundle.checked_path(self.source, relative)
 
     def test_roundtrip_preserves_receipt_and_exact_two_apks(self):
         self.publish()

@@ -49,7 +49,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: calltrack-shared-slice-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/calltrack-shared-slice/
+          path: .local/shared-slice-transfer/
+          include-hidden-files: true
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -101,17 +102,23 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -accel-check
           mkdir -p .local/slice-evidence
           ln -s "$ANDROID_HOME" .local/android-sdk
+      - name: Refuse pre-existing or symlinked transfer destination
+        run: |
+          set -euo pipefail
+          test ! -L .local
+          test ! -e .local/shared-slice-transfer
+          test ! -L .local/shared-slice-transfer
       - name: Download only this run's producer artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.slice-build.outputs.artifact-id }}
-          path: ${{ runner.temp }}/calltrack-shared-slice
+          path: .local/shared-slice-transfer
           digest-mismatch: error
       - name: Verify source, run attempt and APK digests before installation
         run: |
           set -euo pipefail
           .venv/bin/python scripts/shared_slice_bundle.py restore
-          cp "$RUNNER_TEMP/calltrack-shared-slice/manifest.json" .local/slice-evidence/shared-slice-manifest.json
+          cp ".local/shared-slice-transfer/manifest.json" .local/slice-evidence/shared-slice-manifest.json
       - name: Boot a fresh dedicated API 37 emulator
         env:
           ANDROID_AVD_HOME: ${{ runner.temp }}/calltrack-lifecycle-avd
@@ -193,17 +200,23 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -accel-check
           mkdir -p .local/slice-evidence
           ln -s "$ANDROID_HOME" .local/android-sdk
+      - name: Refuse pre-existing or symlinked transfer destination
+        run: |
+          set -euo pipefail
+          test ! -L .local
+          test ! -e .local/shared-slice-transfer
+          test ! -L .local/shared-slice-transfer
       - name: Download only this run's producer artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.slice-build.outputs.artifact-id }}
-          path: ${{ runner.temp }}/calltrack-shared-slice
+          path: .local/shared-slice-transfer
           digest-mismatch: error
       - name: Verify source, run attempt and APK digests before installation
         run: |
           set -euo pipefail
           .venv/bin/python scripts/shared_slice_bundle.py restore
-          cp "$RUNNER_TEMP/calltrack-shared-slice/manifest.json" .local/slice-evidence/shared-slice-manifest.json
+          cp ".local/shared-slice-transfer/manifest.json" .local/slice-evidence/shared-slice-manifest.json
       - name: Boot a fresh dedicated API 37 emulator
         env:
           ANDROID_AVD_HOME: ${{ runner.temp }}/calltrack-callback-avd
