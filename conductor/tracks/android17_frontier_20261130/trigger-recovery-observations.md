@@ -3,7 +3,7 @@
 These checks use synthetic fixtures and a debug-only WorkManager probe. They do
 not turn on automatic call delivery or close the production, physical-provider,
 cloud, accessibility, recovery or release gates. [PR #201](https://github.com/edithatogo/CallTrack/pull/201)
-retains the proposed process-recovery test as a draft while its hosted gate fails.
+retains the proposed process-recovery test as blocked while its hosted gate fails.
 
 ## Process death after earlier work
 
@@ -39,8 +39,48 @@ place. Real calling-app provider notifications remain a separate qualification.
 
 A separate local reboot exploration passed after allowing Android's package-state
 write to settle and verifying an unlocked user and non-stopped app. It does not
-close the production reboot gate. The [draft PR](https://github.com/edithatogo/CallTrack/pull/201)
+close the production reboot gate. The [blocked PR](https://github.com/edithatogo/CallTrack/pull/201)
 links the earlier failures, standalone comparison and cleanup details.
+
+## Matched native comparison reviewed on 6 December 2026
+
+The [diagnostic comparison](https://github.com/edithatogo/CallTrack/actions/runs/47599378877)
+at `c6dcd3f2a411a82296a08ade1dbe243724976c64` completed both arms. Each used a
+fresh API 37 emulator, ran the same two earlier completed WorkManager requests,
+and then drove one tagged call-history change after killing the cached app.
+Both arms used the same debug-only eager WorkManager initialization and disjoint
+job-ID ranges. These configuration differences from the protected suite remain
+explicit; the comparison does not replace that suite.
+
+| Arm | Hosted result | Receipt outcome |
+| --- | --- | --- |
+| [WorkManager](https://github.com/edithatogo/CallTrack/actions/runs/47599378877/job/145923824999) | Failed | The original process was absent, the fixture was inserted exactly once, and a new process appeared. The system job changed from ID 2 to ID 3 and remained pending until `Triggered job did not settle after process death`. |
+| [Native JobScheduler control](https://github.com/edithatogo/CallTrack/actions/runs/47599378877/job/145923824702) | Passed | The registered namespaced job survived the kill. One tagged fixture woke a new process; verification read the exact probe UUID with the CallLog authority observed, and confirmed no pending native job. |
+
+Both receipts verified scoped fixture cleanup and package removal. Their build
+receipts reported exit code 0 and unchanged inputs; all 394 input hashes in each
+archive were independently checked against the diagnostic commit. Downloaded
+archive SHA-256 values matched GitHub's artifact digests:
+
+- [WorkManager artifact 15967350159](https://github.com/edithatogo/CallTrack/actions/runs/47599378877/artifacts/15967350159):
+  `57bf0faeaa602c4c3701f47b43794d80da0a92bb2e8b39075a5a1935c46e9b21`.
+- [Native artifact 15966334665](https://github.com/edithatogo/CallTrack/actions/runs/47599378877/artifacts/15966334665):
+  `653a34c615c3cc58fb503fe7a8cc33ba4dc7c40047106a1cb2eccbb54dd90b66`.
+
+This is differential evidence that the platform can deliver the synthetic
+content change across process death while this WorkManager configuration fails.
+It strengthens the startup-reconciliation hypothesis without proving its full
+mechanism or qualifying a replacement scheduler. The official
+[WorkManager release notes](https://developer.android.com/jetpack/androidx/releases/work),
+checked on 6 December, still list 2.12.0 as the latest stable release.
+
+The next bounded investigation is a minimal reproduction of retained completed
+work mappings and startup reconciliation, preserving the same cold-start and
+exact-request assertions. Any candidate correction must pass the original full
+hosted suite. Do not prune unrelated work history, weaken the timeout or result
+assertions, retry unchanged failing inputs, or promote the native control to
+production. [Issue #206](https://github.com/edithatogo/CallTrack/issues/206) and
+PR #201 remain open; periodic recovery remains authoritative.
 
 ## Adaptive emulator checks
 
