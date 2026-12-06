@@ -52,3 +52,29 @@ them. With the dedicated emulator running, invoke:
 The result is written to a new random directory under
 `.local/frontier-signing-evidence`. Ports 5554 and 5564 are permitted and must
 identify the exact dedicated AVD; an existing fixture is never replaced.
+
+## Follow-up qualification (PR #203 / issue #206)
+
+The follow-up harness adds a same-hybrid-signer downgrade test from installed
+version 3 to version 2, without the downgrade permission flag. It requires
+`INSTALL_FAILED_VERSION_DOWNGRADE` and confirms the installed version remains 3.
+This is distinct from the previous old-signer rejection and from managed rollback.
+An optional, deliberately fail-closed incremental experiment additionally
+requires an explicit v4 signature, nonempty adjacent sidecar, the official
+verifier's affirmative v4 result, unchanged v3/v3.2 hybrid signer fingerprints,
+and `adb install --incremental --wait -r` of version 4 with installed-version
+readback. It records APK and sidecar digests and never retries in streaming mode.
+
+Run on the already qualified dedicated macOS ARM64 emulator and toolchain:
+
+```sh
+.venv/bin/python scripts/qualify_frontier_hybrid_signing.py --emulator-port 5564 --probe-incremental
+```
+
+The existing receipt above describes the earlier #203 experiment only. The new
+checks are proposals until a new source-bound native receipt passes. Unit tests
+exercise refusal and readback, not actual Android signature enforcement. A failed
+optional incremental probe leaves the overall receipt failed, preserves partial
+step results, and removes the fixture. Managed rollback and CTS still require
+independent qualification and are not implied by either downgrade or v4 results.
+No production APK, signing material, or physical device is involved.

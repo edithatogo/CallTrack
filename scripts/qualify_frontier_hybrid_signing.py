@@ -123,7 +123,38 @@ def verify_hybrid(output):
     return dict(fingerprints)
 
 
-def qualify(port):
+def require_installed_version(adb, version):
+    output = adb('shell', 'dumpsys', 'package', PACKAGE).stdout
+    if not re.search(r'\bversionCode=' + str(version) + r'(?:\s|$)', output):
+        raise RuntimeError(f'Expected installed fixture version {version}')
+
+
+def require_same_signer_downgrade(adb, apk):
+    rejected = adb('install', '--streaming', '-r', str(apk), expected=None)
+    require_rejection(rejected, 'INSTALL_FAILED_VERSION_DOWNGRADE')
+    require_installed_version(adb, 3)
+
+
+def require_v4_sidecar(apk):
+    idsig = Path(str(apk) + '.idsig')
+    if not idsig.is_file() or idsig.stat().st_size == 0:
+        raise RuntimeError('Missing or empty v4 sidecar')
+    return idsig
+
+
+def require_v4_verified(output):
+    if 'Verified using v4 scheme (APK Signature Scheme v4): true' not in output.splitlines():
+        raise RuntimeError('Official verifier did not confirm v4 signature')
+
+
+def require_incremental_install(adb, apk):
+    require_v4_sidecar(apk)
+    # Explicit --incremental forbids automatic fallback to a streamed install.
+    adb('install', '--incremental', '--wait', '-r', str(apk))
+    require_installed_version(adb, 4)
+
+
+def qualify(port, *, probe_incremental=False):
     verify_python()
     if platform.system() != 'Darwin' or platform.machine() != 'arm64':
         raise RuntimeError('This disposable toolchain is qualified on macOS ARM64 only')
@@ -158,6 +189,8 @@ def qualify(port):
                'script_sha256': digest(__file__), 'fixture_package': PACKAGE,
                'sdk': 37, 'avd': ANDROID17_LOCAL_AVD, 'production_signing': False,
                'release_ready': False, 'rollback_qualified': False, 'result': 'failed',
+               'same_signer_downgrade_qualified': False,
+               'incremental_requested': probe_incremental, 'incremental_qualified': False,
                'jdk_archive_sha256': jdk_evidence['archive_sha256'],
                'tool_sha256': {'apksigner_jar': digest(signer_jar), 'aapt2': digest(aapt),
                                'java': digest(java), 'android_jar': digest(android_jar)},
@@ -198,16 +231,23 @@ def qualify(port):
             def classical_sign(alias, version, name):
                 run([str(signer), 'sign', '--ks', str(work / f'{alias}.p12'), '--ks-pass',
                      'env:CT_FIXTURE_PASSWORD', '--out', str(work / name), str(work / f'unsigned{version}.apk')], env=env)
-            def hybrid_sign(version, name):
+            def hybrid_sign(version, name, *, require_v4=False):
                 command = [str(signer), 'sign', '--hybrid-min-sdk-version', '37', '--ks',
                            str(work / 'baseline.p12'), '--ks-pass', 'env:CT_FIXTURE_PASSWORD']
+                if require_v4:
+                    command += ['--v4-signing-enabled', 'true']
                 for alias, role in (('classical', 'classical'), ('pqc', 'pqc')):
                     command += ['--next-signer', '--ks', str(work / f'{alias}.p12'), '--ks-pass',
                                 'env:CT_FIXTURE_PASSWORD', '--hybrid-signer-role', role,
                                 '--signer-lineage', str(work / f'{alias}.lineage')]
                 run(command + ['--out', str(work / name), str(work / f'unsigned{version}.apk')], env=env)
-                result = run([str(signer), 'verify', '--verbose', '--print-certs', '--min-sdk-version',
-                              '37', str(work / name)], env=env)
+                verification = [str(signer), 'verify', '--verbose', '--print-certs',
+                                '--min-sdk-version', '37']
+                if require_v4:
+                    verification += ['--v4-signature-file', str(require_v4_sidecar(work / name))]
+                result = run(verification + [str(work / name)], env=env)
+                if require_v4:
+                    require_v4_verified(result.stdout)
                 return verify_hybrid(result.stdout)
             classical_sign('baseline', 1, 'baseline.apk')
             fingerprints = hybrid_sign(2, 'hybrid.apk')
@@ -246,6 +286,18 @@ def qualify(port):
             if 'versionCode=3 ' not in adb('shell', 'dumpsys', 'package', PACKAGE).stdout:
                 raise RuntimeError('Restored-key update version not installed')
             receipt['steps'].append('encrypted disposable stores restored and update accepted')
+            require_same_signer_downgrade(adb, work / 'hybrid.apk')
+            receipt['same_signer_downgrade_qualified'] = True
+            receipt['steps'].append('same-signer version downgrade refused without downgrade flag')
+            if probe_incremental:
+                if hybrid_sign(4, 'incremental.apk', require_v4=True) != fingerprints:
+                    raise RuntimeError('Incremental fixture changed hybrid signers')
+                apk = work / 'incremental.apk'
+                receipt['incremental_apk_sha256'] = digest(apk)
+                receipt['incremental_idsig_sha256'] = digest(require_v4_sidecar(apk))
+                require_incremental_install(adb, apk)
+                receipt['incremental_qualified'] = True
+                receipt['steps'].append('explicit v4 incremental update accepted without fallback')
         completed = True
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         error = str(exc)
@@ -264,9 +316,11 @@ def qualify(port):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--emulator-port', type=int, default=5564)
+    parser.add_argument('--probe-incremental', action='store_true',
+                        help='Also require verified v4 and a no-fallback incremental update')
     args = parser.parse_args()
     try:
-        result = qualify(args.emulator_port)
+        result = qualify(args.emulator_port, probe_incremental=args.probe_incremental)
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f'{error}\n')
     print(json.dumps(result, indent=2))
