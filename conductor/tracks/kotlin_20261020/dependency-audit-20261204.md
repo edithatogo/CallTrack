@@ -187,3 +187,29 @@ the selected 3.15.2 and complete hosted qualification remain necessary).
 No compiler profile, expiry, extraction coverage, SARIF finding checks,
 dependency trust entries or other gates changed. Require the current
 head's new independent diagnostic and all protected checks before merging.
+
+## Maven Central rate-limit mitigation — 7 December 2026
+
+The first receiving diagnostic [run 47658007304](https://github.com/edithatogo/CallTrack/actions/runs/47658007304/job/146108838643)
+on #220 failed during catalog configuration, before extraction, with Maven
+Central HTTP 429 for the pinned Kotlin serialization POM. A targeted retry
+was requested, independently of this change. The existing verified-dependency
+artifact cache is reused by the diagnostic on its exact key, restore only,
+without metadata or task outputs, fallback keys or PR cache writes.
+Gradle's checked-in verification remains authoritative. Catalog checks use
+a fixed two-mode shell helper; only a failed Maven Central GET with HTTP 429
+is eligible for one 15-second retry. Verification/checksum errors are not
+eligible; a failed second attempt fails the job. Each attempt log is retained,
+and a success log exists only after the actual catalog assertion succeeds.
+Extraction, database creation, analysis, coverage, SARIF and native checks
+are not retried or waived by the helper. The compiler profile and expiry
+remain unchanged.
+
+Five focused shell-wrapper fault-injection tests ran RED before the helper
+existed and GREEN afterward on available Python 3.13.5. Bash syntax passed.
+These are bounded host tests with a fake Gradle process, not actual Gradle
+or CodeQL qualification. Require the selected-runtime hosted suite, both
+actual compiler selections, independent diagnostic and all existing checks
+on the receiving revision. No speed or rate-limit resolution is claimed
+until observed. Coordinate the independent change with Renovate #226 if
+its action-pin updates receive main first.
