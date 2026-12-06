@@ -26,15 +26,23 @@ class UiSafety(unittest.TestCase):
              'org.calltrack.community.dev/worker"; }; ',
              True, 'JOB #1 #CallHistoryTriggerProbe# org.calltrack.community.dev/worker\n'),
             ('dumpsys() { return 0; }; grep() { return 2; }; ', False, ''),
+            ('dumpsys() { printf "%s\\n" "JOB #1 org.calltrack.community.dev/worker #CallHistoryTriggerProbe#"; '
+             'return 7; }; ', False, None),
+            ("enable -n printf; dumpsys() { awk 'BEGIN {for(i=0;i<12000;i++) "
+             'print "unrelated synthetic scheduler entry"; '
+             'print "JOB #1 org.calltrack.community.dev/worker #CallHistoryTriggerProbe#"'
+             "}'; }; ",
+             True, 'JOB #1 org.calltrack.community.dev/worker #CallHistoryTriggerProbe#\n'),
         )
         for prelude, succeeded, output in cases:
             with self.subTest(prelude=prelude):
                 result = subprocess.run(
-                    ['sh', '-c', prelude + device.PROBE_JOB_QUERY],
+                    ['bash', '-c', prelude + device.PROBE_JOB_QUERY],
                     capture_output=True, text=True, timeout=10,
                 )
                 self.assertEqual(succeeded, result.returncode == 0)
-                self.assertEqual(output, result.stdout)
+                if output is not None:
+                    self.assertEqual(output, result.stdout)
 
     def test_call_history_process_probe_cleans_up_after_start_failure(self):
         command = Mock(side_effect=[
