@@ -13,6 +13,29 @@ from parity_targets import RECOVERY_AVD, TRACK14_UI_AVD
 
 
 class UiSafety(unittest.TestCase):
+    def test_probe_job_query_distinguishes_failed_read_from_absence(self):
+        cases = (
+            ('dumpsys() { return 7; }; ', False, ''),
+            ('dumpsys() { printf "%s\\n" "JOB #2 unrelated.example/worker"; }; ', True, ''),
+            ('dumpsys() { printf "%s\\n" '
+             '"JOB #1 org.calltrack.community.dev/worker #CallHistoryTriggerProbe#" '
+             '"JOB #2 unrelated.example/worker #CallHistoryTriggerProbe#" '
+             '"unrelated synthetic fixture"; }; ',
+             True, 'JOB #1 org.calltrack.community.dev/worker #CallHistoryTriggerProbe#\n'),
+            ('dumpsys() { printf "%s\\n" "JOB #1 #CallHistoryTriggerProbe# '
+             'org.calltrack.community.dev/worker"; }; ',
+             True, 'JOB #1 #CallHistoryTriggerProbe# org.calltrack.community.dev/worker\n'),
+            ('dumpsys() { return 0; }; grep() { return 2; }; ', False, ''),
+        )
+        for prelude, succeeded, output in cases:
+            with self.subTest(prelude=prelude):
+                result = subprocess.run(
+                    ['sh', '-c', prelude + device.PROBE_JOB_QUERY],
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(succeeded, result.returncode == 0)
+                self.assertEqual(output, result.stdout)
+
     def test_call_history_process_probe_cleans_up_after_start_failure(self):
         command = Mock(side_effect=[
             '00000000-0000-0000-0000-000000000001', 'Error: activity not started'])
@@ -80,7 +103,7 @@ class UiSafety(unittest.TestCase):
                 return next(pids)
             if args == ('shell', 'cmd', 'activity', 'package-importance', device.PACKAGE):
                 return '400'
-            if len(args) == 2 and args[1].startswith('dumpsys jobscheduler'):
+            if len(args) == 2 and args[1] == device.PROBE_JOB_QUERY:
                 return next(jobs)
             if len(args) == 2 and args[1].startswith('content query'):
                 return next(rows)
@@ -626,7 +649,7 @@ class UiSafety(unittest.TestCase):
             output = next(self.probe_pids)
         elif args == ['shell', 'cmd', 'activity', 'package-importance', device.PACKAGE]:
             output = '400'
-        elif len(args) == 2 and args[1].startswith('dumpsys jobscheduler'):
+        elif len(args) == 2 and args[1] == device.PROBE_JOB_QUERY:
             output = next(self.probe_jobs)
         elif len(args) == 2 and args[1].startswith('content query'):
             output = next(self.probe_rows)

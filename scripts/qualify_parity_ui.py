@@ -23,6 +23,11 @@ from run_slice_build import inputs
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
 TEST_PACKAGE = PACKAGE + '.test'
+PROBE_JOB_QUERY = (
+    r"""dump=$(dumpsys jobscheduler) || exit 1; printf '%s\n' "$dump" | grep -E """
+    r"""'org\.calltrack\.community\.dev/.*#CallHistoryTriggerProbe#|"""
+    r"""#CallHistoryTriggerProbe#.*org\.calltrack\.community\.dev/'; code=$?; [ "$code" -le 1 ]"""
+)
 TEST_CLASS = 'com.markobl.calllogsync.slice.PositiveUiTest'
 RECEIPT_NAMES = {
     'settings': 'parity-ui-receipt.json',
@@ -84,9 +89,9 @@ def check_call_history_process_recovery(command, check, token):
         return value
 
     def pending_probe():
+        # A failed scheduler read is not evidence that the job is absent.
         # Only retain lines for the fixed synthetic worker, not the system job dump.
-        lines = command('shell', "dumpsys jobscheduler | grep -F '#CallHistoryTriggerProbe#' "
-                        "| grep -F 'org.calltrack.community.dev/' || true")
+        lines = command('shell', PROBE_JOB_QUERY)
         return any(line.strip().startswith('JOB ') and PACKAGE in line and
                    '#CallHistoryTriggerProbe#' in line for line in lines.splitlines())
 
