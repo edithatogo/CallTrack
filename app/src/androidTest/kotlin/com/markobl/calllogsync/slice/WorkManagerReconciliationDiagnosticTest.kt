@@ -162,13 +162,14 @@ class WorkManagerReconciliationDiagnosticTest {
         missing: WorkSpec?,
         pending: List<JobInfo>,
     ) {
+        val jobIds = pending.map { it.id }
         val evidence =
             Bundle().apply {
                 putString(
                     "stream",
                     "\nWM_RECONCILE state=$state reconciled=$reconciled " +
                         "activeSchedule=${active.scheduleRequestedAt} " +
-                        "missingSchedule=${missing?.scheduleRequestedAt} jobs=${pending.map { it.id }}\n",
+                        "missingSchedule=${missing?.scheduleRequestedAt} jobs=$jobIds\n",
                 )
             }
         InstrumentationRegistry.getInstrumentation().sendStatus(2, evidence)
