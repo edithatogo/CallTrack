@@ -97,6 +97,8 @@ jobs:
           }
           absent "$app"
           absent "$testapp"
+          # Invoked by the EXIT trap, including on failed install or instrumentation.
+          # shellcheck disable=SC2329
           cleanup() {
             local result=$?
             trap - EXIT
