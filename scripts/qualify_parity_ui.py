@@ -24,9 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
 TEST_PACKAGE = PACKAGE + '.test'
 PROBE_JOB_QUERY = (
-    r"""dump=$(dumpsys jobscheduler) || exit 1; printf '%s\n' "$dump" | grep -E """
+    r"""set -o pipefail || exit 1; dumpsys jobscheduler | { grep -E """
     r"""'org\.calltrack\.community\.dev/.*#CallHistoryTriggerProbe#|"""
-    r"""#CallHistoryTriggerProbe#.*org\.calltrack\.community\.dev/'; code=$?; [ "$code" -le 1 ]"""
+    r"""#CallHistoryTriggerProbe#.*org\.calltrack\.community\.dev/'; code=$?; [ "$code" -le 1 ]; }"""
 )
 TEST_CLASS = 'com.markobl.calllogsync.slice.PositiveUiTest'
 RECEIPT_NAMES = {
