@@ -1,8 +1,42 @@
 # Android dependency audit, 4 December 2026
 
+## Current disposition — 6 December 2026
+
+[PR #202](https://github.com/edithatogo/CallTrack/pull/202) remains a draft.
+Kotlin 2.5.0 is a proposed compiler update; main retains the qualified 2.4.21
+compiler. The compatible KSP, Roborazzi and Hilt increments have been received
+separately in PRs [#210](https://github.com/edithatogo/CallTrack/pull/210),
+[#213](https://github.com/edithatogo/CallTrack/pull/213) and
+[#214](https://github.com/edithatogo/CallTrack/pull/214). The Compose update has
+its own qualification in [#216](https://github.com/edithatogo/CallTrack/pull/216).
+
+The [retained CodeQL failure](https://github.com/edithatogo/CallTrack/actions/runs/47368605483)
+shows CodeQL 2.27.6 rejecting Kotlin 2.5.0. Keep the strict freshness audit and
+all protected security and Android acceptance gates. Reassess the compiler at
+the next CodeQL bundle release, at the maintenance review no later than
+13 December 2026, and before any promotion. The exact receiving candidate must
+pass CodeQL and the existing qualification checks; earlier native results do
+not establish acceptance of a later merge.
+
+The conflict reconciliation receives main `5bd2565` into candidate `9cc9d123`.
+The candidate XML already contains all 1,428 main components and 2,516 artifact
+identities with identical checksums and provenance attributes. Retaining its
+exact bytes preserves both parents: 1,513 components and 2,666 artifacts, with
+no generated or changed trust entries. Namespace, policy configuration and
+duplicate-identity checks passed, as did the existing preservation validator,
+15 trust/issue-mapping regressions, Conductor integrity and the scoped pre-commit
+and pre-push hooks, including host regressions, on repo-local Python 3.15.2.
+This is merge-preservation evidence, not a fresh canonical download, Android
+build, emulator run or CodeQL pass.
+
+## Historical qualification
+
+The results below describe the original 4 December qualification. They do not
+qualify later dependency-metadata repairs or the current receiving tree.
+
 The [post-merge version audit](https://github.com/edithatogo/CallTrack/actions/runs/47356415991)
 found newly published versions after the preceding candidate was qualified. This
-increment updates the active Kotlin compiler to 2.5.0, the Android Compose BOM
+increment proposed updating the Kotlin compiler to 2.5.0, the Android Compose BOM
 to 2026.12.00, Hilt to 2.61, KSP to 2.3.15 and Roborazzi to 1.81.0. Unused
 declarations for the retired multiplatform prototype are removed; the
 Android-only scope is unchanged.

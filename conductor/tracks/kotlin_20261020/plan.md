@@ -19,8 +19,8 @@ affected native lifecycle journey passed on the integrated tree in
 Candidate-bound release and the other K07 gates remain open.
 
 The [December dependency audit](dependency-audit-20261204.md) records the
-current Android compiler and library qualification separately from the signed
-release candidate.
+proposed compiler update, historical library qualification and current CodeQL
+hold separately from the signed release candidate.
 
 ## Phase 1: Discovery and mapping
 
