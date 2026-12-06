@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -180,7 +181,7 @@ class HomeSetupGuidancePanelTest {
         assertAccessibleActions()
         compose.runOnIdle { inputMode.requestInputMode(InputMode.Keyboard) }
         val refresh = compose.onNodeWithTag("home_refresh_readiness").performScrollTo()
-        refresh.performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+        refresh.performSemanticsAction(SemanticsActions.RequestFocus) { assertTrue(it()) }
         refresh.assertIsFocused().performKeyInput { pressKey(Key.Tab) }
         compose.onNodeWithTag("home_open_settings").assertIsFocused().performKeyInput {
             pressKey(Key.Tab)
