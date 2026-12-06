@@ -207,6 +207,31 @@ canary are required. The earlier successful artifact is not re-used as
 qualification of the corrected source. The required independent native UI
 workflow remains unchanged.
 
+### Canary producer dependency-cache correction — 7 December 2026
+
+On `372a6539`, the initial shared-build producer and callback passed;
+the lifecycle job reported an Android LOW_MEMORY exit and the independent
+UI job reported app/test-process low-memory kills. One complete producer
+and dependents retry was requested to maintain same-attempt binding. The
+[retry producer](https://github.com/edithatogo/CallTrack/actions/runs/47658007322/job/146115026166)
+failed before either consumer ran: Maven Central returned HTTP 429 for the
+pinned Robolectric SDK JAR during prepareRobolectricSdk. This is a new
+infrastructure failure, not a qualified native pass.
+
+The receiving-main [Strict Compose job](https://github.com/edithatogo/CallTrack/actions/runs/47657859292/job/146108344775)
+saved exact dependency cache key
+`calltrack-gradle-artifacts-v1-Linux-X64-d51deeb1776c98996508811a3281705bc99d300fc7ef503ccab2f441cbceebe9`.
+Reuse the same immutable restore-only step in the independent canary
+producer before its existing complete build. No fallback key, PR save,
+compiled output, metadata, credential, consumer cache or trust-policy
+change. The independent consumer/receipt contract remains intact.
+A static contract check against the exact prior and revised workflow
+failed before insertion and passed afterward; a persistent Python
+regression is added for hosted qualification. Actual restore, build,
+both native consumers, protected UI, CodeQL and offline scans remain
+required on the new head. Receive independent #224 Rust-only main
+without altering accepted compiler or verification metadata.
+
 ### Shared recovery integration candidate — 6 December 2026
 
 Follow-on to [#220](https://github.com/edithatogo/CallTrack/pull/220) and
