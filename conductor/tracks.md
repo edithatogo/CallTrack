@@ -26,7 +26,7 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-Reviewed on 6 December against main `e68aa56fda1ee990929ff0d49c957412856624f1`.
+Reviewed on 7 December against main `b31738006dc86b7671dc338a71710672044a9810`.
 The active acceptance and next-work queues are linked below; the individual track
 plans and immutable receipts remain authoritative for completion. The five open
 issues are the four execution owners below and the Renovate dashboard #91.
@@ -168,6 +168,64 @@ workflow definition in the main-push path filter so an audit-only maintenance
 change triggers the audit without waiting for its weekly schedule. Two local
 host regressions demonstrate the missing-trigger RED and corrected GREEN;
 the full receiving host suite and actual main audit/report remain required.
+
+### Receiving-main and infrastructure checkpoint — 7 December 2026
+
+[#224](https://github.com/edithatogo/CallTrack/pull/224) updated sha2 to
+0.11.3 in the retained Rust prototype and merged at `b31738006dc86b7671dc338a71710672044a9810`.
+The Kotlin 2.5 receiving-main independent diagnostic on `e68aa56f`
+([run 47657859236](https://github.com/edithatogo/CallTrack/actions/runs/47657859236),
+artifact 15991357773) passed, with verified SHA-256
+`dbf53bef404183c253968f412447b310f5cc1a995cc1588fe2a364ec52ca6230`,
+153/153 production sources, no missing tracked sources, zero findings
+and warning/error notifications, verified repository-local Python 3.15.2.
+Managed analysis, Strict Compose, lifecycle, callback, offline security,
+strict freshness and the [complete hosted UI/benchmark run](https://github.com/edithatogo/CallTrack/actions/runs/47657859356)
+passed on that revision. New receiving-main checks on #224 remain distinct.
+
+The [strict audit](https://github.com/edithatogo/CallTrack/actions/runs/47657859266)
+passed and retained all five reports in artifact 15991078883 (verified
+SHA-256 `3e7579752e9ce85e8bfe310f48dcfd7d349ec995fa104275441877c6ddf145dc`):
+zero errors/warnings and two ComposeReadOnlyComposable hints. This is
+current Android lint freshness evidence, not universal dependency currency.
+Keep this PR's workflow-change trigger correction and exact tested guard.
+
+[#227](https://github.com/edithatogo/CallTrack/pull/227) at `6e484777e3243500be5e8542c3734ef59b106eb9`
+reuses the verified dependency-artifact cache in the independent diagnostic
+and permits a bounded retry only of catalog configuration on matching Maven
+Central HTTP 429. Prior head `252ff870` restored the main key and passed
+both catalog checks and full independent analysis; artifact 15993095083
+matches SHA-256
+`9dfdb55a9e0123dcec94d221170811369d8e1e6799977d1f896c1c07bbac18dc`.
+Actual hosted rate-limit retry branch remains unobserved; focused fault
+injection passed. The old Scorecard HTTP 502 is infrastructure evidence,
+not an accepted check or vulnerability. Current head needs receiving checks.
+Retain #226's independent action pin proposal and reconcile overlapping
+workflows explicitly, never overwrite a bot's concurrent changes.
+
+[#220](https://github.com/edithatogo/CallTrack/pull/220) on `372a6539`
+passed independent diagnostic retry; native LOW_MEMORY failures remain
+recorded. The full producer/dependent retry then failed during the
+pinned Robolectric SDK download (HTTP 429). Its new head `de4d4e358040739c50835ae1c106e38cf2114c80`
+receives #224 and restores the same exact-key dependency cache before the
+unchanged producer build. The static cache contract reproduced missing-cache
+RED and passed after insertion; the hosted regression and actual handoff
+remain necessary. [#223](https://github.com/edithatogo/CallTrack/pull/223)
+on earlier `e8a80ee6` passed the consolidated producer, both consumers,
+aggregate and hosted UI with Kotlin 2.5; current stack `432636c14480034efb36f29417c9de3224b65fd1`
+receives the revised canary prerequisite. Keep the independent required
+hosted UI/CodeQL checks, both offline scan events and the main-target
+diagnostic. No premature promotion or causal CI speed estimate.
+
+[#201](https://github.com/edithatogo/CallTrack/pull/201) at `1da142951228ff7d43275d85bfedf5066b504a8b`
+receives #224 and corrects the isolated published-library test's actual
+released WorkManager 2.12.0 API and test-only Room 2.7.0 compile dependency.
+The observed build failures are not an experimental RED. Preserve production
+Room 3.0.3 and trust metadata, the intact control and both desired-state
+regressions, and the original failing app-level test. #219 retains the
+separate macOS ARM64 signing receipt gate. #228 restores the retained
+Compose prototype under separate qualification; no production adoption.
+All four execution issues stay open.
 
 ## Deferred: no active implementation or automatic CI
 
