@@ -1,8 +1,6 @@
 name: Offline AI security
 on:
-  # PRs are scanned on the PR event; avoid a duplicate branch-push runner.
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
