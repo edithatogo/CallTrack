@@ -75,3 +75,21 @@ including large-text and keyboard accessibility. The later KSP patch produced
 identical app and instrumentation APK hashes, so those native results remain
 applicable. Hosted checks remain separate acceptance gates.
 This work does not alter or publish the selected signed release candidate.
+
+## Analysis-only compatibility experiment — 6 December 2026
+
+Owner requests a bounded Kotlin 2.5 compatibility exception. The diagnostic
+workflow `.github/workflows/kotlin-codeql-compatibility.yml` is scoped to PR
+#202, expires on 13 December 2026 UTC, and verifies the publisher's exact
+Java-only CodeQL 2.27.6 bundle digest. It attempts to extract the identical
+candidate source with the supported Kotlin 2.4.21 compiler, undoing only the
+2.5-specific Hilt metadata-reader force for that analysis checkout. The Gradle
+verification metadata remains unchanged. Production CI continues to compile
+Kotlin 2.5.0; the experiment neither publishes SARIF to GitHub code scanning nor
+changes its default setup or required contexts. It retains the exact revision,
+profile diff, tool identity, SARIF and extracted source coverage; missing
+production files fail the experiment. A pass would still not establish 2.5
+compiler/plugin semantic equivalence or justify silently accepting the
+protected check. Review results and residual coverage risk before changing
+branch protection or switching to advanced setup. No exception has been
+activated and no new qualification result is claimed at publication.

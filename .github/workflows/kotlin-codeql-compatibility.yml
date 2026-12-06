@@ -1,0 +1,157 @@
+name: Kotlin CodeQL compatibility experiment
+# Diagnostic only; this does not replace GitHub's required CodeQL analysis.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/kotlin-codeql-compatibility.yml'
+      - 'gradle/**'
+      - 'app/**'
+      - 'macrobenchmark/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+permissions:
+  contents: read
+concurrency:
+  group: kotlin-codeql-compatibility-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compatibility-experiment:
+    if: github.repository == 'edithatogo/CallTrack' && github.event.pull_request.number == 202 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25.0.5+100000002.0.LTS
+      - name: Install verified analysis tool and Android SDK
+        run: |
+          set -euo pipefail
+          java -version 2>&1 | grep -F 'Temurin-25.0.5.1+2'
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$sdkmanager_path"
+          "$sdkmanager_path" "platforms;android-37.1" "build-tools;35.0.0" "build-tools;36.0.0"
+          mkdir "$RUNNER_TEMP/codeql-tool" "$RUNNER_TEMP/codeql-compatibility"
+          curl --fail --location --silent --show-error --retry 3 --proto '=https' --proto-redir '=https' \
+            https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.6/codeql-bundle-java-linux64.tar.zst \
+            -o "$RUNNER_TEMP/codeql-java.tar.zst"
+          echo "8682d0809eb607a4f08bd2038bde129463908bb8465dda9ae3f790b45b84e599  $RUNNER_TEMP/codeql-java.tar.zst" | sha256sum --check
+          tar --zstd -xf "$RUNNER_TEMP/codeql-java.tar.zst" -C "$RUNNER_TEMP/codeql-tool"
+          test -x "$RUNNER_TEMP/codeql-tool/codeql/codeql"
+          "$RUNNER_TEMP/codeql-tool/codeql/codeql" version --format=json > "$RUNNER_TEMP/codeql-compatibility/tool-version.json"
+      - name: Prepare bounded analysis-only compiler profile
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          if datetime.datetime.now(datetime.timezone.utc).date() > datetime.date(2026, 12, 13):
+              raise SystemExit("Compatibility experiment expired: review current CodeQL")
+          out = Path(os.environ["RUNNER_TEMP"]) / "codeql-compatibility"
+          replacements = {
+              Path("gradle/libs.versions.toml"): ('kotlin = "2.5.0"\n', 'kotlin = "2.4.21"\n'),
+              Path("app/build.gradle.kts"): (
+                  "// Hilt's processor resolves an older metadata reader than the Kotlin compiler.\n"
+                  'configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {\n'
+                  '    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")\n'
+                  '}\n\n', ''
+              ),
+          }
+          changes = {}
+          for path, (old, new) in replacements.items():
+              data = path.read_bytes()
+              if data.count(old.encode()) != 1:
+                  raise SystemExit("Unexpected compiler profile input; review rather than broaden exception")
+              revised = data.replace(old.encode(), new.encode(), 1)
+              path.write_bytes(revised)
+              changes[str(path)] = {"before": hashlib.sha256(data).hexdigest(),
+                                    "after": hashlib.sha256(revised).hexdigest()}
+          changed = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
+          if changed != set(changes):
+              raise SystemExit("Unexpected tracked change in analysis profile")
+          receipt = {
+              "scope": "diagnostic-only; not a replacement CodeQL check",
+              "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "pr_head": os.environ["PR_HEAD"], "pr_base": os.environ["PR_BASE"],
+              "production_kotlin": "2.5.0", "analysis_kotlin": "2.4.21",
+              "codeql": "2.27.6", "expires_utc": "2026-12-13", "profile_changes": changes,
+          }
+          (out / "profile.json").write_text(json.dumps(receipt, indent=2) + "\n")
+          PY
+          git diff -- gradle/libs.versions.toml app/build.gradle.kts > "$RUNNER_TEMP/codeql-compatibility/profile.diff"
+      - name: Build and analyse unchanged Java and Kotlin sources
+        run: |
+          set -euo pipefail
+          codeql="$RUNNER_TEMP/codeql-tool/codeql/codeql"
+          db="$RUNNER_TEMP/codeql-java-db"
+          out="$RUNNER_TEMP/codeql-compatibility"
+          "$codeql" database create "$db" --language=java --source-root="$GITHUB_WORKSPACE" \
+            --command='sh gradlew --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks -Pkotlin.compiler.execution.strategy=in-process testClasses :app:compileReleaseUnitTestJavaWithJavac :app:assembleDebugAndroidTest :macrobenchmark:assembleBenchmark' \
+            --threads=2 --ram=4096
+          "$codeql" database analyze "$db" codeql/java-queries \
+            --format=sarifv2.1.0 --output="$out/results.sarif" --threads=2 --ram=4096
+          pack_root="$RUNNER_TEMP/codeql-tool/codeql/qlpacks/codeql/java-queries"
+          mapfile -t manifests < <(find "$pack_root" -mindepth 2 -maxdepth 2 -name qlpack.yml -type f)
+          test "${#manifests[@]}" -eq 1
+          query="$(dirname "${manifests[0]}")/calltrack-compatibility-coverage.ql"
+          test ! -e "$query"
+          cat > "$query" <<'QL'
+          import java
+          from File f
+          where f.isSourceFile() and exists(Element e | e.getFile() = f)
+          select f.getAbsolutePath()
+          QL
+          "$codeql" query run --database="$db" --output="$RUNNER_TEMP/source-coverage.bqrs" "$query"
+          "$codeql" bqrs decode --format=csv --output="$out/source-coverage.csv" "$RUNNER_TEMP/source-coverage.bqrs"
+          git diff --exit-code -- app/src macrobenchmark/src gradle/verification-metadata.xml
+          python3 - <<'PY'
+          import csv
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          root = Path.cwd()
+          out = Path(os.environ["RUNNER_TEMP"]) / "codeql-compatibility"
+          tracked = subprocess.check_output(["git", "ls-files", "app/src", "macrobenchmark/src"], text=True).splitlines()
+          expected = {p for p in tracked if p.endswith((".kt", ".java"))}
+          production = {p for p in expected if p.startswith("app/src/main/")}
+          observed = set()
+          with (out / "source-coverage.csv").open(newline="") as stream:
+              for row in csv.reader(stream):
+                  if row and row[0].startswith(str(root) + "/"):
+                      observed.add(str(Path(row[0]).relative_to(root)))
+          missing = sorted(production - observed)
+          report = {"production_expected": len(production), "production_observed": len(production & observed),
+                    "production_missing": missing, "other_missing": sorted((expected - production) - observed),
+                    "scan_results_are_diagnostic_only": True}
+          (out / "coverage.json").write_text(json.dumps(report, indent=2) + "\n")
+          if not production or missing:
+              raise SystemExit("Production file extraction incomplete; do not approve exception")
+          PY
+      - name: Retain compatibility experiment evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kotlin-codeql-compatibility-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/codeql-compatibility/
+          if-no-files-found: warn
+          retention-days: 14
