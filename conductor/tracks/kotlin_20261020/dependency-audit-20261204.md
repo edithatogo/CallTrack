@@ -7,8 +7,9 @@ Kotlin 2.5.0 is a proposed compiler update; main retains the qualified 2.4.21
 compiler. The compatible KSP, Roborazzi and Hilt increments have been received
 separately in PRs [#210](https://github.com/edithatogo/CallTrack/pull/210),
 [#213](https://github.com/edithatogo/CallTrack/pull/213) and
-[#214](https://github.com/edithatogo/CallTrack/pull/214). The Compose update has
-its own qualification in [#216](https://github.com/edithatogo/CallTrack/pull/216).
+[#214](https://github.com/edithatogo/CallTrack/pull/214). The independently
+qualified Compose update merged in
+[#216](https://github.com/edithatogo/CallTrack/pull/216) as `b9af5513`.
 
 The [retained CodeQL failure](https://github.com/edithatogo/CallTrack/actions/runs/47368605483)
 shows CodeQL 2.27.6 rejecting Kotlin 2.5.0. Keep the strict freshness audit and
@@ -28,6 +29,17 @@ duplicate-identity checks passed, as did the existing preservation validator,
 and pre-push hooks, including host regressions, on repo-local Python 3.15.2.
 This is merge-preservation evidence, not a fresh canonical download, Android
 build, emulator run or CodeQL pass.
+
+Receiving Compose main `b9af5513` into `0e9c793e` required retaining the proposed
+Kotlin version and rejecting Git's local XML auto-merge: it repeated 53
+Compose components and 87 artifacts, and the existing trust validator rejected
+the duplicate identities. Neither parent contained those duplicates. The
+resolution retains the exact candidate XML,
+including all 1,481 main components and 2,603 artifacts with identical checksums
+and provenance. Its 1,513 components and 2,666 artifacts remain unchanged. The
+same preservation, trust/issue-mapping, Conductor and hook checks passed on the
+repo-local Python 3.15.2 interpreter. This receiving merge adds no new checksum
+or native qualification; the CodeQL hold remains.
 
 ## Historical qualification
 
