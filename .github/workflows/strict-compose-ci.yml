@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   # This job name is required by main branch protection.
   slice:
@@ -27,6 +30,14 @@ jobs:
           java-version: |
             21
             25.0.5+100000002.0.LTS
+      # Downloaded dependencies only; never cache built APKs, task outputs or credentials.
+      # Gradle's checked-in verification metadata remains authoritative on every resolution.
+      - name: Restore verified-dependency artifact cache
+        id: gradle-artifact-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2/files-2.1
+          key: calltrack-gradle-artifacts-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'gradle/libs.versions.toml', '**/*.gradle', '**/*.gradle.kts', 'gradle.properties') }}
       - name: Verify tooling
         run: |
           java -version 2>&1 | grep -F 'Temurin-25.0.5.1+2'
@@ -104,3 +115,10 @@ jobs:
         run: |
           .venv/bin/python scripts/run_slice_build.py --jdk "$JAVA_HOME" --sdk "$ANDROID_HOME"
           sh gradlew --no-daemon --console=plain :app:testReleaseUnitTest :app:assembleRelease
+      # Only accepted main seeds this exact dependency-key cache.
+      - name: Save qualified main dependency artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.gradle-artifact-cache.outputs.cache-hit != 'true' && success()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2/files-2.1
+          key: ${{ steps.gradle-artifact-cache.outputs.cache-primary-key }}

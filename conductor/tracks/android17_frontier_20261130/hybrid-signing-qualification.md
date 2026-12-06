@@ -78,3 +78,22 @@ optional incremental probe leaves the overall receipt failed, preserves partial
 step results, and removes the fixture. Managed rollback and CTS still require
 independent qualification and are not implied by either downgrade or v4 results.
 No production APK, signing material, or physical device is involved.
+
+## Hosted application qualification checkpoint
+
+The first [hosted Android job](https://github.com/edithatogo/CallTrack/actions/runs/47645682558/job/146069950734)
+on `422cb202` failed during download of the pinned Robolectric SDK jar
+with HTTP 429, before native acceptance. A single targeted
+[retry](https://github.com/edithatogo/CallTrack/actions/runs/47645682558/job/146071126376)
+passed. All 13 protected contexts passed on that head, including CodeQL
+and the full application UI/benchmark suite. This is not execution of
+the disposable hybrid-signing fixture: it does not establish same-signer
+downgrade or v4 incremental qualification.
+
+Receive `cd500eb9e2d768039d48bd218f68d9c026f17737` without changing the signing probe or
+tests. The prior hosted checks remain prior-head evidence; require
+receiving-head qualification. Keep #219 draft until a new source-bound
+specialised signing receipt passes on the approved macOS ARM64 toolchain
+and dedicated emulator. Neither that emulator nor a qualified replacement
+toolchain is available in this session. Managed rollback and CTS remain
+independent unqualified items.
