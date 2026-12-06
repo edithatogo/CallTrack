@@ -93,3 +93,45 @@ compiler/plugin semantic equivalence or justify silently accepting the
 protected check. Review results and residual coverage risk before changing
 branch protection or switching to advanced setup. No exception has been
 activated and no new qualification result is claimed at publication.
+
+## Verified compatibility result and managed-profile candidate — 6 December 2026
+
+The [independent run](https://github.com/edithatogo/CallTrack/actions/runs/47645058087)
+on PR head `6d161de74523a94b363f348a44eaa86bf8fd89bd`, checkout
+`441e625894ed34587aa2b7bb921c19093a19bc12`, completed. The downloaded
+[artifact 15985273933](https://github.com/edithatogo/CallTrack/actions/runs/47645058087/artifacts/15985273933)
+matched GitHub SHA-256
+`9f6a9e1856e52a950ba508f257bdaf348e37327e09652f41c33891dc12921c07`.
+The extracted-element coverage query observed 153/153 tracked production
+Java/Kotlin sources and no missing other tracked app/benchmark files. The
+built-in CodeQL count was 309/328, a distinct denominator. SARIF contained
+zero results and no error/warning-level tool execution notifications. This
+qualifies the prior analysis-only profile on that checkout, not Kotlin 2.5
+extractor semantics or the current head.
+
+The [managed failure](https://github.com/edithatogo/CallTrack/actions/runs/47645053253/job/146067955805)
+shows action 4.39.5 / CLI 2.27.6, steady-state default setup and initialization
+markers. Its native Gradle autobuilder requests testClasses, uses JDK 21 and
+passes `-Dorg.gradle.dependency.verification=off` itself. The independent
+checksum-pinned diagnostic therefore remains necessary; it runs with the
+repository's normal verification policy. Do not emulate the managed
+autobuilder's verification disablement in application builds.
+
+The owner requested a narrowly scoped compatibility exception. The candidate
+selects the already tested 2.4.21 catalog version only in the observed exact
+GitHub-managed action context, or the separate pinned diagnostic job, in
+edithatogo/CallTrack. Normal CI and the catalog retain 2.5.0. Gradle 9.9.3
+[default catalog import](https://github.com/gradle/gradle/blob/v9.9.3/subprojects/core/src/main/java/org/gradle/configuration/BuildTreePreparingProjectsPreparer.java)
+appends the TOML to the existing version builder, whose explicit version
+wins. No source file is rewritten, no CodeQL rule or required status is
+suppressed, and no administrator configuration is changed. The Hilt force is
+conditional on actual 2.5.0; the analysis task includes the tested variants.
+The profile logs its compiler and expires after 13 December UTC. An unknown
+action version uses the normal compiler (and will fail if still unsupported);
+the diagnostic separately asserts both catalog selections and every tracked
+Java/Kotlin source without modifying the checkout. This profile must pass
+both managed and independent analysis, production Kotlin 2.5 checks and
+all required native acceptance before merge. The two compiler versions
+remain distinct; source coverage does not prove compiler/plugin semantic
+equivalence. Reassess at any extractor update and before expiry. No
+production promotion or security exception activation on main is claimed.

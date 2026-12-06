@@ -49,12 +49,29 @@ jobs:
           tar --zstd -xf "$RUNNER_TEMP/codeql-java.tar.zst" -C "$RUNNER_TEMP/codeql-tool"
           test -x "$RUNNER_TEMP/codeql-tool/codeql/codeql"
           "$RUNNER_TEMP/codeql-tool/codeql/codeql" version --format=json > "$RUNNER_TEMP/codeql-compatibility/tool-version.json"
-      - name: Prepare bounded analysis-only compiler profile
+      - name: Verify ordinary and analysis compiler selections without source edits
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
+          out="$RUNNER_TEMP/codeql-compatibility"
+          cat > "$RUNNER_TEMP/verify-kotlin-catalog.gradle" <<'GRADLE'
+          gradle.projectsEvaluated {
+              def catalogs = gradle.rootProject.extensions.getByType(org.gradle.api.artifacts.VersionCatalogsExtension)
+              def actual = catalogs.named('libs').findVersion('kotlin').get().requiredVersion
+              if (actual != System.getenv('CALLTRACK_EXPECTED_COMPILER')) {
+                  throw new GradleException('Unexpected Kotlin catalog compiler: ' + actual)
+              }
+              println('Verified Kotlin catalog compiler: ' + actual)
+          }
+          GRADLE
+          CALLTRACK_EXPECTED_COMPILER=2.5.0 sh gradlew --no-daemon --console=plain -q \
+            -I "$RUNNER_TEMP/verify-kotlin-catalog.gradle" help | tee "$out/production-catalog.log"
+          CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE=2.27.6 CALLTRACK_EXPECTED_COMPILER=2.4.21 \
+            sh gradlew --no-daemon --console=plain -q \
+            -I "$RUNNER_TEMP/verify-kotlin-catalog.gradle" help | tee "$out/analysis-catalog.log"
+          git diff --exit-code HEAD
           python3 - <<'PY'
           import datetime
           import hashlib
@@ -66,38 +83,21 @@ jobs:
           if datetime.datetime.now(datetime.timezone.utc).date() > datetime.date(2026, 12, 13):
               raise SystemExit("Compatibility experiment expired: review current CodeQL")
           out = Path(os.environ["RUNNER_TEMP"]) / "codeql-compatibility"
-          replacements = {
-              Path("gradle/libs.versions.toml"): ('kotlin = "2.5.0"\n', 'kotlin = "2.4.21"\n'),
-              Path("app/build.gradle.kts"): (
-                  "// Hilt's processor resolves an older metadata reader than the Kotlin compiler.\n"
-                  'configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {\n'
-                  '    resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")\n'
-                  '}\n\n', ''
-              ),
-          }
-          changes = {}
-          for path, (old, new) in replacements.items():
-              data = path.read_bytes()
-              if data.count(old.encode()) != 1:
-                  raise SystemExit("Unexpected compiler profile input; review rather than broaden exception")
-              revised = data.replace(old.encode(), new.encode(), 1)
-              path.write_bytes(revised)
-              changes[str(path)] = {"before": hashlib.sha256(data).hexdigest(),
-                                    "after": hashlib.sha256(revised).hexdigest()}
-          changed = set(subprocess.check_output(["git", "diff", "--name-only"], text=True).splitlines())
-          if changed != set(changes):
-              raise SystemExit("Unexpected tracked change in analysis profile")
           receipt = {
-              "scope": "diagnostic-only; not a replacement CodeQL check",
+              "scope": "independent diagnostic; managed security check remains required",
               "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "pr_head": os.environ["PR_HEAD"], "pr_base": os.environ["PR_BASE"],
               "production_kotlin": "2.5.0", "analysis_kotlin": "2.4.21",
-              "codeql": "2.27.6", "expires_utc": "2026-12-13", "profile_changes": changes,
+              "codeql": "2.27.6", "expires_utc": "2026-12-13",
+              "profile_files": {p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+                                for p in ("settings.gradle", "gradle/libs.versions.toml",
+                                          "app/build.gradle.kts", "build.gradle")},
           }
           (out / "profile.json").write_text(json.dumps(receipt, indent=2) + "\n")
           PY
-          git diff -- gradle/libs.versions.toml app/build.gradle.kts > "$RUNNER_TEMP/codeql-compatibility/profile.diff"
       - name: Build and analyse unchanged Java and Kotlin sources
+        env:
+          CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE: '2.27.6'
         run: |
           set -euo pipefail
           codeql="$RUNNER_TEMP/codeql-tool/codeql/codeql"
@@ -121,7 +121,7 @@ jobs:
           QL
           "$codeql" query run --database="$db" --output="$RUNNER_TEMP/source-coverage.bqrs" "$query"
           "$codeql" bqrs decode --format=csv --output="$out/source-coverage.csv" "$RUNNER_TEMP/source-coverage.bqrs"
-          git diff --exit-code -- app/src macrobenchmark/src gradle/verification-metadata.xml
+          git diff --exit-code HEAD
           python3 - <<'PY'
           import csv
           import json
@@ -144,8 +144,8 @@ jobs:
                     "production_missing": missing, "other_missing": sorted((expected - production) - observed),
                     "scan_results_are_diagnostic_only": True}
           (out / "coverage.json").write_text(json.dumps(report, indent=2) + "\n")
-          if not production or missing:
-              raise SystemExit("Production file extraction incomplete; do not approve exception")
+          if not production or missing or report["other_missing"]:
+              raise SystemExit("Tracked source extraction incomplete; do not approve exception")
           PY
       - name: Retain compatibility experiment evidence
         if: always()
