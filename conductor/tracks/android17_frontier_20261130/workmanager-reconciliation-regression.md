@@ -126,3 +126,48 @@ formatting change after reviewing the original and formatted contents.
 Remove the receipt-only helper once it has served this purpose. Do not
 promote the draft or claim library regression results until the actual
 native diagnostic executes with the intact control.
+
+
+### Observed released-library RED — 7 December 2026
+
+The [isolated hosted test](https://github.com/edithatogo/CallTrack/actions/runs/47663191201/job/146125171695)
+compiled and executed against the published WorkManager 2.12.0 library.
+The run's PR head was `799c096bf3b21dfb1822f0e20ef42c2d0447236f`. The
+[retained evidence archive 15993229852](https://github.com/edithatogo/CallTrack/actions/runs/47663191201/artifacts/15993229852)
+was downloaded and its SHA-256 independently verified:
+`7abcd1ee4c5ea2a015b0d2b23c575c39775f788f3b3b5cd46943bd69a2b201f5`.
+Raw instrumentation logs and the build receipt remain in that archive.
+
+| Synthetic case | Reconciled | Valid job timestamp after | Missing mapping timestamp after | Result |
+|---|---|---:|---:|---|
+| Intact job control | false | 2000 | not applicable | PASS |
+| Missing terminal (SUCCEEDED) mapping | true | -1 | -1 | FAIL |
+| Missing unfinished (ENQUEUED) work | true | -1 | -1 | FAIL |
+
+Both failures occurred at the desired-state assertion: valid content
+work must retain timestamp 2000, but the actual value was -1
+(`SCHEDULE_NOT_REQUESTED_YET`). The original valid platform job 90731
+remained registered at measurement; the desired-state tests fail before
+any subsequent scheduling or delivery is asserted. Package cleanup was
+verified. This demonstrates overbroad reset behaviour in the released
+reconciliation method, not that every possible process-death case has
+the same cause. The [matched native control](https://github.com/edithatogo/CallTrack/actions/runs/47599378877)
+passed while the WorkManager arm failed. The [original protected app
+test](https://github.com/edithatogo/CallTrack/actions/runs/47663191207/job/146125171969)
+also still failed with a process-death timeout and verified cleanup.
+
+The formatter-only [receipt 15994245432](https://github.com/edithatogo/CallTrack/actions/runs/47663191201/artifacts/15994245432)
+was separately downloaded and SHA-256 verified
+(`20ae66182adf54bb8cf1c986130ac5a3c1f996a19b5c1a171e4119a9c3c13d9b`).
+The pinned ktfmt 0.65.1 job checked the original Kotlin blob
+`665c18b1137af0f5e794b104b0f184ae5c3162bc` and produced
+`3aeff516966aae8ed9dc5d71bc1c4002ff18ad69`. Receive exactly that
+formatted blob and retire the temporary formatter job, leaving the
+ordinary ktfmt gate and isolated regression job intact.
+
+Next qualify the upstream source patch and the generation, persistence,
+enumeration and concurrency controls described above. Do not change
+production work databases, clear unrelated work, replace WorkManager,
+or infer a fixed delivery path from these diagnostic REDs. A supported
+library correction and original protected full native acceptance remain
+required. Periodic recovery stays authoritative.

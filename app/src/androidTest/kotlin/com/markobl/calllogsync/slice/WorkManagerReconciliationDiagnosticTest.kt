@@ -29,9 +29,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Test-only direct invocation of the released WorkManager 2.12.0 reconciliation.
- * All database rows belong to a separate in-memory database.
- * Requires a fresh, job-owned emulator, empty namespace and explicit opt-in.
+ * Test-only direct invocation of the released WorkManager 2.12.0 reconciliation. All database rows
+ * belong to a separate in-memory database. Requires a fresh, job-owned emulator, empty namespace
+ * and explicit opt-in.
  */
 @SuppressLint("RestrictedApi")
 class WorkManagerReconciliationDiagnosticTest {
@@ -52,8 +52,8 @@ class WorkManagerReconciliationDiagnosticTest {
 
     private fun exercise(missingState: WorkInfo.State?) {
         val context = diagnosticContext()
-        val scheduler = checkNotNull(context.getSystemService(JobScheduler::class.java))
-            .forNamespace(NAMESPACE)
+        val scheduler =
+            checkNotNull(context.getSystemService(JobScheduler::class.java)).forNamespace(NAMESPACE)
         check(scheduler.allPendingJobs.isEmpty()) { "Refuse a nonempty WorkManager namespace" }
         val configuration = Configuration.Builder().build()
         val db = WorkDatabase.create(context, Executor { it.run() }, configuration.clock, true)
@@ -63,7 +63,10 @@ class WorkManagerReconciliationDiagnosticTest {
         try {
             insertFixtures(db, active, missing, missingState)
             attempted = true
-            assertEquals(JobScheduler.RESULT_SUCCESS, scheduler.schedule(contentJob(context, active)))
+            assertEquals(
+                JobScheduler.RESULT_SUCCESS,
+                scheduler.schedule(contentJob(context, active)),
+            )
             assertEquals(listOf(ACTIVE_JOB_ID), scheduler.allPendingJobs.map { it.id })
             assertEquals(ACTIVE_TIMESTAMP, stored(db, active).scheduleRequestedAt)
             if (missingState != null) {
@@ -81,7 +84,9 @@ class WorkManagerReconciliationDiagnosticTest {
                 if (attempted) {
                     scheduler.cancel(ACTIVE_JOB_ID)
                 }
-                check(scheduler.allPendingJobs.isEmpty()) { "Synthetic namespace cleanup not verified" }
+                check(scheduler.allPendingJobs.isEmpty()) {
+                    "Synthetic namespace cleanup not verified"
+                }
             } finally {
                 db.close()
             }
@@ -188,7 +193,10 @@ class WorkManagerReconciliationDiagnosticTest {
         }
         if (missingState == WorkInfo.State.ENQUEUED) {
             assertTrue("Missing unfinished work must be detected", reconciled)
-            assertEquals(WorkSpec.SCHEDULE_NOT_REQUESTED_YET, stored(db, missing).scheduleRequestedAt)
+            assertEquals(
+                WorkSpec.SCHEDULE_NOT_REQUESTED_YET,
+                stored(db, missing).scheduleRequestedAt,
+            )
         }
         assertEquals(
             "Valid content job must retain its schedule timestamp",
@@ -207,6 +215,7 @@ class WorkManagerReconciliationDiagnosticTest {
         private const val ABSENT_JOB_ID = 90732
         private const val ACTIVE_TIMESTAMP = 2000L
         private const val MISSING_TIMESTAMP = 1000L
-        private val FIXTURE_URI = Uri.parse("content://org.calltrack.frontier.reconciliation.fixture/untouched")
+        private val FIXTURE_URI =
+            Uri.parse("content://org.calltrack.frontier.reconciliation.fixture/untouched")
     }
 }
