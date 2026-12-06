@@ -161,3 +161,28 @@ outcome for the integrated dashboard and navigation.
 - [x] Task: Diagnose the first hosted failure and expose each stable manual-screen tag on its own Compose semantics node; split the rendered assertions to isolate any missing identifier (commit `ffab440`).
 - [x] Task: Correct the rendered harness to query the stable Compose resource IDs in ID mode rather than searching for them as visible text (commit `733ffc2`).
 - [x] Task: Rerun the pure Compose callback test and manual provider journey on API26/API33/API36, then record exact-source receipts and cleanup results (PR #86 hosted matrix run 40170407847; see [review](review-20261025-manual-screen.md)).
+
+## Shared build handoff pilot — 6 December 2026
+
+Related [issue #207](https://github.com/edithatogo/CallTrack/issues/207). The
+new `.github/workflows/shared-android-build-canary.yml` builds the exact debug
+and instrumentation APKs once using the unchanged `run_slice_build.py` command,
+then exercises the existing independent lifecycle and callback crash-window
+harnesses on two fresh emulators. The producer and both consumers share the
+same Git checkout commit/tree and Actions run/attempt. No cross-run cache,
+release artifact, signer secret, or alternate test selector is permitted.
+The download action enforces transport digest verification; the receiver
+requires exactly the two debug APKs, the original successful build receipt,
+and the manifest, checks every original input and SHA-256, refuses symlinks,
+extra files, pre-existing destinations, and stale identities. The native
+harnesses independently recheck source and APK identities before installation.
+On a failed-job-only retry, the old attempt's bundle is refused; rerun the
+whole canary to produce a fresh bundle. Retain the producer and both consumer
+receipts before considering replacement of the duplicate builds.
+
+Six focused synthetic host tests passed on available Python 3.13.5 after
+missing-module RED. The selected repo-local Python 3.15.2 and full host suite
+must pass in CI; Android execution and wall-clock/runner-minute savings have
+not yet been qualified. The existing protected hosted UI, lifecycle, callback,
+release, benchmark and security jobs remain unchanged. This is a canary,
+not promotion of shared artifacts or a reduction in test coverage.
