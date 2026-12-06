@@ -33,7 +33,7 @@ def managedCodeql = providers.environmentVariable('CODE_SCANNING_IS_STEADY_STATE
     providers.environmentVariable('CODEQL_ACTION_INIT_HAS_RUN').orNull == 'true' &&
     providers.environmentVariable('CODEQL_ACTION_VERSION').orNull == '4.39.5'
 def diagnosticCodeql = providers.environmentVariable('GITHUB_WORKFLOW').orNull == 'Kotlin CodeQL compatibility experiment' &&
-    providers.environmentVariable('GITHUB_EVENT_NAME').orNull == 'pull_request' &&
+    (providers.environmentVariable('GITHUB_EVENT_NAME').orNull in ['pull_request', 'push']) &&
     providers.environmentVariable('CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE').orNull == '2.27.6'
 def analysisCompiler = providers.environmentVariable('GITHUB_ACTIONS').orNull == 'true' &&
     providers.environmentVariable('GITHUB_REPOSITORY').orNull == 'edithatogo/CallTrack' &&

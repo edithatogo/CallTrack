@@ -19,8 +19,10 @@ affected native lifecycle journey passed on the integrated tree in
 Candidate-bound release and the other K07 gates remain open.
 
 The [December dependency audit](dependency-audit-20261204.md) records the
-proposed compiler update, historical library qualification and current CodeQL
-hold separately from the signed release candidate.
+proposed compiler update, historical library qualification and bounded CodeQL
+compatibility evidence separately from the signed release candidate. The
+managed and independent scans passed on the earlier candidate; receiving-main
+continuity and exact-head native acceptance remain open.
 
 ## Phase 1: Discovery and mapping
 

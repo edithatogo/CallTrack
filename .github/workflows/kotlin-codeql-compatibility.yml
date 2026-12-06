@@ -3,21 +3,16 @@ name: Kotlin CodeQL compatibility experiment
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/kotlin-codeql-compatibility.yml'
-      - 'gradle/**'
-      - 'app/**'
-      - 'macrobenchmark/**'
-      - 'build.gradle'
-      - 'settings.gradle'
+  push:
+    branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: kotlin-codeql-compatibility-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: kotlin-codeql-compatibility-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   compatibility-experiment:
-    if: github.repository == 'edithatogo/CallTrack' && github.event.pull_request.number == 202 && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.repository == 'edithatogo/CallTrack'
     runs-on: ubuntu-26.04
     timeout-minutes: 40
     steps:
@@ -51,8 +46,8 @@ jobs:
           "$RUNNER_TEMP/codeql-tool/codeql/codeql" version --format=json > "$RUNNER_TEMP/codeql-compatibility/tool-version.json"
       - name: Verify ordinary and analysis compiler selections without source edits
         env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/codeql-compatibility"
@@ -87,6 +82,7 @@ jobs:
               "scope": "independent diagnostic; managed security check remains required",
               "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "pr_head": os.environ["PR_HEAD"], "pr_base": os.environ["PR_BASE"],
+              "event": os.environ["GITHUB_EVENT_NAME"],
               "production_kotlin": "2.5.0", "analysis_kotlin": "2.4.21",
               "codeql": "2.27.6", "expires_utc": "2026-12-13",
               "profile_files": {p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -146,6 +142,19 @@ jobs:
           (out / "coverage.json").write_text(json.dumps(report, indent=2) + "\n")
           if not production or missing or report["other_missing"]:
               raise SystemExit("Tracked source extraction incomplete; do not approve exception")
+          sarif = json.loads((out / "results.sarif").read_text())
+          runs = sarif.get("runs", [])
+          if not runs:
+              raise SystemExit("No SARIF runs; do not approve exception")
+          findings = sum(len(run.get("results", [])) for run in runs)
+          notifications = [n for run in runs for inv in run.get("invocations", [])
+                           for n in inv.get("toolExecutionNotifications", [])
+                           if n.get("level") in ("warning", "error")]
+          (out / "analysis-summary.json").write_text(json.dumps({
+              "findings": findings, "warning_or_error_notifications": len(notifications),
+          }, indent=2) + "\n")
+          if findings or notifications:
+              raise SystemExit("Independent CodeQL findings or analysis warnings require review")
           PY
       - name: Retain compatibility experiment evidence
         if: always()

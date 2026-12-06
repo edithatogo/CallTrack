@@ -135,3 +135,32 @@ all required native acceptance before merge. The two compiler versions
 remain distinct; source coverage does not prove compiler/plugin semantic
 equivalence. Reassess at any extractor update and before expiry. No
 production promotion or security exception activation on main is claimed.
+
+## Managed compatibility qualification and receiving-main continuity
+
+The [managed run](https://github.com/edithatogo/CallTrack/actions/runs/47647027766/job/146074199773)
+on `e5ac2f0f` logged the 2.4.21 analysis compiler twice, completed its
+build and uploaded results successfully. The protected CodeQL aggregate
+reported no new alerts. The [independent run](https://github.com/edithatogo/CallTrack/actions/runs/47647030752)
+also passed; [artifact 15986529279](https://github.com/edithatogo/CallTrack/actions/runs/47647030752/artifacts/15986529279)
+matched the provider's SHA-256
+`6eb49aab974ede767892492d7110a73156b0ddf3a44463d1c162fda902c81be7`.
+Its profile identifies checkout `8cc10590deb37624c716788bd45364d95abae281`.
+The catalog logs independently confirm 2.5.0 ordinary and 2.4.21 analysis;
+153/153 production files and every other tracked app/benchmark source
+were extracted. SARIF has zero results and no warning/error notifications.
+These are prior-head qualification results, not acceptance of this new tree.
+
+Receive accepted main `cd500eb9e2d768039d48bd218f68d9c026f17737` from #218 without changing
+any dependency-catalog or verification-metadata bytes. Extend the pinned
+diagnostic to all PRs targeting main and pushes to main, with read-only
+permissions and no PR-number exception. The receipt records event and actual
+checkout; subsequent diagnostic runs fail on any SARIF finding or
+warning/error notification until independently reviewed. Retain the existing
+managed required checks and the 13 December expiry. No direct Kotlin 2.5
+extractor semantics are claimed. Require both scans and native 2.5 acceptance
+for the receiving head; after integration inspect the receiving-main
+diagnostic. The diagnostic check is not currently a GitHub branch-protection
+context; explicitly verify it on every proposed merge while the exception
+exists. An administrator can add it as a required context before promotion
+if available. Do not silently accept failed or missing diagnostic evidence.
