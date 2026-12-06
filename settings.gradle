@@ -27,7 +27,39 @@ pluginManagement {
         }
     }
 }
+// Temporary analysis compiler compatibility (issue #207).
+// Observed default-setup environment for CodeQL action 4.39.5 / CLI 2.27.6.
+def managedCodeql = providers.environmentVariable('CODE_SCANNING_IS_STEADY_STATE_DEFAULT_SETUP').orNull == 'true' &&
+    providers.environmentVariable('CODEQL_ACTION_INIT_HAS_RUN').orNull == 'true' &&
+    providers.environmentVariable('CODEQL_ACTION_VERSION').orNull == '4.39.5'
+def diagnosticCodeql = providers.environmentVariable('GITHUB_WORKFLOW').orNull == 'Kotlin CodeQL compatibility experiment' &&
+    (providers.environmentVariable('GITHUB_EVENT_NAME').orNull in ['pull_request', 'push']) &&
+    providers.environmentVariable('CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE').orNull == '2.27.6'
+def analysisCompiler = providers.environmentVariable('GITHUB_ACTIONS').orNull == 'true' &&
+    providers.environmentVariable('GITHUB_REPOSITORY').orNull == 'edithatogo/CallTrack' &&
+    (managedCodeql || diagnosticCodeql)
+if (analysisCompiler) {
+    if (java.time.LocalDate.now(java.time.ZoneOffset.UTC).isAfter(java.time.LocalDate.of(2026, 12, 13))) {
+        throw new GradleException('CallTrack CodeQL compiler compatibility expired; requalify current extractor')
+    }
+    if (!file('gradle/libs.versions.toml').getText('UTF-8').readLines().contains('kotlin = "2.5.0"')) {
+        throw new GradleException('CallTrack CodeQL compiler compatibility catalog changed; requalify')
+    }
+    if (providers.gradleProperty('calltrackDevelopmentRelease').orNull == 'true') {
+        throw new GradleException('Analysis compiler profile is not a development release build')
+    }
+    println('CallTrack CodeQL analysis-only compiler: Kotlin 2.4.21 for production Kotlin 2.5.0; expires 2026-12-13 UTC')
+}
 dependencyResolutionManagement {
+    if (analysisCompiler) {
+        // Gradle 9.9.3 appends the default TOML to the existing libs builder.
+        // The explicit version is retained; no second from() call or source rewrite.
+        versionCatalogs {
+            libs {
+                version('kotlin', '2.4.21')
+            }
+        }
+    }
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
