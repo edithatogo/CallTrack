@@ -26,7 +26,7 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-Reviewed on 6 December against main `b9af55135e53880c75416ccfd4528a36e3598d51`.
+Reviewed on 6 December against main `cd500eb9e2d768039d48bd218f68d9c026f17737`.
 The active acceptance and next-work queues are linked below; the individual track
 plans and immutable receipts remain authoritative for completion. The five open
 issues are the four execution owners below and the Renovate dashboard #91.
@@ -34,8 +34,8 @@ issues are the four execution owners below and the Renovate dashboard #91.
 | Scope | Owner key | GitHub work | Exit boundary |
 |---|---|---|---|
 | Tracks 5, 6, 14, 23, 30, 31 | `release_acceptance` | [issue #205](https://github.com/edithatogo/CallTrack/issues/205) | Signed source, actual physical/account/reminder acceptance, seven accepted intervals and authorised distribution; close only evidence-supported scope. |
-| Track 32 | `android17_frontier` | [issue #206](https://github.com/edithatogo/CallTrack/issues/206) · [PR #201](https://github.com/edithatogo/CallTrack/pull/201) | Production trigger recovery, adaptive qualification and bounded experiments; no experimental delivery authority. |
-| Engineering maintenance | `engineering_maintenance` | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
+| Track 32 | `android17_frontier` | [issue #206](https://github.com/edithatogo/CallTrack/issues/206) · [PR #201](https://github.com/edithatogo/CallTrack/pull/201) · [PR #219](https://github.com/edithatogo/CallTrack/pull/219) | Production trigger recovery, adaptive qualification and bounded experiments; no experimental delivery authority. |
+| Engineering maintenance | `engineering_maintenance` | [issue #207](https://github.com/edithatogo/CallTrack/issues/207) · [issue #91](https://github.com/edithatogo/CallTrack/issues/91) · [PR #202](https://github.com/edithatogo/CallTrack/pull/202) · [PR #220](https://github.com/edithatogo/CallTrack/pull/220) · [PR #221](https://github.com/edithatogo/CallTrack/pull/221) | Qualified compatible dependencies, shared standards, truthful runner and CI evidence. |
 | Post-release improvements | `post_release_roadmap` | [issue #208](https://github.com/edithatogo/CallTrack/issues/208) | Small vertical slices within existing owner tracks; no release blocker or automatic scope expansion. |
 
 The existing Conductor verifier checks each owner key and first (primary) issue link against `active-scope.json`; later links are supplementary context, not mapped owners. Its opt-in `--live-execution-issues` check reads the mapped issue numbers from GitHub. The independent weekly metadata job runs on schedule or manual dispatch from main, intentionally not on each Gradle push; ordinary protected qualification always checks the static mapping. Missing, closed or PR-valued references and unavailable readback fail rather than infer acceptance. It does not write issues or replace track evidence.
@@ -55,9 +55,17 @@ approval from those compatible updates. Kotlin 2.4.21 remains the qualified
 selection: CodeQL 2.27.6 rejects Kotlin 2.5.0, as reproduced in
 [run 47618369727](https://github.com/edithatogo/CallTrack/actions/runs/47618369727).
 Reassess [#202](https://github.com/edithatogo/CallTrack/pull/202) at the next stable
-CodeQL release and no later than 13 December 2026. Promotion requires a supported
-extractor and that exact candidate's complete protected checks. The strict
-freshness audit and security gates remain in force.
+CodeQL release and no later than 13 December 2026. The owner's bounded
+compatibility candidate on `e5ac2f0f` passed [managed analysis](https://github.com/edithatogo/CallTrack/actions/runs/47647027766/job/146074199773)
+and the [independent diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/47647030752).
+Verified artifact 15986529279 showed Kotlin 2.5.0 ordinary builds, 2.4.21
+analysis, 153/153 production files, no missing other tracked sources and
+zero SARIF results or warning/error notifications. This is not direct
+2.5 extractor support. The receiving candidate `7ad3f22e` extends the
+diagnostic to subsequent PRs and main pushes, with expiry and strict
+coverage/result checks; exact-head protected native and independent
+qualification remains pending. Main still uses 2.4.21. Keep all existing
+security and strict freshness gates; do not accept missing diagnostics.
 
 The optional offline scanner's per-run runner path is restored by merged
 [#215](https://github.com/edithatogo/CallTrack/pull/215), pinned to the qualified
@@ -75,8 +83,8 @@ The blocked PRs #201 and #202 remain drafts; all four execution issues stay open
 
 ### CI and shared maintenance increment — 6 December 2026
 
-Under [#207](https://github.com/edithatogo/CallTrack/issues/207), the current
-maintenance increment adds PR-only supersession for the four expensive
+Under [#207](https://github.com/edithatogo/CallTrack/issues/207), merged
+[#218](https://github.com/edithatogo/CallTrack/pull/218) at `cd500eb9` adds PR-only supersession for the four expensive
 GitHub-hosted Android workflows, an exact-input dependency-artifact cache, full
 weekly lint report retention and one canonical read-only conflict observer.
 No required context, test selector, benchmark, Gradle verification or signing
@@ -85,7 +93,10 @@ groups. PRs restore artifacts only; a successful main push seeds the exact
 Gradle dependency key. No compiled output, Gradle metadata or credentials are
 cached. The optional offline scan runs on PRs and main pushes rather than both
 the PR and its feature-branch push; manual dispatch remains. Non-PR feature
-branches no longer receive the optional automatic scan before a PR is opened.
+branches no longer receive the optional automatic scan before a PR is opened
+under #218. [#221](https://github.com/edithatogo/CallTrack/pull/221) independently
+proposes restoring all-branch push scans with a regression guard. Do not
+treat that proposal as merged or remove another security event to optimise CI.
 
 The conflict observer adopts the central renderer at
 `3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806`, calling the same pinned reusable workflow.
@@ -99,17 +110,31 @@ Do not enable unattended retries or broaden its credentials. Propose an
 upstream parameterized observer only after explicit per-repository allowlist
 and consumer qualification.
 
-Qualification remains pending for this increment. Measure cold/warm cache
-hits, saved/cancelled runs and wall clock with identical required checks.
-Check the actual post-merge observer report on a PR wakeup and manual/daily
-wakeups; detect unsupported or unavailable metadata without treating it as
-clear. The next speed increment is a source-bound APK handoff between native
-jobs, with independent exact-input/APK digest validation before accepting
-reuse. Documentation-only native test reuse requires an explicit previously
+The [receiving-main observer run 47648007648](https://github.com/edithatogo/CallTrack/actions/runs/47648007648)
+completed. Its [artifact 15986634152](https://github.com/edithatogo/CallTrack/actions/runs/47648007648/artifacts/15986634152)
+matched SHA-256 `807d3b1683650350b9664cbdb685026f45446b17cfc1e3d2aac76419bbb984ea`.
+One repository and four open PRs were completely enumerated; all were drafts,
+held without preparation or write/merge/model authority. That qualifies
+repository-local observation of the recorded state, not private-estate
+coverage, conflict repair, or all event types. Measure cache seeding/hits and
+runner savings with identical checks and observe manual/daily wakeups.
+
+[PR #220](https://github.com/edithatogo/CallTrack/pull/220) is the shared-build
+pilot. The [original run](https://github.com/edithatogo/CallTrack/actions/runs/47646560723)
+passed its producer and both native consumers, but CodeQL flagged 17
+uncontrolled path expressions. Its receiving head `3b0a6c6a` fixes the
+checkout-relative transfer path and adds traversal/symlink regressions;
+eight focused tests passed locally on Python 3.13.5. Native requalification
+and a fresh managed CodeQL result remain necessary. No existing workflow
+has been replaced. Documentation-only native test reuse requires a previously
 accepted baseline and exact build/harness input equivalence; no path-only
-skip or successful placeholder has been introduced. The weekly freshness
-audit must keep failing on actual outdated dependencies; the full report is
-retained on failures rather than suppressing them.
+skip or successful placeholder has been introduced.
+
+The strict weekly audit retains full lint reports on failures. Include its
+workflow definition in the main-push path filter so an audit-only maintenance
+change triggers the audit without waiting for its weekly schedule. Two local
+host regressions demonstrate the missing-trigger RED and corrected GREEN;
+the full receiving host suite and actual main audit/report remain required.
 
 ## Deferred: no active implementation or automatic CI
 
