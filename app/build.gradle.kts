@@ -13,6 +13,14 @@ plugins {
 val developmentRelease = providers.gradleProperty("calltrackDevelopmentRelease").orNull == "true"
 val strictVersions = providers.gradleProperty("strictVersions").orNull == "true"
 
+// The force is needed only for Kotlin 2.5. The explicit CodeQL-only 2.4.21
+// profile must retain the previously qualified Hilt processor dependency graph.
+if (libs.versions.kotlin.get() == "2.5.0") {
+    configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {
+        resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")
+    }
+}
+
 android {
     namespace = "com.markobl.calllogsync"
     compileSdk {

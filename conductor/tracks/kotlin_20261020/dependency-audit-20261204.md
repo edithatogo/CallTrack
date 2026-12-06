@@ -1,0 +1,189 @@
+# Android dependency audit, 4 December 2026
+
+## Current disposition — 6 December 2026
+
+[PR #202](https://github.com/edithatogo/CallTrack/pull/202) remains a draft.
+Kotlin 2.5.0 is a proposed compiler update; main retains the qualified 2.4.21
+compiler. The compatible KSP, Roborazzi and Hilt increments have been received
+separately in PRs [#210](https://github.com/edithatogo/CallTrack/pull/210),
+[#213](https://github.com/edithatogo/CallTrack/pull/213) and
+[#214](https://github.com/edithatogo/CallTrack/pull/214). The independently
+qualified Compose update merged in
+[#216](https://github.com/edithatogo/CallTrack/pull/216) as `b9af5513`.
+
+The [retained CodeQL failure](https://github.com/edithatogo/CallTrack/actions/runs/47368605483)
+shows CodeQL 2.27.6 rejecting Kotlin 2.5.0. Keep the strict freshness audit and
+all protected security and Android acceptance gates. Reassess the compiler at
+the next CodeQL bundle release, at the maintenance review no later than
+13 December 2026, and before any promotion. The exact receiving candidate must
+pass CodeQL and the existing qualification checks; earlier native results do
+not establish acceptance of a later merge.
+
+The conflict reconciliation receives main `5bd2565` into candidate `9cc9d123`.
+The candidate XML already contains all 1,428 main components and 2,516 artifact
+identities with identical checksums and provenance attributes. Retaining its
+exact bytes preserves both parents: 1,513 components and 2,666 artifacts, with
+no generated or changed trust entries. Namespace, policy configuration and
+duplicate-identity checks passed, as did the existing preservation validator,
+15 trust/issue-mapping regressions, Conductor integrity and the scoped pre-commit
+and pre-push hooks, including host regressions, on repo-local Python 3.15.2.
+This is merge-preservation evidence, not a fresh canonical download, Android
+build, emulator run or CodeQL pass.
+
+Receiving Compose main `b9af5513` into `0e9c793e` required retaining the proposed
+Kotlin version and rejecting Git's local XML auto-merge: it repeated 53
+Compose components and 87 artifacts, and the existing trust validator rejected
+the duplicate identities. Neither parent contained those duplicates. The
+resolution retains the exact candidate XML,
+including all 1,481 main components and 2,603 artifacts with identical checksums
+and provenance. Its 1,513 components and 2,666 artifacts remain unchanged. The
+same preservation, trust/issue-mapping, Conductor and hook checks passed on the
+repo-local Python 3.15.2 interpreter. This receiving merge adds no new checksum
+or native qualification; the CodeQL hold remains.
+
+## Historical qualification
+
+The results below describe the original 4 December qualification. They do not
+qualify later dependency-metadata repairs or the current receiving tree.
+
+The [post-merge version audit](https://github.com/edithatogo/CallTrack/actions/runs/47356415991)
+found newly published versions after the preceding candidate was qualified. This
+increment proposed updating the Kotlin compiler to 2.5.0, the Android Compose BOM
+to 2026.12.00, Hilt to 2.61, KSP to 2.3.15 and Roborazzi to 1.81.0. Unused
+declarations for the retired multiplatform prototype are removed; the
+Android-only scope is unchanged.
+
+Hilt 2.61's processor initially rejected Kotlin 2.5 metadata. Its published
+compiler depends on an older `kotlin-metadata-jvm`; the Hilt processor
+configurations now resolve the reader matching the selected Kotlin compiler.
+This applies only to annotation processing. The [Dagger maintainer's guidance](https://github.com/google/dagger/issues/5001)
+describes this unshaded dependency and version alignment. The existing strict
+warnings and version checks remain enabled.
+
+The verification policy preserves every previously approved entry and adds 193
+artifacts. `scripts/audit_room3_metadata.py` checked the additions against
+canonical repository bytes; the local receipt is bound to the prior and new
+policy. This is checksum evidence, not a signature or a release approval.
+
+The candidate passed `ktlintCheck`, `detekt`, strict `lintDebug`, all 380 debug
+unit tests, the existing Roborazzi baselines, debug and release assembly, and
+324 host tests. A source-bound Android 17 emulator run passed the recovery
+journey, including process restoration, permission review and fixture cleanup;
+the dedicated accessibility journey passed on the same APKs. Phone and
+expanded-window checks also passed for Journal, notes, the widget and shortcuts,
+including large-text and keyboard accessibility. The later KSP patch produced
+identical app and instrumentation APK hashes, so those native results remain
+applicable. Hosted checks remain separate acceptance gates.
+This work does not alter or publish the selected signed release candidate.
+
+## Analysis-only compatibility experiment — 6 December 2026
+
+Owner requests a bounded Kotlin 2.5 compatibility exception. The diagnostic
+workflow `.github/workflows/kotlin-codeql-compatibility.yml` is scoped to PR
+#202, expires on 13 December 2026 UTC, and verifies the publisher's exact
+Java-only CodeQL 2.27.6 bundle digest. It attempts to extract the identical
+candidate source with the supported Kotlin 2.4.21 compiler, undoing only the
+2.5-specific Hilt metadata-reader force for that analysis checkout. The Gradle
+verification metadata remains unchanged. Production CI continues to compile
+Kotlin 2.5.0; the experiment neither publishes SARIF to GitHub code scanning nor
+changes its default setup or required contexts. It retains the exact revision,
+profile diff, tool identity, SARIF and extracted source coverage; missing
+production files fail the experiment. A pass would still not establish 2.5
+compiler/plugin semantic equivalence or justify silently accepting the
+protected check. Review results and residual coverage risk before changing
+branch protection or switching to advanced setup. No exception has been
+activated and no new qualification result is claimed at publication.
+
+## Verified compatibility result and managed-profile candidate — 6 December 2026
+
+The [independent run](https://github.com/edithatogo/CallTrack/actions/runs/47645058087)
+on PR head `6d161de74523a94b363f348a44eaa86bf8fd89bd`, checkout
+`441e625894ed34587aa2b7bb921c19093a19bc12`, completed. The downloaded
+[artifact 15985273933](https://github.com/edithatogo/CallTrack/actions/runs/47645058087/artifacts/15985273933)
+matched GitHub SHA-256
+`9f6a9e1856e52a950ba508f257bdaf348e37327e09652f41c33891dc12921c07`.
+The extracted-element coverage query observed 153/153 tracked production
+Java/Kotlin sources and no missing other tracked app/benchmark files. The
+built-in CodeQL count was 309/328, a distinct denominator. SARIF contained
+zero results and no error/warning-level tool execution notifications. This
+qualifies the prior analysis-only profile on that checkout, not Kotlin 2.5
+extractor semantics or the current head.
+
+The [managed failure](https://github.com/edithatogo/CallTrack/actions/runs/47645053253/job/146067955805)
+shows action 4.39.5 / CLI 2.27.6, steady-state default setup and initialization
+markers. Its native Gradle autobuilder requests testClasses, uses JDK 21 and
+passes `-Dorg.gradle.dependency.verification=off` itself. The independent
+checksum-pinned diagnostic therefore remains necessary; it runs with the
+repository's normal verification policy. Do not emulate the managed
+autobuilder's verification disablement in application builds.
+
+The owner requested a narrowly scoped compatibility exception. The candidate
+selects the already tested 2.4.21 catalog version only in the observed exact
+GitHub-managed action context, or the separate pinned diagnostic job, in
+edithatogo/CallTrack. Normal CI and the catalog retain 2.5.0. Gradle 9.9.3
+[default catalog import](https://github.com/gradle/gradle/blob/v9.9.3/subprojects/core/src/main/java/org/gradle/configuration/BuildTreePreparingProjectsPreparer.java)
+appends the TOML to the existing version builder, whose explicit version
+wins. No source file is rewritten, no CodeQL rule or required status is
+suppressed, and no administrator configuration is changed. The Hilt force is
+conditional on actual 2.5.0; the analysis task includes the tested variants.
+The profile logs its compiler and expires after 13 December UTC. An unknown
+action version uses the normal compiler (and will fail if still unsupported);
+the diagnostic separately asserts both catalog selections and every tracked
+Java/Kotlin source without modifying the checkout. This profile must pass
+both managed and independent analysis, production Kotlin 2.5 checks and
+all required native acceptance before merge. The two compiler versions
+remain distinct; source coverage does not prove compiler/plugin semantic
+equivalence. Reassess at any extractor update and before expiry. No
+production promotion or security exception activation on main is claimed.
+
+## Managed compatibility qualification and receiving-main continuity
+
+The [managed run](https://github.com/edithatogo/CallTrack/actions/runs/47647027766/job/146074199773)
+on `e5ac2f0f` logged the 2.4.21 analysis compiler twice, completed its
+build and uploaded results successfully. The protected CodeQL aggregate
+reported no new alerts. The [independent run](https://github.com/edithatogo/CallTrack/actions/runs/47647030752)
+also passed; [artifact 15986529279](https://github.com/edithatogo/CallTrack/actions/runs/47647030752/artifacts/15986529279)
+matched the provider's SHA-256
+`6eb49aab974ede767892492d7110a73156b0ddf3a44463d1c162fda902c81be7`.
+Its profile identifies checkout `8cc10590deb37624c716788bd45364d95abae281`.
+The catalog logs independently confirm 2.5.0 ordinary and 2.4.21 analysis;
+153/153 production files and every other tracked app/benchmark source
+were extracted. SARIF has zero results and no warning/error notifications.
+These are prior-head qualification results, not acceptance of this new tree.
+
+Receive accepted main `cd500eb9e2d768039d48bd218f68d9c026f17737` from #218 without changing
+any dependency-catalog or verification-metadata bytes. Extend the pinned
+diagnostic to all PRs targeting main and pushes to main, with read-only
+permissions and no PR-number exception. The receipt records event and actual
+checkout; subsequent diagnostic runs fail on any SARIF finding or
+warning/error notification until independently reviewed. Retain the existing
+managed required checks and the 13 December expiry. No direct Kotlin 2.5
+extractor semantics are claimed. Require both scans and native 2.5 acceptance
+for the receiving head; after integration inspect the receiving-main
+diagnostic. The diagnostic check is not currently a GitHub branch-protection
+context; explicitly verify it on every proposed merge while the exception
+exists. An administrator can add it as a required context before promotion
+if available. Do not silently accept failed or missing diagnostic evidence.
+
+## Diagnostic runtime-policy correction — 6 December 2026
+
+Prior head `7ad3f22e` passed all 13 required contexts, both native recovery
+suites and the independent compatibility diagnostic. Receiving head
+`27c495a6` incorporates #221's restored offline scanning; both exact-event
+offline scans, managed Java/Kotlin analysis, lifecycle/callback and
+[diagnostic 47651717094](https://github.com/edithatogo/CallTrack/actions/runs/47651717094)
+passed at review. The previous diagnostic used the hosted image's global
+Python for its evidence and acceptance scripts, contrary to repository
+runtime policy. Do not treat that interpreter as qualified.
+
+Address the review by selecting `.python-version` through the existing
+pinned setup action, creating the repository-local environment, invoking
+`verify_python_runtime.py` before diagnostic acceptance and retaining the
+actual runtime JSON with the other artifacts. Both diagnostic heredocs
+now explicitly use `.venv/bin/python`. Two focused regressions ran RED
+against the exact prior workflow blob `39ffbb5e` and GREEN after correction
+on available local Python 3.13.5 (static workflow-contract tests only;
+the selected 3.15.2 and complete hosted qualification remain necessary).
+No compiler profile, expiry, extraction coverage, SARIF finding checks,
+dependency trust entries or other gates changed. Require the current
+head's new independent diagnostic and all protected checks before merging.

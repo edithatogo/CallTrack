@@ -26,7 +26,7 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-Reviewed on 6 December against main `ba37bdb3fdae9f1b649f54998ee183d4068a2f30`.
+Reviewed on 6 December against main `e68aa56fda1ee990929ff0d49c957412856624f1`.
 The active acceptance and next-work queues are linked below; the individual track
 plans and immutable receipts remain authoritative for completion. The five open
 issues are the four execution owners below and the Renovate dashboard #91.
@@ -50,24 +50,26 @@ Hilt 2.61 ([#214](https://github.com/edithatogo/CallTrack/pull/214)) and Compose
 2026.12.00 ([#216](https://github.com/edithatogo/CallTrack/pull/216)) have merged
 independently of Kotlin 2.5. The Compose candidate `55e9a9c8` passed all 13
 required checks, including hosted Android 17, before integration at `b9af5513`.
-[#211](https://github.com/edithatogo/CallTrack/pull/211) separates compiler
-approval from those compatible updates. Kotlin 2.4.21 remains the qualified
-selection: CodeQL 2.27.6 rejects Kotlin 2.5.0, as reproduced in
-[run 47618369727](https://github.com/edithatogo/CallTrack/actions/runs/47618369727).
-Reassess [#202](https://github.com/edithatogo/CallTrack/pull/202) at the next stable
-CodeQL release and no later than 13 December 2026. The owner's bounded
-compatibility candidate on `e5ac2f0f` passed [managed analysis](https://github.com/edithatogo/CallTrack/actions/runs/47647027766/job/146074199773)
-and the [independent diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/47647030752).
-Verified artifact 15986529279 showed Kotlin 2.5.0 ordinary builds, 2.4.21
-analysis, 153/153 production files, no missing other tracked sources and
-zero SARIF results or warning/error notifications. This is not direct
-2.5 extractor support. The receiving candidate `7ad3f22e` extends the
-diagnostic to subsequent PRs and main pushes, with expiry and strict
-coverage/result checks. Both scans, both recovery suites and all 13
-required contexts passed on that earlier head. A concurrent receiving
-increment `27c495a6` adds #221 main; qualify the current head before
-integration. Main still uses 2.4.21. Keep all existing
-security and strict freshness gates; do not accept missing diagnostics.
+[#211](https://github.com/edithatogo/CallTrack/pull/211) separated compiler
+approval from those compatible updates. [#202](https://github.com/edithatogo/CallTrack/pull/202)
+merged at `e68aa56fda1ee990929ff0d49c957412856624f1`. Candidate `d66ed559` passed
+all 13 required checks, both exact-event offline scans, both native recovery
+suites and the independent CodeQL diagnostic. Its qualified merge checkout
+`0614e0352d2fbd6f44fe3c359c6e78b7ff46b98f` and receiving-main tree
+`6d77ffc71b4f3b288bfbafbf70c134922e9e85f2` match exactly.
+Main now compiles the application with Kotlin 2.5.0. CodeQL 2.27.6 rejects that
+compiler directly, so the bounded analysis-only profile uses 2.4.21.
+The independent [diagnostic artifact 15989764100](https://github.com/edithatogo/CallTrack/actions/runs/47654337596/artifacts/15989764100)
+matches SHA-256 `6145cf1566fd691783f37af4898f4011475172590fa21618aa2a6d657ffc51cc`:
+verified repo-local Python 3.15.2, 153/153 production files, no missing
+other tracked sources, zero SARIF findings and warning/error notifications.
+The native [hosted UI run](https://github.com/edithatogo/CallTrack/actions/runs/47654337628/job/146097329102)
+passed settings, import, recovery, accessibility and benchmarks. Require
+the independent diagnostic and all existing checks on every receiving
+candidate while the profile exists, even though it is not yet a protected
+context. Inspect receiving-main evidence and reassess on the next extractor
+release, no later than the 13 December 2026 UTC expiry. Keep strict freshness
+and security gates. This is not direct Kotlin 2.5 extractor support.
 
 The optional offline scanner's per-run runner path is restored by merged
 [#215](https://github.com/edithatogo/CallTrack/pull/215), pinned to the qualified
@@ -81,7 +83,7 @@ maintenance review remain with #207.
 The [matched native/WorkManager comparison](tracks/android17_frontier_20261130/trigger-recovery-observations.md#matched-native-comparison-reviewed-on-6-december-2026)
 adds evidence for #201's startup-reconciliation investigation. It does not close
 the original hosted recovery gate or enable production content-trigger delivery.
-The blocked PRs #201 and #202 remain drafts; all four execution issues stay open.
+The blocked PRs #201 and #219 remain drafts; all four execution issues stay open.
 
 ### CI and shared maintenance increment — 6 December 2026
 
@@ -93,10 +95,9 @@ No required context, test selector, benchmark, Gradle verification or signing
 gate is removed. The main push and manual runs keep independent concurrency
 groups. PRs restore artifacts only; a successful main push seeds the exact
 Gradle dependency key. No compiled output, Gradle metadata or credentials are
-cached. The optional offline scan runs on PRs and main pushes rather than both
-the PR and its feature-branch push; manual dispatch remains. Non-PR feature
-branches initially lost the optional automatic scan before a PR was opened
-under #218. [#221](https://github.com/edithatogo/CallTrack/pull/221) restored
+cached. Under #218 the optional offline scan temporarily ran on PRs and main
+pushes rather than every branch push; manual dispatch remained. Non-PR
+feature branches initially lost their automatic scan. [#221](https://github.com/edithatogo/CallTrack/pull/221) restored
 all-branch push scans and added an event regression guard, merged at
 `ba37bdb3fdae9f1b649f54998ee183d4068a2f30`. Both exact-event offline scans passed on its
 candidate; do not remove another security event to optimise CI.
@@ -134,9 +135,13 @@ checkout-relative transfer path and adds traversal/symlink regressions;
 eight focused tests passed locally on Python 3.13.5. The corrected [canary](https://github.com/edithatogo/CallTrack/actions/runs/47648320731)
 passed producer and both native consumers, with independently verified
 identical build receipts and 392 input identities. All 13 protected
-contexts also passed on `3b0a6c6a`. The new receiving head `df5ac428`
-retains all four candidate blobs unchanged and receives #221. Require
-new-head canary and protected acceptance before integrating.
+contexts also passed on `3b0a6c6a`. Receiving head `df5ac428` retained all four candidate blobs and received
+#221; all 13 protected contexts and the [new canary](https://github.com/edithatogo/CallTrack/actions/runs/47652215355)
+passed, with three identical source-bound build receipts. Both offline
+scans remained queued at that checkpoint. Current receiving head `372a6539`
+receives #202 and preserves all four canary and 11 incoming compiler/trust
+blobs. Require new-head protected acceptance, diagnostic, offline scans
+and exact producer/consumers before integration.
 [Stacked draft #223](https://github.com/edithatogo/CallTrack/pull/223)
 reuses the existing Strict Compose debug build for selected lifecycle
 and callback consumers, preserves both manual standalone workflows,
@@ -144,7 +149,15 @@ and makes the existing required slice context fail closed on missing
 or failed selected qualification. It retains the independent hosted UI
 and benchmark check. Six focused selector/aggregate tests passed on
 local Python 3.13.5; exact blobs match, hosted lint and host qualification
-passed, but integrated native and receiving-main security checks remain.
+passed. [Stacked run 47652462654](https://github.com/edithatogo/CallTrack/actions/runs/47652462654)
+passed producer, both native consumers, aggregate slice and the hosted UI
+on `b9597489`; all three build receipts matched SHA-256
+`476053da9f8fdd52593e043103e28d8377958674261a229945f7aac406bec724`.
+The aggregate now creates and verifies the repo-local Python environment,
+with a focused static RED/GREEN regression. Receiving head `e8a80ee6`
+preserves all seven child blobs and receives Kotlin 2.5 through #220.
+Managed CodeQL and the independent compatibility diagnostic need the
+main-target candidate; do not equate stacked green checks with promotion.
 Do not merge #223 into the unprotected feature branch; first receive #220
 into main, retarget and requalify. No existing workflow has been replaced. Documentation-only native test reuse requires a previously
 accepted baseline and exact build/harness input equivalence; no path-only
