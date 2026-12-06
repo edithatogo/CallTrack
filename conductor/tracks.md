@@ -1,4 +1,4 @@
-# Tracks registry — current Android 17 scope (2026-12-05)
+# Tracks registry — current Android 17 scope (2026-12-06)
 
 **Authority:** [active-scope.json](active-scope.json) · [native architecture](architecture-android17.md). The [former nine-stage execution order](future-architecture.md) is a historical evidence ordering only. A deferred track is not active merely because an old plan has unchecked items.
 
@@ -26,7 +26,10 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-As at 5 December, main `4ce1cc5d` includes PR #204. The active acceptance and next-work queues are linked below; the individual track plans and immutable receipts remain authoritative for completion.
+Reviewed on 6 December against main `b9af55135e53880c75416ccfd4528a36e3598d51`.
+The active acceptance and next-work queues are linked below; the individual track
+plans and immutable receipts remain authoritative for completion. The five open
+issues are the four execution owners below and the Renovate dashboard #91.
 
 | Scope | Owner key | GitHub work | Exit boundary |
 |---|---|---|---|
@@ -38,6 +41,37 @@ As at 5 December, main `4ce1cc5d` includes PR #204. The active acceptance and ne
 The existing Conductor verifier checks each owner key and first (primary) issue link against `active-scope.json`; later links are supplementary context, not mapped owners. Its opt-in `--live-execution-issues` check reads the mapped issue numbers from GitHub. The independent weekly metadata job runs on schedule or manual dispatch from main, intentionally not on each Gradle push; ordinary protected qualification always checks the static mapping. Missing, closed or PR-valued references and unavailable readback fail rather than infer acceptance. It does not write issues or replace track evidence.
 
 The earlier issues #115, #116 and #117 are closed development records, not outstanding release acceptance. A merged implementation, qualified development build, signed-candidate rehearsal, physical acceptance and publication are distinct states. Do not close an execution issue solely because a PR merges. Keep signed `c2219dd1`, draft `a2c7a8a2` and subsequent main separate; zero observation intervals have been accepted. See [release verification](tracks/release_20261020/verification.md) and [observation protocol](tracks/release_20261020/seven-day-observation.md).
+
+### Engineering checkpoint — 6 December 2026
+
+KSP 2.3.15 ([#210](https://github.com/edithatogo/CallTrack/pull/210)),
+Roborazzi 1.81.0 ([#213](https://github.com/edithatogo/CallTrack/pull/213)) and
+Hilt 2.61 ([#214](https://github.com/edithatogo/CallTrack/pull/214)) and Compose BOM
+2026.12.00 ([#216](https://github.com/edithatogo/CallTrack/pull/216)) have merged
+independently of Kotlin 2.5. The Compose candidate `55e9a9c8` passed all 13
+required checks, including hosted Android 17, before integration at `b9af5513`.
+[#211](https://github.com/edithatogo/CallTrack/pull/211) separates compiler
+approval from those compatible updates. Kotlin 2.4.21 remains the qualified
+selection: CodeQL 2.27.6 rejects Kotlin 2.5.0, as reproduced in
+[run 47618369727](https://github.com/edithatogo/CallTrack/actions/runs/47618369727).
+Reassess [#202](https://github.com/edithatogo/CallTrack/pull/202) at the next stable
+CodeQL release and no later than 13 December 2026. Promotion requires a supported
+extractor and that exact candidate's complete protected checks. The strict
+freshness audit and security gates remain in force.
+
+The optional offline scanner's per-run runner path is restored by merged
+[#215](https://github.com/edithatogo/CallTrack/pull/215), pinned to the qualified
+shared workflow `854f67ea377097d3f79ce8f7b78f3d98802bf52c`. Its
+[merge-candidate scan](https://github.com/edithatogo/CallTrack/actions/runs/47613796614)
+passed; earlier queued or cancelled attempts remain non-passes. Merged
+[#212](https://github.com/edithatogo/CallTrack/pull/212) supplies the static and
+read-only live issue checks described above. Broader selective-CI and shared
+maintenance review remain with #207.
+
+The [matched native/WorkManager comparison](tracks/android17_frontier_20261130/trigger-recovery-observations.md#matched-native-comparison-reviewed-on-6-december-2026)
+adds evidence for #201's startup-reconciliation investigation. It does not close
+the original hosted recovery gate or enable production content-trigger delivery.
+The blocked PRs #201 and #202 remain drafts; all four execution issues stay open.
 
 ## Deferred: no active implementation or automatic CI
 
