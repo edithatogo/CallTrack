@@ -5740,5 +5740,1303 @@
         <sha256 value="6abcf4813ac94df037012e3167368a3445070fdf8eab21d08d886d4ed9c2fb67" origin="Canonical HTTPS repository byte comparison 2026-11-26" />
       </artifact>
     </component>
+    <component group="org.jetbrains.kotlin.multiplatform" name="org.jetbrains.kotlin.multiplatform.gradle.plugin" version="2.5.0">
+      <artifact name="org.jetbrains.kotlin.multiplatform.gradle.plugin-2.5.0.pom">
+        <sha256 value="9b94b839ab8b75abea745a4421c9615337034264fc81cd1b5d575401e45ac7b9" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin.plugin.compose" name="org.jetbrains.kotlin.plugin.compose.gradle.plugin" version="2.5.0">
+      <artifact name="org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.5.0.pom">
+        <sha256 value="8d53baa599068bbb48ce30a7cb7ccf869274e62e103d75cdb1a0cb8f3c2dbad7" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose" name="org.jetbrains.compose.gradle.plugin" version="1.13.0">
+      <artifact name="org.jetbrains.compose.gradle.plugin-1.13.0.pom">
+        <sha256 value="4ceacfe38da0f18c5dee75402b4cba0f2ae021b3449f848b5dcb2a9ad026c33e" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="compose-compiler-gradle-plugin" version="2.5.0">
+      <artifact name="compose-compiler-gradle-plugin-2.5.0-gradle96.jar">
+        <sha256 value="a552f954c37ab24436c5890438afddad07e854131f15e1cce8cae2225d51996d" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="compose-compiler-gradle-plugin-2.5.0.module">
+        <sha256 value="79ac80f92e657691d9aa840ecf2e0b0182ccad9bdad1f21d823a9d6f2e3cbc0d" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose" name="compose-gradle-plugin" version="1.13.0">
+      <artifact name="compose-gradle-plugin-1.13.0.jar">
+        <sha256 value="f949a82220be5efca5c591e1eec514a399246eeb0526ff91641bad966573f776" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="compose-gradle-plugin-1.13.0.module">
+        <sha256 value="796b0b171c30e29ac6ac811b24609da0169d169b36e37079f6e2cdae54c39ef5" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="fus-statistics-gradle-plugin" version="2.5.0">
+      <artifact name="fus-statistics-gradle-plugin-2.5.0-gradle96.jar">
+        <sha256 value="cdfc8554de58abe0f6cb1b9502e3defde6ec9b4ef2db0d853dbe1b4893a80813" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="fus-statistics-gradle-plugin-2.5.0.module">
+        <sha256 value="4ff6feed88880886cf4e25cb1d3452275c4969610b4c177e5c2a6ed82767534b" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.hot-reload" name="hot-reload-gradle-plugin" version="1.3.0">
+      <artifact name="hot-reload-gradle-plugin-1.3.0.jar">
+        <sha256 value="fa2eced9367133ec1fe01c0e8c1d401b2aacb1d6060d12059d26b403e437a720" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="hot-reload-gradle-plugin-1.3.0.module">
+        <sha256 value="8b22df6704026b12b815ae679422bb55b08acf95e9bd4ab57cb5cd6c3677dbe8" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-build-statistics" version="2.5.0">
+      <artifact name="kotlin-build-statistics-2.5.0.jar">
+        <sha256 value="13bc5015cb3f12a94f7a0340246d82368d6d430aabe4b970b37ec12ca5c3c1d9" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-build-statistics-2.5.0.pom">
+        <sha256 value="395bfc533a0ef87db1034cf6982558daca63e90ec37865e5411938599bdd8998" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-build-tools-api" version="2.5.0">
+      <artifact name="kotlin-build-tools-api-2.5.0.jar">
+        <sha256 value="68077e48da6fe8ebcaf03371eb7e0b0103e75256e8a37f57b60fd8e48d3e6b7a" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-build-tools-api-2.5.0.pom">
+        <sha256 value="9384dd603657b60626e1a1db34854b115e4a06d898aec1f25ead40abbb6c03d7" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-compiler-runner" version="2.5.0">
+      <artifact name="kotlin-compiler-runner-2.5.0.jar">
+        <sha256 value="03d19c51a40df983c363a19184c176c46159f85b38d80f6158bbaf6eb280e6fa" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-compiler-runner-2.5.0.pom">
+        <sha256 value="0085817857298bdf0f0d3dad8987a153a37d66a8148e2fab57a3e10f199a8738" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-daemon-client" version="2.5.0">
+      <artifact name="kotlin-daemon-client-2.5.0.jar">
+        <sha256 value="08e9ecbf0a46fd02a8e6936d63ec07dead9603c516fbf3658a207e8626666e47" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-daemon-client-2.5.0.pom">
+        <sha256 value="8bf0df2c4b2ec23de1d28b41d6456f5a88aa86ed952a9dca34019b82cc465a0f" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin" version="2.5.0">
+      <artifact name="kotlin-gradle-plugin-2.5.0-gradle96.jar">
+        <sha256 value="0c054b5aa0169bdf9767fe2c05f649bcca178277260ebdc8db89dfebbfb8d9ef" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-gradle-plugin-2.5.0.module">
+        <sha256 value="1cede865116d4d059736e373c5e5d3c6e3a075f88032f6da3cfa2db0b63a8493" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-annotations" version="2.5.0">
+      <artifact name="kotlin-gradle-plugin-annotations-2.5.0.jar">
+        <sha256 value="333f641dac8eb1361523aa7cc76682a47c80bb96874489b9ef81bd45bf286af3" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-gradle-plugin-annotations-2.5.0.pom">
+        <sha256 value="28147840a99268c7f266e7dca95eaea9ca5cddb9838ceb69f0faff8891d59606" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-api" version="2.5.0">
+      <artifact name="kotlin-gradle-plugin-api-2.5.0-gradle96.jar">
+        <sha256 value="1d23add1748ec4941096304e31a013678aa98a352b9fba9b8d19129c4db776b0" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-gradle-plugin-api-2.5.0.module">
+        <sha256 value="6aa090f3e5ee45de34b6b10aa6d3134430cc25e994e4a2dfd4deede20c9798fe" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-idea" version="2.5.0">
+      <artifact name="kotlin-gradle-plugin-idea-2.5.0.jar">
+        <sha256 value="16bac147672d6694cf8073f1f90a1dd24efe93ced3265fe547150bf63d774e62" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-gradle-plugin-idea-2.5.0.module">
+        <sha256 value="553fc0d32243af21b6520d24bd93a01caf813ca60cff6ab69a012beffe5e0c0e" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugin-idea-proto" version="2.5.0">
+      <artifact name="kotlin-gradle-plugin-idea-proto-2.5.0.jar">
+        <sha256 value="5420daf8f1c77be0b77369ae25bb237ebe27cd0f53a195f2bf000840b575583e" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-gradle-plugin-idea-proto-2.5.0.pom">
+        <sha256 value="8224b82e561da3f4ba221dbd9df51844c10971398243d383684a21409bc18226" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-gradle-plugins-bom" version="2.5.0">
+      <artifact name="kotlin-gradle-plugins-bom-2.5.0.module">
+        <sha256 value="39e432ea03497b5a348640e066f59ffe2c2d235b8381ae43164d328bec5b3a12" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-gradle-plugins-bom-2.5.0.pom">
+        <sha256 value="8257ca71e7ddfe8df7d194e7034e7e18f4c8d92d3ba41ebb23c0326ccc528af6" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-klib-commonizer-api" version="2.5.0">
+      <artifact name="kotlin-klib-commonizer-api-2.5.0.jar">
+        <sha256 value="c834d3eea9622404e6d25294ae89c98edcd6be2ed1f796dade9fd91b56bca9f3" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-klib-commonizer-api-2.5.0.pom">
+        <sha256 value="3adac15bd03d25b745920790551d42a13e0f19b8c0fc0a663bb888b1d6e38a8f" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-native-utils" version="2.5.0">
+      <artifact name="kotlin-native-utils-2.5.0.jar">
+        <sha256 value="e9aabca21bb7c9422cd90867fab42e6ddf40bc4d8325350aad815580759f3a8a" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-native-utils-2.5.0.pom">
+        <sha256 value="724929aa0142fe1b0d467a56eb8bbc135dcbf1a1ff2130fe4772963ce48033f4" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-tooling-core" version="2.5.0">
+      <artifact name="kotlin-tooling-core-2.5.0.jar">
+        <sha256 value="4dc5ec54a924c0d66d6f918e67aa28a569275a64cdfdaab11061c9eb9bb16b67" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-tooling-core-2.5.0.pom">
+        <sha256 value="290d8571943ddba03b620a05c0b58d3880a21979b1aff9d1744461022b1b1086" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-util-io" version="2.5.0">
+      <artifact name="kotlin-util-io-2.5.0.jar">
+        <sha256 value="a5c999dc869fd21ceac982d3333eb323bd0009a4951b2d5c4de60353f0f94c70" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-util-io-2.5.0.pom">
+        <sha256 value="0fa3ed5c274b73e63a64c46305816d223787a052da054d31672f230a7fd57c32" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-util-klib" version="2.5.0">
+      <artifact name="kotlin-util-klib-2.5.0.jar">
+        <sha256 value="91e9cd7734f2a4f842872caf271ddcef9a0fea1e118bdd26a4724277c2040613" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-util-klib-2.5.0.pom">
+        <sha256 value="4d875fd4b478e1e4532678f67a0e72293a5beb6b6dc0e7cab644d52d62843d65" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-util-klib-metadata" version="2.5.0">
+      <artifact name="kotlin-util-klib-metadata-2.5.0.jar">
+        <sha256 value="b683658ae31064a6ac27fbed3595e8347f01225b070da4337c9f781c5e84a4eb" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-util-klib-metadata-2.5.0.pom">
+        <sha256 value="6e26d0b4173693c83e7caa2680fd987141c77124faf98f61e42306e5f3df1c38" origin="Gradle Plugin Portal HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.animation" name="animation" version="1.13.0">
+      <artifact name="animation-1.13.0.module">
+        <sha256 value="64a0108f15d5a623be6d07a6656716807a025780eb928eaf237cb408356d162a" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.animation" name="animation" version="1.13.0">
+      <artifact name="animation-1.13.0.module">
+        <sha256 value="947ead13a010975b88ee715eb906c15dcd91ed8ca3ecbb3383c72815ce3b2dfe" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.animation" name="animation-android" version="1.13.0">
+      <artifact name="animation-android-1.13.0.module">
+        <sha256 value="37043920b39dc94d435729b259d42f405ff3bede5d410c6b4ab898afcb818675" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="animation.aar">
+        <sha256 value="2ee220773b320285f19ae6234c01912e46aaf10eda55a7099875e4f9f22ce873" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.animation" name="animation-android" version="1.13.0">
+      <artifact name="animation-android-1.13.0.module">
+        <sha256 value="b995d8ca68f5a19042a56360ebb9f3952340456fb81f5fcd13767e78e64fbcdf" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="animation.aar">
+        <sha256 value="0642aff4e12eb2a7ab97f6e69d1378b0e62c8e9805b40c2461b902210ed0ee5b" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.animation" name="animation-core" version="1.13.0">
+      <artifact name="animation-core-1.13.0.module">
+        <sha256 value="a0a4857892e6e30cd40c2e3dc3778a06bc45b6287f72bd8e3b16f1cf5910e1d9" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.animation" name="animation-core" version="1.13.0">
+      <artifact name="animation-core-1.13.0.module">
+        <sha256 value="0b1669b57ccac327d29fcfd333448c9f30723f549fcd1d1cd838e93c8bcd5552" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.animation" name="animation-core-android" version="1.13.0">
+      <artifact name="animation-core-android-1.13.0.module">
+        <sha256 value="f78cb7a2eea4087b23defc026f5c6bfbc26046fdc03861e12e8961aead6f399e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="animation-core.aar">
+        <sha256 value="2b8fc2beedd30bff72faeb44515110ad5c0b651304dcf5b25fc61f251d589b79" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.animation" name="animation-core-android" version="1.13.0">
+      <artifact name="animation-core-android-1.13.0.module">
+        <sha256 value="823b625f96514beb84f3cfce30c7cae01e5396fe44e3cfc1e0d1a35daa5a57bb" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="animation-core.aar">
+        <sha256 value="b82d7323d6565beb83750313ef84c08cb4a722bc84f5eff07c404dff97c1cd39" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.animation" name="animation-core-desktop" version="1.13.0">
+      <artifact name="animation-core-desktop-1.13.0.jar">
+        <sha256 value="5813734d596bff434ce2d4350afed30870d708a423e9871e0bf63e48491e4344" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="animation-core-desktop-1.13.0.module">
+        <sha256 value="d1e5fc26d193fbc2e09ca58e7cc93cb7bb6284164ac555f28796a41cf4f7ff37" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.animation" name="animation-desktop" version="1.13.0">
+      <artifact name="animation-desktop-1.13.0.jar">
+        <sha256 value="528f62670ac244cd73677bc7bc499b185a6c4fe67358c4b40e5ce0699a94c2a0" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="animation-desktop-1.13.0.module">
+        <sha256 value="c1393b336d465c36668885edbcdc9a1175355154b0f55bfc4eb584b3fd8f8455" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.collection" name="collection" version="1.6.0">
+      <artifact name="collection-1.6.0.module">
+        <sha256 value="2cad9397bf1cce162f14732b3cfcefa36081b422e35a17b6c3c9c0d617ec523b" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.collection" name="collection-jvm" version="1.6.0">
+      <artifact name="collection-jvm-1.6.0.jar">
+        <sha256 value="839fcec147704611a222159fa84e3e062f68eee80caa549ddd1222d5210a13df" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="collection-jvm-1.6.0.module">
+        <sha256 value="28d88aee55c1b5c02640cfcda134a793e2cee40ea815561dd8f6174de883dc59" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.desktop" name="desktop" version="1.13.0">
+      <artifact name="desktop-1.13.0.module">
+        <sha256 value="1f937fe90c11f8021d2a211f604232bcd46c2bca2110905dd4aa799d6417dc75" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.desktop" name="desktop-jvm" version="1.13.0">
+      <artifact name="desktop-jvm-1.13.0.jar">
+        <sha256 value="ccf74d60d6d48ab7d89eca28cf287aecc405e9d536bec877c76e4163799a4f50" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="desktop-jvm-1.13.0.module">
+        <sha256 value="d4ef0aec245c633c4a276e84179f300ddae055e2303bacc4fe687ac077a69808" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.desktop" name="desktop-jvm-macos-arm64" version="1.13.0">
+      <artifact name="desktop-jvm-macos-arm64-1.13.0.pom">
+        <sha256 value="6bca767bd2b87feec4827fda355a9b09ead7670e5068dd63f7dc40b1e989d058" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.foundation" name="foundation" version="1.13.0">
+      <artifact name="foundation-1.13.0.module">
+        <sha256 value="5ac0755b07e39c2dfa330f2401e1f507e16e7523cc054a1420f3f6f0b4582965" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.foundation" name="foundation" version="1.13.0">
+      <artifact name="foundation-1.13.0.module">
+        <sha256 value="2b5010f9d14cbec7469a1296081a88a183cb0f0a107aaa14431886e33aa64c97" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.foundation" name="foundation-android" version="1.13.0">
+      <artifact name="foundation-android-1.13.0.module">
+        <sha256 value="1d5df192526272fd669f91bc4a1bfcbe7dfcd16dd65920942bde140b58722180" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="foundation.aar">
+        <sha256 value="9c97dbb937321607311a081ac095551f160293b78624df51129e17b25b627f2c" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.foundation" name="foundation-android" version="1.13.0">
+      <artifact name="foundation-android-1.13.0.module">
+        <sha256 value="ad59479804099386166c8d9a91f4c64ea5f2e5b4921c4209b7609c1fdd875179" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="foundation.aar">
+        <sha256 value="3be773458cf5c7a4ce250d0b455eac96b1b147d9baa3a06f3345db9702e28baf" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.foundation" name="foundation-desktop" version="1.13.0">
+      <artifact name="foundation-desktop-1.13.0.jar">
+        <sha256 value="7942d12e715ddfac601df2e994addef958915665cd2feb36ccc0074297e01c38" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="foundation-desktop-1.13.0.module">
+        <sha256 value="be03bcd9e106fce4c2899fb6eb7328ae0bd8f9be9507e818ad7c238bd295f577" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.foundation" name="foundation-layout" version="1.13.0">
+      <artifact name="foundation-layout-1.13.0.module">
+        <sha256 value="df1eb0cff4903380ac2b773dce7428e45b551f93d6c1c63017e57a0befe599a6" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.foundation" name="foundation-layout" version="1.13.0">
+      <artifact name="foundation-layout-1.13.0.module">
+        <sha256 value="79a0fb3c083546acba8367f3bfb815b8a0ec787b039bab048ea727a181d7860b" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.foundation" name="foundation-layout-android" version="1.13.0">
+      <artifact name="foundation-layout-android-1.13.0.module">
+        <sha256 value="93c3fb6bdc77924b2eb8ed8bcc2322510cdb79f4794b79fde6cac294c7bd48ed" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="foundation-layout.aar">
+        <sha256 value="32d2dd25683e8b18fd88370241072acab1cf275646e37cfb6b7677f52e107975" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.foundation" name="foundation-layout-android" version="1.13.0">
+      <artifact name="foundation-layout-android-1.13.0.module">
+        <sha256 value="b7756f30508f3d525c44516805bc6de87af0576b5723cf6c534dc9727911ba0a" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="foundation-layout.aar">
+        <sha256 value="ae2301283de4093d4e889291a24041421323508800d8520c3fd4dbbc3268590f" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.foundation" name="foundation-layout-desktop" version="1.13.0">
+      <artifact name="foundation-layout-desktop-1.13.0.jar">
+        <sha256 value="43da49b9520b1ba4b6f4b608e2ff68e2dddfeee8721fa1c4972f448a12a8fc4b" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="foundation-layout-desktop-1.13.0.module">
+        <sha256 value="688f3d96c7160914d69c7be3de3b1d2ab0119d13bfc51c03102073b602a4cb8c" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.graphics" name="graphics-shapes" version="1.1.0">
+      <artifact name="graphics-shapes-1.1.0.module">
+        <sha256 value="871139473cd7fb841da3d65fff610aa4576fc45ca48b702b3a372eddd989bd29" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.graphics" name="graphics-shapes-android" version="1.1.0">
+      <artifact name="graphics-shapes-android-1.1.0.module">
+        <sha256 value="c7dd8b3c98e3cbceda8ac6c60e4b37ace3cd9fd66eb09909987a0430d617da09" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="graphics-shapes.aar">
+        <sha256 value="1c959206c3c917f261897b33c2fe9d8263686475091a497ce08f0210a0ff0eec" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.graphics" name="graphics-shapes-desktop" version="1.1.0">
+      <artifact name="graphics-shapes-desktop-1.1.0.jar">
+        <sha256 value="8d7a4d3812cae2e3ef8272e97f6e9917ae45931f17cf1391f0246a92c955d9f4" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="graphics-shapes-desktop-1.1.0.module">
+        <sha256 value="6ba4a946515a0c94ad55921fd7bd9e2e8ba00a360db2e6dc55feda1cb3d3cfd6" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-stdlib" version="2.5.0">
+      <artifact name="kotlin-stdlib-2.5.0.jar">
+        <sha256 value="6163cdd7e635d01bf9f0329f9b4e7f67bb46454497c235e82d129fee470183a7" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-stdlib-2.5.0.module">
+        <sha256 value="cd3c4dba3b806257e8fb6b7fe0e1ad4ec936bb81efe2ea9ae960810a070cb5f8" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-common" version="2.10.0">
+      <artifact name="lifecycle-common-2.10.0.module">
+        <sha256 value="5d1247b1edfbdc9ddedcbe525c9d2629567b1c538cb7a9c620cd044a124b5c73" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-common-jvm" version="2.10.0">
+      <artifact name="lifecycle-common-jvm-2.10.0.module">
+        <sha256 value="93d9016b3afd03639a407f51a119d5ca4dae988de376c380f0e51dd9d88e686d" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-common-jvm-2.10.0.jar">
+        <sha256 value="15943082d87bcd78830398fa377f2c8b12643de290d0906ed8e49a2d335ddb54" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-runtime" version="2.10.0">
+      <artifact name="lifecycle-runtime-2.10.0.module">
+        <sha256 value="da805fa017a4acce13f501469a75a3f306248eebc58f5bcc28019b0015dfba65" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-runtime-android" version="2.10.0">
+      <artifact name="lifecycle-runtime-android-2.10.0.module">
+        <sha256 value="749b6e7a4422914581e0795d9d48fb4f96daa3fee97747421ff4234860185f47" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-runtime.aar">
+        <sha256 value="2193a1573d623f37b20c7d27d1a8f903a72f651cc6f32e5794f85dda744fee75" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-runtime-compose" version="2.10.0">
+      <artifact name="lifecycle-runtime-compose-2.10.0.module">
+        <sha256 value="632ba85b243a0404f6f33ad6e7c996f7ba9a42f377db084734ae7a318eaa6ec8" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-runtime-compose-android" version="2.10.0">
+      <artifact name="lifecycle-runtime-compose-android-2.10.0.module">
+        <sha256 value="a594f7eb93930fef52c2cbb194f8f41b2590679f9e66aec335954c451a2c08f8" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-runtime-compose.aar">
+        <sha256 value="46e996d526829596f6db4626169a967f056fde7103507ff596bcd177b73c3675" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-runtime-desktop" version="2.10.0">
+      <artifact name="lifecycle-runtime-desktop-2.10.0.module">
+        <sha256 value="2eeef8084cf67129e199227a3fabacf8506f57faeecb0aab0f765d5c4e59040a" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-runtime-ktx" version="2.10.0">
+      <artifact name="lifecycle-runtime-ktx-2.10.0.module">
+        <sha256 value="556f15957376858b6e3abc08fb3df566ea5eb4067149253194bf2a049606db4e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-runtime-ktx-android" version="2.10.0">
+      <artifact name="lifecycle-runtime-ktx-android-2.10.0.module">
+        <sha256 value="980a1be146cafa16ab3b1680991dde14b2077a4b13d5b31427cb98dc8930f24b" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-runtime-ktx.aar">
+        <sha256 value="871883703339f87284d232cb436e317c6f4af5612d92b43f27c6b13b92109fa7" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material" name="material" version="1.13.0">
+      <artifact name="material-1.13.0.module">
+        <sha256 value="a5b6ea1fad7326dde798325358a6c0804a49610216d441855bff7ae3839be538" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material" name="material-desktop" version="1.13.0">
+      <artifact name="material-desktop-1.13.0.jar">
+        <sha256 value="2b7a1185dc43c09c25438c636201abfd483ddd4ae1cff6ec81c51c148f51f7c0" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material-desktop-1.13.0.module">
+        <sha256 value="84680f1f75d08b6fbef7d51f4c71f823a7d6d7fc51d5de2fde03356218a90b3a" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.material" name="material-ripple" version="1.12.0">
+      <artifact name="material-ripple-1.12.0.module">
+        <sha256 value="ddba5ee66ef1e992ea4c7c9092d06a7fe6fce2a065029ddcea9af09718d8c000" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.material" name="material-ripple" version="1.13.0">
+      <artifact name="material-ripple-1.13.0.module">
+        <sha256 value="eb7e208077ff5b08493eb718513adb4b70c1a42003be0d00150bf10d2b72e31b" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material" name="material-ripple" version="1.13.0">
+      <artifact name="material-ripple-1.13.0.module">
+        <sha256 value="a25f5cc6a37d30b1adb590a7a2ea29b9480cfaaa6e5547b66769616b806e1fc6" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.material" name="material-ripple-android" version="1.13.0">
+      <artifact name="material-ripple-android-1.13.0.module">
+        <sha256 value="6870c4df9e4d42bb2154da4883a76e60b8a6e321988a33e1d8af070e467cf237" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material-ripple.aar">
+        <sha256 value="c031c2416a283f8a7f58a969149c4247250237a194218fee4a9ff56cbd250cc2" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material" name="material-ripple-android" version="1.13.0">
+      <artifact name="material-ripple-android-1.13.0.module">
+        <sha256 value="155c4fb6c07e12a82c0846a5064db22552b4333c331a2ada45202ba750056ecc" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material-ripple.aar">
+        <sha256 value="c97f80365ba24876e42b015daef17af91f2eeab2b3d4286ee5652916b96b75ea" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material" name="material-ripple-desktop" version="1.13.0">
+      <artifact name="material-ripple-desktop-1.13.0.jar">
+        <sha256 value="391ddcd0e8c491cbeda6bce00423a96583818cde3df0f988405c037c55b84a74" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material-ripple-desktop-1.13.0.module">
+        <sha256 value="7fc693c43710691a08e9988e7d5f87f8abf87ba3bdafd89708a00bf0b2509813" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material3" name="material3" version="1.13.0">
+      <artifact name="material3-1.13.0.module">
+        <sha256 value="021bc8983a6e0642ec25224386751b78dcdcc10d896d18c914ab6a4c4f1d190d" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.material3" name="material3" version="1.5.0">
+      <artifact name="material3-1.5.0.module">
+        <sha256 value="89eba76de64d194ea3c03c9b9d65dc83cd69cd0693d0004beab69e30c8c64c64" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material3" name="material3-android" version="1.13.0">
+      <artifact name="material3-android-1.13.0.module">
+        <sha256 value="8a0cec98431c7dc4b28c5db018ebeb01bcbf0ad65aa0c2ff27f83baffd6365b2" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material3.aar">
+        <sha256 value="980bd9e711ba1b21c0ead4bd66f632b348d1501262f844f4c92e69065f82b4cb" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.material3" name="material3-android" version="1.5.0">
+      <artifact name="material3-android-1.5.0.module">
+        <sha256 value="f40944c94b1ab0d8858e4c685ea16285c733cccffa5d0347b36b02179fd89588" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material3.aar">
+        <sha256 value="dd17540643810cd13007f64c85091fd98c6f7e7619437d2fd18e0c2e41155ee1" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material3" name="material3-desktop" version="1.13.0">
+      <artifact name="material3-desktop-1.13.0.jar">
+        <sha256 value="9a0c7756c5dd9e83f2062287f25fa0459d15118833d21b8cba0a868f397e3fc0" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material3-desktop-1.13.0.module">
+        <sha256 value="54da4aa4da914a7f977e153a95c1895d6b892864b14f0799d4b39df22e3dd012" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material3" name="material3-ripple" version="1.13.0">
+      <artifact name="material3-ripple-1.13.0.module">
+        <sha256 value="1ce27d676b01ec7bb4151f76d7b2f665c12f11c19789dcc2f407294e987862c6" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material3" name="material3-ripple-desktop" version="1.13.0">
+      <artifact name="material3-ripple-desktop-1.13.0.module">
+        <sha256 value="3086ea8e8eca1b0b8ed68ae1abe25884a8620d5785ef110090791dbea95ebb7e" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material3-ripple-desktop-1.13.0.jar">
+        <sha256 value="dfd1af9c5a8a0c94d477554b3aa91c8c76e0e668216d6ac64aaf4709d4ea92b0" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime" version="1.13.0">
+      <artifact name="runtime-1.13.0.module">
+        <sha256 value="83d5433270be9dbd258a702dcb982d6cec903c1c26116b13f9d829a48017145c" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.runtime" name="runtime" version="1.13.0">
+      <artifact name="runtime-1.13.0.module">
+        <sha256 value="286438123740cd55e1d9ae18958b0e5ed36afe168e68c7307b4afa1193556949" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-android" version="1.13.0">
+      <artifact name="runtime-android-1.13.0.module">
+        <sha256 value="0957e5dfa605d1e51e49becc8d14e06ca8610f66fb59d66686fd05b81c1f0ebc" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime.aar">
+        <sha256 value="39caa686185abd9b3366c04eb4691eb38828af9469d5df1cd6455b89d3b43bd3" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.runtime" name="runtime-android" version="1.13.0">
+      <artifact name="runtime-android-1.13.0.module">
+        <sha256 value="4df85744ce53d67d1bf20aae1b9c3a6debea3af750cf475ec426e9fcc292d385" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime.aar">
+        <sha256 value="296fbd792a4c8f16af530c835a02f18fd3dac978fa04224dd1865caf4bc7c3bb" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-annotation" version="1.13.0">
+      <artifact name="runtime-annotation-1.13.0.module">
+        <sha256 value="bc7e012e2d1d21df343f5792cd4330a172fe849d09ced26f4c337212edb64c1f" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-annotation-android" version="1.13.0">
+      <artifact name="runtime-annotation-android-1.13.0.module">
+        <sha256 value="1595af90bd86d5f4bde2cab57a2f8bb00b647c57fc2967dcd04644835e7460c6" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-annotation.aar">
+        <sha256 value="e2a54a464a34924dd824d54c4208cc69b3765adc981ad773bdc11297b1ce0781" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-annotation-jvm" version="1.13.0">
+      <artifact name="runtime-annotation-jvm-1.13.0.jar">
+        <sha256 value="d5afbc509919492ddfbb7dddd480a0fbcb5ed1e641a2c3fb52d17d1789921b89" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-annotation-jvm-1.13.0.module">
+        <sha256 value="3204fa140db4b60ba2a07a6ce109158a29e53c9c258211ad266db3042ede821d" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-desktop" version="1.13.0">
+      <artifact name="runtime-desktop-1.13.0.jar">
+        <sha256 value="b40c6e62669a9e7408183d7f3485531c51e873cd8cdfbde6df9494097f27c16d" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-desktop-1.13.0.module">
+        <sha256 value="5f4b0fc5c8947480b662c5ed2be4605babee94b595dddaf775dc840e9fb7c72e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.runtime" name="runtime-desktop" version="1.13.0">
+      <artifact name="runtime-desktop-1.13.0.jar">
+        <sha256 value="b34e4050e3e60bb12851d72eca7e8c36f1557acd183de7681cbadd74f289c1f5" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-desktop-1.13.0.module">
+        <sha256 value="50753b0957900df6f3da09659793987ef7892cfad04024dd823faefdc1d2dfa2" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-retain" version="1.13.0">
+      <artifact name="runtime-retain-1.13.0.module">
+        <sha256 value="954de08fd6cbc1bd24709982c43200c97a25120360ab294c89ce3f6a91ac2e65" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-retain-android" version="1.13.0">
+      <artifact name="runtime-retain-android-1.13.0.module">
+        <sha256 value="3cd9d53f11f113501c0b917e9d729f61616bfd1d9c7d2db53781835ad4845965" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-retain.aar">
+        <sha256 value="cdd5001eaf098540aa7bf8d8b0b52c6d0f34deb116cdbd1eb6ef5bb02fa95c0b" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-retain-desktop" version="1.13.0">
+      <artifact name="runtime-retain-desktop-1.13.0.jar">
+        <sha256 value="7bdca5d4fb5eeb8940ef2105da33a3e50624e4a1460e27f78b04cd9d98261f28" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-retain-desktop-1.13.0.module">
+        <sha256 value="d89c06c354788a582b955904a9cec9ea5bda3ef2490a552ae96bf2d19140eb8a" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-saveable" version="1.13.0">
+      <artifact name="runtime-saveable-1.13.0.module">
+        <sha256 value="bb20db478d9f8dda52c5299c9e4757c35fa01621038ad1207b2284bcec9ca2bd" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.runtime" name="runtime-saveable" version="1.13.0">
+      <artifact name="runtime-saveable-1.13.0.module">
+        <sha256 value="651a2940f1b433a753bff698be33a00cab930a8fc9ce6f22dcfe89371b1856a3" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-saveable-android" version="1.13.0">
+      <artifact name="runtime-saveable-android-1.13.0.module">
+        <sha256 value="102934d3676da6467f101017f333cca98c3941a944133813a329ad605611a20a" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-saveable.aar">
+        <sha256 value="b4adce846e4c5c5f557cb727897a329a46b8293d772b9f2f1be6e860b016ae49" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.runtime" name="runtime-saveable-android" version="1.13.0">
+      <artifact name="runtime-saveable-android-1.13.0.module">
+        <sha256 value="ca241c3dc9e200784dae364cddf85738ab493a12ef31201cb104c59d1fd5c21e" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-saveable.aar">
+        <sha256 value="8ebe7274b0e28fa3ef7ba293193b793422f988b652d4452a577f91dfc16c452e" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.runtime" name="runtime-saveable-desktop" version="1.13.0">
+      <artifact name="runtime-saveable-desktop-1.13.0.jar">
+        <sha256 value="9e3c5b17c993b10bc082c277c5074b632e57701cbec2ea8b8aac6a98896bf7aa" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-saveable-desktop-1.13.0.module">
+        <sha256 value="9b6684e12cc0aa87412dc466d9b7109a0abd6aafcc5f11cd49cd00d16bb5b79c" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.runtime" name="runtime-saveable-desktop" version="1.13.0">
+      <artifact name="runtime-saveable-desktop-1.13.0.jar">
+        <sha256 value="55830da67bb21ca67669deb75da337b5eb597198f7fc4c3095daa0bce3fa6c3a" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="runtime-saveable-desktop-1.13.0.module">
+        <sha256 value="d66b27cbf77183627a86038567d1f0e0d7ae4494259146f9f4356b0c417cf02f" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate" version="1.3.3">
+      <artifact name="savedstate-1.3.3.module">
+        <sha256 value="a9e2198afa8622cc203d5c7af7b81d51af185683363efdb12b94e7576a0d74ff" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate" version="1.5.0">
+      <artifact name="savedstate-1.5.0.module">
+        <sha256 value="96b0bac10979afb038bb29f6c047d478acf036ef12c5aea65ded3c9f4327795d" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-android" version="1.3.3">
+      <artifact name="savedstate-android-1.3.3.module">
+        <sha256 value="d9bac2f803d85959f6a8c4af1c13f82eb2bb75293bb2e650f0f22331777b36d1" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-android" version="1.5.0">
+      <artifact name="savedstate-android-1.5.0.module">
+        <sha256 value="e88ce76a17869cff39a4952032a82838fb8976bf3bc91e69393ab8f590cc9a38" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="savedstate.aar">
+        <sha256 value="c191b2b0d3ed2f765743e634f213c0e8150825547810789fc13487332bfc9cd3" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-compose" version="1.5.0">
+      <artifact name="savedstate-compose-1.5.0.module">
+        <sha256 value="a6098f4eb8a10bb2d751366557b4c011741d2c67d12e9705fc945b51942ac5b3" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-compose-android" version="1.5.0">
+      <artifact name="savedstate-compose-android-1.5.0.module">
+        <sha256 value="b0f8ba0ba240caff738cba76eaf866b9c834c10915c5d10cf66044a085a8941d" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="savedstate-compose.aar">
+        <sha256 value="01682c0de6796d31f9c7863bb18e65443e512e4dc95a13cc8c3d0d4931c2c10b" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-compose-desktop" version="1.5.0">
+      <artifact name="savedstate-compose-desktop-1.5.0.jar">
+        <sha256 value="67be8f2949943826f652c2b5b6910a1af0872f1457e59445ab227c99023ff42b" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="savedstate-compose-desktop-1.5.0.module">
+        <sha256 value="693a691a5ae5ba6d3a1e4cde6aa3665741ff5d994e7c5569d990b42ee916ba43" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-desktop" version="1.3.3">
+      <artifact name="savedstate-desktop-1.3.3.module">
+        <sha256 value="945f3c713ab1f3896db216d199f924441453961ee2bbd74bb47ae8919dbaf759" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-desktop" version="1.5.0">
+      <artifact name="savedstate-desktop-1.5.0.jar">
+        <sha256 value="58198c6c979a400fc7831f1ca51d8caa972ca0b1fbe3df5e469b53cf552332b5" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="savedstate-desktop-1.5.0.module">
+        <sha256 value="07205e59e9791de56e94cfce64c99f47ea5012d9d858e7a58bbe3b2bcea6e7f0" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.skiko" name="skiko" version="0.156.1">
+      <artifact name="skiko-0.156.1.module">
+        <sha256 value="92fc64766704ed76445c5b0a11ab94f415c829361f0fd6fbc5d6dedebc46bfad" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.skiko" name="skiko-awt" version="0.156.1">
+      <artifact name="skiko-awt-0.156.1.jar">
+        <sha256 value="7a86a4b649127c944a0e3117b9115f5ff256162b84a768019665bbac1aa38322" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="skiko-awt-0.156.1.module">
+        <sha256 value="82b1cf1f43401241620318457f9c407c9c792d250ff132760e4044ef6d6293b6" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.skiko" name="skiko-awt-runtime-all" version="0.156.1">
+      <artifact name="skiko-awt-runtime-all-0.156.1.pom">
+        <sha256 value="14a25d53d927877d76d12815ec5819e0a12c72f2f991cd53ea4282aa2cb207b6" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="skiko-awt-runtime-all-0.156.1.jar">
+        <sha256 value="a8d2777686c6de7ad7855e877b7b95b593b0b9f31db9c416f180f24d01659eb9" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui" version="1.13.0">
+      <artifact name="ui-1.13.0.module">
+        <sha256 value="f3e8d26ac2586d72f44b2b45ef9a20a85948e13a054fb998b466573e34dd1a59" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui" version="1.13.0">
+      <artifact name="ui-1.13.0.module">
+        <sha256 value="2332233310e31408bdfa9318b443770235eab91143363a65f5063f5bf7dd0357" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-android" version="1.13.0">
+      <artifact name="ui-android-1.13.0.module">
+        <sha256 value="5d20fe85fad09461bd896de901152894ccc8e23360792583990770e78bb9512c" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui.aar">
+        <sha256 value="b5d23c05886f9c441e3cb004f8ac4614f96e9c1901795742bd9ddb5b8bad1b61" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-android" version="1.13.0">
+      <artifact name="ui-android-1.13.0.module">
+        <sha256 value="f9b05dfe9025404c6c507ce6b27ed8cbfc77a7378dfe7bcea1ec895326b594b0" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui.aar">
+        <sha256 value="38bc9f09a0a5a07185cfec005327c6b19dd0099baed60a8f8d6fca739a6f8416" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-backhandler" version="1.13.0">
+      <artifact name="ui-backhandler-1.13.0.module">
+        <sha256 value="f7c619576454cf547145209e06512996e3b2ff93030c90f6204ecf3c37d42c31" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-backhandler-desktop" version="1.13.0">
+      <artifact name="ui-backhandler-desktop-1.13.0.module">
+        <sha256 value="b78403b548ccead94f05e59e6539cf829d2359232553d89f26755b68010a024c" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-backhandler-desktop-1.13.0.jar">
+        <sha256 value="a19f5a495f63dbb9506213b17d829ff668ea26e16687b9d99d1b0d6a77351b55" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-desktop" version="1.13.0">
+      <artifact name="ui-desktop-1.13.0.jar">
+        <sha256 value="d939767df8875027498ec809fc832cb3735c8d741c5074b50c4e725d45ea8605" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-desktop-1.13.0.module">
+        <sha256 value="7ae06d17b0b082d4db14c9b886d65875b73d3fba9cd7ee45cafee6f000c90d21" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-geometry" version="1.13.0">
+      <artifact name="ui-geometry-1.13.0.module">
+        <sha256 value="66d029dddbda786222119bc53f37b4ae727cbb402e125ce20b8e710aa59357fc" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-geometry" version="1.13.0">
+      <artifact name="ui-geometry-1.13.0.module">
+        <sha256 value="c05c6e8d34cfb3e968e7da18eaa87d7a5344b29f2d13dabd6e3d021817e94d9b" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-geometry-android" version="1.13.0">
+      <artifact name="ui-geometry-android-1.13.0.module">
+        <sha256 value="15db4fe2114e988a9ee65242f4065ccd3ce53840f40842c79483c984395b0e77" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-geometry.aar">
+        <sha256 value="d86f77f8f78b27c50755753d3e68bf4215c7071f9ee9ce6d3335f30b91eb0b18" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-geometry-android" version="1.13.0">
+      <artifact name="ui-geometry-android-1.13.0.module">
+        <sha256 value="75c45ca5b0419ce9f412912c26b829aab167d2d9aff2e958566664016d8a0004" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-geometry.aar">
+        <sha256 value="2a561476e922837494395814b18087c30439e6fbeb8ea4f1e93fd82e102790ea" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-geometry-desktop" version="1.13.0">
+      <artifact name="ui-geometry-desktop-1.13.0.jar">
+        <sha256 value="2e8fabd49660ca72835679b6227cc3257cb2ccb4d3a611e1749ce00eda3992bb" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-geometry-desktop-1.13.0.module">
+        <sha256 value="429c5f0190608a4d99383f4a082d5c196e26a67be785b2a06055c805846c2e31" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-graphics" version="1.13.0">
+      <artifact name="ui-graphics-1.13.0.module">
+        <sha256 value="2d3bb491d378e317b6992af48ef4b770bd58ee16e727daea8735dc96c6b5d396" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-graphics" version="1.13.0">
+      <artifact name="ui-graphics-1.13.0.module">
+        <sha256 value="578f84c01c0429178fefe98186160c2138513a78fab0e997d139e76ca9221238" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-graphics-android" version="1.13.0">
+      <artifact name="ui-graphics-android-1.13.0.module">
+        <sha256 value="a8e12c0c39ed01743bfadcbbcf8e4a7bbb295216031490ba1ce7ad3268ecd709" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-graphics.aar">
+        <sha256 value="4b0db977082ad677338f471a2b97776162e7fcbf578c74a55af712c843cc5917" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-graphics-android" version="1.13.0">
+      <artifact name="ui-graphics-android-1.13.0.module">
+        <sha256 value="f3067842cabd845196b5cd79f1d880b200830f7465ec66450a8b86d39020a5dd" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-graphics.aar">
+        <sha256 value="ba509d329aefb685ebf42e9c2292a998ed43b18049bc7ce084671ae55da51ca4" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-graphics-desktop" version="1.13.0">
+      <artifact name="ui-graphics-desktop-1.13.0.jar">
+        <sha256 value="f07735f0407ff1c320b0c470b86a64f7367b3edc3c1b69e4eda5e53134102bd3" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-graphics-desktop-1.13.0.module">
+        <sha256 value="16d1aaf18061d5a8be7596a7e5d41417ebb2791546aa710d4924abace3dbcd2b" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-skiko" version="1.13.0">
+      <artifact name="ui-skiko-1.13.0.module">
+        <sha256 value="fa94b56d9fb90e453e12e20beea10b5e061a3abd27ce1fd807e316d3b414be23" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-skiko-desktop" version="1.13.0">
+      <artifact name="ui-skiko-desktop-1.13.0.jar">
+        <sha256 value="ad4a2b0e8c74cb62503d01453c5bd3d05fc29f803ebc7e24c7235d7acf24b6f2" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-skiko-desktop-1.13.0.module">
+        <sha256 value="0570f6752a7a96473c0dbea0ddb18197e5296e9b5b497faadb076e4091bafd1a" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-text" version="1.12.0">
+      <artifact name="ui-text-1.12.0.module">
+        <sha256 value="7fe82cf5f2e8cea2c1cf914b174a16a8c4b1fc7681ba6f807a9053c40b06fbc8" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-text" version="1.13.0">
+      <artifact name="ui-text-1.13.0.module">
+        <sha256 value="8cb375a67534f70231d015f105f1477739069f1062e59b640821c4b31d3a5c65" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-text" version="1.13.0">
+      <artifact name="ui-text-1.13.0.module">
+        <sha256 value="0929e0ca0c1d453ffb9fa50408ff83768173816f0c5ce69d3a10fcc8555c7d94" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-text-android" version="1.13.0">
+      <artifact name="ui-text-android-1.13.0.module">
+        <sha256 value="be098523359ddb82bd56319f69030460532b4af98c9734bb629724e3e015740f" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-text.aar">
+        <sha256 value="da7a21ac01fde97c5377926719e8731ee4035e30a9bde77fae8ec56d1a09d115" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-text-android" version="1.13.0">
+      <artifact name="ui-text-android-1.13.0.module">
+        <sha256 value="1475cc33aeaa7b5e6b42579eaa9a6eff379ba6d586e7ca3d8396dbef6c201efb" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-text.aar">
+        <sha256 value="bc5e32ea3fde2e0a7c2d0ab516fa965fc351cdebaf7119f219cb3b34797cf40d" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-text-desktop" version="1.13.0">
+      <artifact name="ui-text-desktop-1.13.0.jar">
+        <sha256 value="f39e48ec0c896b502187bef8c707ef6c8922f63c46d2d47045f94f8575669315" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-text-desktop-1.13.0.module">
+        <sha256 value="041c1e821e918382c391f892bb816d397cb0f1da3b1847cdd4282e644369aeb1" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-tooling-preview" version="1.13.0">
+      <artifact name="ui-tooling-preview-1.13.0.module">
+        <sha256 value="19f1ead40e8167afce1ed2a3dd52dd72a13ad3ada6d4d93b4f426c02fe83f2b8" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-tooling-preview-desktop" version="1.13.0">
+      <artifact name="ui-tooling-preview-desktop-1.13.0.jar">
+        <sha256 value="8f01ac4be301a98db5c4a2399801cda0f719ca344db6f33c6592bea20192c54d" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-tooling-preview-desktop-1.13.0.module">
+        <sha256 value="01255e2ed0790e7d3ca172399df419e4a7abd8834ac4514e10acf9938ba2e77e" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-unit" version="1.13.0">
+      <artifact name="ui-unit-1.13.0.module">
+        <sha256 value="f4b658b8eefbf7baf77044d70933de40787cc336fd6b67ad2325e3bf0f9bfc64" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-unit" version="1.13.0">
+      <artifact name="ui-unit-1.13.0.module">
+        <sha256 value="b0ec8da9b9bdb32ddf583032f4b0bdd7ebc8c9e7051b9eabfe5264bc8c24d6ab" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-unit-android" version="1.13.0">
+      <artifact name="ui-unit-android-1.13.0.module">
+        <sha256 value="54b6f55f088bdfea00fe53548058d55e7cb1b6991a5928e4f83d8fdecc5329ca" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-unit.aar">
+        <sha256 value="51dbb2719c5ffca99fb96afc7531b22225a69d2c455677558a4c6a89f40fe70e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-unit-android" version="1.13.0">
+      <artifact name="ui-unit-android-1.13.0.module">
+        <sha256 value="d4f93f8bd7f8a4103d85991b9666c8269fe9b3a1ec3001690f1569718b09c484" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-unit.aar">
+        <sha256 value="8d1add3b57449d0bf23a2a329a8f814ffc8bf18ec34b09ad35678da7d6851294" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-unit-desktop" version="1.13.0">
+      <artifact name="ui-unit-desktop-1.13.0.jar">
+        <sha256 value="18aed0065bc9e36100cd98a713ac9547994e334fb7e0016f46631d854bd3d015" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-unit-desktop-1.13.0.module">
+        <sha256 value="cc4e7e49c683e1a03be08b6289503e67afc328bb1b210ee2c70bbf172a216068" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-util" version="1.13.0">
+      <artifact name="ui-util-1.13.0.module">
+        <sha256 value="f37eb02eafa8fa52cd48a2c647b76cb126be32006b82e597952a56b8588643ad" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-util" version="1.13.0">
+      <artifact name="ui-util-1.13.0.module">
+        <sha256 value="522fd0821acb012b2ee27fe1a30cd6399eac7b256eaf51b3575db24cec4e47a6" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.ui" name="ui-util-android" version="1.13.0">
+      <artifact name="ui-util-android-1.13.0.module">
+        <sha256 value="53dfd8977cf9f6ad78394fe7eb25f750e136ccc9cfa6345bde84ac9f7307e522" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-util.aar">
+        <sha256 value="ef6862049e8eafc4e478e295aee38e015e11f6e35e3026c5ff45cdd626879f34" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-util-android" version="1.13.0">
+      <artifact name="ui-util-android-1.13.0.module">
+        <sha256 value="af344320c6498e34fd30b64c7a0a2fa6a67bd8b4b37bb324ddf844bc4e710d5e" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-util.aar">
+        <sha256 value="7718689d929fe6dd724897a58cf0bb4db87032423bb08b35497db097979fd20f" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-util-desktop" version="1.13.0">
+      <artifact name="ui-util-desktop-1.13.0.jar">
+        <sha256 value="24835324992e80e395d44844ab3c04cab48ca8a6fec132f3de18096d94db6e8c" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-util-desktop-1.13.0.module">
+        <sha256 value="6da2088e2270b073915129185760fbaa6cdf3e3328ff7824b223cc939a6895a9" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-build-tools-compat" version="2.5.0">
+      <artifact name="kotlin-build-tools-compat-2.5.0.jar">
+        <sha256 value="f3e8c33ac2f9233e73ea6ced12ef883c20b43bf24a498f654ec82d2d6b7cf38f" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-build-tools-compat-2.5.0.pom">
+        <sha256 value="2862179ec0e55d076a9628c8dc046a185b4c691416ccf514817ff30f3df3cb79" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-build-tools-cri-impl" version="2.5.0">
+      <artifact name="kotlin-build-tools-cri-impl-2.5.0.jar">
+        <sha256 value="50ad893a619caccd92f06694a07b71ad0b792bfbcf8ef5e0639bc5d96e3391b7" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-build-tools-cri-impl-2.5.0.pom">
+        <sha256 value="0a694bfe0814c20cd1cde6810ec9e2e21227a568b9ab91ffc1a3de05516800fe" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-build-tools-impl" version="2.5.0">
+      <artifact name="kotlin-build-tools-impl-2.5.0.jar">
+        <sha256 value="8cc03d8c0021b0794f5b8f4d383081bb9f9a8b0b9b7cdd5de9430a822de4317e" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-build-tools-impl-2.5.0.pom">
+        <sha256 value="1752b2bf979c73493dbe6fc86b39552182c69fe7e75444781c3f5a7d1deefb36" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-compiler-embeddable" version="2.5.0">
+      <artifact name="kotlin-compiler-embeddable-2.5.0.jar">
+        <sha256 value="16f389272d6bfd2a02dde9b2f5b99048de8a55ffa03877accb45ec46fba15b81" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-compiler-embeddable-2.5.0.pom">
+        <sha256 value="bf22dbb565ee8f02fa5c84cf4d8e126a1b9ed4aae209454815f24393ff631e0d" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-daemon-embeddable" version="2.5.0">
+      <artifact name="kotlin-daemon-embeddable-2.5.0.jar">
+        <sha256 value="68e7b6065b9270e64143b73156898182f9c167c4922ad921d5c1791872a52f8d" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-daemon-embeddable-2.5.0.pom">
+        <sha256 value="186d6bf18ff64a4351bc9326613e4d4f37ad0a25aee7306837ed9a3844022617" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="typescript-export-standalone-embeddable" version="2.5.0">
+      <artifact name="typescript-export-standalone-embeddable-2.5.0.jar">
+        <sha256 value="89bd2639ee7dd85727fad2bdab007ef201ee39ea5444580d66e9fc8c941c8633" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="typescript-export-standalone-embeddable-2.5.0.pom">
+        <sha256 value="1f3d1d4eaf3c5b8532a9d15e6434cb5e0b4681e35cdfa761c735f311a86f9db8" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-compose-compiler-plugin-embeddable" version="2.5.0">
+      <artifact name="kotlin-compose-compiler-plugin-embeddable-2.5.0.jar">
+        <sha256 value="d9d75b3beb706a2b4c2e896e8669d2e30f7229c920c133b7a8ff558dab181129" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-compose-compiler-plugin-embeddable-2.5.0.pom">
+        <sha256 value="895c82419d051e386e03729e2762e083b5a57c6c9b8f302dcd67d48f5878093b" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-script-runtime" version="2.5.0">
+      <artifact name="kotlin-script-runtime-2.5.0.jar">
+        <sha256 value="a990932c6a7e24c06da8138f1641366f3ccf6b767c79a703c893e4d198789e21" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-script-runtime-2.5.0.pom">
+        <sha256 value="f998c989f0559088b1c34dfc31c6a815cd448aef90cc2bef156a3258245e8db0" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-scripting-common" version="2.5.0">
+      <artifact name="kotlin-scripting-common-2.5.0.jar">
+        <sha256 value="8fe246598b89b3bd03da351072a3782720a774e4781f48feae08b5a6a2f44176" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-scripting-common-2.5.0.pom">
+        <sha256 value="ad27062fa068d1b2998cedacc900a8a0531fae157bc34a42182eff36fd9ea130" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-scripting-compiler-embeddable" version="2.5.0">
+      <artifact name="kotlin-scripting-compiler-embeddable-2.5.0.jar">
+        <sha256 value="734700c24b94559aaba0ce6674f8467a6db02a53dc13a9a22a467c7828044818" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-scripting-compiler-embeddable-2.5.0.pom">
+        <sha256 value="21b6b1b9d9fccfdbd8b26f476490d93a038ac8075d75c96ebb49a08b45d205d9" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-scripting-compiler-impl-embeddable" version="2.5.0">
+      <artifact name="kotlin-scripting-compiler-impl-embeddable-2.5.0.jar">
+        <sha256 value="a27e1581a94cb219bc4c3086d1c60bff543d365fe065b9f4de033641908b88da" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-scripting-compiler-impl-embeddable-2.5.0.pom">
+        <sha256 value="52728abc829a49dea243afbf27c68072c838816c9bdcab71f127e0ab49b017fe" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-scripting-jvm" version="2.5.0">
+      <artifact name="kotlin-scripting-jvm-2.5.0.jar">
+        <sha256 value="a435224393bac41e2877e5e28d96fd39c6f068802603ad3106697bd33badfeca" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-scripting-jvm-2.5.0.pom">
+        <sha256 value="cc034ca1201c16b061fcfe738e254434ce9c8f514cf4fb6032cb64a7f1619764" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-test" version="2.5.0">
+      <artifact name="kotlin-test-2.5.0.module">
+        <sha256 value="2bed541700f6a91a93919d70a4e8531eb8b241a4cac05455288d10b93d98530f" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-test-2.5.0.jar">
+        <sha256 value="6d174b485a4077f5f913fbd4d2ec5ac4db24dfc59cf9c79f4f063736c31bb569" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-test-junit" version="2.5.0">
+      <artifact name="kotlin-test-junit-2.5.0.module">
+        <sha256 value="1a048651fca06b24cdc16e6ca833fe2345f4e091473f15bfa64453f70c6b3fca" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="kotlin-test-junit-2.5.0.jar">
+        <sha256 value="a9615fe1546055b04be80691b49aa54e865c24deb99dd0e0b8731a82006774cc" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-test" version="1.13.0">
+      <artifact name="ui-test-1.13.0.module">
+        <sha256 value="ae8bdd063584a145b6283720560f151fbf9db57c9b0d9ef9fd90e59a0424196d" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-test-desktop" version="1.13.0">
+      <artifact name="ui-test-desktop-1.13.0.module">
+        <sha256 value="c7e6dd039ae26f2ee65ce6ba6e15903e85772050b078269753a4f7db6829149e" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-test-desktop-1.13.0.jar">
+        <sha256 value="73bcc56e59641a9748fc2855dd55e6ad2ca4bcb889cd9456e0a13af0043376c2" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-test-junit4" version="1.13.0">
+      <artifact name="ui-test-junit4-1.13.0.module">
+        <sha256 value="c1298f4a5a13ce59fc64d9118b82a67e9a109bc9a79179be1befa905bb0952d6" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.ui" name="ui-test-junit4-desktop" version="1.13.0">
+      <artifact name="ui-test-junit4-desktop-1.13.0.module">
+        <sha256 value="87c4e3ada3ae56f22d1c8846bb348b491f1c135bee9fba4a77aad9512838640f" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="ui-test-junit4-desktop-1.13.0.jar">
+        <sha256 value="8f74143564422e63a521e7954096466efa1b7d2eb07d7bf32e425710605c3f32" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.animation" name="animation-core" version="1.12.0">
+      <artifact name="animation-core-1.12.0.module">
+        <sha256 value="1a079248bd11310d157c96ee313e7a6f520c90ba0fe0625b45c0594c004eeff8" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.annotation" name="annotation" version="1.10.0">
+      <artifact name="annotation-1.10.0.module">
+        <sha256 value="5b2d4387f384e5913a4aec979a20ece13bb5ce992bc90a962dea1feea7fa89e9" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.annotation" name="annotation-experimental" version="1.4.0">
+      <artifact name="annotation-experimental-1.4.0.module">
+        <sha256 value="5930ea7f21fcb6d0deb2ba32748a0ef7c8fd2c42384860582ba7cd20deb90379" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.annotation" name="annotation-jvm" version="1.10.0">
+      <artifact name="annotation-jvm-1.10.0.module">
+        <sha256 value="42afca374194273e4067b937cfc447bd3c8c4fd441f41d44f954050dfd6106dd" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="annotation-jvm-1.10.0.jar">
+        <sha256 value="ddd072ddbb553178e205517ce777b2f05aa9e412982d9ecb4eedc74f1212f697" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.collection" name="collection-ktx" version="1.6.0">
+      <artifact name="collection-ktx-1.6.0.module">
+        <sha256 value="9d79ed80238d17125ead24a57fd7f9032ac4cda71c99710f60d7eb62a34fffae" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="collection-ktx-1.6.0.jar">
+        <sha256 value="939b4a8697640e77d83e4e8b4c4a9d18f8130198c5961194af8dd9db9dc7c353" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.core" name="core" version="1.19.0">
+      <artifact name="core-1.19.0.aar">
+        <sha256 value="55445ad0ff025963929892569a0bfc6b4c68e60d8b7c965dcffba09048c36c8e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="core-1.19.0.module">
+        <sha256 value="54a4e456f3f7110e91a3d30196cadd98a7478691679f5d63f2c4023a48d2ec61" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.core" name="core-ktx" version="1.19.0">
+      <artifact name="core-ktx-1.19.0.aar">
+        <sha256 value="db1ae24b15c36358ad46497d561b19c325642565432d56479ebe47ee3baa0d7e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="core-ktx-1.19.0.module">
+        <sha256 value="b46244e8f5b84fadef9a4c7a033af640836da52cd1b6e19fbda58f28be1383f9" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.emoji2" name="emoji2" version="1.7.0">
+      <artifact name="emoji2-1.7.0.aar">
+        <sha256 value="121738bd60060c7bb3742f10c034edc93f2a38b6de8ca8648bc799eda65b1bbf" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="emoji2-1.7.0.module">
+        <sha256 value="4374cc5dc83e0a69d1e27c254596ec285f140c26ab70db6eedf3dce867377336" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.graphics" name="graphics-path" version="1.1.0">
+      <artifact name="graphics-path-1.1.0.aar">
+        <sha256 value="d031370d45ba4129a175fe9de913328a512b01a3c267e0eaf6b9b759f35842ae" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="graphics-path-1.1.0.module">
+        <sha256 value="24c8535d6fe9b13f83f32a06debc28ac786ee32a53f65ef10beb3c390f704e9f" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.kotlin" name="kotlin-stdlib-common" version="2.5.0">
+      <artifact name="kotlin-stdlib-common-2.5.0.module">
+        <sha256 value="b8f8dbf601d559f0f47020beef659c6994dbff2c245b4bfa36d53c146e299b58" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-common-java8" version="2.10.0">
+      <artifact name="lifecycle-common-java8-2.10.0.module">
+        <sha256 value="45328f75ac077a36381dc53d68c05288ba198137cabc41fdd4d24dc447eeddba" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-common-java8-2.10.0.jar">
+        <sha256 value="497dd84de9f2fd46324f25f9a3af032d3a23d087e87af515c4b19435f6d6a651" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-livedata-core" version="2.10.0">
+      <artifact name="lifecycle-livedata-core-2.10.0.aar">
+        <sha256 value="12dd61a9843ccebb4547d3ebe2f6d030ca8f6988d22f8fad19c0af93b4a97e95" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-livedata-core-2.10.0.module">
+        <sha256 value="1d83bd5f3ccc1298eda25b9ed128e8c187f830e7f3af8d0294be688abb03c35d" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-process" version="2.10.0">
+      <artifact name="lifecycle-process-2.10.0.aar">
+        <sha256 value="10bb5bb12773dca11d8343c014cfd17dfb40967d6ece37e8f15d04d8ceb0775c" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-process-2.10.0.module">
+        <sha256 value="c68aec7cc1d0d19f51328e7d28c91dcfb4ac8e1a9843cfd6181e1aa94ae19c9b" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-viewmodel" version="2.10.0">
+      <artifact name="lifecycle-viewmodel-2.10.0.module">
+        <sha256 value="4fd71df733245c46e4b88e85b4a90b82c9af4a359ef31f2bdf250f93a02c7452" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-viewmodel-android" version="2.10.0">
+      <artifact name="lifecycle-viewmodel-android-2.10.0.module">
+        <sha256 value="06b07a07ae17c7592a30c533c3d46a125fcb1bef096d7e6134e2420db2464d0a" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-viewmodel.aar">
+        <sha256 value="9303287030027ca0b8cf98a748ddeb121ec1bfa1312c0069428e4765bbabce78" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-viewmodel-ktx" version="2.10.0">
+      <artifact name="lifecycle-viewmodel-ktx-2.10.0.aar">
+        <sha256 value="54295ac86b67886dc0613e38f621c531995d0662005fc763e340e19a90994f84" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-viewmodel-ktx-2.10.0.module">
+        <sha256 value="837bfdd848eefef77544fa289dbff4c428680dd9820641eadb841cc7a74c83f9" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-viewmodel-savedstate" version="2.10.0">
+      <artifact name="lifecycle-viewmodel-savedstate-2.10.0.module">
+        <sha256 value="50857781e3ddf8e39905e4e4a57a30496c245f9901d1b7d3f17382382188347d" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.lifecycle" name="lifecycle-viewmodel-savedstate-android" version="2.10.0">
+      <artifact name="lifecycle-viewmodel-savedstate-android-2.10.0.module">
+        <sha256 value="949d2a862b6b584cee91af70a9e017bdb117d225bb46096da9424a1728ca79e9" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="lifecycle-viewmodel-savedstate.aar">
+        <sha256 value="19404239fa584322c2f81e9659e162bc011b746d29dc950a11d260624d83225e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.material3" name="material3-ripple" version="1.5.0">
+      <artifact name="material3-ripple-1.5.0.module">
+        <sha256 value="1e84abcfe7bb1c0734b74679e8b960bdb78bb889586df1eed1cdd944f165dee8" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="org.jetbrains.compose.material3" name="material3-ripple-android" version="1.13.0">
+      <artifact name="material3-ripple-android-1.13.0.module">
+        <sha256 value="a8a958d02f586da0497f595ea777ccbe611f7e7ae794ad4d9f7e9bbd4c453ca3" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material3-ripple.aar">
+        <sha256 value="64d3de0117b70493482d9661e9c9fd67aac40b3a0a2604ea073c47dc80470fd4" origin="Canonical MavenRepo HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.compose.material3" name="material3-ripple-android" version="1.5.0">
+      <artifact name="material3-ripple-android-1.5.0.module">
+        <sha256 value="ead31ba1d892ecacd5f3cf7a2d5f409317125da1b75cc1746137c8c9fc2b1f88" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="material3-ripple.aar">
+        <sha256 value="8d947b02b21f6af335dbb92332a09d3029955cc5f62d8e3116b4474b04f30848" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.navigationevent" name="navigationevent" version="1.1.0">
+      <artifact name="navigationevent-1.1.0.module">
+        <sha256 value="300df304bc00e64121a1c7e1099c9c7c45b4c790501fe402e0bf239a7eb63b40" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.navigationevent" name="navigationevent-android" version="1.1.0">
+      <artifact name="navigationevent-android-1.1.0.module">
+        <sha256 value="fc73e6f90ac86371d374cb2ff6a06b127e8a454f9244e129466b568284c887cf" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="navigationevent.aar">
+        <sha256 value="ea7943bc61d52b42a7a2cbcbde14c9b10e7baf9e09a8fe54d8cb17d3bb5dbfd9" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.navigationevent" name="navigationevent-compose" version="1.1.0">
+      <artifact name="navigationevent-compose-1.1.0.module">
+        <sha256 value="ce77061c13da511ef132464650d48677a460ff061787ace64c194bb057b7e0a6" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.navigationevent" name="navigationevent-compose-android" version="1.1.0">
+      <artifact name="navigationevent-compose-android-1.1.0.module">
+        <sha256 value="a1fac1490383d7a6b6bfe04851c97a4ef4d28ea315aa104cfda075a6a9e6f89c" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="navigationevent-compose.aar">
+        <sha256 value="487fd434793393f4c6d2ceac0a9f5fc6d23b682f508ff6ff18793907b5882032" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
+    <component group="androidx.savedstate" name="savedstate-ktx" version="1.5.0">
+      <artifact name="savedstate-ktx-1.5.0.aar">
+        <sha256 value="1de99f31e90d55828e1f00f856274410e6e3e997605a40d478e7065c38b3252e" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+      <artifact name="savedstate-ktx-1.5.0.module">
+        <sha256 value="0cff213724980ad592d03252e5e5974926294b2ac79981550dd16453a32f7df7" origin="Canonical Google HTTPS byte comparison 2026-12-06" />
+      </artifact>
+    </component>
   </components>
 </verification-metadata>

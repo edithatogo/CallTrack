@@ -4,7 +4,7 @@
         android:label="CallTrack companion experiment"
         android:supportsRtl="true">
         <activity
-            android:name=".HostActivity"
+            android:name="org.calltrack.companion.HostActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
