@@ -376,6 +376,11 @@
             <sha256 value="abacd1599983d2b73ef26a8bd2172d9bc33990a7ccbbd55b60a46e04b2d3511d" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose" name="compose-bom" version="2026.12.00">
+         <artifact name="compose-bom-2026.12.00.pom">
+            <sha256 value="99cce45c821be9fa0e5b46e438d63e55675bb1d1dcc28f35b5c169256286bd0a" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.animation" name="animation" version="1.10.5">
          <artifact name="animation-1.10.5.module">
             <sha256 value="97049d2d773023f60cabfeddd902bc978ba9ac0cd940606e2270dad47196dc2b" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -384,6 +389,11 @@
       <component group="androidx.compose.animation" name="animation" version="1.13.0">
          <artifact name="animation-1.13.0.module">
             <sha256 value="64a0108f15d5a623be6d07a6656716807a025780eb928eaf237cb408356d162a" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.animation" name="animation" version="1.13.1">
+         <artifact name="animation-1.13.1.module">
+            <sha256 value="cc65265b3c82ec8a5f183ea1901989fb6d33e6033f68ff4cb98da97951b77ee4" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.animation" name="animation-android" version="1.10.5">
@@ -402,6 +412,14 @@
             <sha256 value="2ee220773b320285f19ae6234c01912e46aaf10eda55a7099875e4f9f22ce873" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.animation" name="animation-android" version="1.13.1">
+         <artifact name="animation-android-1.13.1.module">
+            <sha256 value="1b7877f7cb7395f2115677162a00ca1de005ddecd4ee27049b901afe239592d3" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="animation.aar">
+            <sha256 value="c2e72e00cc93b0896806988712bcbc5b76cafcb7ad1c8649b67453d92efc8300" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.animation" name="animation-core" version="1.10.5">
          <artifact name="animation-core-1.10.5.module">
             <sha256 value="a8df17d41e8479ee2971131f095e5a02bb11bfaa43c6c95544d0cd79821e0d2d" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -410,6 +428,11 @@
       <component group="androidx.compose.animation" name="animation-core" version="1.13.0">
          <artifact name="animation-core-1.13.0.module">
             <sha256 value="a0a4857892e6e30cd40c2e3dc3778a06bc45b6287f72bd8e3b16f1cf5910e1d9" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.animation" name="animation-core" version="1.13.1">
+         <artifact name="animation-core-1.13.1.module">
+            <sha256 value="03425d6a29193b9916ba5492bbe4247829bfdf2021616c7fae93f7a705105e1c" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.animation" name="animation-core-android" version="1.10.5">
@@ -428,6 +451,14 @@
             <sha256 value="2b8fc2beedd30bff72faeb44515110ad5c0b651304dcf5b25fc61f251d589b79" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.animation" name="animation-core-android" version="1.13.1">
+         <artifact name="animation-core-android-1.13.1.module">
+            <sha256 value="219fcbdef21245620b5ff31ea0ebceaeb96cdfd082fd6f9a57eb181ee620e3fa" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="animation-core.aar">
+            <sha256 value="dae3960050695b3f73a9eb685eeacfdcafecf460a85a9c2a8582685411c6eeea" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.foundation" name="foundation" version="1.10.5">
          <artifact name="foundation-1.10.5.module">
             <sha256 value="c73c89dffe294b36e1aac6f4b23570a16890445da2dbdef257f6b84f6588d749" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -436,6 +467,11 @@
       <component group="androidx.compose.foundation" name="foundation" version="1.13.0">
          <artifact name="foundation-1.13.0.module">
             <sha256 value="5ac0755b07e39c2dfa330f2401e1f507e16e7523cc054a1420f3f6f0b4582965" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.foundation" name="foundation" version="1.13.1">
+         <artifact name="foundation-1.13.1.module">
+            <sha256 value="faf97dad5d15a0cdcb1f18a04518285db2cabd062322be790280953b47eb51df" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.foundation" name="foundation-android" version="1.10.5">
@@ -454,6 +490,14 @@
             <sha256 value="9c97dbb937321607311a081ac095551f160293b78624df51129e17b25b627f2c" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.foundation" name="foundation-android" version="1.13.1">
+         <artifact name="foundation-android-1.13.1.module">
+            <sha256 value="97e1a4231158376ba96b5d8c7fac81f49004ab268713f31c92e2f6f7fe5102a6" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="foundation.aar">
+            <sha256 value="e591e63ca950ae6d8caa0134e12bf5be76915d3e50fe1adb58aeb001849e49ee" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.foundation" name="foundation-layout" version="1.10.5">
          <artifact name="foundation-layout-1.10.5.module">
             <sha256 value="5a4c3d347c58bf88f044ab9c4a395ad6255a56ecd1b5c52e6418583279f4a1f6" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -462,6 +506,11 @@
       <component group="androidx.compose.foundation" name="foundation-layout" version="1.13.0">
          <artifact name="foundation-layout-1.13.0.module">
             <sha256 value="df1eb0cff4903380ac2b773dce7428e45b551f93d6c1c63017e57a0befe599a6" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.foundation" name="foundation-layout" version="1.13.1">
+         <artifact name="foundation-layout-1.13.1.module">
+            <sha256 value="7454ed8c05e62843ae2743fe0868fd41efe0f5259c246467572cab0153131bda" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.foundation" name="foundation-layout-android" version="1.10.5">
@@ -480,9 +529,22 @@
             <sha256 value="32d2dd25683e8b18fd88370241072acab1cf275646e37cfb6b7677f52e107975" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.foundation" name="foundation-layout-android" version="1.13.1">
+         <artifact name="foundation-layout-android-1.13.1.module">
+            <sha256 value="a9813114dd39d37fd69f8f732bbc9393602a63e5ac723cfd94c81890c626ee26" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="foundation-layout.aar">
+            <sha256 value="db923ea4ed384175d801a23c796fc31fd9f72821fa3160fe0a308fea3d56dc6f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.material" name="material-ripple" version="1.13.0">
          <artifact name="material-ripple-1.13.0.module">
             <sha256 value="eb7e208077ff5b08493eb718513adb4b70c1a42003be0d00150bf10d2b72e31b" origin="Generated by Gradle"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.material" name="material-ripple" version="1.13.1">
+         <artifact name="material-ripple-1.13.1.module">
+            <sha256 value="3371fc2a3bc1654ed5955a477d182efa08e144b60fe4b55ead6fbbbf9355345f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.material" name="material-ripple-android" version="1.13.0">
@@ -491,6 +553,14 @@
          </artifact>
          <artifact name="material-ripple.aar">
             <sha256 value="c031c2416a283f8a7f58a969149c4247250237a194218fee4a9ff56cbd250cc2" origin="Generated by Gradle"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.material" name="material-ripple-android" version="1.13.1">
+         <artifact name="material-ripple-android-1.13.1.module">
+            <sha256 value="ad679e3ccf2c293058cbea1d35f59a8c10939b3349b7098b51c4b945e9289b28" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="material-ripple.aar">
+            <sha256 value="06c56428fbcd7f8bfd1ca2e4667fba374e790143165f66829e0987781fb83c7f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.material3" name="material3" version="1.5.0">
@@ -586,6 +656,11 @@
             <sha256 value="2137c9a8000687e558f1d8cf170871ac3321b30ea5ca200a42c607720c8212e3" origin="Canonical HTTPS repository byte comparison 2026-12-04; Track 32 Glance qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.runtime" name="runtime" version="1.13.1">
+         <artifact name="runtime-1.13.1.module">
+            <sha256 value="f1a23fd632034eb54aebdac03fdbb82a0063a4b9fe384af58433857165be3b3e" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.runtime" name="runtime-android" version="1.10.5">
          <artifact name="runtime-android-1.10.5.module">
             <sha256 value="678a23c9a3485d8ed984b1fa54942044fa3e0d682c81263aca343a1bb0dade7d" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -602,6 +677,14 @@
             <sha256 value="39caa686185abd9b3366c04eb4691eb38828af9469d5df1cd6455b89d3b43bd3" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.runtime" name="runtime-android" version="1.13.1">
+         <artifact name="runtime-android-1.13.1.module">
+            <sha256 value="9ace13deddac9f5d3e3aff2e70b5d634a2c5d3baebc4f2bf457002978a0c41de" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime.aar">
+            <sha256 value="245e70e0f13d63b590cbe165704cc8158d241ee726525844bc2277bffa9b4c99" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.runtime" name="runtime-annotation" version="1.10.5">
          <artifact name="runtime-annotation-1.10.5.module">
             <sha256 value="55836d4d11dc142df66dc4b1cff5e83178b23798dbc00414ca16193813647851" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -610,6 +693,11 @@
       <component group="androidx.compose.runtime" name="runtime-annotation" version="1.13.0">
          <artifact name="runtime-annotation-1.13.0.module">
             <sha256 value="bc7e012e2d1d21df343f5792cd4330a172fe849d09ced26f4c337212edb64c1f" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.runtime" name="runtime-annotation" version="1.13.1">
+         <artifact name="runtime-annotation-1.13.1.module">
+            <sha256 value="bac7198758069659e9e88a15a8b1dd6f009c80ddeb10316d6cc185f378f112c5" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-annotation-android" version="1.10.5">
@@ -628,6 +716,14 @@
             <sha256 value="e2a54a464a34924dd824d54c4208cc69b3765adc981ad773bdc11297b1ce0781" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.runtime" name="runtime-annotation-android" version="1.13.1">
+         <artifact name="runtime-annotation-android-1.13.1.module">
+            <sha256 value="8fef7a96b772d7f29b02eb1b4fce4c9d3635e61f0e5951dac86e1ab3b2ad3f3e" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime-annotation.aar">
+            <sha256 value="3084d96cdbf2f1f6d7783bc12c38928cca55328ef4045e9bee6f9ea5409f94a0" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.runtime" name="runtime-retain" version="1.10.5">
          <artifact name="runtime-retain-1.10.5.module">
             <sha256 value="802382fe108032331797a64504aa4de078e4ed6b47532b557a9cd630611e3b5d" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -636,6 +732,11 @@
       <component group="androidx.compose.runtime" name="runtime-retain" version="1.13.0">
          <artifact name="runtime-retain-1.13.0.module">
             <sha256 value="954de08fd6cbc1bd24709982c43200c97a25120360ab294c89ce3f6a91ac2e65" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.runtime" name="runtime-retain" version="1.13.1">
+         <artifact name="runtime-retain-1.13.1.module">
+            <sha256 value="1abf4d012a120fcc794472d7c5fb7a36855ab13b00a23c063e5ca96365b2f822" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-retain-android" version="1.10.5">
@@ -654,6 +755,14 @@
             <sha256 value="cdd5001eaf098540aa7bf8d8b0b52c6d0f34deb116cdbd1eb6ef5bb02fa95c0b" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.runtime" name="runtime-retain-android" version="1.13.1">
+         <artifact name="runtime-retain-android-1.13.1.module">
+            <sha256 value="1ccda1a5068cd4c97e6e30b726e04861050a409b56838f78ade52bd47a1773fe" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime-retain.aar">
+            <sha256 value="aaa94e4f3edc8152cc78b95dababefab433c21bbd0e76db52f7a8a2d2910fe7d" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.runtime" name="runtime-saveable" version="1.10.4">
          <artifact name="runtime-saveable-1.10.4.module">
             <sha256 value="e895870009838061a0034587f77927fe1dd9b48818c32bfb05336cb276b4224d" origin="Canonical HTTPS repository byte comparison 2026-11-25"/>
@@ -667,6 +776,11 @@
       <component group="androidx.compose.runtime" name="runtime-saveable" version="1.13.0">
          <artifact name="runtime-saveable-1.13.0.module">
             <sha256 value="bb20db478d9f8dda52c5299c9e4757c35fa01621038ad1207b2284bcec9ca2bd" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.runtime" name="runtime-saveable" version="1.13.1">
+         <artifact name="runtime-saveable-1.13.1.module">
+            <sha256 value="7d43361b22f52d56e20ce6e60eec80493adc513d56a40030cecf6243abd89278" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-saveable-android" version="1.10.5">
@@ -685,6 +799,14 @@
             <sha256 value="b4adce846e4c5c5f557cb727897a329a46b8293d772b9f2f1be6e860b016ae49" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.runtime" name="runtime-saveable-android" version="1.13.1">
+         <artifact name="runtime-saveable-android-1.13.1.module">
+            <sha256 value="1bd825b065a917d9153d76ca8b824a5e5835b9042858d5be3dd5126b51469a52" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime-saveable.aar">
+            <sha256 value="ed6bab1da36afa5b3d0937a33a3129727c4e9d53a8df0031f8db24a24b486af5" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui" version="1.10.5">
          <artifact name="ui-1.10.5.module">
             <sha256 value="9af400aa9bb949e81da9f08bb783fc069cee0bbbc0cad8f0ff806abe07710ade" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -693,6 +815,11 @@
       <component group="androidx.compose.ui" name="ui" version="1.13.0">
          <artifact name="ui-1.13.0.module">
             <sha256 value="f3e8d26ac2586d72f44b2b45ef9a20a85948e13a054fb998b466573e34dd1a59" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui" version="1.13.1">
+         <artifact name="ui-1.13.1.module">
+            <sha256 value="628aa7292067cf3bf34f18a049c89b002b6ede145f15725cec3975d30a829e0f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-android" version="1.10.5">
@@ -711,6 +838,14 @@
             <sha256 value="b5d23c05886f9c441e3cb004f8ac4614f96e9c1901795742bd9ddb5b8bad1b61" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-android" version="1.13.1">
+         <artifact name="ui-android-1.13.1.module">
+            <sha256 value="3aa7bc78e65a98de30c1194cd64348d71bd8f047469d69f1b271396e910dd1c9" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui.aar">
+            <sha256 value="f8794175155520e06cbdff2e16d6bbe7a36e91710dd58f67ffb4cb1db30e2929" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-geometry" version="1.10.5">
          <artifact name="ui-geometry-1.10.5.module">
             <sha256 value="39d178578d288bb970de8a64a0fb695ad71dfb283ea5800f788b60a54a63e5d7" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -719,6 +854,11 @@
       <component group="androidx.compose.ui" name="ui-geometry" version="1.13.0">
          <artifact name="ui-geometry-1.13.0.module">
             <sha256 value="66d029dddbda786222119bc53f37b4ae727cbb402e125ce20b8e710aa59357fc" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-geometry" version="1.13.1">
+         <artifact name="ui-geometry-1.13.1.module">
+            <sha256 value="629cca6a98327e0e415f0b649f3bf3dfc3d1efee32f8e34301ba62388bcf6c86" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-geometry-android" version="1.10.5">
@@ -737,6 +877,14 @@
             <sha256 value="d86f77f8f78b27c50755753d3e68bf4215c7071f9ee9ce6d3335f30b91eb0b18" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-geometry-android" version="1.13.1">
+         <artifact name="ui-geometry-android-1.13.1.module">
+            <sha256 value="af4ebb30fb5b2836b29de3461d8cc232f81fc9d22685d6b358429f734a111f30" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-geometry.aar">
+            <sha256 value="1037ce0bf6112e29adb024fd45a448362d13d7a71f5bd17e7ae1f7cadc64ab39" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-graphics" version="1.10.5">
          <artifact name="ui-graphics-1.10.5.module">
             <sha256 value="7ad1fffb3f3239209e0de752aeebc6cbb9ad93554c708ed33301fa416113ee91" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -745,6 +893,11 @@
       <component group="androidx.compose.ui" name="ui-graphics" version="1.13.0">
          <artifact name="ui-graphics-1.13.0.module">
             <sha256 value="2d3bb491d378e317b6992af48ef4b770bd58ee16e727daea8735dc96c6b5d396" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-graphics" version="1.13.1">
+         <artifact name="ui-graphics-1.13.1.module">
+            <sha256 value="baf92d05bbc3ba9ae3f902989800d5996ff91ecc66ed794be67014bce8f61c95" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-graphics-android" version="1.10.5">
@@ -763,6 +916,14 @@
             <sha256 value="4b0db977082ad677338f471a2b97776162e7fcbf578c74a55af712c843cc5917" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-graphics-android" version="1.13.1">
+         <artifact name="ui-graphics-android-1.13.1.module">
+            <sha256 value="9afe3794df3d0ed069585529138e35c9bcea18c34962e44aa1929e9ec3a6acc0" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-graphics.aar">
+            <sha256 value="9e08311527120c308670e422b291fe034be8ff282958cef4414bdbb36072ad4c" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-test" version="1.10.5">
          <artifact name="ui-test-1.10.5.module">
             <sha256 value="a2e56542783fe36ebb8989f948694bf191c1c1770857dca6a33f223fa7cb0eaa" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -771,6 +932,11 @@
       <component group="androidx.compose.ui" name="ui-test" version="1.13.0">
          <artifact name="ui-test-1.13.0.module">
             <sha256 value="48362808d4f1924afd13f14568f43eb88d60fc4c74cefab949d23dded61f0853" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-test" version="1.13.1">
+         <artifact name="ui-test-1.13.1.module">
+            <sha256 value="076f61e097d3b0f9127a664ee88905482d5edf87bd73d6ca2cc7d74006d0e367" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-test-android" version="1.10.5">
@@ -789,6 +955,14 @@
             <sha256 value="ba4f5f4ba9366d2faf7967c7a603b0e2738636f8d744cb40393e47033d96bb90" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-test-android" version="1.13.1">
+         <artifact name="ui-test-android-1.13.1.module">
+            <sha256 value="5a82b323807566f06a282ed21b63e2adda1f2638a250f8ecd1a87c7153b85c1f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-test.aar">
+            <sha256 value="a9f0f0de8e17c04f06e57758493a1eecaf97ef6dfa7c24fe8b0c63330a4865e8" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-test-junit4" version="1.10.5">
          <artifact name="ui-test-junit4-1.10.5.module">
             <sha256 value="866b403643b7db9b9a0c1aef901b47ff67ac76961ccd65800ad4298b0403230c" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -799,9 +973,19 @@
             <sha256 value="e66398c7ec36ace50d03312c51dd37067669e2f52e2eaaa5a6d0f4b6082f5b63" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-test-junit4" version="1.13.1">
+         <artifact name="ui-test-junit4-1.13.1.module">
+            <sha256 value="f8d847192fbd1581cb846879d6c8dd8f6903b0aa8834eaa75e25e4ea35896036" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-test-junit4-accessibility" version="1.13.0">
          <artifact name="ui-test-junit4-accessibility-1.13.0.module">
             <sha256 value="f93acdb1b7b79bafcbef585fa574516fcc00f4b0d4483e94a3981804e93f9d9b" origin="Canonical HTTPS repository byte comparison 2026-11-25"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-test-junit4-accessibility" version="1.13.1">
+         <artifact name="ui-test-junit4-accessibility-1.13.1.module">
+            <sha256 value="7f21df95a089e698bc4792f519b5ad43f6850b73a50abfa115882c9c07afbfa2" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-test-junit4-accessibility-android" version="1.13.0">
@@ -810,6 +994,14 @@
          </artifact>
          <artifact name="ui-test-junit4-accessibility.aar">
             <sha256 value="394918ba5e7645daa8f8f2700b429af7d1ac163d5b9ba0c5291a6bc295cdc46d" origin="Canonical HTTPS repository byte comparison 2026-11-25"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-test-junit4-accessibility-android" version="1.13.1">
+         <artifact name="ui-test-junit4-accessibility-android-1.13.1.module">
+            <sha256 value="c60766b66324347f1fdf8d8490b2896852762905a3d0188ea4b8df9630f499d0" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-test-junit4-accessibility.aar">
+            <sha256 value="dcb639175d7b7ea652c9e61eed3b635b35e424d3f4c668b50d067bfda904bd14" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-test-junit4-android" version="1.10.5">
@@ -828,6 +1020,14 @@
             <sha256 value="4d5201f0b946b0e01099b6476403515418abf04cd213a48a7c1f7f334fcd2cd9" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-test-junit4-android" version="1.13.1">
+         <artifact name="ui-test-junit4-android-1.13.1.module">
+            <sha256 value="8a02986d2f9f80867351b5c62ca4eb490e20eea28e7fb08d951717ad067a2b3f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-test-junit4.aar">
+            <sha256 value="996c0a47fbed626881ebfc685015364addc5a1178bbbdf1152fc6194ca396f33" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-test-manifest" version="1.10.5">
          <artifact name="ui-test-manifest-1.10.5.aar">
             <sha256 value="e0325fb6db31d3e496e81e94552b1b114683f988dcbc5069ecfdc5051de8480f" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -844,6 +1044,14 @@
             <sha256 value="b66f17f2c581c139c8866b410d183765d6538bc8e0ed8d45ce062e7b25e07f8d" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-test-manifest" version="1.13.1">
+         <artifact name="ui-test-manifest-1.13.1.aar">
+            <sha256 value="d0122806bf983b5bb5d0bb6c58d51c32645d40cbe43b11d7814bda72a6966479" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-test-manifest-1.13.1.module">
+            <sha256 value="20df1fda8a6ae1b414fe0851ac747c83d82c9463820e2cef2bc26b318bc663ed" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-text" version="1.10.5">
          <artifact name="ui-text-1.10.5.module">
             <sha256 value="2c59dba7936d8a2932843e7896e01267716916dded4c09851db2c2cac48e401c" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -852,6 +1060,11 @@
       <component group="androidx.compose.ui" name="ui-text" version="1.13.0">
          <artifact name="ui-text-1.13.0.module">
             <sha256 value="8cb375a67534f70231d015f105f1477739069f1062e59b640821c4b31d3a5c65" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-text" version="1.13.1">
+         <artifact name="ui-text-1.13.1.module">
+            <sha256 value="9a497614ac32d4cf831633c00bd27c07eb4cb68cc3316d3e7f691de66aa10084" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-text-android" version="1.10.5">
@@ -870,6 +1083,14 @@
             <sha256 value="da7a21ac01fde97c5377926719e8731ee4035e30a9bde77fae8ec56d1a09d115" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-text-android" version="1.13.1">
+         <artifact name="ui-text-android-1.13.1.module">
+            <sha256 value="ba179525048216c896d64d1c3aa180a649dcff90e1152fc517b79a4e9f52f20c" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-text.aar">
+            <sha256 value="95c7bf8dfbf5863c8c5d8afa82ad3228fc08e17fa65e353c12ea28a50138b406" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-unit" version="1.10.5">
          <artifact name="ui-unit-1.10.5.module">
             <sha256 value="4a0282a9d143d2ab26a4003250aa81e58dd4009fc1fa69d22a33f12bc621853a" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -878,6 +1099,11 @@
       <component group="androidx.compose.ui" name="ui-unit" version="1.13.0">
          <artifact name="ui-unit-1.13.0.module">
             <sha256 value="f4b658b8eefbf7baf77044d70933de40787cc336fd6b67ad2325e3bf0f9bfc64" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-unit" version="1.13.1">
+         <artifact name="ui-unit-1.13.1.module">
+            <sha256 value="557bc92fbd112abb4e83f0cd850ac19e242208c5f064246e2dd23cdb9de3d7f1" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-unit-android" version="1.10.5">
@@ -896,6 +1122,14 @@
             <sha256 value="51dbb2719c5ffca99fb96afc7531b22225a69d2c455677558a4c6a89f40fe70e" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-unit-android" version="1.13.1">
+         <artifact name="ui-unit-android-1.13.1.module">
+            <sha256 value="8b7c837ce744704b14af0c3eae6e540b1e57446ea605fa48648b5ba9e4d26005" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-unit.aar">
+            <sha256 value="10fbc628a400dd2b2a29a416b34a73c9e40c20fd345ec1cff7715c164d7ed798" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-util" version="1.10.5">
          <artifact name="ui-util-1.10.5.module">
             <sha256 value="8c40505eae4eb5f1bf45369c96acbab4d030f933054470e732a116da1e0f149b" origin="Canonical HTTPS repository byte comparison 2026-10-23; Track14 dependency qualification"/>
@@ -904,6 +1138,11 @@
       <component group="androidx.compose.ui" name="ui-util" version="1.13.0">
          <artifact name="ui-util-1.13.0.module">
             <sha256 value="f37eb02eafa8fa52cd48a2c647b76cb126be32006b82e597952a56b8588643ad" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-util" version="1.13.1">
+         <artifact name="ui-util-1.13.1.module">
+            <sha256 value="ac61c822a4be0a026707a5adbb57fef65e3da15818501954cde3e04c9b7bee1a" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-util-android" version="1.10.5">
@@ -920,6 +1159,14 @@
          </artifact>
          <artifact name="ui-util.aar">
             <sha256 value="ef6862049e8eafc4e478e295aee38e015e11f6e35e3026c5ff45cdd626879f34" origin="Canonical HTTPS repository byte comparison 2026-11-24; Android app qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-util-android" version="1.13.1">
+         <artifact name="ui-util-android-1.13.1.module">
+            <sha256 value="f6983d20e6b5afb5cee61ef8b5a989b390e0bafeb619d977238386ffabd41e5e" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-util.aar">
+            <sha256 value="130b04cb44767a1565e7adaf622733530dc7ca56ffae13d8bf30212c22325d9f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.concurrent" name="concurrent-futures" version="1.1.0">
@@ -9761,12 +10008,28 @@
             <sha256 value="613e85bf11e0f3db0783121514c4726a8c84aafe8893e7965a57e3a5295ca7f0" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.animation" name="animation-core-jvmstubs" version="1.13.1">
+         <artifact name="animation-core-jvmstubs-1.13.1.jar">
+            <sha256 value="9f599595fd9fa5104f84bc688f877e6129fb4275eb28ffac471a48243dd7328f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="animation-core-jvmstubs-1.13.1.module">
+            <sha256 value="ba78f8f7c0aa31fa8005b708c7723aae08d2b5567d4f4535828e72136fd790ee" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.animation" name="animation-jvmstubs" version="1.13.0">
          <artifact name="animation-jvmstubs-1.13.0.jar">
             <sha256 value="96f888a252b7b9ca5cb134d781d878c18d7ab745717eb3a79ede7a8996227b42" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
          <artifact name="animation-jvmstubs-1.13.0.module">
             <sha256 value="ed322053b3d1f9b605aded527a1277183124d39d017323f72c9a9a969ebca385" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.animation" name="animation-jvmstubs" version="1.13.1">
+         <artifact name="animation-jvmstubs-1.13.1.jar">
+            <sha256 value="96f888a252b7b9ca5cb134d781d878c18d7ab745717eb3a79ede7a8996227b42" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="animation-jvmstubs-1.13.1.module">
+            <sha256 value="a23c7deffa3cac35bae59f022b57ae3c1bf819d54d2b973edf5b74561c96a14d" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.foundation" name="foundation-jvmstubs" version="1.13.0">
@@ -9777,6 +10040,14 @@
             <sha256 value="e5d7d1959a451d1a334efa77d0f356f85c51e5092c1951993b854445761ca322" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.foundation" name="foundation-jvmstubs" version="1.13.1">
+         <artifact name="foundation-jvmstubs-1.13.1.jar">
+            <sha256 value="a47d950754017c38fc1bfcdc73b22d0407a96a838ede035f94924e8f10b78ecb" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="foundation-jvmstubs-1.13.1.module">
+            <sha256 value="7a0ad4bba4a06a0f0fa9b279a4771b71fe6b946f4fa6b3923942f1b6045d0151" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.foundation" name="foundation-layout-jvmstubs" version="1.13.0">
          <artifact name="foundation-layout-jvmstubs-1.13.0.jar">
             <sha256 value="ca5234e91721aeb1d225eab445fb1b582181183a674156665def80b11d0522d1" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
@@ -9785,12 +10056,28 @@
             <sha256 value="3b8e37749c6a433d43f0ffb2a82bdd84a32dc1542e42b19b8d641ff058bf4c0c" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.foundation" name="foundation-layout-jvmstubs" version="1.13.1">
+         <artifact name="foundation-layout-jvmstubs-1.13.1.jar">
+            <sha256 value="ca5234e91721aeb1d225eab445fb1b582181183a674156665def80b11d0522d1" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="foundation-layout-jvmstubs-1.13.1.module">
+            <sha256 value="78f38975e56ff51494aff80ebaa3202940d4bd70ff4939057f4de2eb284e7ad2" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.material" name="material-ripple-jvmstubs" version="1.13.0">
          <artifact name="material-ripple-jvmstubs-1.13.0.jar">
             <sha256 value="477f36b0ea29b0fca6af868361dedb38e17f8b68d3a93e5c8d5a837fdb493602" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
          <artifact name="material-ripple-jvmstubs-1.13.0.module">
             <sha256 value="44b6d55fac0c3c709ec5c8d572c1c7311e7a9c63c2c661dbc55d34405373d8df" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.material" name="material-ripple-jvmstubs" version="1.13.1">
+         <artifact name="material-ripple-jvmstubs-1.13.1.jar">
+            <sha256 value="477f36b0ea29b0fca6af868361dedb38e17f8b68d3a93e5c8d5a837fdb493602" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="material-ripple-jvmstubs-1.13.1.module">
+            <sha256 value="b6c3ce587079724e18c0b97ce594bd06035ac73399f01ef4d9298f77aa71f003" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.material3" name="material3-jvmstubs" version="1.5.0">
@@ -9849,12 +10136,28 @@
             <sha256 value="3204fa140db4b60ba2a07a6ce109158a29e53c9c258211ad266db3042ede821d" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.runtime" name="runtime-annotation-jvm" version="1.13.1">
+         <artifact name="runtime-annotation-jvm-1.13.1.jar">
+            <sha256 value="d5afbc509919492ddfbb7dddd480a0fbcb5ed1e641a2c3fb52d17d1789921b89" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime-annotation-jvm-1.13.1.module">
+            <sha256 value="9e2a361e02d32b085460974688ed4dc4e749bb8ac09329d0bacdd21de2648d28" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.runtime" name="runtime-desktop" version="1.13.0">
          <artifact name="runtime-desktop-1.13.0.jar">
             <sha256 value="b40c6e62669a9e7408183d7f3485531c51e873cd8cdfbde6df9494097f27c16d" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
          <artifact name="runtime-desktop-1.13.0.module">
             <sha256 value="5f4b0fc5c8947480b662c5ed2be4605babee94b595dddaf775dc840e9fb7c72e" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.runtime" name="runtime-desktop" version="1.13.1">
+         <artifact name="runtime-desktop-1.13.1.jar">
+            <sha256 value="b40c6e62669a9e7408183d7f3485531c51e873cd8cdfbde6df9494097f27c16d" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime-desktop-1.13.1.module">
+            <sha256 value="6d99e8f1332a1595c6a03412aec9fb115c1f3edb1b696ac7ae2c5d526813a55d" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.runtime" name="runtime-retain-desktop" version="1.13.0">
@@ -9865,12 +10168,28 @@
             <sha256 value="d89c06c354788a582b955904a9cec9ea5bda3ef2490a552ae96bf2d19140eb8a" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.runtime" name="runtime-retain-desktop" version="1.13.1">
+         <artifact name="runtime-retain-desktop-1.13.1.jar">
+            <sha256 value="7bdca5d4fb5eeb8940ef2105da33a3e50624e4a1460e27f78b04cd9d98261f28" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime-retain-desktop-1.13.1.module">
+            <sha256 value="cc4547f40970df252a82fd88a1ea9e535e8f2a031c3b201fdfd8a6d089f2bc54" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.runtime" name="runtime-saveable-desktop" version="1.13.0">
          <artifact name="runtime-saveable-desktop-1.13.0.jar">
             <sha256 value="9e3c5b17c993b10bc082c277c5074b632e57701cbec2ea8b8aac6a98896bf7aa" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
          <artifact name="runtime-saveable-desktop-1.13.0.module">
             <sha256 value="9b6684e12cc0aa87412dc466d9b7109a0abd6aafcc5f11cd49cd00d16bb5b79c" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.runtime" name="runtime-saveable-desktop" version="1.13.1">
+         <artifact name="runtime-saveable-desktop-1.13.1.jar">
+            <sha256 value="9e3c5b17c993b10bc082c277c5074b632e57701cbec2ea8b8aac6a98896bf7aa" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="runtime-saveable-desktop-1.13.1.module">
+            <sha256 value="0433ba743ebe0952c7395abc6c221eb5209abd1301e58854417b12bb5f7d4712" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-geometry-jvmstubs" version="1.13.0">
@@ -9881,12 +10200,28 @@
             <sha256 value="7649deeedc02ec4d83e59b0045b70fc966914e888769ee2b4d7d71bb617984c1" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-geometry-jvmstubs" version="1.13.1">
+         <artifact name="ui-geometry-jvmstubs-1.13.1.jar">
+            <sha256 value="f40fb32db4cdd702e3ec702df5303f2aa9009a5b6cb67622658b6b5475a300e3" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-geometry-jvmstubs-1.13.1.module">
+            <sha256 value="bdc0a3dd94cf481ca2102d96e1e392275ffc249789465e93a7f7688ae6b4eef4" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-graphics-jvmstubs" version="1.13.0">
          <artifact name="ui-graphics-jvmstubs-1.13.0.jar">
             <sha256 value="e1f91694b06b387a56ca46c7864f78897015734ace07710c4bfa3cb7b9232d07" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
          <artifact name="ui-graphics-jvmstubs-1.13.0.module">
             <sha256 value="79523b93c0943acfddba995dddc81cd811171107a96565d4227282ba67902a2d" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-graphics-jvmstubs" version="1.13.1">
+         <artifact name="ui-graphics-jvmstubs-1.13.1.jar">
+            <sha256 value="e1f91694b06b387a56ca46c7864f78897015734ace07710c4bfa3cb7b9232d07" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-graphics-jvmstubs-1.13.1.module">
+            <sha256 value="a319a56cc54ed5a7b79ea5fb4a17b9b5dd128e3773324b264950778f7f68b546" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-jvmstubs" version="1.13.0">
@@ -9897,12 +10232,28 @@
             <sha256 value="57721ab0f5a34ca1b25d238840c637d72aee9e5e8ce00fefe715a65821e81aa8" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-jvmstubs" version="1.13.1">
+         <artifact name="ui-jvmstubs-1.13.1.jar">
+            <sha256 value="f152c09eda7cac26324d038c3e035a5d42fe256ddfde11799feb7a817bae25c0" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-jvmstubs-1.13.1.module">
+            <sha256 value="2a6774aa6e9bb6588370959707065073b11009cbfadcd6fcd22ff2e153fa8925" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-text-jvmstubs" version="1.13.0">
          <artifact name="ui-text-jvmstubs-1.13.0.jar">
             <sha256 value="948278558b8751cd1e07b8d34a3730e6293b5caa3487d1cd7317721978b4f4af" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
          <artifact name="ui-text-jvmstubs-1.13.0.module">
             <sha256 value="4603429bc686e16a82e13f677e19c129cc8acc0640cf7db0730f2bd35bf8c882" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-text-jvmstubs" version="1.13.1">
+         <artifact name="ui-text-jvmstubs-1.13.1.jar">
+            <sha256 value="948278558b8751cd1e07b8d34a3730e6293b5caa3487d1cd7317721978b4f4af" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-text-jvmstubs-1.13.1.module">
+            <sha256 value="24b197f543ec1f511b93e03bb8eb60d19c9a62a672cd82c4fb93e6f556a73406" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.compose.ui" name="ui-unit-jvmstubs" version="1.13.0">
@@ -9913,12 +10264,28 @@
             <sha256 value="848403a56f92c60cb2ab0a0bf0a2070f079ff78fa7e389b8c7a16d035aa747d4" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
       </component>
+      <component group="androidx.compose.ui" name="ui-unit-jvmstubs" version="1.13.1">
+         <artifact name="ui-unit-jvmstubs-1.13.1.jar">
+            <sha256 value="b9b5044438477ca90e3d961bce072be62a91f100e44cf2f396dd71a3ad7d9737" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-unit-jvmstubs-1.13.1.module">
+            <sha256 value="e7a86eb22633310ced9c580d758910e030ee88e1a104fb4212b434629940f9b3" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+      </component>
       <component group="androidx.compose.ui" name="ui-util-jvmstubs" version="1.13.0">
          <artifact name="ui-util-jvmstubs-1.13.0.jar">
             <sha256 value="9526b90729e261934c56ba44d9f37ca4372c96fce183440513099375aa09681f" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
          </artifact>
          <artifact name="ui-util-jvmstubs-1.13.0.module">
             <sha256 value="629335501783fa76f650cdf33fd696e5a1a53e20ac2e509c12dd076f3cde4e64" origin="Canonical HTTPS repository byte comparison 2026-11-29"/>
+         </artifact>
+      </component>
+      <component group="androidx.compose.ui" name="ui-util-jvmstubs" version="1.13.1">
+         <artifact name="ui-util-jvmstubs-1.13.1.jar">
+            <sha256 value="9526b90729e261934c56ba44d9f37ca4372c96fce183440513099375aa09681f" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
+         </artifact>
+         <artifact name="ui-util-jvmstubs-1.13.1.module">
+            <sha256 value="4b72cbd9fd1ee17918a904cb40b6cd62a85860dfa9ded835de2598d5cca041c9" origin="Canonical HTTPS repository byte comparison 2026-12-04"/>
          </artifact>
       </component>
       <component group="androidx.concurrent" name="concurrent-futures" version="1.0.0">
