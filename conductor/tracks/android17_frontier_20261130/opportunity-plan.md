@@ -15,11 +15,11 @@ qualification, not tests run for this document.
 
 | Opportunity and status | API assessment and bounded next increment | Ownership, integration and acceptance |
 | --- | --- | --- |
-| **1. Prompt scan — provider probe passed** | Existing WorkManager 2.12.0 supports [content-URI constraints](https://developer.android.com/reference/androidx/work/Constraints.Builder). A debug-only worker woke for synthetic phone and unified-provider changes on Android 17, including a phone-provider change after the stopped app process was killed. A generation-bound production request and separate periodic recovery remain to be qualified. | Track 23 handoff: `AutomaticScheduling.kt`, `AutomaticLogWorker.kt`, existing scan/delivery contracts. Test repeated notifications, production rearming races, inactive routes, permission loss, process death and reboot. Prove each selected provider emits notifications; keep duplicate and uncertain-write protections. |
+| **1. Prompt scan — recovery qualification open** | Existing WorkManager 2.12.0 supports [content-URI constraints](https://developer.android.com/reference/androidx/work/Constraints.Builder). A debug-only worker woke for synthetic phone and unified-provider changes, but the [process-death probe](trigger-recovery-observations.md) failed after earlier work. A generation-bound production request and separate periodic recovery remain to be qualified. | Track 23 handoff: `AutomaticScheduling.kt`, `AutomaticLogWorker.kt`, existing scan/delivery contracts. Test repeated notifications, rearming races, inactive routes, permission loss, process death and reboot. Prove each selected provider emits notifications; keep duplicate and uncertain-write protections. |
 | **2. Work diagnostics — merged** | [PR #199](https://github.com/edithatogo/CallTrack/pull/199) extends the existing [WorkInfo](https://developer.android.com/reference/androidx/work/WorkInfo) status with eligibility, prior stop reasons and notification settings. API 37 adds [getPendingJobReasonStats](https://developer.android.com/reference/android/app/job/JobScheduler). | No supported WorkManager UUID-to-system-job-ID mapping is established. The app shows unavailable when it cannot identify owned work. Eligibility never promises delivery. |
 | **3. Contact picker — merged** | API 37 provides [ContactsPickerSessionContract.ACTION_PICK_CONTACTS](https://developer.android.com/about/versions/17/features/contact-picker) and a temporary result URI. [PR #199](https://github.com/edithatogo/CallTrack/pull/199) requests phone MIME data and fills the existing draft from the selected number. | Android 17 covered selection from a two-number fixture and cancellation without broad contacts access. Managed work-profile policy still needs an eligible profile. Picking does not save, schedule or dial. |
 | **4. Sensitive surfaces — merged** | [PR #199](https://github.com/edithatogo/CallTrack/pull/199) applies [Modifier.sensitiveContent](https://developer.android.com/reference/kotlin/androidx/compose/ui/sensitiveContent.modifier) to call, note and callback surfaces. | A consented Android 17 screen-sharing session masked a synthetic callback draft and showed the generic screen after Back. Android's built-in recorder has a platform exemption. |
-| **5. Adaptive scenes — in qualification** | Existing [Material list-detail scenes](https://developer.android.com/guide/navigation/navigation-3/recipes/material-listdetail) support adaptive panes. The candidate adds Journal, details and note-editor scenes with Navigation 3. | Phone and 900 dp Android 17 checks cover list, detail, editor and system Back, as well as the actual Journal and annotation journeys. Complete foldable, desktop and bubble, keyboard/pointer, RTL, large text, insets, recreation and predictive-back cancellation checks. |
+| **5. Adaptive scenes — merged, further qualification open** | Existing [Material list-detail scenes](https://developer.android.com/guide/navigation/navigation-3/recipes/material-listdetail) support adaptive panes. [PR #200](https://github.com/edithatogo/CallTrack/pull/200) added Journal, details and note-editor scenes with Navigation 3. | Phone and 900 dp Android 17 checks cover list, detail, editor and system Back. [Additional emulator checks](trigger-recovery-observations.md#adaptive-emulator-checks) exercise small and expanded windows and reported foldable postures. Complete hinge, desktop and bubble behavior, keyboard/pointer, RTL, large text, insets, recreation and predictive-back cancellation checks. |
 
 ## 6. Generic entry points: separately qualified parts
 
@@ -27,18 +27,19 @@ qualification, not tests run for this document.
   open the existing Journal without loading records on entry. The
   [shortcut decision](shortcut-decision.md) records the entry contract and the
   [plan](plan.md#2-adaptive-interaction-and-entry-points) links the native result.
-- **6a callback queue/delivery review — Android 17 verified.** Fixed shortcut
+- **6a callback queue/delivery review — merged.** Fixed shortcut
   routes open the existing views without reconciling a synthetic pending reminder
   or persisting payload expiry on entry. Explicit actions retain their existing
-  behavior. Hosted acceptance remains part of integration.
-- **6b widget — Android 17 verified.** The candidate uses stable
+  behavior. [PR #200](https://github.com/edithatogo/CallTrack/pull/200) passed
+  the protected hosted checks and merged.
+- **6b widget — merged.** The implementation uses stable
   [Glance 1.2.0](https://developer.android.com/jetpack/androidx/releases/glance)
   for a generic Journal entry without private call details. Android 17 displayed
   and resized the current build at 200% text size with RTL forced, exposed its
   accessible label and opened Journal with call and calendar access denied.
   The final build reopened Journal after app process termination and launcher
-  restart. An earlier build survived reboot. Hosted acceptance remains part of
-  integration. Widget rendering and refresh must not activate call logging or
+  restart. An earlier build survived reboot. The same PR passed the protected
+  hosted checks. Widget rendering and refresh must not activate call logging or
   reminders.
 
 ## Experimental increments
@@ -48,7 +49,7 @@ qualification, not tests run for this document.
 | **7. Local authored-note AI — assessed/planned** | Synthetic, non-clinical selected-note capability and preview state machine; no automatic downloads, inference or saves. Note ownership, model availability, terms, foreground limits and fidelity remain gates. |
 | **8. AppFunctions — assessed/planned** | Disabled, narrowly scoped Journal entry returning an immutable explicit intent capability. Separate library availability from Connected Apps enrollment and version-specific authorization. Callback entry waits for its no-write contract. |
 | **9. Handoff — assessed/planned** | Non-sensitive destination-only context; receiving device resolves its own data. Two eligible devices, supported API and interruption/recovery evidence remain unproved. |
-| **10. Hybrid signing — assessed/planned** | Disposable test keys and isolated test lineage only. Verify tool support, install/update/rollback and reproducibility without touching release signing or the existing candidate. |
+| **10. Hybrid signing — partially qualified** | [Disposable API 37 test](hybrid-signing-qualification.md) verified official hybrid signatures, streamed install/update, signer rejection and local restoration of encrypted test stores. Managed rollback, incremental install, CTS and production lineage remain open; the release candidate is unchanged. |
 
 See [experimental protocols and official sources](experiments.md) for all four.
 

@@ -1,0 +1,160 @@
+name: Diagnostic Android 17 content trigger comparison
+on:
+  push:
+    branches: ['codex/track32-trigger-diagnostic']
+permissions:
+  contents: read
+jobs:
+  trigger-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [trigger-workmanager, trigger-native]
+        api-level: [37]
+        avd-name: [calltrack-track14-api37]
+        device-profile: [pixel_6]
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+100000002.0.LTS'
+      - name: Create the repository Python environment
+        run: |
+          python -m venv .venv
+          test "$(.venv/bin/python --version)" = "Python $(cat .python-version)"
+          java -version 2>&1 | grep -F 'Temurin-25.0.5.1+2'
+      - name: Install API ${{ matrix.api-level }} emulator packages
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          sudo chown "$(id -un)" /dev/kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$sdkmanager_path"
+          tools_dir="$(dirname "$sdkmanager_path")"
+          {
+            echo "$tools_dir"
+            echo "$ANDROID_HOME/platform-tools"
+            echo "$ANDROID_HOME/emulator"
+          } >> "$GITHUB_PATH"
+          "$sdkmanager_path" "platforms;android-37.1" \
+            "build-tools;35.0.0" \
+            "build-tools;36.0.0" \
+            "system-images;android-37.2;google_apis_ps16k;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+      - name: Build source-bound app and test APKs
+        run: |
+          set -euo pipefail
+          mkdir -p .local/slice-evidence
+          ln -s "$ANDROID_HOME" .local/android-sdk
+          .venv/bin/python scripts/run_slice_build.py --jdk "$JAVA_HOME" --sdk "$ANDROID_HOME"
+      - name: Bind generated Room schemas to this build receipt
+        if: always() && hashFiles('.local/slice-evidence/build-receipt.json') != ''
+        run: |
+          .venv/bin/python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+
+          build = Path('.local/slice-evidence/build-receipt.json')
+          receipt = json.loads(build.read_text())
+          outputs = {
+              str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+              for path in sorted(Path('app/schemas').rglob('*.json'))
+          }
+          evidence = {
+              'kind': 'room-schema-outputs',
+              'checkout_revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'build_receipt_sha256': hashlib.sha256(build.read_bytes()).hexdigest(),
+              'build_exit_code': receipt['exit_code'],
+              'inputs_unchanged': receipt['inputs_unchanged'],
+              'schemas': outputs,
+          }
+          Path('.local/slice-evidence/room-schema-outputs.json').write_text(
+              json.dumps(evidence, indent=2) + '\n')
+          PY
+      - name: Create and boot a fresh API ${{ matrix.api-level }} emulator
+        env:
+          ANDROID_AVD_HOME: ${{ runner.temp }}/calltrack-track14-avd
+          API_LEVEL: ${{ matrix.api-level }}
+          AVD_NAME: ${{ matrix.avd-name }}
+          DEVICE_PROFILE: ${{ matrix.device-profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd --name "$AVD_NAME" \
+            --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
+            --device "$DEVICE_PROFILE" --path "$ANDROID_AVD_HOME/$AVD_NAME.avd"
+          emulator -avd "$AVD_NAME" -port 5554 -memory 6144 \
+            -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect \
+            > .local/slice-evidence/track14-hosted-emulator.log 2>&1 &
+          echo "$!" > .local/slice-evidence/track14-hosted-emulator.pid
+          if ! timeout 180 adb -s emulator-5554 wait-for-device; then
+            tail -n 120 .local/slice-evidence/track14-hosted-emulator.log
+            exit 1
+          fi
+          attempt=0
+          while [ "$attempt" -lt 180 ]; do
+            if [ "$(timeout 15 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+              break
+            fi
+            attempt=$((attempt + 1))
+            sleep 2
+          done
+          boot_completed="$(timeout 15 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+          if [ "$boot_completed" != 1 ]; then
+            echo "Emulator boot did not complete; sys.boot_completed='$boot_completed'"
+            adb devices -l || true
+            exit 1
+          fi
+          avd_name="$(adb -s emulator-5554 emu avd name | tr -d '\r' | sed -n '1p')"
+          android_sdk="$(adb -s emulator-5554 shell getprop ro.build.version.sdk | tr -d '\r')"
+          printf 'Booted AVD: %s; Android SDK: %s\n' "$avd_name" "$android_sdk"
+          if [ "$avd_name" != "$AVD_NAME" ] || [ "$android_sdk" != "$API_LEVEL" ]; then
+            echo 'Emulator identity or API-level verification failed.'
+            adb devices -l || true
+            exit 1
+          fi
+          free -m
+          adb -s emulator-5554 shell cat /proc/meminfo | grep -E '^Mem(Total|Available):'
+          # The import test opens the real IME while the emulator has a hardware keyboard.
+          adb -s emulator-5554 shell settings put secure show_ime_with_hard_keyboard 1
+          test "$(adb -s emulator-5554 shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')" = 1
+      - name: Run focused host safety regressions
+        run: .venv/bin/python -m unittest discover -s tests -p test_parity_ui_safety.py -v
+      - name: Compare cold-start provider triggers after completed WorkManager jobs
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/qualify_parity_ui.py --serial emulator-5554 --suite "$SUITE" \
+            --receipt-dir ".local/slice-evidence/trigger-comparison/$SUITE"
+      - name: Retain source-bound synthetic diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trigger-comparison-${{ matrix.suite }}-${{ github.run_attempt }}
+          path: |
+            .local/slice-evidence/build-receipt.json
+            .local/slice-evidence/room-schema-outputs.json
+            .local/slice-evidence/trigger-comparison/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Stop the job-owned emulator
+        if: always()
+        run: timeout 10 adb -s emulator-5554 emu kill || true

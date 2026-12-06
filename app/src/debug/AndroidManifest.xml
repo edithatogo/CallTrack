@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <service
+            android:name=".slice.NativeCallHistoryTriggerProbe"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.journal.fixture"
@@ -10,9 +14,5 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/journal_export_paths" />
         </provider>
-        <provider
-            android:name=".slice.WorkManagerProbeProvider"
-            android:authorities="${applicationId}.workmanager.fixture"
-            android:exported="false" />
     </application>
 </manifest>

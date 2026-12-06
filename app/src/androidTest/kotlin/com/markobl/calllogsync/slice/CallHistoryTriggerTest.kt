@@ -2,13 +2,14 @@
 package com.markobl.calllogsync.slice
 
 import android.Manifest
-import android.accessibilityservice.AccessibilityService
-import android.app.ActivityManager
+import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PersistableBundle
 import android.provider.CallLog.Calls
 import androidx.work.Constraints
 import androidx.work.OneTimeWorkRequestBuilder
@@ -24,8 +25,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -96,65 +95,6 @@ class CallHistoryTriggerTest {
     }
 
     @Test
-    fun restartProcessAndTriggerCallLogProbe() = runBlocking {
-        check(Build.HARDWARE == "ranchu" && Build.VERSION.SDK_INT == 37)
-        val fixture = ParityProviderTest()
-        val context = fixture.context()
-        val account = fixture.account()
-        val jobs = checkNotNull(context.getSystemService(JobScheduler::class.java))
-        check(probeFile(context, account).isFile)
-        val ui = RenderedUi(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
-        ui.startActivity(CalendarSliceActivity::class.java)
-        try {
-            ui.await(
-                { ui.find("open_callbacks", true) != null },
-                "App did not render before process death",
-            )
-            val work = probeState(context, account, "awaitWork")
-            assertEquals(WorkInfo.State.ENQUEUED.name, checkNotNull(work).getString("state"))
-            awaitRegistration(jobs, Calls.CONTENT_URI)
-            val workId = probeFile(context, account).readText()
-            val beforeDeath = describeJob(jobs, workId)
-            val original = checkNotNull(mainProcess(context))
-            assertNotEquals(
-                "Driver must use a separate process",
-                android.os.Process.myPid(),
-                original.pid,
-            )
-            assertTrue(ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME))
-            ui.await(
-                {
-                    val process = mainProcess(context)
-                    process?.pid == original.pid &&
-                        process.importance >=
-                            ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED
-                },
-                "App process did not become eligible for background death",
-            )
-            android.os.Process.killProcess(original.pid)
-            ui.await({ mainProcess(context) == null }, "App process survived the background kill")
-            awaitRegistration(jobs, Calls.CONTENT_URI)
-            assertNull("App restarted before the provider change", mainProcess(context))
-            insertFixture(context, account, unified = false)
-            ui.await(
-                { mainProcess(context)?.pid?.let { it != original.pid } == true },
-                "Call-log change did not restart the app process",
-            )
-            val afterRestart = describeJob(jobs, workId)
-            val exitReason = describeExit(context, original.pid)
-            assertProbeCompleted(
-                context,
-                account,
-                jobs,
-                workId,
-                "before=$beforeDeath; restarted=$afterRestart; exit=$exitReason",
-            )
-        } finally {
-            cleanup(context, account)
-        }
-    }
-
-    @Test
     fun verifyCallLogTriggerAfterProcessDeath() = runBlocking {
         val fixture = ParityProviderTest()
         val context = fixture.context()
@@ -193,6 +133,96 @@ class CallHistoryTriggerTest {
             cleanup(context, fixture.account())
         }
     }
+
+    @Test
+    fun prepareNativeTriggerForProcessDeath() {
+        check(Build.HARDWARE == "ranchu" && Build.VERSION.SDK_INT == 37)
+        val fixture = ParityProviderTest()
+        val context = fixture.context()
+        val account = fixture.account()
+        val token = account.substringAfterLast('.')
+        val file = probeFile(context, account)
+        val result = context.cacheDir.resolve("native-trigger-result-$token")
+        val jobs = nativeJobs(context)
+        assertEquals(
+            PackageManager.PERMISSION_GRANTED,
+            context.checkSelfPermission(Manifest.permission.READ_CALL_LOG),
+        )
+        assertEquals(
+            PackageManager.PERMISSION_DENIED,
+            context.checkSelfPermission(Manifest.permission.WRITE_CALL_LOG),
+        )
+        assertFalse(SettingsTestFixture.snapshot(context).hasAutomatic())
+        check(!file.exists() && !result.exists() && jobs.allPendingJobs.isEmpty())
+        val id = UUID.randomUUID().toString()
+        val extras =
+            PersistableBundle().apply {
+                putString("token", token)
+                putString("probe", id)
+            }
+        val job =
+            JobInfo.Builder(1, ComponentName(context, NativeCallHistoryTriggerProbe::class.java))
+                .setExtras(extras)
+                .addTriggerContentUri(
+                    JobInfo.TriggerContentUri(
+                        Calls.CONTENT_URI,
+                        JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS,
+                    ),
+                )
+                .setTriggerContentUpdateDelay(1000)
+                .setTriggerContentMaxDelay(5000)
+                .build()
+        try {
+            file.writeText(id)
+            assertEquals(JobScheduler.RESULT_SUCCESS, jobs.schedule(job))
+            val pending = checkNotNull(jobs.getPendingJob(1))
+            assertEquals(job.service, pending.service)
+            assertEquals(id, pending.extras.getString("probe"))
+            assertEquals(Calls.CONTENT_URI, checkNotNull(pending.triggerContentUris).single().uri)
+            assertFalse(result.exists())
+        } catch (failure: Throwable) {
+            jobs.cancel(1)
+            file.delete()
+            result.delete()
+            throw failure
+        }
+    }
+
+    @Test
+    fun verifyNativeTriggerAfterProcessDeath() {
+        val fixture = ParityProviderTest()
+        val context = fixture.context()
+        val account = fixture.account()
+        val id = probeFile(context, account).readText()
+        val result = context.cacheDir.resolve("native-trigger-result-" + account.substringAfterLast('.'))
+        assertEquals("$id:true", result.readText())
+        assertTrue(nativeJobs(context).allPendingJobs.isEmpty())
+        assertFalse(SettingsTestFixture.snapshot(context).hasAutomatic())
+    }
+
+    @Test
+    fun cleanupNativeProcessDeathProbe() {
+        val fixture = ParityProviderTest()
+        val context = fixture.context()
+        val account = fixture.account()
+        val jobs = nativeJobs(context)
+        try {
+            jobs.cancel(1)
+            assertTrue(jobs.allPendingJobs.isEmpty())
+            for (file in listOf(
+                probeFile(context, account),
+                context.cacheDir.resolve("native-trigger-result-" + account.substringAfterLast('.')),
+            )) {
+                check(!file.exists() || file.delete())
+            }
+        } finally {
+            cleanup(context, account)
+        }
+    }
+
+    private fun nativeJobs(context: Context): JobScheduler =
+        checkNotNull(context.getSystemService(JobScheduler::class.java))
+            .forNamespace("calltrack.trigger.diagnostic")
 
     private suspend fun observeChange(
         context: Context,
@@ -250,70 +280,12 @@ class CallHistoryTriggerTest {
             job.triggerContentUris?.any { it.uri == uri } == true
         }
 
-    private fun assertProbeCompleted(
-        context: Context,
-        account: String,
-        jobs: JobScheduler,
-        workId: String,
-        diagnostics: String,
-    ) {
-        val completed = checkNotNull(probeState(context, account, "awaitCompletion"))
-        val registered = isRegistered(jobs, Calls.CONTENT_URI)
-        val after = describeJob(jobs, workId)
-        android.util.Log.i(
-            "CallTrackProbe",
-            "$diagnostics; after=$after; state=${completed.getString("state")}",
-        )
-        assertEquals(
-            "Triggered work did not finish; matching jobs=$registered; $diagnostics; after=$after",
-            WorkInfo.State.SUCCEEDED.name,
-            completed.getString("state"),
-        )
-        assertTrue("WorkManager omitted the CallLog authority", completed.getBoolean("observed"))
-    }
-
-    private fun describeJob(jobs: JobScheduler, workId: String): String = runCatching {
-        jobs.pendingJobsInAllNamespaces.entries
-            .flatMap { (namespace, entries) ->
-                val scheduler = if (namespace == null) jobs else jobs.forNamespace(namespace)
-                entries
-                    .filter { it.extras.getString("EXTRA_WORK_SPEC_ID") == workId }
-                    .map { job ->
-                        val reasons = scheduler.getPendingJobReasons(job.id).joinToString()
-                        val stats = scheduler.getPendingJobReasonStats(job.id)
-                        "namespace=$namespace,id=${job.id},reasons=[$reasons],stats=$stats"
-                    }
-            }
-            .joinToString(prefix = "[", postfix = "]")
-    }
-        .getOrElse { "unavailable:${it.javaClass.simpleName}" }
-
-    private fun describeExit(context: Context, pid: Int): String = runCatching {
-        checkNotNull(context.getSystemService(ActivityManager::class.java))
-            .getHistoricalProcessExitReasons(context.packageName, pid, 1)
-            .joinToString { "reason=${it.reason},status=${it.status}" }
-    }
-        .getOrElse { "unavailable:${it.javaClass.simpleName}" }
-
     private suspend fun awaitRegistration(jobs: JobScheduler, uri: android.net.Uri) {
         withTimeout(10_000) { while (!isRegistered(jobs, uri)) delay(100) }
     }
 
     private fun probeFile(context: Context, account: String) =
         context.cacheDir.resolve("trigger-probe-" + account.substringAfterLast('.'))
-
-    private fun probeState(context: Context, account: String, method: String) =
-        context.contentResolver.call(
-            android.net.Uri.parse("content://${context.packageName}.workmanager.fixture"),
-            method,
-            probeFile(context, account).readText(),
-            null,
-        )
-
-    private fun mainProcess(context: Context): ActivityManager.RunningAppProcessInfo? =
-        context.getSystemService(ActivityManager::class.java)?.runningAppProcesses?.firstOrNull {
-            it.processName == context.packageName
-        }
 
     private fun cleanup(context: Context, account: String) {
         FixtureCallLog.asShell {

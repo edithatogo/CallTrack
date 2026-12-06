@@ -13,6 +13,7 @@ import json
 import os
 import re
 import stat
+import time
 from parity_environment import EmulatorDisplayEnvironment as EmulatorEnvironment
 from pathlib import Path
 import subprocess
@@ -22,12 +23,22 @@ from run_slice_build import inputs
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
 TEST_PACKAGE = PACKAGE + '.test'
+PROBE_JOB_QUERY = (
+    r"""dump=$(dumpsys jobscheduler) || exit 1; printf '%s\n' "$dump" | grep -E """
+    r"""'org\.calltrack\.community\.dev/.*#CallHistoryTriggerProbe#|"""
+    r"""#CallHistoryTriggerProbe#.*org\.calltrack\.community\.dev/'; code=$?; [ "$code" -le 1 ]"""
+)
+NATIVE_PROBE_TAG = 'NativeCallHistoryTriggerProbe'
+NATIVE_PROBE_JOB_QUERY = PROBE_JOB_QUERY.replace('#CallHistoryTriggerProbe#', NATIVE_PROBE_TAG)
+DIAGNOSTIC_SUITES = ('trigger-workmanager', 'trigger-native')
 TEST_CLASS = 'com.markobl.calllogsync.slice.PositiveUiTest'
 RECEIPT_NAMES = {
     'settings': 'parity-ui-receipt.json',
     'imports': 'parity-ui-imports-receipt.json',
     'recovery': 'parity-ui-recovery-receipt.json',
     'accessibility': 'parity-ui-accessibility-receipt.json',
+    'trigger-workmanager': 'trigger-workmanager-receipt.json',
+    'trigger-native': 'trigger-native-receipt.json',
 }
 
 
@@ -69,15 +80,102 @@ def check_adaptive_windows(command, check):
                       'com.markobl.calllogsync.slice.AdaptiveCallTrackNavigationTest')
 
 
-def check_call_history_process_recovery(check):
+def check_call_history_process_recovery(command, check, token, native=False):
+    """Drive a synthetic change while no instrumentation process is running."""
+    if not re.fullmatch(r'[a-f0-9]{32}', token):
+        raise ValueError('Invalid synthetic fixture token')
     test_class = 'com.markobl.calllogsync.slice.CallHistoryTriggerTest'
+    account = PACKAGE + '.parity.' + token
+    prepare, verify, cleanup = (
+        ('prepareNativeTriggerForProcessDeath', 'verifyNativeTriggerAfterProcessDeath',
+         'cleanupNativeProcessDeathProbe') if native else
+        ('prepareCallLogTriggerForProcessDeath', 'verifyCallLogTriggerAfterProcessDeath',
+         'cleanupCallLogProcessDeathProbe')
+    )
+    query = NATIVE_PROBE_JOB_QUERY if native else PROBE_JOB_QUERY
+    tag = NATIVE_PROBE_TAG if native else '#CallHistoryTriggerProbe#'
+
+    def pid():
+        value = command('shell', 'pidof ' + PACKAGE + ' || true')
+        if value and not re.fullmatch(r'[1-9][0-9]{0,8}', value):
+            raise RuntimeError('Unexpected app process identity')
+        return value
+
+    def pending_probe():
+        # A failed scheduler read is not evidence that the job is absent.
+        # Only retain lines for the fixed synthetic worker, not the system job dump.
+        lines = command('shell', query)
+        return any(line.strip().startswith('JOB ') and PACKAGE in line and
+                   tag in line for line in lines.splitlines())
+
+    def query_fixture():
+        return command('shell', 'content query --uri content://call_log/calls '
+                       '--projection _id --where "subscription_id=\'' + account + '\'"')
+
+    def await_condition(predicate, message, seconds):
+        deadline = time.monotonic() + seconds
+        while not predicate():
+            if time.monotonic() >= deadline:
+                raise RuntimeError(message)
+            time.sleep(0.5)
+
     try:
-        check('prepareCallLogTriggerForProcessDeath', test_class)
-        check('restartProcessAndTriggerCallLogProbe', test_class,
-              runner='com.markobl.calllogsync.slice.ProcessRecoveryRunner')
-        check('verifyCallLogTriggerAfterProcessDeath', test_class)
+        check(prepare, test_class)
+        work_id = command('shell', 'run-as', PACKAGE, 'cat', 'cache/trigger-probe-' + token)
+        try:
+            if str(uuid.UUID(work_id)) != work_id:
+                raise ValueError('Noncanonical UUID')
+        except ValueError as error:
+            raise RuntimeError('Unexpected probe work identity') from error
+        started = command('shell', 'am', 'start', '-W', '-n',
+                          PACKAGE + '/com.markobl.calllogsync.slice.CalendarSliceActivity')
+        if 'Status: ok' not in started:
+            raise RuntimeError('App did not start before the process-death probe')
+        # Match the qualified idle-process scenario before moving it to the background.
+        time.sleep(5)
+        original = pid()
+        if not original:
+            raise RuntimeError('App process was not present before the probe')
+        command('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+        def cached():
+            importance = command('shell', 'cmd', 'activity', 'package-importance', PACKAGE)
+            if not re.fullmatch(r'[0-9]{1,4}', importance):
+                raise RuntimeError('Unexpected app process importance')
+            return pid() == original and 400 <= int(importance) < 1000
+
+        await_condition(cached, 'App process did not become cached', 15)
+        if not pending_probe():
+            raise RuntimeError('App process or registered trigger changed before the signal')
+        command('shell', 'run-as', PACKAGE, 'kill', '-9', original)
+        await_condition(lambda: not pid(), 'App process survived the signal', 15)
+        if not pending_probe() or query_fixture() != 'No result found.' or pid():
+            raise RuntimeError('Synthetic trigger was not ready with the app absent')
+        if native:
+            command('shell', 'run-as', PACKAGE, 'test', '!', '-e',
+                    'cache/native-trigger-result-' + token)
+            if pid():
+                raise RuntimeError('App restarted before the synthetic provider change')
+        date = int(time.time() * 1000)
+        result = command('shell', 'content insert --uri content://call_log/calls '
+                         '--bind subscription_id:s:' + account + ' --bind number:s:5550100 '
+                         '--bind date:l:' + str(date) + ' --bind type:i:2 '
+                         '--bind duration:l:2 --bind presentation:i:1')
+        if 'Exception' in result or 'Error' in result:
+            raise RuntimeError('Synthetic call fixture insert failed')
+        if not re.fullmatch(r'Row: 0 _id=[0-9]+', query_fixture()):
+            raise RuntimeError('Synthetic call fixture was not inserted exactly once')
+        restarted = False
+
+        def settled():
+            nonlocal restarted
+            current = pid()
+            restarted = restarted or bool(current and current != original)
+            return restarted and not pending_probe()
+
+        await_condition(settled, 'Triggered job did not settle after process death', 40)
+        check(verify, test_class)
     finally:
-        check('cleanupCallLogProcessDeathProbe', test_class)
+        check(cleanup, test_class)
 
 
 def check_journal_date_pickers(command, check):
@@ -571,10 +669,14 @@ def instrumentation_failure_summary(method, output, activity_dump='', logcat='',
 
 
 def qualify(serial, suite="settings", receipt_dir=None):
-    if suite not in ("settings", "imports", "recovery", "accessibility"):
+    if suite not in RECEIPT_NAMES:
         raise ValueError("Unknown UI suite")
+    diagnostic = suite in DIAGNOSTIC_SUITES
+    native = suite == 'trigger-native'
     test_class = {"settings": TEST_CLASS, "imports": "com.markobl.calllogsync.slice.ImportUiTest",
-                  "recovery": "com.markobl.calllogsync.slice.RecoveryUiTest", "accessibility": TEST_CLASS}[suite]
+                  "recovery": "com.markobl.calllogsync.slice.RecoveryUiTest", "accessibility": TEST_CLASS}.get(
+                      suite, 'com.markobl.calllogsync.slice.CallHistoryTriggerTest')
+    diagnostic_cleanup = ('cleanupNativeProcessDeathProbe' if native else 'cleanupCallLogProcessDeathProbe')
     if not re.fullmatch(r'emulator-\d+', serial):
         raise RuntimeError('Provider harness refuses a physical-device serial')
     evidence = ROOT / '.local/slice-evidence'
@@ -704,8 +806,12 @@ def qualify(serial, suite="settings", receipt_dir=None):
 
     if command('shell', 'getprop', 'ro.kernel.qemu') != '1':
         raise RuntimeError('Not an emulator')
-    if not is_dedicated_ui_avd(command('emu', 'avd', 'name')):
+    avd = command('emu', 'avd', 'name')
+    if not is_dedicated_ui_avd(avd):
         raise RuntimeError('Not the dedicated CallTrack AVD')
+    if diagnostic and (avd.splitlines()[0] != 'calltrack-track14-api37'
+                       or command('shell', 'getprop', 'ro.build.version.sdk') != '37'):
+        raise RuntimeError('Trigger comparison requires the dedicated API 37 hosted AVD')
     require_healthy_boot(command)
     for package in (PACKAGE, TEST_PACKAGE):
         if 'package:' + package in command('shell', 'pm', 'list', 'packages', package).splitlines():
@@ -750,10 +856,15 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.JournalWidgetTest')
             check('shortcutsOpenWithoutReconcilingRemindersOrExpiringPayloads',
                   'com.markobl.calllogsync.slice.ReviewShortcutNavigationTest')
-        for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
-            command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
+        if not diagnostic:
+            for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
+                command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
         fixture_possible = True
-        if suite == 'accessibility':
+        if diagnostic:
+            command('shell', 'pm', 'grant', PACKAGE, 'android.permission.READ_CALL_LOG')
+            check('callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges')
+            check_call_history_process_recovery(command, check, receipt['fixture_token'], native=native)
+        elif suite == 'accessibility':
             ui_attempted = True
             check('renderedAccessibilityLabelsTargetsAndKeyboardFocus')
         elif suite == 'settings':
@@ -821,7 +932,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.CallJournalPickerTest')
             check('callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges',
                   'com.markobl.calllogsync.slice.CallHistoryTriggerTest')
-            check_call_history_process_recovery(check)
+            check_call_history_process_recovery(command, check, receipt['fixture_token'])
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.READ_CALL_LOG')
             # Authored callbacks remain usable without source/calendar or notification access.
             command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.POST_NOTIFICATIONS')
@@ -950,9 +1061,12 @@ def qualify(serial, suite="settings", receipt_dir=None):
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.WRITE_CALENDAR')
             check('renderedEditDeletionAndSuppression')
             check('renderedExplicitRetentionClearsOnlyExpiredPayload')
-        capture_ui()
-        ui_captured = True
-        check('cleanupFixture')
+        if diagnostic:
+            check(diagnostic_cleanup)
+        else:
+            capture_ui()
+            ui_captured = True
+            check('cleanupFixture')
         fixture_clean = True
         receipt['result'] = 'passed'
     except Exception as error:
@@ -969,9 +1083,12 @@ def qualify(serial, suite="settings", receipt_dir=None):
             receipt['emulator_restored'] = environment.restore()
         if fixture_possible and not fixture_clean:
             try:
-                for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
-                    command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
-                check('cleanupFixture')
+                if diagnostic:
+                    check(diagnostic_cleanup)
+                else:
+                    for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
+                        command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
+                    check('cleanupFixture')
                 fixture_clean = True
             except Exception as error:
                 receipt['cleanup_error'] = str(error)
@@ -1005,7 +1122,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--serial', required=True)
-    parser.add_argument('--suite', choices=('settings', 'imports', 'recovery', 'accessibility'), default='settings')
+    parser.add_argument('--suite', choices=tuple(RECEIPT_NAMES), default='settings')
     parser.add_argument('--receipt-dir', type=Path,
                         help='New per-run directory under repository .local; refuse reuse')
     args = parser.parse_args()

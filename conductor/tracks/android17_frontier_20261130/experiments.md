@@ -1,13 +1,13 @@
 # Four separately scoped frontier experiments
 
 Assessment date: **1 December 2026, Australia/Brisbane**. Source baseline:
-`4d964fe16eb4fd29a174169e27fb08bff374ae8f`. All four experiments are **assessed and
-planned; implementation and qualification are pending**. No model, preview
-membership, device pair, signing tool capability or key availability was proved.
-No experimental dependency, service, key, inference or device action was added.
+`4d964fe16eb4fd29a174169e27fb08bff374ae8f`. Three experiments are **assessed and
+planned**. The hybrid-signing experiment has a [partial disposable Android 17 qualification](hybrid-signing-qualification.md);
+managed rollback and the other stated gates remain open. No production signing
+key, model, inference, preview membership or cross-device service was used.
 
-Paths below are proposals, not existing implementations. Kotlin production,
-unit-test and instrumentation roots respectively mean:
+Paths below are proposals unless the linked qualification says otherwise. Kotlin
+production, unit-test and instrumentation roots respectively mean:
 
 - `app/src/main/kotlin/com/markobl/calllogsync/slice/`
 - `app/src/test/kotlin/com/markobl/calllogsync/slice/`
@@ -188,14 +188,16 @@ Immutable [AOSP apksig help at 7caa995](https://android.googlesource.com/platfor
 documents `--hybrid-signer-role`, `--hybrid-min-sdk-version`,
 `--hybrid-max-sdk-version` and `--signer-lineage`. Official source support does
 not establish their presence in an installed SDK binary.
-Before any signing, record the actual binary version/digest, help output showing
-hybrid support, supported crypto provider and fixture APK provenance. The
-installed tool and algorithm support are unproved here.
+The subsequent emulator qualification recorded the actual binary digests, hybrid
+help options, ML-DSA-65 provider and fixture provenance. Its evidence and
+remaining gaps are in the linked qualification.
 
 ### Bounded increment and ownership
 
-Propose standalone `scripts/qualify_frontier_hybrid_signing.py` and
-`tests/test_frontier_hybrid_signing.py`, with no CI or release-script wiring.
+The standalone `scripts/qualify_frontier_hybrid_signing.py` and
+`tests/test_frontier_hybrid_signing.py` implement the disposable fixture without
+CI or release-script wiring. The linked qualification records the actual tool,
+local emulator and cleanup evidence; managed rollback and CTS remain open.
 Use a separate synthetic fixture identity, such as
 `org.calltrack.frontier.signingfixture`, and wholly disposable test ancestors:
 baseline classical K0, new classical C1 and PQC P1. This models an upgrade from

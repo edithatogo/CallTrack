@@ -13,15 +13,114 @@ from parity_targets import RECOVERY_AVD, TRACK14_UI_AVD
 
 
 class UiSafety(unittest.TestCase):
-    def test_call_history_restart_failure_still_cleans_owned_probe(self):
-        check = Mock(side_effect=[None, RuntimeError('Restart failed'), None])
-        with self.assertRaisesRegex(RuntimeError, 'Restart failed'):
-            device.check_call_history_process_recovery(check)
+    def test_probe_job_query_distinguishes_failed_read_from_absence(self):
+        cases = (
+            ('dumpsys() { return 7; }; ', False, ''),
+            ('dumpsys() { printf "%s\\n" "JOB #2 unrelated.example/worker"; }; ', True, ''),
+            ('dumpsys() { printf "%s\\n" '
+             '"JOB #1 org.calltrack.community.dev/worker #CallHistoryTriggerProbe#" '
+             '"JOB #2 unrelated.example/worker #CallHistoryTriggerProbe#" '
+             '"unrelated synthetic fixture"; }; ',
+             True, 'JOB #1 org.calltrack.community.dev/worker #CallHistoryTriggerProbe#\n'),
+            ('dumpsys() { printf "%s\\n" "JOB #1 #CallHistoryTriggerProbe# '
+             'org.calltrack.community.dev/worker"; }; ',
+             True, 'JOB #1 #CallHistoryTriggerProbe# org.calltrack.community.dev/worker\n'),
+            ('dumpsys() { return 0; }; grep() { return 2; }; ', False, ''),
+        )
+        for prelude, succeeded, output in cases:
+            with self.subTest(prelude=prelude):
+                result = subprocess.run(
+                    ['sh', '-c', prelude + device.PROBE_JOB_QUERY],
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(succeeded, result.returncode == 0)
+                self.assertEqual(output, result.stdout)
+
+    def test_call_history_process_probe_cleans_up_after_start_failure(self):
+        command = Mock(side_effect=[
+            '00000000-0000-0000-0000-000000000001', 'Error: activity not started'])
+        check = Mock()
+        with self.assertRaisesRegex(RuntimeError, 'App did not start'):
+            device.check_call_history_process_recovery(command, check, 'a' * 32)
         self.assertEqual(
             [call.args[0] for call in check.call_args_list],
-            ['prepareCallLogTriggerForProcessDeath', 'restartProcessAndTriggerCallLogProbe',
-             'cleanupCallLogProcessDeathProbe'],
+            ['prepareCallLogTriggerForProcessDeath', 'cleanupCallLogProcessDeathProbe'],
         )
+
+    def test_call_history_process_probe_rejects_invalid_token_before_mutation(self):
+        command, check = Mock(), Mock()
+        with self.assertRaisesRegex(ValueError, 'fixture token'):
+            device.check_call_history_process_recovery(command, check, 'invalid')
+        command.assert_not_called()
+        check.assert_not_called()
+
+    def test_call_history_process_probe_never_signals_an_ambiguous_pid(self):
+        command = Mock(side_effect=[
+            '00000000-0000-0000-0000-000000000001', 'Status: ok', '12 34'])
+        check = Mock()
+        with self.assertRaisesRegex(RuntimeError, 'process identity'):
+            device.check_call_history_process_recovery(command, check, 'a' * 32)
+        self.assertFalse(any('kill' in call.args for call in command.call_args_list))
+        self.assertEqual(check.call_args.args[0], 'cleanupCallLogProcessDeathProbe')
+
+    def test_call_history_process_probe_never_signals_a_foreground_app(self):
+        def command(*args):
+            if args[:4] == ('shell', 'run-as', device.PACKAGE, 'cat'):
+                return '00000000-0000-0000-0000-000000000001'
+            if args[:4] == ('shell', 'am', 'start', '-W'):
+                return 'Status: ok'
+            if args == ('shell', 'pidof ' + device.PACKAGE + ' || true'):
+                return '123'
+            if args == ('shell', 'cmd', 'activity', 'package-importance', device.PACKAGE):
+                return '100'
+            self.assertNotIn('kill', args)
+            return ''
+
+        check = Mock()
+        with patch.object(device.time, 'sleep'), patch.object(device.time, 'monotonic', side_effect=[0, 16]):
+            with self.assertRaisesRegex(RuntimeError, 'did not become cached'):
+                device.check_call_history_process_recovery(command, check, 'a' * 32)
+        self.assertEqual(check.call_args.args[0], 'cleanupCallLogProcessDeathProbe')
+
+    def test_call_history_process_probe_requires_absent_process_and_exact_work_result(self):
+        token = 'a' * 32
+        pids = iter(['123', '123', '', '', '456'])
+        jobs = iter([
+            'JOB #1 org.calltrack.community.dev #CallHistoryTriggerProbe#',
+            'JOB #1 org.calltrack.community.dev #CallHistoryTriggerProbe#',
+            '',
+        ])
+        rows = iter(['No result found.', 'Row: 0 _id=42'])
+        events = []
+
+        def command(*args):
+            events.append(args)
+            if args[:4] == ('shell', 'run-as', device.PACKAGE, 'cat'):
+                return '00000000-0000-0000-0000-000000000001'
+            if args[:4] == ('shell', 'am', 'start', '-W'):
+                return 'Status: ok'
+            if args == ('shell', 'pidof ' + device.PACKAGE + ' || true'):
+                return next(pids)
+            if args == ('shell', 'cmd', 'activity', 'package-importance', device.PACKAGE):
+                return '400'
+            if len(args) == 2 and args[1] == device.PROBE_JOB_QUERY:
+                return next(jobs)
+            if len(args) == 2 and args[1].startswith('content query'):
+                return next(rows)
+            return ''
+
+        def check(method, _test_class):
+            events.append((method,))
+
+        with patch.object(device.time, 'sleep'):
+            device.check_call_history_process_recovery(command, check, token)
+        kill = ('shell', 'run-as', device.PACKAGE, 'kill', '-9', '123')
+        self.assertIn(kill, events)
+        insert = next(index for index, event in enumerate(events)
+                      if len(event) == 2 and event[1].startswith('content insert'))
+        self.assertLess(events.index(kill), insert)
+        self.assertLess(insert, events.index(('verifyCallLogTriggerAfterProcessDeath',)))
+        self.assertEqual(events[-1], ('cleanupCallLogProcessDeathProbe',))
 
     def test_adaptive_windows_restore_original_override_after_failed_accessibility_check(self):
         physical = 'Physical size: 1080x2400'
@@ -498,6 +597,13 @@ class UiSafety(unittest.TestCase):
         self.display_override = None
         self.app_locales = ''
         self.font_scale = '1.0'
+        self.probe_pids = iter(['123', '123', '', '', '456'])
+        self.probe_jobs = iter([
+            'JOB #1 org.calltrack.community.dev #CallHistoryTriggerProbe#',
+            'JOB #1 org.calltrack.community.dev #CallHistoryTriggerProbe#',
+            '',
+        ])
+        self.probe_rows = iter(['No result found.', 'Row: 0 _id=42'])
 
     def command(self, command, **kwargs):
         args = command[3:]
@@ -505,6 +611,8 @@ class UiSafety(unittest.TestCase):
         output = ''
         if args == ['shell', 'getprop', 'ro.kernel.qemu'] or args == ['shell', 'getprop', 'sys.boot_completed']:
             output = '1'
+        elif args == ['shell', 'getprop', 'ro.build.version.sdk']:
+            output = '37'
         elif args == ['shell', 'service', 'check', 'phone']:
             output = 'Service phone: found' if self.phone_available else 'Service phone: not found'
         elif args == ['emu', 'avd', 'name']:
@@ -535,6 +643,18 @@ class UiSafety(unittest.TestCase):
             output = 'Success'
         elif args[:4] == ['shell', 'cmd', 'package', 'compile']:
             output = 'Success'
+        elif len(args) > 4 and args[:4] == ['shell', 'run-as', device.PACKAGE, 'cat'] and args[4].startswith('cache/trigger-probe-'):
+            output = '00000000-0000-0000-0000-000000000001'
+        elif args[:4] == ['shell', 'am', 'start', '-W']:
+            output = 'Status: ok'
+        elif args == ['shell', 'pidof ' + device.PACKAGE + ' || true']:
+            output = next(self.probe_pids)
+        elif args == ['shell', 'cmd', 'activity', 'package-importance', device.PACKAGE]:
+            output = '400'
+        elif len(args) == 2 and args[1] in (device.PROBE_JOB_QUERY, device.NATIVE_PROBE_JOB_QUERY):
+            output = next(self.probe_jobs)
+        elif len(args) == 2 and args[1].startswith('content query'):
+            output = next(self.probe_rows)
         elif args[:3] == ['shell', 'am', 'instrument']:
             if ((self.fail_ui and 'renderedAccessibilityLabelsTargetsAndKeyboardFocus' in ' '.join(args))
                     or (self.fail_journal_picker and 'calendarPickerGermanRtlAtLargeText' in ' '.join(args))):
@@ -560,8 +680,42 @@ class UiSafety(unittest.TestCase):
         environment = Mock()
         environment.snapshot.return_value = {'awake': 'Awake'}
         environment.restore.return_value = {'verified': True}
-        with patch.object(device, 'ROOT', self.root), patch.object(device, 'inputs', return_value={}), patch.object(device.subprocess, 'check_output', side_effect=identities + [''] * 20), patch.object(device.subprocess, 'run', side_effect=self.command), patch.object(device, 'EmulatorEnvironment', return_value=environment):
+        with patch.object(device, 'ROOT', self.root), patch.object(device, 'inputs', return_value={}), patch.object(device.subprocess, 'check_output', side_effect=identities + [''] * 20), patch.object(device.subprocess, 'run', side_effect=self.command), patch.object(device, 'EmulatorEnvironment', return_value=environment), patch.object(device.time, 'sleep'):
             return device.qualify('emulator-5582', suite, receipt_dir)
+
+    def test_diagnostic_suites_use_only_scoped_probe_and_read_call_permission(self):
+        self.avd = TRACK14_UI_AVD
+        for suite, tag, verify, cleanup in (
+            ('trigger-workmanager', '#CallHistoryTriggerProbe#',
+             'verifyCallLogTriggerAfterProcessDeath', 'cleanupCallLogProcessDeathProbe'),
+            ('trigger-native', device.NATIVE_PROBE_TAG,
+             'verifyNativeTriggerAfterProcessDeath', 'cleanupNativeProcessDeathProbe'),
+        ):
+            with self.subTest(suite=suite):
+                self.calls.clear()
+                self.probe_pids = iter(['123', '123', '', '', '456'])
+                if suite == 'trigger-native':
+                    self.probe_pids = iter(['123', '123', '', '', '', '456'])
+                line = 'JOB #1 org.calltrack.community.dev/worker ' + tag
+                self.probe_jobs = iter([line, line, ''])
+                self.probe_rows = iter(['No result found.', 'Row: 0 _id=42'])
+                self.assertEqual(0, self.run_fixture(suite))
+                grants = [args[-1] for args in self.calls if args[:3] == ['shell', 'pm', 'grant']]
+                self.assertEqual(['android.permission.READ_CALL_LOG'], grants)
+                instrumented = [' '.join(args) for args in self.calls if args[:3] == ['shell', 'am', 'instrument']]
+                self.assertIn('callLogProviderWakesRearmedWorkForPhoneAndUnifiedChanges', instrumented[0])
+                self.assertTrue(any(verify in call for call in instrumented))
+                self.assertIn(cleanup, instrumented[-1])
+                self.assertFalse(any('cleanupFixture' in call for call in instrumented))
+                receipt = json.loads((self.root / '.local/slice-evidence' / device.RECEIPT_NAMES[suite]).read_text())
+                self.assertTrue(receipt['fixture_cleanup_verified'])
+                self.assertTrue(receipt['packages_removed'])
+                self.assertNotIn('ui_files', receipt)
+
+    def test_diagnostic_refuses_other_avd_before_install(self):
+        with self.assertRaisesRegex(RuntimeError, 'dedicated API 37'):
+            self.run_fixture('trigger-native')
+        self.assertFalse(any(args[0] == 'install' for args in self.calls))
 
     def test_guest_anr_refuses_ui_acceptance_before_install(self):
         self.systemui_anr = True
