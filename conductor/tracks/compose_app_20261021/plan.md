@@ -206,3 +206,47 @@ Python 3.15.2 full host qualification, managed CodeQL and a new full native
 canary are required. The earlier successful artifact is not re-used as
 qualification of the corrected source. The required independent native UI
 workflow remains unchanged.
+
+### Shared recovery integration candidate — 6 December 2026
+
+Follow-on to [#220](https://github.com/edithatogo/CallTrack/pull/220) and
+[#207](https://github.com/edithatogo/CallTrack/issues/207). The corrected
+[handoff run 47648320731](https://github.com/edithatogo/CallTrack/actions/runs/47648320731)
+and all 13 protected checks passed on `3b0a6c6a`. The canary subsequently
+received restored all-branch offline security coverage from #221 without
+changing any canary/test blobs; exact receiving-head requalification is
+required before its own integration.
+
+The stacked promotion reuses the existing Strict Compose build, not a
+second debug build. It preserves its lint, unit, screenshot, Java format,
+dependency-audit, debug/instrumentation and release tasks. Selected
+lifecycle and callback jobs consume only the exact same-run/attempt
+handoff using the already tested fixed-path verifier. Each native job
+retains its original dedicated emulator, assertions, evidence and cleanup.
+The independent hosted UI and benchmark job is unchanged. The original
+lifecycle and callback workflow entry points remain available for explicit
+manual qualification, and the canary remains independent.
+
+The recovery selector compares the checkout to its verified first parent
+for a single push or PR receiving diff, with no rename hiding and no
+event-derived Git arguments. The original affected path sets are covered;
+common build/harness files or unknown changes run both suites. Only
+known editorial README/Conductor Markdown paths omit both additional
+recovery jobs. Missing or mismatched ancestry, multiple-commit pushes,
+empty/unavailable diff and explicit dispatch run both. Required UI and
+all original Strict Compose checks continue on documentation changes.
+Selection is recorded in the job outputs. The protected `slice` check
+becomes an always-evaluated aggregate: the complete build must succeed
+and every selected suite must succeed; only an explicitly unselected
+suite may be skipped. This strengthens the existing required check
+without changing its name or branch protection. The old automated
+standalone native builds are disabled only by the proposed promotion.
+
+Six focused host regressions passed on local Python 3.13.5 after a
+missing-module RED. Exact selected-runtime, workflow/security, full native
+and receiving-main qualification remain open. This is a stacked draft,
+not a replacement of the accepted CI. Measure matched runner-minutes
+and critical path before claiming savings; consumers now wait for the
+producer and independent hosted UI remains parallel. An interrupted
+same-attempt handoff requires a complete rerun rather than a consumer
+using stale producer output.
