@@ -12,7 +12,7 @@
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
   "automergeType": "pr",
-  "platformAutomerge": true,
+  "platformAutomerge": false,
   "packageRules": [
     {
       "description": "Keep AndroidX, Compose and Kotlinx library updates in their existing group independently of Kotlin compiler qualification",
@@ -43,6 +43,13 @@
       "separateMinorPatch": false,
       "dependencyDashboardApproval": true,
       "automerge": false
+    },
+    {
+      "description": "Keep Renovate in control of auto-merging so its internal release-age check must pass",
+      "matchPackageNames": [
+        "*"
+      ],
+      "platformAutomerge": false
     }
   ]
 }
