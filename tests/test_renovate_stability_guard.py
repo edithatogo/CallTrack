@@ -24,6 +24,23 @@ def status(state, creator=guard.RENOVATE_ID):
 
 
 class RenovateStabilityGuardTest(unittest.TestCase):
+    def test_api_uses_a_fixed_host_and_rejects_unexpected_paths(self):
+        with patch.object(guard.http.client, 'HTTPSConnection') as connection, \
+                patch.dict('os.environ', {'GH_TOKEN': 'test-token'}):
+            response = connection.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'[]'
+            self.assertEqual([], guard.api(f'commits/{SHA}/statuses?per_page=100&page=1'))
+            connection.assert_called_once_with('api.github.com', timeout=30)
+            with self.assertRaises(ValueError):
+                guard.api('commits/../../other/statuses?per_page=100&page=1')
+
+    def test_pagination_preserves_the_latest_status_first(self):
+        first = [status('pending')] + [status('success')] * 99
+        with patch.object(guard, 'api', side_effect=[first, [status('success')]]):
+            pages = guard.pages(f'commits/{SHA}/statuses?per_page=100')
+        self.assertFalse(guard.trusted_success([item for page in pages for item in page]))
+
     def test_entrypoint_reads_event_from_standard_input(self):
         event = json.dumps({'pull_request': pull_request(author=7, branch='codex/feature')})
         with patch.dict('os.environ', {'GITHUB_REPOSITORY': guard.REPOSITORY}), \
@@ -75,6 +92,24 @@ class RenovateStabilityGuardTest(unittest.TestCase):
         event = {'context': guard.CONTEXT, 'state': 'success', 'sender': {'id': 7}, 'sha': SHA}
         with patch.object(guard, 'pages', side_effect=AssertionError('unexpected API call')):
             guard.wake(event, sleep=lambda _: None)
+
+    def test_wakeup_does_not_rerun_closed_or_moved_pull_requests(self):
+        event = {'context': guard.CONTEXT, 'state': 'success', 'sender': {'id': guard.RENOVATE_ID}, 'sha': SHA}
+        closed = dict(pull_request(), state='closed')
+        moved = pull_request()
+        moved['head']['sha'] = '2' * 40
+        with patch.object(guard, 'pages', return_value=[[closed, moved]]), patch.object(guard, 'api') as api:
+            guard.wake(event, sleep=lambda _: None)
+        api.assert_not_called()
+
+    def test_wakeup_leaves_successful_guard_alone(self):
+        event = {'context': guard.CONTEXT, 'state': 'success', 'sender': {'id': guard.RENOVATE_ID}, 'sha': SHA}
+        run = {'id': 91, 'head_sha': SHA, 'status': 'completed', 'conclusion': 'success',
+               'pull_requests': [{'number': 12}]}
+        with patch.object(guard, 'pages', side_effect=[[[pull_request()]], [{'workflow_runs': [run]}]]), \
+                patch.object(guard, 'api') as api:
+            guard.wake(event, sleep=lambda _: None)
+        api.assert_not_called()
 
 
 if __name__ == '__main__':

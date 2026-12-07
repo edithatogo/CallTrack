@@ -4,10 +4,10 @@ Run only from the trusted default branch. Never check out pull-request code in
 the privileged workflows that invoke this script.
 """
 
+import http.client
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 
@@ -16,6 +16,12 @@ REPOSITORY = 'edithatogo/CallTrack'
 RENOVATE_ID = 29139614
 CONTEXT = 'renovate/stability-days'
 GUARD_WORKFLOW = 'renovate-stability-guard.yml'
+ALLOWED_PATH = re.compile(
+    r'(?:commits/[0-9a-f]{40}/(?:statuses|pulls)\?per_page=100(?:&page=[1-9][0-9]*)?'
+    r'|actions/workflows/renovate-stability-guard\.yml/runs\?event=pull_request_target'
+    r'&head_sha=[0-9a-f]{40}&per_page=100(?:&page=[1-9][0-9]*)?'
+    r'|actions/runs/[1-9][0-9]*/rerun)'
+)
 
 
 def is_renovate_pr(pr):
@@ -36,22 +42,35 @@ def trusted_success(statuses):
     return False
 
 
-def api(path, *, paginate=False, post=False):
-    command = ['gh', 'api']
-    if paginate:
-        command.extend(['--paginate', '--slurp'])
-    if post:
-        command.extend(['--method', 'POST'])
-    command.append(f'repos/{REPOSITORY}/{path}')
-    result = subprocess.run(command, check=True, capture_output=True, text=True)
-    return json.loads(result.stdout) if result.stdout.strip() else None
+def api(path, *, post=False):
+    if not ALLOWED_PATH.fullmatch(path):
+        raise ValueError('Unexpected GitHub API path')
+    connection = http.client.HTTPSConnection('api.github.com', timeout=30)
+    try:
+        connection.request('POST' if post else 'GET', f'/repos/{REPOSITORY}/{path}', headers={
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+            'User-Agent': 'CallTrack-Renovate-Stability-Guard',
+            'X-GitHub-Api-Version': '2022-11-28',
+        })
+        response = connection.getresponse()
+        body = response.read()
+        if not 200 <= response.status < 300:
+            raise RuntimeError(f'GitHub API returned HTTP {response.status}')
+        return json.loads(body) if body else None
+    finally:
+        connection.close()
 
 
 def pages(path):
-    result = api(path, paginate=True)
-    if not isinstance(result, list):
-        raise ValueError('Unexpected paginated GitHub response')
-    return result
+    result = []
+    for page in range(1, 101):
+        response = api(f'{path}&page={page}')
+        entries = response if isinstance(response, list) else response['workflow_runs']
+        result.append(response)
+        if len(entries) < 100:
+            return result
+    raise RuntimeError('GitHub pagination exceeded its safety bound')
 
 
 def valid_sha(value):
@@ -129,6 +148,6 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (KeyError, TypeError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+    except (KeyError, TypeError, ValueError, RuntimeError, OSError) as exc:
         print(f'Renovate stability guard: {exc}', file=sys.stderr)
         sys.exit(1)
