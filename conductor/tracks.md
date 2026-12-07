@@ -254,6 +254,20 @@ from 2000 to -1 in the minimal reproduction; the full recovery gate also
 failed. Keep #201 and #219 independent of the engineering stacks. Release
 acceptance and all four execution owners remain open.
 
+The #222 follow-up strengthens the independent diagnostic's SARIF acceptance
+without modifying the compiler selection, expiry, query coverage or managed gate.
+The previous zero-findings predicate accepted five synthetic incomplete or
+failed reports (missing/failed invocation, configuration error, absent
+compiler telemetry and absent results). Require successful invocations,
+explicit results, both notification classes and actual extractor-reported
+CodeQL/Kotlin versions. Seven focused local Python 3.13.5 tests pass. The
+independently rehashed prior artifact 15993095083 also passes the stricter
+validator: actual CodeQL 2.27.6, Kotlin 2.4.21, zero findings and zero warning/error
+notifications. This validates report-format compatibility, not equivalence to
+Kotlin 2.5 or new hosted qualification. Preserve raw extraction telemetry; do
+not infer that all internal diagnostic severities denote extraction errors.
+Use current #222 receiving qualification after #227 merges.
+
 ## Deferred: no active implementation or automatic CI
 
 - [ ] **Track 15 — Kotlin Multiplatform shared core**: [Deferral](tracks/shared_core_20261021/deferral.md)

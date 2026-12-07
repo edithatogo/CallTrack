@@ -154,19 +154,13 @@ jobs:
           (out / "coverage.json").write_text(json.dumps(report, indent=2) + "\n")
           if not production or missing or report["other_missing"]:
               raise SystemExit("Tracked source extraction incomplete; do not approve exception")
+          from scripts.codeql_sarif_summary import summarize
+
           sarif = json.loads((out / "results.sarif").read_text())
-          runs = sarif.get("runs", [])
-          if not runs:
-              raise SystemExit("No SARIF runs; do not approve exception")
-          findings = sum(len(run.get("results", [])) for run in runs)
-          notifications = [n for run in runs for inv in run.get("invocations", [])
-                           for n in inv.get("toolExecutionNotifications", [])
-                           if n.get("level") in ("warning", "error")]
-          (out / "analysis-summary.json").write_text(json.dumps({
-              "findings": findings, "warning_or_error_notifications": len(notifications),
-          }, indent=2) + "\n")
-          if findings or notifications:
-              raise SystemExit("Independent CodeQL findings or analysis warnings require review")
+          summary = summarize(sarif, codeql="2.27.6", compiler="2.4.21")
+          (out / "analysis-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          if summary["validation_errors"]:
+              raise SystemExit("Independent CodeQL report validation failed: " + "; ".join(summary["validation_errors"]))
           PY
       - name: Retain compatibility experiment evidence
         if: always()
