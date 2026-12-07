@@ -41,10 +41,14 @@ Keep the queue paused if any of those conditions has not been demonstrated.
 
 The latest stable CodeQL bundle at qualification was 2.27.6 and its managed
 analysis still selects Kotlin 2.4.21; production uses Kotlin 2.5.0. The official
-7 December CodeQL nightly lists Kotlin 2.5.0 and is pinned by SHA-256 in a
-supplementary Linux qualification workflow. The nightly is experimental and does
-not replace the existing required CodeQL checks or their compatibility profile.
-The attempted macOS trace failed before compilation with `Bad CPU type in
-executable`; it is not analysis evidence. Promote a stable CodeQL bundle only
+7 December CodeQL nightly lists Kotlin 2.5.0. Its SHA-256-verified Linux
+[qualification run](https://github.com/edithatogo/CallTrack/actions/runs/47827295288)
+observed all 309 tracked app and benchmark source files, but failed with 54
+extractor errors, including 28 in production files, and the existing test-fixture
+[alert #46](https://github.com/edithatogo/CallTrack/security/code-scanning/46).
+Observed files alone do not establish complete extraction. The nightly is not
+qualified and does not replace the required CodeQL checks or their compatibility
+profile. The attempted macOS trace failed before compilation with `Bad CPU type
+in executable`; it is not analysis evidence. Promote a stable CodeQL bundle only
 after its Kotlin 2.5 extraction, full source coverage and existing protected
 checks pass, and retire the temporary profile at that point.

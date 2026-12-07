@@ -125,12 +125,12 @@ def wake(event, sleep=time.sleep):
                 run = matching[0]
                 if run['conclusion'] != 'success':
                     api(f"actions/runs/{int(run['id'])}/rerun", post=True)
-                    print(f"Requested a guard rerun for pull request {pr['number']}.")
+                    print('Requested a guard rerun.')
                 break
             if attempt < 11:
                 sleep(5)
         else:
-            raise RuntimeError(f"No completed guard run for pull request {pr['number']}")
+            raise RuntimeError('No completed guard run for the matching pull request')
 
 
 def main():
