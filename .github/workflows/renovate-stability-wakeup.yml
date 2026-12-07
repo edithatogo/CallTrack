@@ -30,4 +30,4 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python scripts/verify_python_runtime.py
-          .venv/bin/python scripts/renovate_stability_guard.py wake
+          .venv/bin/python scripts/renovate_stability_guard.py wake < "$GITHUB_EVENT_PATH"

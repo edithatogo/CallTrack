@@ -6,7 +6,6 @@ the privileged workflows that invoke this script.
 
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
@@ -118,7 +117,7 @@ def wake(event, sleep=time.sleep):
 def main():
     if os.environ.get('GITHUB_REPOSITORY') != REPOSITORY:
         raise ValueError('Unexpected repository')
-    event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+    event = json.load(sys.stdin)
     if sys.argv[1:] == ['check']:
         check(event)
     elif sys.argv[1:] == ['wake']:

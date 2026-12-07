@@ -1,3 +1,5 @@
+import io
+import json
 import unittest
 from unittest.mock import patch
 
@@ -22,6 +24,13 @@ def status(state, creator=guard.RENOVATE_ID):
 
 
 class RenovateStabilityGuardTest(unittest.TestCase):
+    def test_entrypoint_reads_event_from_standard_input(self):
+        event = json.dumps({'pull_request': pull_request(author=7, branch='codex/feature')})
+        with patch.dict('os.environ', {'GITHUB_REPOSITORY': guard.REPOSITORY}), \
+                patch('sys.argv', ['renovate_stability_guard.py', 'check']), \
+                patch('sys.stdin', io.StringIO(event)):
+            guard.main()
+
     def test_non_renovate_pr_needs_no_native_status(self):
         with patch.object(guard, 'pages', side_effect=AssertionError('unexpected API call')):
             guard.check({'pull_request': pull_request(author=7, branch='codex/feature')})
