@@ -171,3 +171,11 @@ production work databases, clear unrelated work, replace WorkManager,
 or infer a fixed delivery path from these diagnostic REDs. A supported
 library correction and original protected full native acceptance remain
 required. Periodic recovery stays authoritative.
+
+### Additional upstream controls and receiving checkpoint
+
+The [latest protected native run](https://github.com/edithatogo/CallTrack/actions/runs/47704986430/job/146257466967) again failed on the original process-death timeout with verified fixture cleanup and package removal. The [isolated published-library run](https://github.com/edithatogo/CallTrack/actions/runs/47704986502/job/146257462425) again reports the valid job timestamp changing from 2000 to -1 in both affected cases. A separate workflow-lint run failed fetching actionlint with HTTP 403, not a demonstrated lint defect.
+
+Extend the test-only upstream patch at the same pinned AndroidX revision with two explicit controls: (1) an old-generation registered job must not satisfy an absent current-generation mapping; (2) changing persistence policy cancels/reset only the incompatible regular job, not a valid non-persisted content trigger. Also assert that completed work retains its original timestamp. The upstream class, imports, configuration API, DAO signatures and all hunk contexts were checked against the exact source blob `94c9d9e154487550ca69826acbe8391492c5ffc0`. The published-library instrumentation and its three cases are unchanged; persistence controls use the upstream ABI, not the older released binary. These are **proposed additional regression controls**, not observed native RED/GREEN outcomes. Native compilation, missing-enumeration and concurrent-state controls remain required before proposing a supported runtime patch. No changes to WorkManager runtime code or production delivery authority.
+
+Receive main `210e324121ad23006785dc1627c6264ca2e68ba9`, including #226 action pins and #230 release-age guard; align the diagnostic-only workflow with the already received Harden-Runner pin. Retain all previously qualified evidence and fail-closed native assertions. Do not merge this draft or relax the expiry or security holds.

@@ -1,13 +1,14 @@
 diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
 --- a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
 +++ b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
-@@ -33,3 +33,5 @@
+@@ -33,3 +33,6 @@
  import androidx.work.Constraints
  import androidx.work.OneTimeWorkRequest
 +import androidx.work.WorkInfo
++import androidx.work.impl.model.SystemIdInfo
 +import androidx.work.impl.model.WorkSpec
  import androidx.work.testutils.TestEnv
-@@ -127,6 +129,75 @@
+@@ -127,6 +130,143 @@
      }
 -
 +
@@ -30,6 +31,7 @@ diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/backgroun
 +        val reconciled = SystemJobScheduler.reconcileJobs(env.context, env.db, env.configuration)
 +
 +        assertThat(storedWork(completed).state).isEqualTo(WorkInfo.State.SUCCEEDED)
++        assertThat(storedWork(completed).scheduleRequestedAt).isEqualTo(1000L)
 +        assertThat(storedWork(active).state).isEqualTo(WorkInfo.State.ENQUEUED)
 +        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
 +        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
@@ -55,6 +57,73 @@ diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/backgroun
 +        assertThat(storedWork(missing).state).isEqualTo(WorkInfo.State.ENQUEUED)
 +        assertThat(storedWork(missing).scheduleRequestedAt)
 +            .isEqualTo(WorkSpec.SCHEDULE_NOT_REQUESTED_YET)
++        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
++    }
++
++    @MediumTest
++    @Test
++    fun reconcileStaleGenerationDoesNotSatisfyCurrentWork() {
++        val missing = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(missing.workSpec, active.workSpec)
++        val staleId = scheduledJobId(missing)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(missing.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        val previousGeneration = storedWork(missing).generation
++        env.db.workSpecDao().incrementGeneration(missing.stringId)
++        val generation = storedWork(missing).generation
++        assertThat(generation).isEqualTo(previousGeneration + 1)
++        // The old-generation job remains. The current-generation mapping has no platform job.
++        val missingJobId = 9000
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id })
++            .doesNotContain(missingJobId)
++        env.db.systemIdInfoDao().insertSystemIdInfo(
++            SystemIdInfo(missing.stringId, generation, missingJobId)
++        )
++        assertThat(env.db.systemIdInfoDao().getSystemIdInfo(missing.stringId, generation))
++            .isEqualTo(SystemIdInfo(missing.stringId, generation, missingJobId))
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id })
++            .containsExactly(staleId, activeId)
++
++        val reconciled = SystemJobScheduler.reconcileJobs(env.context, env.db, env.configuration)
++
++        assertThat(reconciled).isTrue()
++        assertThat(storedWork(missing).generation).isEqualTo(generation)
++        assertThat(storedWork(missing).state).isEqualTo(WorkInfo.State.ENQUEUED)
++        assertThat(storedWork(missing).scheduleRequestedAt)
++            .isEqualTo(WorkSpec.SCHEDULE_NOT_REQUESTED_YET)
++        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).contains(activeId)
++    }
++
++    @MediumTest
++    @Test
++    fun reconcilePersistenceMismatchDoesNotResetValidContentJob() {
++        val enabled = Configuration.Builder().setJobSchedulerPersistenceEnabled(true).build()
++        val disabled = Configuration.Builder().setJobSchedulerPersistenceEnabled(false).build()
++        val persistedScheduler =
++            SystemJobScheduler(env.context, env.db, enabled, env.taskExecutor)
++        val regular = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        persistedScheduler.schedule(regular.workSpec, active.workSpec)
++        val regularId = scheduledJobId(regular)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(regular.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        val pending = env.context.wmJobScheduler.allPendingJobs
++        assertThat(pending.map { it.id }).containsExactly(regularId, activeId)
++        assertThat(pending.single { it.id == regularId }.isPersisted).isTrue()
++        assertThat(pending.single { it.id == activeId }.isPersisted).isFalse()
++
++        val reconciled = SystemJobScheduler.reconcileJobs(env.context, env.db, disabled)
++
++        assertThat(reconciled).isTrue()
++        assertThat(storedWork(regular).state).isEqualTo(WorkInfo.State.ENQUEUED)
++        assertThat(storedWork(regular).scheduleRequestedAt)
++            .isEqualTo(WorkSpec.SCHEDULE_NOT_REQUESTED_YET)
++        assertThat(storedWork(active).state).isEqualTo(WorkInfo.State.ENQUEUED)
 +        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
 +        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
 +    }
