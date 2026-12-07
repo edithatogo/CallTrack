@@ -16,8 +16,8 @@ three-day release-age check. This setting does not by itself constrain Merget.
 ## Proposed guard and activation
 
 The trusted-default-branch guard supplies a `renovate/stability-days` check run
-for ordinary PRs and requires the latest native status on a Renovate PR's exact
-head to be a success from `renovate[bot]`. A separate status-event wakeup reruns
+for ordinary PRs and requires the latest native status on a Renovate PR or a
+Renovate-authored head commit to be a success from `renovate[bot]`. A separate status-event wakeup reruns
 a waiting guard after the trusted bot reports success. Both workflows check out
 only `main`, never PR code. Missing, pending, failed, or untrusted statuses block.
 

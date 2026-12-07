@@ -45,12 +45,22 @@ class RenovateStabilityGuardTest(unittest.TestCase):
         event = json.dumps({'pull_request': pull_request(author=7, branch='codex/feature')})
         with patch.dict('os.environ', {'GITHUB_REPOSITORY': guard.REPOSITORY}), \
                 patch('sys.argv', ['renovate_stability_guard.py', 'check']), \
-                patch('sys.stdin', io.StringIO(event)):
+                patch('sys.stdin', io.StringIO(event)), \
+                patch.object(guard, 'api', return_value={'author': {'id': 7}, 'committer': {'id': 7}}):
             guard.main()
 
     def test_non_renovate_pr_needs_no_native_status(self):
-        with patch.object(guard, 'pages', side_effect=AssertionError('unexpected API call')):
+        with patch.object(guard, 'pages', side_effect=AssertionError('unexpected status call')), \
+                patch.object(guard, 'api', return_value={'author': {'id': 7}, 'committer': {'id': 7}}):
             guard.check({'pull_request': pull_request(author=7, branch='codex/feature')})
+
+    def test_bot_commit_on_a_human_pr_still_requires_native_status(self):
+        pr = pull_request(author=7, branch='codex/feature')
+        commit = {'author': {'id': guard.RENOVATE_ID}, 'committer': {'id': 7}}
+        with patch.object(guard, 'api', return_value=commit), \
+                patch.object(guard, 'pages', return_value=[[status('pending')]]):
+            with self.assertRaises(ValueError):
+                guard.check({'pull_request': pr})
 
     def test_bot_and_renovate_named_branches_require_a_trusted_success(self):
         for pr in (pull_request(), pull_request(author=7)):

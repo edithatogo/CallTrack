@@ -17,7 +17,8 @@ RENOVATE_ID = 29139614
 CONTEXT = 'renovate/stability-days'
 GUARD_WORKFLOW = 'renovate-stability-guard.yml'
 ALLOWED_PATH = re.compile(
-    r'(?:commits/[0-9a-f]{40}/(?:statuses|pulls)\?per_page=100(?:&page=[1-9][0-9]*)?'
+    r'(?:commits/[0-9a-f]{40}'
+    r'|commits/[0-9a-f]{40}/(?:statuses|pulls)\?per_page=100(?:&page=[1-9][0-9]*)?'
     r'|actions/workflows/renovate-stability-guard\.yml/runs\?event=pull_request_target'
     r'&head_sha=[0-9a-f]{40}&per_page=100(?:&page=[1-9][0-9]*)?'
     r'|actions/runs/[1-9][0-9]*/rerun)'
@@ -79,12 +80,21 @@ def valid_sha(value):
     return value
 
 
+def requires_native_status(pr, sha):
+    if is_renovate_pr(pr):
+        return True
+    commit = api(f'commits/{sha}')
+    if not isinstance(commit, dict) or 'author' not in commit or 'committer' not in commit:
+        raise ValueError('Missing GitHub commit identity')
+    return any((commit[key] or {}).get('id') == RENOVATE_ID for key in ('author', 'committer'))
+
+
 def check(event):
     pr = event['pull_request']
     sha = valid_sha(pr['head']['sha'])
     if pr['base']['ref'] != 'main':
         raise ValueError('Unexpected target branch')
-    if not is_renovate_pr(pr):
+    if not requires_native_status(pr, sha):
         print('Not a Renovate pull request; release-age status is not applicable.')
         return
     status_pages = pages(f'commits/{sha}/statuses?per_page=100')
@@ -107,7 +117,7 @@ def wake(event, sleep=time.sleep):
     relevant = [
         pr for pr in pulls
         if pr['state'] == 'open' and pr['base']['ref'] == 'main'
-        and pr['head']['sha'] == sha and is_renovate_pr(pr)
+        and pr['head']['sha'] == sha and requires_native_status(pr, sha)
     ]
     for pr in relevant:
         for attempt in range(12):
