@@ -1,0 +1,12 @@
+name: Isolated stability gate probe
+on:
+  push:
+    branches: [codex/stability-probe-head-20261207]
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: calltrack/stability-gate-probe
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'Isolated status-check semantics probe'
