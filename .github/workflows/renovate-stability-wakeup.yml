@@ -1,0 +1,33 @@
+name: Wake Renovate release-age guard
+
+on: status
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+jobs:
+  wake:
+    if: github.event.context == 'renovate/stability-days' && github.event.state == 'success' && github.event.sender.id == 29139614
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Rerun the matching guard if it is waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m venv .venv
+          .venv/bin/python scripts/verify_python_runtime.py
+          .venv/bin/python scripts/renovate_stability_guard.py wake
