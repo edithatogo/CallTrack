@@ -26,7 +26,7 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-Reviewed on 7 December against main `b31738006dc86b7671dc338a71710672044a9810`.
+Reviewed against main `210e324121ad23006785dc1627c6264ca2e68ba9` after #230 merged.
 The active acceptance and next-work queues are linked below; the individual track
 plans and immutable receipts remain authoritative for completion. The five open
 issues are the four execution owners below and the Renovate dashboard #91.
@@ -200,8 +200,14 @@ matches SHA-256
 Actual hosted rate-limit retry branch remains unobserved; focused fault
 injection passed. The old Scorecard HTTP 502 is infrastructure evidence,
 not an accepted check or vulnerability. Current head needs receiving checks.
-Retain #226's independent action pin proposal and reconcile overlapping
-workflows explicitly, never overwrite a bot's concurrent changes.
+[#226](https://github.com/edithatogo/CallTrack/pull/226) has merged at `d279baf3`.
+[#227](https://github.com/edithatogo/CallTrack/pull/227) now receives main
+`210e3241` at `f89725783a7479811254e3a425ee4ae8d34e3ed0`, preserving its three non-workflow
+blobs exactly and applying the received Harden-Runner pin to the compatibility
+workflow. #222 is stacked on #227; its weekly trigger change, existing tests
+and Track 32 plan are retained. The stack must receive main serially and
+requalify exact heads, including the independent compatibility diagnostic and
+offline events; no merge into the unprotected parent branch.
 
 [#220](https://github.com/edithatogo/CallTrack/pull/220) on `372a6539`
 passed independent diagnostic retry; native LOW_MEMORY failures remain
@@ -226,6 +232,27 @@ regressions, and the original failing app-level test. #219 retains the
 separate macOS ARM64 signing receipt gate. #228 restores the retained
 Compose prototype under separate qualification; no production adoption.
 All four execution issues stay open.
+
+### Latest governance and integration checkpoint
+
+[#230](https://github.com/edithatogo/CallTrack/pull/230) merged at
+`210e324121ad23006785dc1627c6264ca2e68ba9` after #226 exposed a pending
+Renovate release-age status that was not enforced by the merge queue. Its
+[qualification record](tracks/kotlin_20261020/codeql-renovate-qualification-20261207.md)
+remains authoritative for activation: verify the trusted default-branch
+workflow's narrow event policy and real exact-head status enforcement
+before requiring its check or resuming Merget. No queue/protection setting
+is changed by this reconciliation. #228 is merged at `99d42282` and retains
+the separate prototype boundary. Upstream stable CodeQL remains 2.27.6;
+the Kotlin 2.5 nightly experiment failed extraction (54 errors, including
+28 production) despite observing 309 tracked sources. Preserve the bounded
+analysis-only 2.4.21 profile and 13 December UTC expiry; a newer official
+bundle must qualify exact compilation, extraction and existing gates. No
+extension or scanner exemption is implied. #201's published-library control
+passed while the retained valid content-job schedule timestamp regressed
+from 2000 to -1 in the minimal reproduction; the full recovery gate also
+failed. Keep #201 and #219 independent of the engineering stacks. Release
+acceptance and all four execution owners remain open.
 
 ## Deferred: no active implementation or automatic CI
 

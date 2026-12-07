@@ -1,0 +1,38 @@
+name: Renovate release-age guard
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: read
+
+jobs:
+  stability:
+    # The same name as Renovate's native commit status makes GitHub require
+    # both when they exist. This job supplies the non-Renovate case.
+    name: renovate/stability-days
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Verify the exact PR head's native status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m venv .venv
+          .venv/bin/python scripts/verify_python_runtime.py
+          .venv/bin/python scripts/renovate_stability_guard.py check < "$GITHUB_EVENT_PATH"
