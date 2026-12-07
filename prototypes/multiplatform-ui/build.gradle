@@ -22,8 +22,8 @@ kotlin {
     jvmToolchain(25)
     android {
         namespace = 'org.calltrack.companion.shared'
-        compileSdk 37
-        minSdk 26
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
+        minSdk 37
         withHostTest {}
         compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
