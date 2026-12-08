@@ -21,7 +21,7 @@ Android successors are indefinitely deferred.
 | E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Android 17 development complete. Annotation backup, reviewed saved-filter source mapping, encrypted callback transfer with reminders off, and previewed retention and bulk erasure are qualified | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/plan.md) | Queue, migration, emulator reboot and crash-window recovery accepted. Physical delivery, autonomous timing and release qualification remain open | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/plan.md) | Bounded native rules and follow-up qualification accepted. Physical/account and release gates remain open | R34 |
-| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Launcher shortcuts, widget, diagnostics, picker and sensitive-screen protection merged in PRs #186, #193, #199 and #200. Adaptive qualification, process-death trigger recovery (#201), three unstarted experiments and residual hybrid-signing gates (#203) remain open | R35 |
+| H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Launcher shortcuts, widget, diagnostics, picker and sensitive-screen protection merged in PRs #186, #193, #199 and #200. Adaptive qualification, process-death trigger recovery (#201) and four partially probed experiments, including hybrid signing (#219), remain open | R35 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
@@ -79,8 +79,10 @@ advance while the physical-call retest remains deferred.
   needs the labelled runner, the selected Android 17 phone and the workflow's
   enable variable. Use the existing private raw-trace procedure in the
   [contributor guide](../CONTRIBUTING.md#reproduce-the-development-build).
-  [Latest scheduled benchmark](https://github.com/edithatogo/CallTrack/actions/runs/46613048881)
-  was skipped.
+  The [latest scheduled benchmark](https://github.com/edithatogo/CallTrack/actions/runs/48003139939)
+  was skipped. At the 8 December UTC check, no repository runner or benchmark
+  enable variable was registered. Review the CodeQL/Kotlin compatibility
+  profile at the next extractor release and no later than 13 December 2026 UTC.
 
 ## Owner-approved continuation — 5 December 2026
 
