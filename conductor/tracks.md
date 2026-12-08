@@ -26,7 +26,7 @@ The [shared checkpoint](product-roadmap-android17.md#implementation-checkpoint) 
 
 ## Execution issue reconciliation
 
-Reviewed against main `210e324121ad23006785dc1627c6264ca2e68ba9` after #230 merged.
+Reviewed against main `321c20838b5280e886fd68d8180b2cd34649ad47` after #227 merged.
 The active acceptance and next-work queues are linked below; the individual track
 plans and immutable receipts remain authoritative for completion. The five open
 issues are the four execution owners below and the Renovate dashboard #91.
@@ -278,7 +278,17 @@ passed the build, both native recovery consumers and the fail-closed `slice`
 aggregate; its independent [hosted UI and benchmark](https://github.com/edithatogo/CallTrack/actions/runs/48042436116)
 also passed. The candidate and merged trees matched, and both candidate offline
 events and the actual [main offline event](https://github.com/edithatogo/CallTrack/actions/runs/48048723467)
-passed. Post-merge Android checks remain separate evidence.
+passed. Its separate post-merge [recovery](https://github.com/edithatogo/CallTrack/actions/runs/48048722812)
+and [hosted UI](https://github.com/edithatogo/CallTrack/actions/runs/48048722818)
+checks passed on the actual main commit.
+
+[#227](https://github.com/edithatogo/CallTrack/pull/227) merged next at
+`321c20838b5280e886fd68d8180b2cd34649ad47`; its receiving tree matched
+the merged tree. Both exact-event offline scans, native recovery, hosted UI,
+CodeQL and independent diagnostic passed on the receiving candidate. The
+diagnostic's SARIF from [run 48049037468](https://github.com/edithatogo/CallTrack/actions/runs/48049037468)
+also passed #222's stricter validator with CodeQL 2.27.6 and analysis Kotlin
+2.4.21. Actual #227 post-merge main checks remain separate evidence.
 
 The repository now requires 14 app-pinned contexts, including the trusted
 `renovate/stability-days` guard; strict up-to-date and administrator enforcement
