@@ -118,15 +118,16 @@ unless every original requirement is satisfied.
 The physical retest is deferred and zero intervals are accepted. The staged
 `c2219dd1` signed APK, source archive and checksums passed local readback on
 4 December 2026. The source archive's 1,042 tracked files matched the frozen Git
-tree, and all 1,283 manifest digests matched. The GitHub draft still contains the
-earlier `a2c7a8a2` asset set.
+tree, and all 1,283 manifest digests matched. The unpublished GitHub draft was
+subsequently reconciled to these assets and independently read back. The earlier
+`a2c7a8a2` assets remain in private evidence.
 [Signed candidate evidence](verification.md#local-signed-candidate-and-hosted-reproduction--2026-12-04)
+· [Draft readback](verification.md#draft-candidate-reconciliation--2026-12-08-utc)
 
 After the seven accepted intervals are reconciled and the remaining release
-gates pass, prepare the GitHub draft with the accepted revision, signed APK,
-matching source archive and checksums. Retain the earlier draft's artifacts.
-Read back the GitHub draft's target and assets. Verify the APK digest and signer
-and the source archive's digest and revision against the accepted candidate.
+gates pass, read back the GitHub draft's target and assets again. Verify the APK
+digest and signer and the source archive's digest and revision against the
+accepted candidate.
 Publish, verify the published downloads, then close the release, Kotlin K07
 and Compose checkpoints for Tracks 5, 6 and 14.
 [D01–D09 gates](requirements.md) · [Release runbook](../../../RELEASING.md#publication-handoff)
