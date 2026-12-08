@@ -1,7 +1,8 @@
 name: Merge conflict reconciliation
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] Read-only observer; central source only; no PR execution or inherited secrets.
+  # PR wakeups only read metadata and do not need target-event privileges.
+  pull_request:
     types: [opened, reopened, synchronize, edited, closed, ready_for_review, converted_to_draft, labeled, unlabeled]
   push:
     branches: ["main"]
