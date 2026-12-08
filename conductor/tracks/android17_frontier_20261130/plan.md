@@ -144,16 +144,19 @@ tree after the protected hosted checks passed.
   reproducible artifacts and key recovery. Keep the current signed 0.1.0
   candidate and its [release qualification](../release_20261020/plan.md) distinct.
   The [disposable emulator experiment](hybrid-signing-qualification.md)
-  verified streamed install and update with restored test stores; managed
-  rollback, incremental installation and CTS remain open. [PR #219](https://github.com/edithatogo/CallTrack/pull/219)
-  implements the next disposable same-signer downgrade and incremental probe;
-  host and managed security checks passed on its earlier head. An HTTP 429
-  interrupted initial hosted build setup; a targeted retry does not substitute
-  for the dedicated native signing receipt.
+  verified streamed install and update with restored test stores. The dedicated
+  Android 17 probe in [PR #219](https://github.com/edithatogo/CallTrack/pull/219)
+  rejected a same-signer downgrade and preserved the installed version. Its
+  no-fallback v4 incremental attempt failed because the hybrid block lacked a v4
+  signing-info block; [Google's documentation](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
+  describes hybrid signing as incompatible with APK v4. Managed rollback, a
+  supported incremental path if available, CTS, a second device and production
+  signing remain unqualified. The draft's hosted checks passed on its earlier
+  base; that evidence does not qualify the current main integration.
 
 ## 4. Acceptance and integration
 
-Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) is merged partial signing evidence, not a completed signing promotion. [PR #219](https://github.com/edithatogo/CallTrack/pull/219) remains a draft pending source-bound native signing qualification.
+Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) is merged partial signing evidence, not a completed signing promotion. [PR #219](https://github.com/edithatogo/CallTrack/pull/219) remains a draft with partial native signing evidence and unresolved qualification.
 
 - [ ] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`
