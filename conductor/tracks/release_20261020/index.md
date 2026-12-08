@@ -5,7 +5,7 @@
 - [Metadata](metadata.json)
 
 The current 0.1.0 draft and its open gates are recorded under
-[Current signed draft](verification.md#current-signed-draft--2026-11-30).
+[Current signed draft](verification.md#draft-candidate-reconciliation--2026-12-08-utc).
 The dated development and unsigned checkpoints below retain their own source
 and artifact evidence.
 
