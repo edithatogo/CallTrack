@@ -233,7 +233,7 @@ separate macOS ARM64 signing receipt gate. #228 restores the retained
 Compose prototype under separate qualification; no production adoption.
 All four execution issues stay open.
 
-### Latest governance and integration checkpoint
+### Governance and integration checkpoint — 7 December 2026
 
 [#230](https://github.com/edithatogo/CallTrack/pull/230) merged at
 `210e324121ad23006785dc1627c6264ca2e68ba9` after #226 exposed a pending
@@ -267,6 +267,38 @@ notifications. This validates report-format compatibility, not equivalence to
 Kotlin 2.5 or new hosted qualification. Preserve raw extraction telemetry; do
 not infer that all internal diagnostic severities denote extraction errors.
 Use current #222 receiving qualification after #227 merges.
+
+### Receiving checkpoint — 8 December 2026
+
+[#220](https://github.com/edithatogo/CallTrack/pull/220) merged at
+`5c230da3e833f66d657ef49817b44f95385dd70a`; [#223](https://github.com/edithatogo/CallTrack/pull/223)
+followed at `2fb3d72b870124aedbfc8c07a98662f8ca010e63`. The latter's
+[receiving candidate](https://github.com/edithatogo/CallTrack/actions/runs/48042436061)
+passed the build, both native recovery consumers and the fail-closed `slice`
+aggregate; its independent [hosted UI and benchmark](https://github.com/edithatogo/CallTrack/actions/runs/48042436116)
+also passed. The candidate and merged trees matched, and both candidate offline
+events and the actual [main offline event](https://github.com/edithatogo/CallTrack/actions/runs/48048723467)
+passed. Post-merge Android checks remain separate evidence.
+
+The repository now requires 14 app-pinned contexts, including the trusted
+`renovate/stability-days` guard; strict up-to-date and administrator enforcement
+remain enabled. Ordinary PR checks passed, while a real Renovate pending-to-success
+transition still needs observation. The owner chose normal protected GitHub
+merges and requested Merget removal. Its queue is paused, but removing its app
+installation remains outstanding because the current CLI token cannot manage it.
+Do not infer app removal from a successful GitHub merge.
+
+The read-only conflict observer's PR-target wakeup was blocked by the existing
+Actions event policy. #222 changes that wakeup to the unprivileged `pull_request`
+event, retaining its activity types, read-only permissions, pinned central workflow
+and other wakeups. Its exact PR-event execution must pass on the receiving head;
+the event policy and acceptance gates remain unchanged.
+
+[#219](https://github.com/edithatogo/CallTrack/pull/219) remains a separate draft.
+Its synthetic same-hybrid-signer downgrade check passed; the v4 incremental
+installation check failed. [Google documents](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
+that quantum-ready hybrid signatures are incompatible with APK v4 signing.
+Do not mark the v4, managed rollout or release-signing qualifications complete.
 
 ## Deferred: no active implementation or automatic CI
 
