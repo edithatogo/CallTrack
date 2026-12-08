@@ -1,8 +1,9 @@
 # Four separately scoped frontier experiments
 
 Assessment date: **1 December 2026, Australia/Brisbane**. Source baseline:
-`4d964fe16eb4fd29a174169e27fb08bff374ae8f`. AI and AppFunctions are **assessed and
-planned**. Handoff has a [platform payload checkpoint](adaptive-interaction-qualification.md),
+`4d964fe16eb4fd29a174169e27fb08bff374ae8f`. AI and AppFunctions have limited
+[disposable emulator probes](bounded-platform-probes.md); neither is integrated
+into the product. Handoff has a [platform payload checkpoint](adaptive-interaction-qualification.md),
 and the hybrid-signing experiment has a [partial disposable Android 17 qualification](hybrid-signing-qualification.md);
 managed rollback and the other stated gates remain open. No production signing
 key, model, inference, preview membership or cross-device service was used.
@@ -30,6 +31,11 @@ available. An Android version alone does not prove eligibility. The guide also
 warns that the first inference can initiate a model download. Do not use an
 inference request as an availability probe. Respect its supported languages and
 input limits; reject ineligible text instead of silently truncating it.
+
+The isolated Android 17 emulator reported `UNAVAILABLE` using this actual
+availability API, with AICore absent. The fixture supplied no note and requested
+neither inference nor model download. This establishes only the unsupported
+emulator result, not the behavior of an eligible device.
 
 The [GenAI overview](https://developers.google.com/ml-kit/genai) describes local
 input/output processing, foreground-only inference and quotas. Local inference
@@ -126,6 +132,12 @@ Native class selector: `com.markobl.calllogsync.slice.GenericEntryAppFunctionPla
 Use the repository's guarded authorized-emulator invocation after the test is
 implemented; registration/indexing evidence and actual invocation are separate.
 No Connected Apps enrollment, bundle upload or agent installation is included.
+
+The disposable probe compiled the official Jetpack library and compiler, and
+verified system indexing and the default-disabled state. A shell invocation
+opened only the synthetic Journal activity after an explicit enable; a separate
+unprivileged app was denied. This does not qualify an authorized agent or a
+production service. The fixture was restored to default and removed.
 
 ## 9. Non-sensitive Handoff / Continue On
 

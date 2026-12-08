@@ -86,8 +86,9 @@ tree after the protected hosted checks passed.
   qualification remains open. The
   [interaction checkpoint](adaptive-interaction-qualification.md) adds mouse,
   keyboard and simulated predictive-Back cancellation and completion on compact
-  and expanded Android 17 windows, with accessibility checks enabled. Actual
-  system edge gestures and physical form factors remain separate checks.
+  and expanded Android 17 windows, with accessibility checks enabled. Later
+  synthetic touchscreen input also exercised system edge completion and
+  cancellation on both sizes. Physical form factors remain separate checks.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -116,15 +117,21 @@ tree after the protected hosted checks passed.
 
 ## 3. Experimental opportunities
 
-- [ ] Prototype optional on-device AI over selected authored notes using the
+- [~] Prototype optional on-device AI over selected authored notes using the
   supported Gemini Nano / ML Kit GenAI API. Check device availability, model
   downloads, foreground restrictions, applicable terms, generated-output
   accuracy, user review and unsupported-device behaviour. Keep inputs and
-  inference local and preserve the existing authored-note ownership.
-- [ ] Prototype narrowly scoped Android AppFunctions for user-directed journal
+  inference local and preserve the existing authored-note ownership. A
+  [synthetic availability probe](bounded-platform-probes.md) returned
+  unavailable on an emulator without AICore; supported-device inference and the
+  other stated checks remain open.
+- [~] Prototype narrowly scoped Android AppFunctions for user-directed journal
   and callback entry. Verify caller authorization, user-visible data scope,
   preview availability, cancellation and the app's existing confirmation rules.
   Record the Google Connected Apps preview prerequisites for Gemini testing.
+  A [disposable platform probe](bounded-platform-probes.md) verified default-off
+  indexing, a privileged synthetic Journal entry and rejection of an unprivileged
+  caller. The product integration and authorized-agent contract remain open.
 - [~] Implement and test supported Android 17 Handoff for non-sensitive screen
   context across two eligible Android devices. Verify unavailable destination
   data, no sensitive extras, lifecycle interruption and duplicate-free recovery.
