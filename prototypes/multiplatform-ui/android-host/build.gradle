@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = 'org.calltrack.companion.androidhost'
-    compileSdk 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId 'org.calltrack.companion.androidhost'
-        minSdk 26
-        targetSdk 36
+        minSdk 37
+        targetSdk 37
         versionCode 1
         versionName '0.1.0-prototype'
     }
