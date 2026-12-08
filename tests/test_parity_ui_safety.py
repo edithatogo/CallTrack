@@ -22,12 +22,39 @@ class UiSafety(unittest.TestCase):
             '', physical + '\nOverride size: 1890x2362',
             '', original,
         ])
-        check = Mock(side_effect=[None, RuntimeError('Accessibility check failed')])
+        check = Mock(side_effect=[None, None, None, RuntimeError('Accessibility check failed')])
         with self.assertRaisesRegex(RuntimeError, 'Accessibility check failed'):
             device.check_adaptive_windows(command, check)
-        self.assertEqual(check.call_count, 2)
+        self.assertEqual(check.call_count, 4)
         self.assertEqual(command.call_args_list[-2].args, ('shell', 'wm', 'size', '1200x2500'))
         self.assertEqual(command.call_args.args, ('shell', 'wm', 'size'))
+
+    def test_adaptive_interactions_run_in_compact_and_expanded_windows(self):
+        size = 'Physical size: 1080x2400'
+        current = size
+        calls = []
+
+        def command(*args):
+            nonlocal current
+            if args == ('shell', 'wm', 'size'):
+                return current
+            if args == ('shell', 'wm', 'density'):
+                return 'Physical density: 420'
+            if args[:3] == ('shell', 'wm', 'size'):
+                current = size if args[3] == 'reset' else size + '\nOverride size: ' + args[3]
+                return ''
+            self.fail(f'Unexpected command: {args}')
+
+        def check(method, class_name):
+            calls.append((current, method, class_name))
+
+        device.check_adaptive_windows(command, check)
+        interaction_calls = [call for call in calls if call[2].endswith('AdaptiveAnnotationInteractionTest')]
+        self.assertEqual(len(interaction_calls), 4)
+        self.assertEqual({call[0] for call in interaction_calls},
+                         {size + '\nOverride size: 945x1890',
+                          size + '\nOverride size: 3150x3308'})
+        self.assertEqual(current, size)
 
     def test_instrumentation_failures_keep_only_protocol_state_categories(self):
         cases = (
