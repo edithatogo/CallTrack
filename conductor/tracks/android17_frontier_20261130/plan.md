@@ -53,7 +53,11 @@ record the API assessments, proposed paths, selectors and prerequisites.
   Android 17 emulators. Production rearming across process death, reboot,
   permissions and activation changes, and real calling-app emissions need their
   own evidence. Existing periodic recovery and durable per-calendar delivery
-  remain authoritative.
+  remain authoritative. A local diagnostic using a modified, unpublished
+  WorkManager 2.12 artifact passed the original process-death scenario; the
+  [PR #201](https://github.com/edithatogo/CallTrack/pull/201) description records
+  its limits. Enumeration-failure retry and the gate with an officially
+  qualified dependency remain open; production triggers remain disabled.
 
 ### Android 17 development checkpoint
 
@@ -79,7 +83,11 @@ tree after the protected hosted checks passed.
   journeys. [Additional emulator checks](trigger-recovery-observations.md#adaptive-emulator-checks)
   cover the component and actual Journal and note journeys at small and expanded
   sizes, plus three reported foldable postures. Further form-factor and gesture
-  qualification remains open.
+  qualification remains open. The
+  [interaction checkpoint](adaptive-interaction-qualification.md) adds mouse,
+  keyboard and simulated predictive-Back cancellation and completion on compact
+  and expanded Android 17 windows, with accessibility checks enabled. Actual
+  system edge gestures and physical form factors remain separate checks.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -117,9 +125,13 @@ tree after the protected hosted checks passed.
   and callback entry. Verify caller authorization, user-visible data scope,
   preview availability, cancellation and the app's existing confirmation rules.
   Record the Google Connected Apps preview prerequisites for Gemini testing.
-- [ ] Implement and test supported Android 17 Handoff for non-sensitive screen
+- [~] Implement and test supported Android 17 Handoff for non-sensitive screen
   context across two eligible Android devices. Verify unavailable destination
   data, no sensitive extras, lifecycle interruption and duplicate-free recovery.
+  The [platform payload checkpoint](adaptive-interaction-qualification.md)
+  uses a fixed Journal component with no extras or fallback and confirms that
+  Handoff remains disabled. A receiving contract and cross-device delivery have
+  not been qualified.
 - [~] Qualify hybrid APK signing with disposable keys and a test signing lineage.
   Verify Android 17 install and in-place update, signer lineage, rollback,
   reproducible artifacts and key recovery. Keep the current signed 0.1.0

@@ -1,8 +1,9 @@
 # Four separately scoped frontier experiments
 
 Assessment date: **1 December 2026, Australia/Brisbane**. Source baseline:
-`4d964fe16eb4fd29a174169e27fb08bff374ae8f`. Three experiments are **assessed and
-planned**. The hybrid-signing experiment has a [partial disposable Android 17 qualification](hybrid-signing-qualification.md);
+`4d964fe16eb4fd29a174169e27fb08bff374ae8f`. AI and AppFunctions are **assessed and
+planned**. Handoff has a [platform payload checkpoint](adaptive-interaction-qualification.md),
+and the hybrid-signing experiment has a [partial disposable Android 17 qualification](hybrid-signing-qualification.md);
 managed rollback and the other stated gates remain open. No production signing
 key, model, inference, preview membership or cross-device service was used.
 
@@ -78,6 +79,9 @@ instructions must be counted as errors, not silently accepted as authored facts.
 
 [Jetpack release notes](https://developer.android.com/jetpack/androidx/releases/appfunctions)
 list **1.0.0 stable, 18 November 2026**, including compiler and testing artifacts.
+The 8 December review also found 1.1.0-alpha01, published on 2 December;
+the bounded experiment retains the stable 1.0.0 selection until a newer stable
+release is qualified.
 The [overview](https://developer.android.com/ai/appfunctions) still labels the wider
 integration experimental, and Gemini testing/publication requires Connected Apps
 developer-preview admission. These are distinct states. Admission is unproved.
@@ -171,6 +175,11 @@ permission denial, restoration/repeated entry, no loading or scheduling, and
 accessible navigation. Actual suggestion, receiving launch, interruption and
 unavailable-service behavior need two proved eligible devices in a separately
 authorized trial. An emulator payload test cannot establish cross-device success.
+
+The initial `JournalHandoffPlatformTest` uses Android 17's actual payload builder
+to verify a fixed Journal component, empty extras and no fallback URI. It also
+confirms that Handoff is disabled and the current shortcut is not exported. It
+does not register Handoff or establish that the service can launch that shortcut.
 
 ## 10. Hybrid APK signing with a disposable lineage
 

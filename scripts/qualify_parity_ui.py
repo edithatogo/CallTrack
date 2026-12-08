@@ -64,6 +64,10 @@ def check_adaptive_windows(command, check):
             resize(width, height)
             check(f'{profile}WindowKeepsPrimaryActionAccessible',
                   'com.markobl.calllogsync.slice.AdaptiveCallTrackScreenTest')
+            if profile in ('compact', 'expanded'):
+                for method in ('mouseAndKeyboardNavigateAnUnsavedNote',
+                               'cancelledPredictiveBackPreservesDraftAndCompletedBackDiscardsIt'):
+                    check(method, 'com.markobl.calllogsync.slice.AdaptiveAnnotationInteractionTest')
             if profile == 'expanded':
                 check('expandedSettingsShowsOneActiveDetailWithAccessibleNavigation',
                       'com.markobl.calllogsync.slice.AdaptiveCallTrackNavigationTest')
@@ -733,6 +737,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                 check(method, 'com.markobl.calllogsync.slice.LauncherShortcutNavigationTest')
             check('recordDetailsAndEditorFollowAdaptiveNavigationAndSystemBack',
                   'com.markobl.calllogsync.slice.AdaptiveRecordReviewTest')
+            check('platformPayloadIsGenericAndHandoffRemainsDisabled',
+                  'com.markobl.calllogsync.slice.JournalHandoffPlatformTest')
             check('journalWidgetIsDiscoverableAndHasNoPeriodicRefresh',
                   'com.markobl.calllogsync.slice.JournalWidgetTest')
             check('journalWidgetFitsLargeTextAtMinimumSizeInRtl',
