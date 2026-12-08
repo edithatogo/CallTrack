@@ -298,11 +298,14 @@ merges and requested Merget removal. Its queue is paused, but removing its app
 installation remains outstanding because the current CLI token cannot manage it.
 Do not infer app removal from a successful GitHub merge.
 
-The read-only conflict observer's PR-target wakeup was blocked by the existing
-Actions event policy. #222 changes that wakeup to the unprivileged `pull_request`
-event, retaining its activity types, read-only permissions, pinned central workflow
-and other wakeups. Its exact PR-event execution must pass on the receiving head;
-the event policy and acceptance gates remain unchanged.
+The read-only conflict observer's PR-target wakeup is blocked by the existing
+Actions event policy; its push and workflow-completion wakeups still run. An
+unprivileged `pull_request` trial reached the pinned central renderer, but
+[failed](https://github.com/edithatogo/CallTrack/actions/runs/48054991501)
+because that renderer does not accept this event. Restore the immediate PR
+wakeup only after the shared renderer supports and qualifies the unprivileged
+event, or after a separately reviewed policy decision. The event policy and
+acceptance gates remain unchanged.
 
 [#219](https://github.com/edithatogo/CallTrack/pull/219) remains a separate draft.
 Its synthetic same-hybrid-signer downgrade check passed; the v4 incremental
