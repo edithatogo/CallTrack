@@ -151,12 +151,12 @@ tree after the protected hosted checks passed.
   signing-info block; [Google's documentation](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
   describes hybrid signing as incompatible with APK v4. Managed rollback, a
   supported incremental path if available, CTS, a second device and production
-  signing remain unqualified. The draft's hosted checks passed on its earlier
-  base; that evidence does not qualify the current main integration.
+  signing remain unqualified. Earlier hosted checks applied to the then-current
+  base; each receiving head requires its own qualification.
 
 ## 4. Acceptance and integration
 
-Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) is merged partial signing evidence, not a completed signing promotion. [PR #219](https://github.com/edithatogo/CallTrack/pull/219) remains a draft with partial native signing evidence and unresolved qualification.
+Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) and [PR #219](https://github.com/edithatogo/CallTrack/pull/219) provide partial native signing evidence, not a completed signing promotion.
 
 - [ ] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`
