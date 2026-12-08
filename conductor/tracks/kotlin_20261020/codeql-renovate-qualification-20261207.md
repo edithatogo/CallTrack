@@ -52,3 +52,16 @@ profile. The attempted macOS trace failed before compilation with `Bad CPU type
 in executable`; it is not analysis evidence. Promote a stable CodeQL bundle only
 after its Kotlin 2.5 extraction, full source coverage and existing protected
 checks pass, and retire the temporary profile at that point.
+
+## Receiving state — 8 December 2026
+
+The trusted guard is now an app-pinned required context on `main`, alongside
+the existing checks. Ordinary PRs have passed it, and strict branch protection
+still applies to administrators. A real Renovate PR's pending-to-success
+transition remains to be observed; the earlier synthetic status test does not
+replace that evidence.
+
+The owner selected normal protected GitHub merges and requested removal of
+Merget. Its queue is paused, but the installation is still present: the current
+CLI token cannot manage the app installation. Do not treat the optional Merget
+check as a required gate or claim removal before native readback.

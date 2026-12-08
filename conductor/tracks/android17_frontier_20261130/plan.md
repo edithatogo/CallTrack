@@ -126,11 +126,15 @@ tree after the protected hosted checks passed.
   candidate and its [release qualification](../release_20261020/plan.md) distinct.
   The [disposable emulator experiment](hybrid-signing-qualification.md)
   verified streamed install and update with restored test stores; managed
-  rollback, incremental installation and CTS remain open.
+  rollback, incremental installation and CTS remain open. [PR #219](https://github.com/edithatogo/CallTrack/pull/219)
+  implements the next disposable same-signer downgrade and incremental probe;
+  host and managed security checks passed on its earlier head. An HTTP 429
+  interrupted initial hosted build setup; a targeted retry does not substitute
+  for the dedicated native signing receipt.
 
 ## 4. Acceptance and integration
 
-Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) is merged partial signing evidence, not a completed signing promotion.
+Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) is merged partial signing evidence, not a completed signing promotion. [PR #219](https://github.com/edithatogo/CallTrack/pull/219) remains a draft pending source-bound native signing qualification.
 
 - [ ] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`
