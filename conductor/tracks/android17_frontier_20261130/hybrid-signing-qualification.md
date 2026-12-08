@@ -92,6 +92,12 @@ states that quantum-ready hybrid signing is incompatible with APK v4 signing.
 Retain the fail-closed optional probe; do not treat this negative result as an
 incremental-install pass. Managed rollback, CTS and release signing remain open.
 
+The default probe was repeated on source `a488d8db3bd23d6f63daf7af729917e625a7cf0d`
+and again passed the same-signer downgrade check with cleanup. The private
+receipt SHA-256 is `bf1b5800ada77a5a510c4619eb728087c6dc2cc6fb3f64bb8f38db41e19bf887`;
+the probe script SHA-256 is `36c495463444a7f5562bfa1060333fb1106860a4be7ed605405920dc91339521`.
+This repeat did not request or qualify incremental installation.
+
 ## Hosted application qualification checkpoint
 
 The first [hosted Android job](https://github.com/edithatogo/CallTrack/actions/runs/47645682558/job/146069950734)
