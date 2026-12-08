@@ -32,11 +32,15 @@ class MergeConflictObserverWorkflowTest(unittest.TestCase):
             {'contents: read', 'pull-requests: read'},
         )
         self.assertNotRegex(text, r'(?m)^\s*secrets:\s*inherit\s*$')
-        self.assertRegex(
-            text,
+        pinned_workflow = re.search(
             r'uses: edithatogo/repository-standards/\.github/workflows/'
-            r'reusable-merge-conflict-reconcile\.yml@[0-9a-f]{40}',
+            r'reusable-merge-conflict-reconcile\.yml@([0-9a-f]{40})',
+            text,
         )
+        revision = re.search(r'(?m)^\s+standards_revision: ([0-9a-f]{40})\s*$', text)
+        self.assertIsNotNone(pinned_workflow)
+        self.assertIsNotNone(revision)
+        self.assertEqual(pinned_workflow.group(1), revision.group(1))
 
 
 if __name__ == '__main__':
