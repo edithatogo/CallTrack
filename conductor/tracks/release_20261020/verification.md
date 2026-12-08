@@ -11,6 +11,23 @@ physical-call, account-calendar and seven-day observation protocols. Review the
 remaining privacy, platform support and accessibility criteria before closing the
 track.
 
+## Draft candidate reconciliation — 2026-12-08 UTC
+
+The unpublished GitHub draft for `v0.1.0` now targets the selected source commit
+`c2219dd1f3a4d6ca2f66c1821f1a0be795b02e8a`. Its signed APK, corresponding-source
+archive and checksum file were downloaded from the draft and verified. The APK
+SHA-256 is `2ff002382429a1d83be8babfc3f1c46eaa5c62a4d094a1b7bda53ca0934d063c`;
+its signer matches the owner certificate recorded below. The source archive
+SHA-256 is `433a6d0cc180f393989d529752b670e9792293afde8e3ac222b43683745373e6`
+and its `SOURCE_REVISION.txt` names the same commit. The earlier `a2c7a8a2`
+draft assets and metadata were downloaded and checksum-verified before replacement
+and are retained in the private `calltrack-draft-reconcile-20261208.v0tU39`
+evidence directory.
+
+This readback does not qualify physical calls, physical reminders, Outlook or
+DAVx5 cloud delivery, or the observation window. The physical retest remains
+deferred, zero observation intervals are accepted, and the release is unpublished.
+
 ## Release evidence handoff — 2026-12-01
 
 The [bounded readback and remaining-gates handoff](handoff-20261201.md) records
@@ -70,10 +87,9 @@ accessibility smoke check showed TalkBack focus on the main title and Journal
 Back control and accepted two Switch Access key assignments. The later signed
 rehearsal completes manual emulator qualification below.
 
-The existing unpublished 0.1.0 GitHub draft remains bound to
-`a2c7a8a2650134c7bb45311efbdd477f22e69a8d`, with its existing APK digest and
-source asset. The release handoff records the current staging readback and
-the conditions for promoting it.
+At this 4 December checkpoint the unpublished 0.1.0 GitHub draft was still bound
+to `a2c7a8a2650134c7bb45311efbdd477f22e69a8d`. The later draft reconciliation
+above records the replacement and readback.
 [Earlier draft checkpoint](#current-signed-draft--2026-11-30) · [Observation and release handoff](seven-day-observation.md#release-handoff)
 
 ## Signed Android 17 rehearsal — 2026-12-04
@@ -96,11 +112,11 @@ The [first-release baseline](first-release-baseline.md) has an empty
 issued-predecessor set. Historical schema, downgrade and narrow crash-window
 fixtures retain their source-bound development evidence. Physical calls,
 applicable account readback, seven-day observation and publication remain
-open. The existing unpublished draft still targets its earlier source.
+open. At this checkpoint the unpublished draft still targeted its earlier source.
 
 ## Current signed draft — 2026-11-30
 
-The current unpublished 0.1.0 draft targets source commit
+At this 30 November checkpoint the unpublished 0.1.0 draft targeted source commit
 `a2c7a8a2650134c7bb45311efbdd477f22e69a8d`. The signed APK SHA-256 is
 `fb026c2cbaf6f9e9be7c632116d55f8ab5db910f003c53764d73b1f4b08bc8e7`.
 The unsigned cold Linux build matched the release reproduction; the source

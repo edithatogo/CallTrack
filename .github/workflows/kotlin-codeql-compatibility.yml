@@ -29,6 +29,14 @@ jobs:
           java-version: |
             21
             25.0.5+100000002.0.LTS
+      # Downloaded dependencies only; never cache built APKs, task outputs or credentials.
+      # Gradle's checked-in verification metadata remains authoritative on every resolution.
+      - name: Restore verified-dependency artifact cache
+        id: gradle-artifact-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2/files-2.1
+          key: calltrack-gradle-artifacts-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'gradle/libs.versions.toml', '**/*.gradle', '**/*.gradle.kts', 'gradle.properties') }}
       - name: Install verified analysis tool and Android SDK
         run: |
           set -euo pipefail
@@ -58,7 +66,6 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/codeql-compatibility"
           cat > "$RUNNER_TEMP/verify-kotlin-catalog.gradle" <<'GRADLE'
           gradle.projectsEvaluated {
               def catalogs = gradle.rootProject.extensions.getByType(org.gradle.api.artifacts.VersionCatalogsExtension)
@@ -69,11 +76,8 @@ jobs:
               println('Verified Kotlin catalog compiler: ' + actual)
           }
           GRADLE
-          CALLTRACK_EXPECTED_COMPILER=2.5.0 sh gradlew --no-daemon --console=plain -q \
-            -I "$RUNNER_TEMP/verify-kotlin-catalog.gradle" help | tee "$out/production-catalog.log"
-          CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE=2.27.6 CALLTRACK_EXPECTED_COMPILER=2.4.21 \
-            sh gradlew --no-daemon --console=plain -q \
-            -I "$RUNNER_TEMP/verify-kotlin-catalog.gradle" help | tee "$out/analysis-catalog.log"
+          bash scripts/codeql_catalog_check.sh production
+          bash scripts/codeql_catalog_check.sh analysis
           git diff --exit-code HEAD
           .venv/bin/python - <<'PY'
           import datetime
@@ -150,19 +154,13 @@ jobs:
           (out / "coverage.json").write_text(json.dumps(report, indent=2) + "\n")
           if not production or missing or report["other_missing"]:
               raise SystemExit("Tracked source extraction incomplete; do not approve exception")
+          from scripts.codeql_sarif_summary import summarize
+
           sarif = json.loads((out / "results.sarif").read_text())
-          runs = sarif.get("runs", [])
-          if not runs:
-              raise SystemExit("No SARIF runs; do not approve exception")
-          findings = sum(len(run.get("results", [])) for run in runs)
-          notifications = [n for run in runs for inv in run.get("invocations", [])
-                           for n in inv.get("toolExecutionNotifications", [])
-                           if n.get("level") in ("warning", "error")]
-          (out / "analysis-summary.json").write_text(json.dumps({
-              "findings": findings, "warning_or_error_notifications": len(notifications),
-          }, indent=2) + "\n")
-          if findings or notifications:
-              raise SystemExit("Independent CodeQL findings or analysis warnings require review")
+          summary = summarize(sarif, codeql="2.27.6", compiler="2.4.21")
+          (out / "analysis-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          if summary["validation_errors"]:
+              raise SystemExit("Independent CodeQL report validation failed: " + "; ".join(summary["validation_errors"]))
           PY
       - name: Retain compatibility experiment evidence
         if: always()

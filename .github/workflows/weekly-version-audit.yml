@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/weekly-version-audit.yml'
       - '**/*.versions.toml'
       - '**/*.gradle'
       - '**/*.gradle.kts'

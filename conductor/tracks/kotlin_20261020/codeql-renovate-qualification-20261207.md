@@ -52,3 +52,50 @@ profile. The attempted macOS trace failed before compilation with `Bad CPU type
 in executable`; it is not analysis evidence. Promote a stable CodeQL bundle only
 after its Kotlin 2.5 extraction, full source coverage and existing protected
 checks pass, and retire the temporary profile at that point.
+
+## Receiving state — 8 December 2026
+
+The trusted guard is now an app-pinned required context on `main`, alongside
+the existing checks. Ordinary PRs have passed it, and strict branch protection
+still applies to administrators. A real Renovate PR's pending-to-success
+transition remains to be observed; the earlier synthetic status test does not
+replace that evidence.
+
+The owner selected normal protected GitHub merges and requested removal of
+Merget. Its queue is paused, but the installation is still present: the current
+CLI token cannot manage the app installation. Do not treat the optional Merget
+check as a required gate or claim removal before native readback.
+
+## Kotlin 2.5 extractor diagnostic — 8 December 2026
+
+The latest published stable CodeQL bundle remains 2.27.6. A supplementary
+[8 December nightly run](https://github.com/edithatogo/CallTrack/actions/runs/48103649070)
+used Kotlin 2.5.0 and CodeQL `2.27.7+202612071454` on merge candidate
+`b872fb746dcfc77722204bfc9c8d0c34f07b34d4` (PR head `ac05d99f`). It observed
+all 311 tracked Java and Kotlin files and found no security alerts, but reported
+55 extraction errors, including 28 in production files. This is a failed
+qualification, not complete extraction.
+
+The retained diagnostic identifies unrecognised `IrRichFunctionReferenceImpl`
+and `IrRichPropertyReferenceImpl` expressions. The
+[upstream extractor](https://github.com/github/codeql/blob/2d0d1eeebc2a2d67f4dfa5d22e8c79990ca01010/java/kotlin-extractor/src/main/kotlin/KotlinFileExtractor.kt)
+handles the older reference nodes but not these newer nodes. The run's
+`extraction-diagnostics.csv` SHA-256 is
+`08ad8c395e28641d84fbecdd14fc101f3410d4ad375c6a782c0be0a653312c5a`;
+`summary.json` is `5779a72a8f80718b0d3860d793d910b5bb07d4c3260525c83aaf251e5847e85a`.
+The temporary nightly workflow was used only for the diagnostic and was not
+promoted to managed analysis.
+
+The obsolete pre-Android-29 test-fixture shell path was removed for the active
+Android 17-only scope; the scoped provider permissions and deletion checks
+remain. This removes the fixture's cleartext-storage finding without a
+suppression. Local build, unit tests and lint passed on `ac05d99f`. The local
+Android 17 lifecycle attempt timed out during activity launch under heavy host
+load; fixture cleanup and package removal were verified. It is not a recovery
+pass. The hosted recovery and accessibility gates remain required.
+
+Keep the analysis-only Kotlin 2.4.21 profile and its 13 December UTC expiry.
+After a stable extractor supports the rich reference nodes, rerun the full
+tracked-source and zero-diagnostic qualification with production Kotlin 2.5.0,
+then verify GitHub's managed analysis before retiring the profile. Do not
+substitute a nightly or treat file observation alone as a pass.
