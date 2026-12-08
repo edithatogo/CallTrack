@@ -31,6 +31,15 @@ The receipt records all five passing selectors, restoration of the original
 display size and removal of both test packages. These checks do not replace the
 existing accessibility, recovery or protected hosted gates.
 
+An additional synthetic touchscreen check used the Android system's left-edge
+gesture on the same compact and expanded emulator sizes. Completing the gesture
+closed the editor after a draft had been entered. For cancellation, the captured
+screens showed the system Back indicator during the gesture, and the draft was
+still present after the pointer returned to the edge. The original display size
+was restored and the test package removed. The receipt locations and fingerprints
+are in the [bounded probes](bounded-platform-probes.md). This does not replace
+physical touch, screen reader or foldable-device qualification.
+
 The settled source also passed `ktlintCheck`, `detekt`, `lintDebug`,
 `testDebugUnitTest`, `verifyRoborazziDebug` and the Android test APK build, plus
 the 61 parity-driver safety tests. The local Gradle log is retained in the
