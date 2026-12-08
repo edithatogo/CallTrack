@@ -1,46 +1,6 @@
 name: Callback crash-window qualification
+# Automatic selection is owned by Strict Compose CI; keep this independent manual qualification.
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/callback-crash-qualification.yml'
-      - 'app/src/main/kotlin/com/markobl/calllogsync/slice/*Callback*.kt'
-      - 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/Callback*.kt'
-      - 'app/src/main/AndroidManifest.xml'
-      - 'app/src/main/res/**'
-      - 'app/schemas/**'
-      - 'scripts/qualify_callback_crash_windows.py'
-      - 'scripts/run_slice_build.py'
-      - 'scripts/parity_health.py'
-      - 'scripts/parity_targets.py'
-      - 'scripts/verify_python_runtime.py'
-      - 'gradle/**'
-      - 'build.gradle'
-      - 'gradle.properties'
-      - 'gradlew'
-      - 'settings.gradle'
-      - 'app/build.gradle.kts'
-      - '.python-version'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/callback-crash-qualification.yml'
-      - 'app/src/main/kotlin/com/markobl/calllogsync/slice/*Callback*.kt'
-      - 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/Callback*.kt'
-      - 'app/src/main/AndroidManifest.xml'
-      - 'app/src/main/res/**'
-      - 'app/schemas/**'
-      - 'scripts/qualify_callback_crash_windows.py'
-      - 'scripts/run_slice_build.py'
-      - 'scripts/parity_health.py'
-      - 'scripts/parity_targets.py'
-      - 'scripts/verify_python_runtime.py'
-      - 'gradle/**'
-      - 'build.gradle'
-      - 'gradle.properties'
-      - 'gradlew'
-      - 'settings.gradle'
-      - 'app/build.gradle.kts'
-      - '.python-version'
   workflow_dispatch:
 permissions:
   contents: read
