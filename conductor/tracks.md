@@ -85,7 +85,8 @@ maintenance review remain with #207.
 The [matched native/WorkManager comparison](tracks/android17_frontier_20261130/trigger-recovery-observations.md#matched-native-comparison-reviewed-on-6-december-2026)
 adds evidence for #201's startup-reconciliation investigation. It does not close
 the original hosted recovery gate or enable production content-trigger delivery.
-The blocked PRs #201 and #219 remain drafts; all four execution issues stay open.
+At that checkpoint, the blocked PRs #201 and #219 were drafts; all four
+execution issues remained open.
 
 ### CI and shared maintenance increment — 6 December 2026
 
@@ -309,7 +310,8 @@ wakeup only after the shared renderer supports and qualifies the unprivileged
 event, or after a separately reviewed policy decision. The event policy and
 acceptance gates remain unchanged.
 
-[#219](https://github.com/edithatogo/CallTrack/pull/219) remains a separate draft.
+At that checkpoint, [#219](https://github.com/edithatogo/CallTrack/pull/219)
+was a separate draft.
 Its synthetic same-hybrid-signer downgrade check passed; the v4 incremental
 installation check failed. [Google documents](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
 that quantum-ready hybrid signatures are incompatible with APK v4 signing.
