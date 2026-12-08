@@ -27,7 +27,8 @@ final class FixtureCallLog {
 
     static Cursor query(
             Context context, String[] columns, String selection, String[] args, String sort) {
-        return context.getContentResolver().query(Calls.CONTENT_URI, columns, selection, args, sort);
+        return context.getContentResolver()
+                .query(Calls.CONTENT_URI, columns, selection, args, sort);
     }
 
     static Uri insert(Context context, ContentValues values) {
