@@ -161,3 +161,73 @@ outcome for the integrated dashboard and navigation.
 - [x] Task: Diagnose the first hosted failure and expose each stable manual-screen tag on its own Compose semantics node; split the rendered assertions to isolate any missing identifier (commit `ffab440`).
 - [x] Task: Correct the rendered harness to query the stable Compose resource IDs in ID mode rather than searching for them as visible text (commit `733ffc2`).
 - [x] Task: Rerun the pure Compose callback test and manual provider journey on API26/API33/API36, then record exact-source receipts and cleanup results (PR #86 hosted matrix run 40170407847; see [review](review-20261025-manual-screen.md)).
+
+## Shared build handoff pilot — 6 December 2026
+
+Related [issue #207](https://github.com/edithatogo/CallTrack/issues/207). The
+new `.github/workflows/shared-android-build-canary.yml` builds the exact debug
+and instrumentation APKs once using the unchanged `run_slice_build.py` command,
+then exercises the existing independent lifecycle and callback crash-window
+harnesses on two fresh emulators. The producer and both consumers share the
+same Git checkout commit/tree and Actions run/attempt. No cross-run cache,
+release artifact, signer secret, or alternate test selector is permitted.
+The download action enforces transport digest verification; the receiver
+requires exactly the two debug APKs, the original successful build receipt,
+and the manifest, checks every original input and SHA-256, refuses symlinks,
+extra files, pre-existing destinations, and stale identities. The native
+harnesses independently recheck source and APK identities before installation.
+On a failed-job-only retry, the old attempt's bundle is refused; rerun the
+whole canary to produce a fresh bundle. Retain the producer and both consumer
+receipts before considering replacement of the duplicate builds.
+
+Six focused synthetic host tests passed on available Python 3.13.5 after
+missing-module RED. The selected repo-local Python 3.15.2 and full host suite
+must pass in CI; Android execution and wall-clock/runner-minute savings have
+not yet been qualified. The existing protected hosted UI, lifecycle, callback,
+release, benchmark and security jobs remain unchanged. This is a canary,
+not promotion of shared artifacts or a reduction in test coverage.
+
+### Shared-build security follow-up — 6 December 2026
+
+The original [hosted canary](https://github.com/edithatogo/CallTrack/actions/runs/47646560723)
+on `7a10f343` passed its producer and both fresh-emulator consumers, including
+the existing lifecycle and callback crash-window tests. It is not accepted:
+managed CodeQL flagged 17 uncontrolled path-expression results in
+`scripts/shared_slice_bundle.py`, rooted in the environment-derived staging path.
+
+The corrected candidate uses one fixed checkout-relative
+`.local/shared-slice-transfer` path, treats the advertised workspace as a
+string equality check only, checks all path components for symlinks, rejects
+absolute/parent components and pre-existing consumer transfer locations.
+Upload includes the fixed hidden staging directory only. No rule is suppressed.
+The two added path-boundary regressions failed against the earlier module,
+then all eight focused tests passed on local Python 3.13.5. The selected
+Python 3.15.2 full host qualification, managed CodeQL and a new full native
+canary are required. The earlier successful artifact is not re-used as
+qualification of the corrected source. The required independent native UI
+workflow remains unchanged.
+
+### Canary producer dependency-cache correction — 7 December 2026
+
+On `372a6539`, the initial shared-build producer and callback passed;
+the lifecycle job reported an Android LOW_MEMORY exit and the independent
+UI job reported app/test-process low-memory kills. One complete producer
+and dependents retry was requested to maintain same-attempt binding. The
+[retry producer](https://github.com/edithatogo/CallTrack/actions/runs/47658007322/job/146115026166)
+failed before either consumer ran: Maven Central returned HTTP 429 for the
+pinned Robolectric SDK JAR during prepareRobolectricSdk. This is a new
+infrastructure failure, not a qualified native pass.
+
+The receiving-main [Strict Compose job](https://github.com/edithatogo/CallTrack/actions/runs/47657859292/job/146108344775)
+saved exact dependency cache key
+`calltrack-gradle-artifacts-v1-Linux-X64-d51deeb1776c98996508811a3281705bc99d300fc7ef503ccab2f441cbceebe9`.
+Reuse the same immutable restore-only step in the independent canary
+producer before its existing complete build. No fallback key, PR save,
+compiled output, metadata, credential, consumer cache or trust-policy
+change. The independent consumer/receipt contract remains intact.
+A static contract check against the exact prior and revised workflow
+failed before insertion and passed afterward; a persistent Python
+regression is added for hosted qualification. Actual restore, build,
+both native consumers, protected UI, CodeQL and offline scans remain
+required on the new head. Receive independent #224 Rust-only main
+without altering accepted compiler or verification metadata.
