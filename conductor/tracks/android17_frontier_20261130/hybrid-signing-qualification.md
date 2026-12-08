@@ -71,13 +71,26 @@ Run on the already qualified dedicated macOS ARM64 emulator and toolchain:
 .venv/bin/python scripts/qualify_frontier_hybrid_signing.py --emulator-port 5564 --probe-incremental
 ```
 
-The existing receipt above describes the earlier #203 experiment only. The new
-checks are proposals until a new source-bound native receipt passes. Unit tests
-exercise refusal and readback, not actual Android signature enforcement. A failed
+The existing tracked receipt above describes the earlier #203 experiment only.
+Unit tests exercise refusal and readback, not actual Android signature enforcement. A failed
 optional incremental probe leaves the overall receipt failed, preserves partial
 step results, and removes the fixture. Managed rollback and CTS still require
 independent qualification and are not implied by either downgrade or v4 results.
 No production APK, signing material, or physical device is involved.
+
+### Dedicated emulator result — 8 December 2026
+
+On source `24eba39501d38fea4336a338ed22955f4e3f01ad`, the default probe
+passed on the dedicated Android 17 emulator, including rejection of the
+same-signer downgrade and preservation of installed version 3. Its private
+receipt SHA-256 is `fa7bbdd7a5feae41ef4a4dda13f79baa323be947de8e1c3a7369bd289d3c27e9`.
+A separate no-fallback incremental attempt failed during installation; its
+receipt SHA-256 is `f4c6f34f9f63628b17f79d2637a8b59a6e665078ccc6faae8c1c2c6b9a297db8`.
+Both receipts report fixture cleanup. The latter records
+`incremental_qualified: false`, and [Google's documentation](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
+states that quantum-ready hybrid signing is incompatible with APK v4 signing.
+Retain the fail-closed optional probe; do not treat this negative result as an
+incremental-install pass. Managed rollback, CTS and release signing remain open.
 
 ## Hosted application qualification checkpoint
 
@@ -90,10 +103,7 @@ and the full application UI/benchmark suite. This is not execution of
 the disposable hybrid-signing fixture: it does not establish same-signer
 downgrade or v4 incremental qualification.
 
-Receive `cd500eb9e2d768039d48bd218f68d9c026f17737` without changing the signing probe or
-tests. The prior hosted checks remain prior-head evidence; require
-receiving-head qualification. Keep #219 draft until a new source-bound
-specialised signing receipt passes on the approved macOS ARM64 toolchain
-and dedicated emulator. Neither that emulator nor a qualified replacement
-toolchain is available in this session. Managed rollback and CTS remain
-independent unqualified items.
+The earlier receiving checkpoint `cd500eb9e2d768039d48bd218f68d9c026f17737`
+did not have a dedicated device available. The later dedicated-emulator
+results are recorded above; current receiving-head hosted checks and the
+remaining separate qualification gates are still required.
