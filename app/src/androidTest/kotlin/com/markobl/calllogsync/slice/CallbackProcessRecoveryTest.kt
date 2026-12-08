@@ -89,7 +89,9 @@ class CallbackProcessRecoveryTest {
     }
 
     private fun openDeleteReview(ui: RenderedUi, id: String) {
-        ui.tapId("callback_delete_$id")
+        val delete = "callback_delete_$id"
+        ui.revealStableTouchTarget(delete)
+        ui.tapIdWithinViewport(delete, "calltrack_screen")
         ui.await(
             { ui.find("callback_confirm", true) != null },
             "Explicit delete review did not open",
