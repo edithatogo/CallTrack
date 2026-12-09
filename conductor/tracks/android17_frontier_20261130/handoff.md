@@ -142,3 +142,19 @@ matrix, and the added tests do not yet cover every item. No checks are waived.
 
 Do not merge this branch in this lane. Keep this first entry increment separate
 from adaptive scenes, widgets, scheduling changes and all four experiments.
+
+## WorkManager recovery ownership — 9 December 2026
+
+Chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834` owns the recovery investigation in
+`/Users/doughnut/.codex/worktrees/calltrack-workmanager-recovery-20261209/calltrack`,
+originally based on PR #201 head `9bf96479` and reconciled with `b52dbe05`.
+Its isolated AndroidX test checkout is
+`/Users/doughnut/.codex/worktrees/calltrack-androidx-retry-20261209/androidx`.
+The isolated retry candidate and its released-ABI diagnostic have now been
+exercised on the dedicated Android 17 emulator. See the
+[source-bound checkpoint](workmanager-reconciliation-regression.md#retry-and-released-abi-diagnostic--9-december-2026)
+for the passing local process-death probe, the bounded-retry limitation and the
+remaining dependency and hosted qualification. Existing production scheduling,
+accessibility, recovery and security gates remain unchanged; the physical call
+retest stays deferred. Android 18-only implementation remains deferred until
+Android 17 implementation is complete.
