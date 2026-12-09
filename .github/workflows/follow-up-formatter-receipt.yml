@@ -1,4 +1,4 @@
-name: Follow-up formatter receipt
+name: Follow-up child formatter receipts
 on:
   push:
     branches: ['codex/follow-up-format-20261209']
@@ -6,7 +6,6 @@ permissions:
   contents: read
 jobs:
   formatter-receipt:
-    # Temporary receipt-only helper. Never changes tracked source or passes ktfmtCheck.
     if: github.repository == 'edithatogo/CallTrack' && github.ref == 'refs/heads/codex/follow-up-format-20261209'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -17,57 +16,147 @@ jobs:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: '537b14ca590172571dd2a685e1b8509537ed7613'
+          path: 'candidate-239'
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: '71828b67c5af9295b16eae80273b92a57845f18c'
+          path: 'candidate-240'
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25.0.5+100000002.0.LTS'
-      - name: Produce a checksum-pinned formatter receipt
+      - name: Format exact candidate files without writing the checkouts
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/follow-up-format-receipt"
+          out="$RUNNER_TEMP/child-format-receipt"
           mkdir "$out"
           jar="$RUNNER_TEMP/ktfmt-0.65.1-with-dependencies.jar"
           curl --fail --location --silent --show-error --retry 2 --proto '=https' --proto-redir '=https' \
             https://github.com/Kotlin/ktfmt/releases/download/v0.65.1/ktfmt-0.65.1-with-dependencies.jar \
             -o "$jar"
           echo "97caf2a7f78fe4d129e96b53d6df238d00540c2fc35cb930a86548ebfeb36da1  $jar" | sha256sum --check
-          git rev-parse HEAD > "$out/revision.txt"
-          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt')" = '643b43f8f1bd891b706ea40b987db94f0c2e1463'
-          mkdir -p "$out/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt')"
-          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt' "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt"
-          java -jar "$jar" --kotlinlang-style "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt"
-          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt"
-          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt' '643b43f8f1bd891b706ea40b987db94f0c2e1463' "$(git hash-object "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt")" >> "$out/blobs.tsv"
-          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt')" = '325b5102f73d09f658faf0200e35b3d0024c94cb'
-          mkdir -p "$out/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt')"
-          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt' "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt"
-          java -jar "$jar" --kotlinlang-style "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt"
-          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt"
-          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt' '325b5102f73d09f658faf0200e35b3d0024c94cb' "$(git hash-object "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt")" >> "$out/blobs.tsv"
-          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt')" = '97f1812f143d9439baf801bda789b90c39277ffd'
-          mkdir -p "$out/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt')"
-          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt' "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt"
-          java -jar "$jar" --kotlinlang-style "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt"
-          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt"
-          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt' '97f1812f143d9439baf801bda789b90c39277ffd' "$(git hash-object "$out/app/src/main/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervals.kt")" >> "$out/blobs.tsv"
-          test "$(git rev-parse 'HEAD:app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt')" = '799305961ea5de44e3fe4197c6027d2cd7be7278'
-          mkdir -p "$out/$(dirname 'app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt')"
-          cp 'app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt' "$out/app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt"
-          java -jar "$jar" --kotlinlang-style "$out/app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt"
-          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt"
-          printf '%s\t%s\t%s\n' 'app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt' '799305961ea5de44e3fe4197c6027d2cd7be7278' "$(git hash-object "$out/app/src/test/kotlin/com/markobl/calllogsync/slice/RecordedCallIntervalsTest.kt")" >> "$out/blobs.tsv"
-          test "$(git rev-parse 'HEAD:app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt')" = 'ac744576b252c3e3adefe3d83f76e409d6b9bc61'
-          mkdir -p "$out/$(dirname 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt')"
-          cp 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt' "$out/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt"
-          java -jar "$jar" --kotlinlang-style "$out/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt"
-          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt"
-          printf '%s\t%s\t%s\n' 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt' 'ac744576b252c3e3adefe3d83f76e409d6b9bc61' "$(git hash-object "$out/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt")" >> "$out/blobs.tsv"
+          cd "$GITHUB_WORKSPACE/candidate-239"
+          test "$(git rev-parse HEAD)" = '537b14ca590172571dd2a685e1b8509537ed7613'
+          mkdir "$out/239"
+          git rev-parse HEAD > "$out/239/revision.txt"
+          test "$(git rev-parse 'HEAD:app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt')" = '1a0defe83c861ad3b020ae411e216e705112ffab'
+          mkdir -p "$out/239/$(dirname 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt')"
+          cp 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt' "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt"
+          printf '%s\t%s\t%s\n' 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt' '1a0defe83c861ad3b020ae411e216e705112ffab' "$(git hash-object "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt' --label 'b/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt' 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt' "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/AnnotationStoreTest.kt" >> "$out/239/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt')" = 'f010364adbb5241e56984181c48eaf58f7478a9a'
+          mkdir -p "$out/239/$(dirname 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt')"
+          cp 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt' "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt"
+          printf '%s\t%s\t%s\n' 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt' 'f010364adbb5241e56984181c48eaf58f7478a9a' "$(git hash-object "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt' --label 'b/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt' 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt' "$out/239/app/src/androidTest/kotlin/com/markobl/calllogsync/slice/CallJournalPanelTest.kt" >> "$out/239/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt')" = 'b254b2df4578c327bcdf84a02c4b49bf9ffe0840'
+          mkdir -p "$out/239/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt' 'b254b2df4578c327bcdf84a02c4b49bf9ffe0840' "$(git hash-object "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpDao.kt" >> "$out/239/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt')" = '058618308e5eac1447110b75f321c656e898100b'
+          mkdir -p "$out/239/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt' '058618308e5eac1447110b75f321c656e898100b' "$(git hash-object "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewScreen.kt" >> "$out/239/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt')" = '90044de30b7fee2703abb306d90d4895b210a958'
+          mkdir -p "$out/239/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt' '90044de30b7fee2703abb306d90d4895b210a958' "$(git hash-object "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpOverviewViewModel.kt" >> "$out/239/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt')" = 'ee0229e5685ffc9c3dce003dbdad67ef2267ac07'
+          mkdir -p "$out/239/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt' 'ee0229e5685ffc9c3dce003dbdad67ef2267ac07' "$(git hash-object "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreview.kt" >> "$out/239/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt')" = '6f07fde237514851e227df778339a3902eee72de'
+          mkdir -p "$out/239/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt' '6f07fde237514851e227df778339a3902eee72de' "$(git hash-object "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt' "$out/239/app/src/main/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewsPanel.kt" >> "$out/239/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt')" = '645ac6893f0cbf146787ddc46ca606f93cc41299'
+          mkdir -p "$out/239/$(dirname 'app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt')"
+          cp 'app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt' "$out/239/app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt"
+          java -jar "$jar" --kotlinlang-style "$out/239/app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/239/app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt"
+          printf '%s\t%s\t%s\n' 'app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt' '645ac6893f0cbf146787ddc46ca606f93cc41299' "$(git hash-object "$out/239/app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt")" >> "$out/239/blobs.tsv"
+          diff -u --label 'a/app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt' --label 'b/app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt' 'app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt' "$out/239/app/src/test/kotlin/com/markobl/calllogsync/slice/FollowUpPreviewTest.kt" >> "$out/239/format.diff" || test "$?" -eq 1
           git diff --exit-code HEAD
-      - name: Retain formatter receipt for explicit review
+          cd "$GITHUB_WORKSPACE/candidate-240"
+          test "$(git rev-parse HEAD)" = '71828b67c5af9295b16eae80273b92a57845f18c'
+          mkdir "$out/240"
+          git rev-parse HEAD > "$out/240/revision.txt"
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt')" = 'dfc3f037baf245b5a65da6c2447c6a8c64e15a1f'
+          mkdir -p "$out/240/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt"
+          java -jar "$jar" --kotlinlang-style "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt' 'dfc3f037baf245b5a65da6c2447c6a8c64e15a1f' "$(git hash-object "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt")" >> "$out/240/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/AndroidJournalDeliveryDataSource.kt" >> "$out/240/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt')" = 'fa21b13bd640cd4d7197df565f2f5420de020769'
+          mkdir -p "$out/240/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt"
+          java -jar "$jar" --kotlinlang-style "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt' 'fa21b13bd640cd4d7197df565f2f5420de020769' "$(git hash-object "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt")" >> "$out/240/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/CallJournalViewModel.kt" >> "$out/240/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt')" = 'a626d7057c6aaadbc639b0b584339c214108ae79'
+          mkdir -p "$out/240/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt"
+          java -jar "$jar" --kotlinlang-style "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt' 'a626d7057c6aaadbc639b0b584339c214108ae79' "$(git hash-object "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt")" >> "$out/240/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryPanel.kt" >> "$out/240/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt')" = 'ad4db2bf64b163314f0a463db9cbe10085c37a58'
+          mkdir -p "$out/240/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt"
+          java -jar "$jar" --kotlinlang-style "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt' 'ad4db2bf64b163314f0a463db9cbe10085c37a58' "$(git hash-object "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt")" >> "$out/240/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReview.kt" >> "$out/240/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt')" = 'a58a4eddb02e7dafd0795f91ea3d766b4372f1a7'
+          mkdir -p "$out/240/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt"
+          java -jar "$jar" --kotlinlang-style "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt' 'a58a4eddb02e7dafd0795f91ea3d766b4372f1a7' "$(git hash-object "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt")" >> "$out/240/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoverage.kt" >> "$out/240/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt')" = 'cdf42147175380c895b699bc632683285f877b72'
+          mkdir -p "$out/240/$(dirname 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt')"
+          cp 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt"
+          java -jar "$jar" --kotlinlang-style "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt"
+          printf '%s\t%s\t%s\n' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt' 'cdf42147175380c895b699bc632683285f877b72' "$(git hash-object "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt")" >> "$out/240/blobs.tsv"
+          diff -u --label 'a/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt' --label 'b/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt' 'app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt' "$out/240/app/src/main/kotlin/com/markobl/calllogsync/slice/JournalRouteCoveragePanel.kt" >> "$out/240/format.diff" || test "$?" -eq 1
+          test "$(git rev-parse 'HEAD:app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt')" = 'ddf1269e7f56f6b9230c213e8d79454376ed8bb7'
+          mkdir -p "$out/240/$(dirname 'app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt')"
+          cp 'app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt' "$out/240/app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt"
+          java -jar "$jar" --kotlinlang-style "$out/240/app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt"
+          java -jar "$jar" --kotlinlang-style --dry-run --set-exit-if-changed "$out/240/app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt"
+          printf '%s\t%s\t%s\n' 'app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt' 'ddf1269e7f56f6b9230c213e8d79454376ed8bb7' "$(git hash-object "$out/240/app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt")" >> "$out/240/blobs.tsv"
+          diff -u --label 'a/app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt' --label 'b/app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt' 'app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt' "$out/240/app/src/test/kotlin/com/markobl/calllogsync/slice/JournalDeliveryReviewTest.kt" >> "$out/240/format.diff" || test "$?" -eq 1
+          git diff --exit-code HEAD
+      - name: Retain formatter receipts for explicit review
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: follow-up-formatter-receipt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/follow-up-format-receipt/
+          name: child-formatter-receipt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/child-format-receipt/
           if-no-files-found: error
           retention-days: 14
