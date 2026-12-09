@@ -5,7 +5,10 @@
     <string name="follow_up_load">Load or refresh overview</string>
     <string name="follow_up_loading">Reading local counts</string>
     <string name="follow_up_unavailable">Unavailable; not counted as zero.</string>
-    <string name="follow_up_missed">Missed calls: %1$d of %2$d loaded records</string>
+    <plurals name="follow_up_missed">
+        <item quantity="one">Missed calls: %1$d of %2$d loaded record</item>
+        <item quantity="other">Missed calls: %1$d of %2$d loaded records</item>
+    </plurals>
     <string name="follow_up_capture">Snapshot: %1$s; zone: %2$s</string>
     <string name="follow_up_notes">Notes explicitly marked for follow-up: %1$d</string>
     <string name="follow_up_callbacks">Pending callbacks: %1$d; due by read time: %2$d</string>

@@ -5,7 +5,10 @@
     <string name="follow_up_load">Übersicht laden oder aktualisieren</string>
     <string name="follow_up_loading">Lokale Anzahlen werden gelesen</string>
     <string name="follow_up_unavailable">Nicht verfügbar; nicht als null gezählt.</string>
-    <string name="follow_up_missed">Verpasste Anrufe: %1$d von %2$d geladenen Datensätzen</string>
+    <plurals name="follow_up_missed">
+        <item quantity="one">Verpasste Anrufe: %1$d von %2$d geladenem Datensatz</item>
+        <item quantity="other">Verpasste Anrufe: %1$d von %2$d geladenen Datensätzen</item>
+    </plurals>
     <string name="follow_up_capture">Momentaufnahme: %1$s; Zeitzone: %2$s</string>
     <string name="follow_up_notes">Ausdrücklich zur Nachverfolgung markierte Notizen: %1$d</string>
     <string name="follow_up_callbacks">Offene Rückrufe: %1$d; zum Lesezeitpunkt fällig: %2$d</string>

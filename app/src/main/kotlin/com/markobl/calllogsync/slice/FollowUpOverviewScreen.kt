@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,12 @@ private fun FollowUpCalls(loaded: Boolean, calls: FollowUpCallCounts?, onOpen: (
                 Text(stringResource(R.string.follow_up_unavailable))
             } else {
                 Text(
-                    stringResource(R.string.follow_up_missed, calls.missed, calls.loaded),
+                    pluralStringResource(
+                        R.plurals.follow_up_missed,
+                        calls.loaded,
+                        calls.missed,
+                        calls.loaded,
+                    ),
                     Modifier.testTag("follow_up_missed").sensitiveContent(),
                 )
                 Text(
