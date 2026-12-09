@@ -32,11 +32,12 @@ internal fun currentJournalRouteCoverage(
     val retained = review.records.associate { it.calendar to it.state }
     if (retained.size != review.records.size) return null
     val rows = routes.mapIndexed { index, calendar ->
-        val match = when {
-            !settings.enabled -> CurrentRouteMatch.PAUSED
-            settings.policy(calendar).includes(call) -> CurrentRouteMatch.RULE_MATCH
-            else -> CurrentRouteMatch.RULE_EXCLUDED
-        }
+        val match =
+            when {
+                !settings.enabled -> CurrentRouteMatch.PAUSED
+                settings.policy(calendar).includes(call) -> CurrentRouteMatch.RULE_MATCH
+                else -> CurrentRouteMatch.RULE_EXCLUDED
+            }
         JournalRouteCoverageRow(index + 1, match, retained[calendar])
     }
     return JournalRouteCoverage(

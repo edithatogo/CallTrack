@@ -251,12 +251,19 @@ class JournalDeliveryReviewTest {
             matchJournalDeliveries(
                 selected,
                 selected,
-                listOf(receipt(selected, 101), receipt(selected, 303, DurableDelivery.State.REVIEW)),
+                listOf(
+                    receipt(selected, 101),
+                    receipt(selected, 303, DurableDelivery.State.REVIEW),
+                ),
             )
         val result = requireNotNull(currentJournalRouteCoverage(settings, selected, review))
         assertEquals(
             listOf(
-                JournalRouteCoverageRow(1, CurrentRouteMatch.RULE_MATCH, DurableDelivery.State.CONFIRMED),
+                JournalRouteCoverageRow(
+                    1,
+                    CurrentRouteMatch.RULE_MATCH,
+                    DurableDelivery.State.CONFIRMED,
+                ),
                 JournalRouteCoverageRow(2, CurrentRouteMatch.RULE_EXCLUDED, null),
             ),
             result.routes,
@@ -265,7 +272,8 @@ class JournalDeliveryReviewTest {
         assertFalse(result.incompleteLocalEvidence)
         assertFalse(result.toString().contains("101"))
         assertFalse(result.toString().contains("202"))
-        val paused = requireNotNull(currentJournalRouteCoverage(settings.paused(), selected, review))
+        val paused =
+            requireNotNull(currentJournalRouteCoverage(settings.paused(), selected, review))
         assertTrue(paused.routes.all { it.match == CurrentRouteMatch.PAUSED })
         assertEquals(DurableDelivery.State.CONFIRMED, paused.routes.first().localState)
     }
