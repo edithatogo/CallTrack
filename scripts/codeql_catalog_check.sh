@@ -3,15 +3,11 @@
 # Never retry extraction, analysis, or any application qualification task.
 set -euo pipefail
 case "${1:-}" in
-  production)
-    export CALLTRACK_EXPECTED_COMPILER=2.5.0
-    unset CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE
-    mode=production
-    ;;
-  analysis)
+  production|analysis)
+    # The real compiler is shared; there is no analysis-only override.
     export CALLTRACK_EXPECTED_COMPILER=2.4.21
-    export CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE=2.27.6
-    mode=analysis
+    unset CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE
+    mode=$1
     ;;
   *) echo 'Expected production or analysis catalog check' >&2; exit 2 ;;
 esac

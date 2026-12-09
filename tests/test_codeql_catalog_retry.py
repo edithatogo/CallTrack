@@ -22,7 +22,7 @@ printf '%s|%s|%s\\n' "$CALLTRACK_EXPECTED_COMPILER" "${CALLTRACK_CODEQL_COMPATIB
 count=$(wc -l < calls)
 if [ "$count" -eq 1 ]; then
     case "$FIXTURE_FAILURE" in
-      rate) printf '%s\\n' "Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization/2.5.0/kotlin-serialization-2.5.0.pom'." 'Received status code 429 from server: Too Many Requests'; exit 1;;
+      rate) printf '%s\\n' "Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization/2.4.21/kotlin-serialization-2.4.21.pom'." 'Received status code 429 from server: Too Many Requests'; exit 1;;
       other) printf '%s\\n' 'Dependency verification failed'; exit 1;;
       unrelated) printf '%s\\n' "Could not GET 'https://example.invalid/test.pom'." 'Received status code 429 from server: Too Many Requests'; exit 1;;
     esac
@@ -47,15 +47,15 @@ printf '%s\\n' "Verified Kotlin catalog compiler: $CALLTRACK_EXPECTED_COMPILER"
         code, calls, logs = self.run_case('production', 'rate')
         self.assertEqual(0, code)
         self.assertEqual(2, len(calls))
-        self.assertTrue(all(c.startswith('2.5.0||') and c.endswith(' help') for c in calls))
+        self.assertTrue(all(c.startswith('2.4.21||') and c.endswith(' help') for c in calls))
         self.assertIn('429', logs['production-catalog-attempt-1.log'])
-        self.assertIn('Verified Kotlin catalog compiler: 2.5.0', logs['production-catalog.log'])
+        self.assertIn('Verified Kotlin catalog compiler: 2.4.21', logs['production-catalog.log'])
 
-    def test_analysis_selection_is_explicit(self):
+    def test_analysis_uses_the_same_compiler_without_an_override(self):
         code, calls, logs = self.run_case('analysis', '')
         self.assertEqual(0, code)
         self.assertEqual(1, len(calls))
-        self.assertTrue(calls[0].startswith('2.4.21|2.27.6|'))
+        self.assertTrue(calls[0].startswith('2.4.21||'))
         self.assertIn('Verified Kotlin catalog compiler: 2.4.21', logs['analysis-catalog.log'])
 
     def test_other_failures_do_not_retry(self):

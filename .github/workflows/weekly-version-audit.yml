@@ -1,5 +1,11 @@
 name: Weekly Android dependency audit
 on:
+  # Qualify compiler selection changes before receiving main as well as afterward.
+  pull_request:
+    branches: [main]
+    paths:
+      - 'gradle/libs.versions.toml'
+      - 'settings.gradle'
   push:
     branches: [main]
     paths:

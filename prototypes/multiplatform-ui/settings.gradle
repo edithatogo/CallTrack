@@ -1,6 +1,12 @@
 pluginManagement { repositories { gradlePluginPortal(); mavenCentral(); google() } }
 dependencyResolutionManagement {
-    versionCatalogs { libs { from(files('../../gradle/libs.versions.toml')) } }
+    // Standalone deferred prototype retains its previously selected Kotlin compiler.
+    versionCatalogs {
+        libs {
+            from(files('../../gradle/libs.versions.toml'))
+            version('kotlin', '2.5.0')
+        }
+    }
     repositories { mavenCentral(); google() } }
 rootProject.name = 'calltrack-companion-ui-experiment'
 include ':android-host'

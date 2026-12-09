@@ -14,6 +14,13 @@ class WeeklyVersionAuditTest(unittest.TestCase):
         self.assertIn("      - '.github/workflows/weekly-version-audit.yml'\n", push)
         self.assertIn("      - 'gradle/verification-metadata.xml'\n", push)
 
+    def test_compiler_changes_receive_strict_audit_before_merge(self):
+        content = WORKFLOW.read_text()
+        pull = content.split('  pull_request:\n', 1)[1].split('  push:\n', 1)[0]
+        self.assertIn('    branches: [main]\n', pull)
+        self.assertIn("      - 'gradle/libs.versions.toml'\n", pull)
+        self.assertIn("      - 'settings.gradle'\n", pull)
+
     def test_strict_audit_retains_reports_after_failure(self):
         content = WORKFLOW.read_text()
         audit = content.split('  audit:\n', 1)[1].split('  execution-issues:\n', 1)[0]

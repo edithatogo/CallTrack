@@ -99,3 +99,21 @@ After a stable extractor supports the rich reference nodes, rerun the full
 tracked-source and zero-diagnostic qualification with production Kotlin 2.5.0,
 then verify GitHub's managed analysis before retiring the profile. Do not
 substitute a nightly or treat file observation alone as a pass.
+
+## Compiler-aligned contingency — 9 December 2026
+
+The latest stable CodeQL remains 2.27.6. The 8 December diagnostic with actual
+Kotlin 2.5.0 remains failed (55 extractor errors). Before the 13 December UTC
+expiry, qualify a separate receiving-main candidate using Kotlin 2.4.21 for
+both actual application compilation and analysis, without the analysis-only
+Gradle catalog override. This is a genuine compiler selection change, not an
+extension or a scan exception. The separately deferred Compose Multiplatform
+prototype retains Kotlin 2.5.0 in its standalone settings. Retain every
+existing dependency verification byte and all ordinary managed security,
+independent source/telemetry/SARIF and native acceptance gates. Run the existing
+strict freshness audit on PR compiler changes and preserve its actual findings.
+If that audit fails because of a newer compiler or another dependency, the
+candidate stays held; do not suppress the result or merge by changing required
+contexts. Main retains the existing profile and expiry unless and until a fully
+qualified alternative is received through protected review. The signed release
+candidate is unaffected. Full Gradle and native qualification is outstanding.

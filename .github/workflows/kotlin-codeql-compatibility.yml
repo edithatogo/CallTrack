@@ -1,5 +1,5 @@
 name: Kotlin CodeQL compatibility experiment
-# Diagnostic only; this does not replace GitHub's required CodeQL analysis.
+# Independent compiler-aligned diagnostic; this does not replace GitHub's required CodeQL analysis.
 on:
   pull_request:
     branches: [main]
@@ -80,23 +80,20 @@ jobs:
           bash scripts/codeql_catalog_check.sh analysis
           git diff --exit-code HEAD
           .venv/bin/python - <<'PY'
-          import datetime
           import hashlib
           import json
           import os
           from pathlib import Path
           import subprocess
 
-          if datetime.datetime.now(datetime.timezone.utc).date() > datetime.date(2026, 12, 13):
-              raise SystemExit("Compatibility experiment expired: review current CodeQL")
           out = Path(os.environ["RUNNER_TEMP"]) / "codeql-compatibility"
           receipt = {
               "scope": "independent diagnostic; managed security check remains required",
               "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "pr_head": os.environ["PR_HEAD"], "pr_base": os.environ["PR_BASE"],
               "event": os.environ["GITHUB_EVENT_NAME"],
-              "production_kotlin": "2.5.0", "analysis_kotlin": "2.4.21",
-              "codeql": "2.27.6", "expires_utc": "2026-12-13",
+              "production_kotlin": "2.4.21", "analysis_kotlin": "2.4.21",
+              "codeql": "2.27.6", "analysis_only_override": False,
               "profile_files": {p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
                                 for p in ("settings.gradle", "gradle/libs.versions.toml",
                                           "app/build.gradle.kts", "build.gradle")},
@@ -104,8 +101,6 @@ jobs:
           (out / "profile.json").write_text(json.dumps(receipt, indent=2) + "\n")
           PY
       - name: Build and analyse unchanged Java and Kotlin sources
-        env:
-          CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE: '2.27.6'
         run: |
           set -euo pipefail
           codeql="$RUNNER_TEMP/codeql-tool/codeql/codeql"
@@ -153,7 +148,7 @@ jobs:
                     "scan_results_are_diagnostic_only": True}
           (out / "coverage.json").write_text(json.dumps(report, indent=2) + "\n")
           if not production or missing or report["other_missing"]:
-              raise SystemExit("Tracked source extraction incomplete; do not approve exception")
+              raise SystemExit("Tracked source extraction incomplete; do not approve qualification")
           from scripts.codeql_sarif_summary import summarize
 
           sarif = json.loads((out / "results.sarif").read_text())
