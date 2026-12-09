@@ -20,17 +20,29 @@ internal fun FollowUpPreviewsPanel(previews: FollowUpPreviews) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeading(stringResource(R.string.follow_up_preview_title))
         Text(stringResource(R.string.follow_up_preview_scope, FOLLOW_UP_PREVIEW_LIMIT))
-        PreviewLane(R.string.journal_open, previews.calls, "follow_up_preview_calls")
-        PreviewLane(R.string.annotations_title, previews.notes, "follow_up_preview_notes")
-        PreviewLane(R.string.callback_title, previews.callbacks, "follow_up_preview_callbacks")
+        PreviewLane(previews, PreviewKind.CALLS)
+        PreviewLane(previews, PreviewKind.NOTES)
+        PreviewLane(previews, PreviewKind.CALLBACKS)
     }
 }
 
+private enum class PreviewKind(@StringRes val title: Int, val tag: String) {
+    CALLS(R.string.journal_open, "follow_up_preview_calls"),
+    NOTES(R.string.annotations_title, "follow_up_preview_notes"),
+    CALLBACKS(R.string.callback_title, "follow_up_preview_callbacks"),
+}
+
 @Composable
-private fun PreviewLane(@StringRes title: Int, rows: List<FollowUpPreviewRow>?, tag: String) {
+private fun PreviewLane(previews: FollowUpPreviews, kind: PreviewKind) {
+    val rows =
+        when (kind) {
+            PreviewKind.CALLS -> previews.calls
+            PreviewKind.NOTES -> previews.notes
+            PreviewKind.CALLBACKS -> previews.callbacks
+        }
     StatusCard {
-        SectionHeading(stringResource(title))
-        Column(Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeading(stringResource(kind.title))
+        Column(Modifier.testTag(kind.tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 rows == null -> Text(stringResource(R.string.follow_up_unavailable))
                 rows.isEmpty() -> Text(stringResource(R.string.follow_up_preview_empty))

@@ -30,6 +30,20 @@ class FollowUpPreviewTest {
         assertFalse(visible.toString().contains("12025550123"))
     }
 
+    @Test
+    fun previewStateDefensivelyCopiesRowsAndCanDiscardCallerLane() {
+        val mutable = mutableListOf(FollowUpPreviewRow(1000, "Synthetic"))
+        val previews = FollowUpPreviews(mutable, mutable, mutable)
+        mutable.clear()
+        assertEquals(1, previews.calls?.size)
+        assertEquals(1, previews.notes?.size)
+        assertEquals(1, previews.callbacks?.size)
+        val restricted = previews.withoutCalls()
+        assertNull(restricted.calls)
+        assertEquals(previews.notes, restricted.notes)
+        assertEquals(previews.callbacks, restricted.callbacks)
+    }
+
     private fun row(
         id: Int,
         type: Int = CallRecord.MISSED,

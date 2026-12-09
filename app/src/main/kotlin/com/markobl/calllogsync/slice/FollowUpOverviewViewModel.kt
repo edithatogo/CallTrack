@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
+import java.util.Collections
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -26,11 +27,20 @@ internal data class FollowUpCallCounts(
 )
 
 @Immutable
-internal data class FollowUpPreviews(
-    val calls: List<FollowUpPreviewRow>?,
-    val notes: List<FollowUpPreviewRow>?,
-    val callbacks: List<FollowUpPreviewRow>?,
-)
+internal class FollowUpPreviews(
+    calls: List<FollowUpPreviewRow>?,
+    notes: List<FollowUpPreviewRow>?,
+    callbacks: List<FollowUpPreviewRow>?,
+) {
+    val calls: List<FollowUpPreviewRow>? = immutableRows(calls)
+    val notes: List<FollowUpPreviewRow>? = immutableRows(notes)
+    val callbacks: List<FollowUpPreviewRow>? = immutableRows(callbacks)
+
+    fun withoutCalls() = FollowUpPreviews(null, notes, callbacks)
+
+    private fun immutableRows(rows: List<FollowUpPreviewRow>?): List<FollowUpPreviewRow>? =
+        rows?.let { Collections.unmodifiableList(ArrayList(it)) }
+}
 
 @Immutable
 internal data class FollowUpOverviewState(
@@ -76,7 +86,7 @@ constructor(private val journal: JournalDataSource, private val room: Annotation
                     calls = callRead?.first?.takeIf { access },
                     notes = notes,
                     callbacks = callbacks,
-                    previews = previews?.copy(calls = previews.calls?.takeIf { access }),
+                    previews = if (access) previews else previews?.withoutCalls(),
                 )
         }
     }
