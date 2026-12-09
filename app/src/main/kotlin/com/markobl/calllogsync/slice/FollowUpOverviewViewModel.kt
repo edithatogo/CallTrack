@@ -26,15 +26,23 @@ internal data class FollowUpCallCounts(
 )
 
 @Immutable
+internal data class FollowUpPreviews(
+    val calls: List<FollowUpPreviewRow>?,
+    val notes: List<FollowUpPreviewRow>?,
+    val callbacks: List<FollowUpPreviewRow>?,
+)
+
+@Immutable
 internal data class FollowUpOverviewState(
     val loaded: Boolean = false,
     val busy: Boolean = false,
     val calls: FollowUpCallCounts? = null,
     val notes: Int? = null,
     val callbacks: FollowUpCallbackCounts? = null,
+    val previews: FollowUpPreviews? = null,
 )
 
-/** Read-only counts; unavailable lanes are not zero and no source rows are retained. */
+/** Counts by default; explicitly requested previews are transient and contain no record keys. */
 @HiltViewModel
 internal class FollowUpOverviewViewModel
 @Inject
@@ -45,34 +53,59 @@ constructor(private val journal: JournalDataSource, private val room: Annotation
     private var loading: Job? = null
 
     @MainThread
-    fun load() {
+    fun load() = loadOverview(false)
+
+    @MainThread
+    fun loadPreviews() = loadOverview(true)
+
+    private fun loadOverview(includePreviews: Boolean) {
         if (state.value.busy) return
         state.value = FollowUpOverviewState(busy = true)
         loading = viewModelScope.launch {
             val counts = room.followUpDao()
             val notes = readOrUnavailable { counts.followUpCount() }
             val callbacks = readOrUnavailable { counts.followUpCounts(System.currentTimeMillis()) }
-            val calls = readOrUnavailable {
-                if (!journal.hasAccess()) return@readOrUnavailable null
-                val snapshot = journal.read()
-                FollowUpCallCounts(
-                    snapshot.calls.count { it.type == CallRecord.MISSED },
-                    snapshot.calls.size,
-                    snapshot.truncated,
-                    snapshot.capturedAt,
-                    snapshot.timezone,
-                )
-            }
+            val callRead = readCalls(includePreviews)
+            val previews =
+                if (includePreviews) readPreviews(counts, callRead?.second) else null
             currentCoroutineContext().ensureActive()
+            val access = journal.hasAccess()
             state.value =
                 FollowUpOverviewState(
                     loaded = true,
-                    calls = calls?.takeIf { journal.hasAccess() },
+                    calls = callRead?.first?.takeIf { access },
                     notes = notes,
                     callbacks = callbacks,
+                    previews = previews?.copy(calls = previews.calls?.takeIf { access }),
                 )
         }
     }
+
+    private suspend fun readCalls(
+        includePreviews: Boolean
+    ): Pair<FollowUpCallCounts, List<FollowUpPreviewRow>?>? = readOrUnavailable {
+        if (!journal.hasAccess()) return@readOrUnavailable null
+        val snapshot = journal.read()
+        val counts =
+            FollowUpCallCounts(
+                snapshot.calls.count { it.type == CallRecord.MISSED },
+                snapshot.calls.size,
+                snapshot.truncated,
+                snapshot.capturedAt,
+                snapshot.timezone,
+            )
+        counts to if (includePreviews) missedFollowUpRows(snapshot.calls) else null
+    }
+
+    private suspend fun readPreviews(
+        dao: FollowUpDao,
+        calls: List<FollowUpPreviewRow>?,
+    ): FollowUpPreviews =
+        FollowUpPreviews(
+            calls,
+            readOrUnavailable { dao.notePreviews(FOLLOW_UP_PREVIEW_LIMIT) },
+            readOrUnavailable { dao.callbackPreviews(FOLLOW_UP_PREVIEW_LIMIT) },
+        )
 
     @MainThread
     fun clear() {

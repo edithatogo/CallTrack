@@ -16,4 +16,9 @@
     <string name="journal_recorded_intervals">Aufgezeichnete Zeitintervalle einfach gezählt: %1$s; Mehrfachzählung durch Überschneidungen: %2$s (ganze Sekunden).</string>
     <string name="journal_recorded_intervals_scope">Ganze Dauer der ausgewählten Anrufe, auch über die Datumsgrenze hinaus. Dies ist keine Arbeitszeit, abrechenbare Zeit oder Ermüdungsmessung.</string>
     <string name="journal_local_delivery_coverage">Zugeordnete lokale Datensätze: %1$d; lokal bestätigt: %2$d; andere Zustände: %3$d. Entfernte Synchronisierung nicht geprüft.</string>
+    <string name="follow_up_preview_load">Datensatzvorschau laden</string>
+    <string name="follow_up_preview_title">Schreibgeschützte Datensatzvorschau</string>
+    <string name="follow_up_preview_scope">Vorschaugrenze je Bereich: %1$d. Anrufzeiten, Änderungszeiten von Notizen und Fälligkeitszeiten von Rückrufen sind in UTC. Anzahlen und Vorschauen werden getrennt gelesen. Öffnen Sie oben die ursprünglichen Ansichten zur Prüfung oder Bearbeitung; keine abgeleiteten Verknüpfungen oder Aktionen.</string>
+    <string name="follow_up_preview_empty">Keine passenden Vorschaudatensätze.</string>
+    <string name="follow_up_preview_no_label">Kein Vorschautext</string>
 </resources>

@@ -796,6 +796,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                 check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
             check('followUpOverviewLoadsOnlyOnRequestAndDoesNotInferMissingCounts',
                   'com.markobl.calllogsync.slice.CallJournalPanelTest')
+            check('followUpRowPreviewsRequireExplicitRequest',
+                  'com.markobl.calllogsync.slice.CallJournalPanelTest')
             check_journal_date_pickers(command, check)
             check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')

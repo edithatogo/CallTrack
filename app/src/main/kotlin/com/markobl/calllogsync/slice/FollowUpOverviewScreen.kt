@@ -25,7 +25,7 @@ internal fun FollowUpOverviewScreen(
 ) {
     LifecycleResumeEffect(model.uiState) { onPauseOrDispose { model.clear() } }
     val state by model.uiState.collectAsStateWithLifecycle()
-    FollowUpOverviewForm(state, model::load, onOpenSection)
+    FollowUpOverviewForm(state, model::load, onOpenSection, model::loadPreviews)
 }
 
 @Composable
@@ -33,6 +33,7 @@ internal fun FollowUpOverviewForm(
     state: FollowUpOverviewState,
     onLoad: () -> Unit,
     onOpenSection: (CallTrackRoute) -> Unit,
+    onLoadPreviews: (() -> Unit)? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.follow_up_scope))
@@ -44,6 +45,15 @@ internal fun FollowUpOverviewForm(
             onOpenSection(CallTrackRoute.Callbacks())
         }
         Text(stringResource(R.string.follow_up_delivery_scope))
+        if (onLoadPreviews != null) {
+            ActionButton(
+                stringResource(R.string.follow_up_preview_load),
+                "follow_up_preview_load",
+                !state.busy,
+                onLoadPreviews,
+            )
+        }
+        state.previews?.let { FollowUpPreviewsPanel(it) }
     }
 }
 

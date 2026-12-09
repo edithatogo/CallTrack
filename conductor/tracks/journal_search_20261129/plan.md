@@ -171,3 +171,22 @@ extract the navigation registration and UI sections, and name the interval
 presentation divisor. SQL statements, state contract and regression assertions
 are unchanged; no Detekt threshold or suppression changed. Fresh hosted checks
 are required for the refactor.
+
+### Bounded row preview child — 9 December 2026
+
+- [~] Explicitly requested row previews over the existing overview, at most ten
+  per lane: missed calls in already ordered snapshot order, explicit FOLLOW_UP
+  notes newest first, pending callbacks earliest due first. Author queries select
+  only preview text and timestamp; no record IDs or raw phone-number field.
+  Notes are truncated to 160 characters; caller labels are names only where
+  presentation allows. All preview text is transient and marked sensitive;
+  aggregate-only refresh and pause clear it. Counts and authored previews are
+  separate reads, not an atomic cross-store snapshot. UTC timestamp labels and
+  generic owner navigation are explicit. No row-level action or inference.
+  Isolated projection RED/GREEN used exact CallRecord blob df26f6d0 and candidate
+  helper ee0229e5: seven assertions passed (Kotlin 1.9/JDK 21); eight query-only
+  SQLite assertions passed against reconstructed tracked schema definitions.
+  Native DAO/UI and selected compiler qualification remain pending.
+- [ ] Independent full lane pagination and exact owner handoffs with revalidated
+  transient identity, denial/revocation and stale-selection tests. Do not persist
+  source keys in navigation state or treat preview text as identity evidence.
