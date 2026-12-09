@@ -233,6 +233,77 @@ class JournalDeliveryReviewTest {
         }
     }
 
+    @Test
+    fun currentRouteCoverageSeparatesRuleMatchesFromHistoricalReceipts() {
+        val selected = call()
+        val settings =
+            ActivationControl.Settings(
+                1,
+                true,
+                mapOf(101L to setOf(CallRecord.PHONE), 202L to setOf("org.calltrack.fixture")),
+                "UTC",
+                1_000,
+                true,
+                false,
+                false,
+            )
+        val review =
+            matchJournalDeliveries(
+                selected,
+                selected,
+                listOf(receipt(selected, 101), receipt(selected, 303, DurableDelivery.State.REVIEW)),
+            )
+        val result = requireNotNull(currentJournalRouteCoverage(settings, selected, review))
+        assertEquals(
+            listOf(
+                JournalRouteCoverageRow(1, CurrentRouteMatch.RULE_MATCH, DurableDelivery.State.CONFIRMED),
+                JournalRouteCoverageRow(2, CurrentRouteMatch.RULE_EXCLUDED, null),
+            ),
+            result.routes,
+        )
+        assertEquals(1, result.outsideCurrent)
+        assertFalse(result.incompleteLocalEvidence)
+        assertFalse(result.toString().contains("101"))
+        assertFalse(result.toString().contains("202"))
+        val paused = requireNotNull(currentJournalRouteCoverage(settings.paused(), selected, review))
+        assertTrue(paused.routes.all { it.match == CurrentRouteMatch.PAUSED })
+        assertEquals(DurableDelivery.State.CONFIRMED, paused.routes.first().localState)
+    }
+
+    @Test
+    fun currentRouteCoverageIncludesActivationFenceAndRestrictionWithoutInferringAbsence() {
+        val selected = call()
+        val settings =
+            ActivationControl.Settings(
+                1,
+                true,
+                mapOf(101L to setOf(CallRecord.PHONE), 202L to setOf(CallRecord.PHONE)),
+                "UTC",
+                1_001,
+                true,
+                true,
+                true,
+                rules = mapOf(202L to RouteRules(minimumSeconds = 21)),
+            )
+        val review = JournalDeliveryReview(emptyList(), excluded = 1, truncated = true)
+        val result = requireNotNull(currentJournalRouteCoverage(settings, selected, review))
+        assertTrue(result.routes.all { it.match == CurrentRouteMatch.RULE_EXCLUDED })
+        assertTrue(result.routes.all { it.localState == null })
+        assertTrue(result.incompleteLocalEvidence)
+        val later = call(start = 1_002)
+        val laterCoverage = requireNotNull(currentJournalRouteCoverage(settings, later, review))
+        assertEquals(CurrentRouteMatch.RULE_MATCH, laterCoverage.routes[0].match)
+        assertEquals(CurrentRouteMatch.RULE_EXCLUDED, laterCoverage.routes[1].match)
+        assertNull(currentJournalRouteCoverage(null, selected, review))
+        assertNull(
+            currentJournalRouteCoverage(
+                settings,
+                selected,
+                review.copy(problem = JournalDeliveryProblem.SOURCE_CHANGED),
+            ),
+        )
+    }
+
     private fun call(
         id: String = "7",
         namespace: String = "journal-fixture",
