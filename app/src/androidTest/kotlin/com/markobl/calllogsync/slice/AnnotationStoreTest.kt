@@ -20,8 +20,9 @@ class AnnotationStoreTest {
         AnnotationStoreFixture(context()).use { fixture ->
             val notes = fixture.room.annotationDao()
             val callbacks = fixture.room.callbackDao()
-            assertEquals(0, notes.followUpCount())
-            assertEquals(FollowUpCallbackCounts(0, 0), callbacks.followUpCounts(1000))
+            val overview = fixture.room.followUpDao()
+            assertEquals(0, overview.followUpCount())
+            assertEquals(FollowUpCallbackCounts(0, 0), overview.followUpCounts(1000))
             fixture.repository.create(AnnotationDraft("Review", outcome = AnnotationOutcome.FOLLOW_UP))
             fixture.repository.create(AnnotationDraft("Done", outcome = AnnotationOutcome.COMPLETED))
             fixture.repository.create(AnnotationDraft("No outcome"))
@@ -46,10 +47,10 @@ class AnnotationStoreTest {
             val completed =
                 pending.copy(id = UUID.randomUUID().toString(), completedAtMilliseconds = 900)
             listOf(pending, future, completed).forEach { callbacks.insert(it) }
-            assertEquals(1, notes.followUpCount())
-            assertEquals(FollowUpCallbackCounts(2, 0), callbacks.followUpCounts(999))
-            assertEquals(FollowUpCallbackCounts(2, 1), callbacks.followUpCounts(1000))
-            assertEquals(FollowUpCallbackCounts(2, 2), callbacks.followUpCounts(1001))
+            assertEquals(1, overview.followUpCount())
+            assertEquals(FollowUpCallbackCounts(2, 0), overview.followUpCounts(999))
+            assertEquals(FollowUpCallbackCounts(2, 1), overview.followUpCounts(1000))
+            assertEquals(FollowUpCallbackCounts(2, 2), overview.followUpCounts(1001))
             assertEquals(pending, callbacks.get(pending.id))
             assertEquals(future, callbacks.get(future.id))
             assertEquals(completed, callbacks.get(completed.id))

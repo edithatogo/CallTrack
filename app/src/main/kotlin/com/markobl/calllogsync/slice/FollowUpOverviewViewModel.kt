@@ -17,9 +17,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 @Immutable
-internal data class FollowUpCallbackCounts(val pending: Int, val due: Int)
-
-@Immutable
 internal data class FollowUpCallCounts(
     val missed: Int,
     val loaded: Int,
@@ -52,9 +49,9 @@ constructor(private val journal: JournalDataSource, private val room: Annotation
         if (state.value.busy) return
         state.value = FollowUpOverviewState(busy = true)
         loading = viewModelScope.launch {
-            val notes = readOrUnavailable { room.annotationDao().followUpCount() }
-            val callbacks =
-                readOrUnavailable { room.callbackDao().followUpCounts(System.currentTimeMillis()) }
+            val counts = room.followUpDao()
+            val notes = readOrUnavailable { counts.followUpCount() }
+            val callbacks = readOrUnavailable { counts.followUpCounts(System.currentTimeMillis()) }
             val calls =
                 readOrUnavailable {
                     if (!journal.hasAccess()) return@readOrUnavailable null

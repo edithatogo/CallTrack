@@ -113,15 +113,7 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                         stack.openFrom(CallTrackRoute.Journal, CallTrackRoute.Annotations)
                     }
                 }
-                entry<CallTrackRoute.FollowUp> {
-                    CallTrackScaffold(R.string.follow_up_title, navigateUp) {
-                        FollowUpOverviewScreen(
-                            onOpenSection = { section ->
-                                stack.openFrom(CallTrackRoute.FollowUp, section)
-                            },
-                        )
-                    }
-                }
+                followUpEntry(stack, navigateUp)
                 entry<CallTrackRoute.Annotations> {
                     AnnotationEntry(navigateUp) { section ->
                         stack.openFrom(CallTrackRoute.Annotations, section)
@@ -143,6 +135,19 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 }
             },
     )
+}
+
+private fun EntryProviderScope<NavKey>.followUpEntry(
+    stack: MutableList<NavKey>,
+    navigateUp: () -> Unit,
+) {
+    entry<CallTrackRoute.FollowUp> {
+        CallTrackScaffold(R.string.follow_up_title, navigateUp) {
+            FollowUpOverviewScreen(
+                onOpenSection = { section -> stack.openFrom(CallTrackRoute.FollowUp, section) },
+            )
+        }
+    }
 }
 
 private fun EntryProviderScope<NavKey>.portabilityEntries(

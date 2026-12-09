@@ -163,3 +163,11 @@ fill the draft, or clear a slot. Closing the dialog leaves the slots alone.
   readback before claiming full coverage; keep route/permission history explicit.
 
 See [post-release execution](../../product-roadmap-android17.md#post-release-execution--9-december-2026).
+
+The first candidate [Detekt job](https://github.com/edithatogo/CallTrack/actions/runs/48241572194/job/148089658735)
+reported eight static-analysis violations. Keep the existing authored DAOs
+unchanged by introducing one SELECT-only aggregate DAO on the same database,
+extract the navigation registration and UI sections, and name the interval
+presentation divisor. SQL statements, state contract and regression assertions
+are unchanged; no Detekt threshold or suppression changed. Fresh hosted checks
+are required for the refactor.
