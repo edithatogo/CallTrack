@@ -53,7 +53,11 @@ record the API assessments, proposed paths, selectors and prerequisites.
   Android 17 emulators. Production rearming across process death, reboot,
   permissions and activation changes, and real calling-app emissions need their
   own evidence. Existing periodic recovery and durable per-calendar delivery
-  remain authoritative.
+  remain authoritative. A local diagnostic using a modified, unpublished
+  WorkManager 2.12 artifact passed the original process-death scenario; the
+  [PR #201](https://github.com/edithatogo/CallTrack/pull/201) description records
+  its limits. Enumeration-failure retry and the gate with an officially
+  qualified dependency remain open; production triggers remain disabled.
 
 ### Android 17 development checkpoint
 
@@ -79,7 +83,12 @@ tree after the protected hosted checks passed.
   journeys. [Additional emulator checks](trigger-recovery-observations.md#adaptive-emulator-checks)
   cover the component and actual Journal and note journeys at small and expanded
   sizes, plus three reported foldable postures. Further form-factor and gesture
-  qualification remains open.
+  qualification remains open. The
+  [interaction checkpoint](adaptive-interaction-qualification.md) adds mouse,
+  keyboard and simulated predictive-Back cancellation and completion on compact
+  and expanded Android 17 windows, with accessibility checks enabled. Later
+  synthetic touchscreen input also exercised system edge completion and
+  cancellation on both sizes. Physical form factors remain separate checks.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -108,29 +117,46 @@ tree after the protected hosted checks passed.
 
 ## 3. Experimental opportunities
 
-- [ ] Prototype optional on-device AI over selected authored notes using the
+- [~] Prototype optional on-device AI over selected authored notes using the
   supported Gemini Nano / ML Kit GenAI API. Check device availability, model
   downloads, foreground restrictions, applicable terms, generated-output
   accuracy, user review and unsupported-device behaviour. Keep inputs and
-  inference local and preserve the existing authored-note ownership.
-- [ ] Prototype narrowly scoped Android AppFunctions for user-directed journal
+  inference local and preserve the existing authored-note ownership. A
+  [synthetic availability probe](bounded-platform-probes.md) returned
+  unavailable on an emulator without AICore; supported-device inference and the
+  other stated checks remain open.
+- [~] Prototype narrowly scoped Android AppFunctions for user-directed journal
   and callback entry. Verify caller authorization, user-visible data scope,
   preview availability, cancellation and the app's existing confirmation rules.
   Record the Google Connected Apps preview prerequisites for Gemini testing.
-- [ ] Implement and test supported Android 17 Handoff for non-sensitive screen
+  A [disposable platform probe](bounded-platform-probes.md) verified default-off
+  indexing, a privileged synthetic Journal entry and rejection of an unprivileged
+  caller. The product integration and authorized-agent contract remain open.
+- [~] Implement and test supported Android 17 Handoff for non-sensitive screen
   context across two eligible Android devices. Verify unavailable destination
   data, no sensitive extras, lifecycle interruption and duplicate-free recovery.
+  The [platform payload checkpoint](adaptive-interaction-qualification.md)
+  uses a fixed Journal component with no extras or fallback and confirms that
+  Handoff remains disabled. A receiving contract and cross-device delivery have
+  not been qualified.
 - [~] Qualify hybrid APK signing with disposable keys and a test signing lineage.
   Verify Android 17 install and in-place update, signer lineage, rollback,
   reproducible artifacts and key recovery. Keep the current signed 0.1.0
   candidate and its [release qualification](../release_20261020/plan.md) distinct.
   The [disposable emulator experiment](hybrid-signing-qualification.md)
-  verified streamed install and update with restored test stores; managed
-  rollback, incremental installation and CTS remain open.
+  verified streamed install and update with restored test stores. The dedicated
+  Android 17 probe in [PR #219](https://github.com/edithatogo/CallTrack/pull/219)
+  rejected a same-signer downgrade and preserved the installed version. Its
+  no-fallback v4 incremental attempt failed because the hybrid block lacked a v4
+  signing-info block; [Google's documentation](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
+  describes hybrid signing as incompatible with APK v4. Managed rollback, a
+  supported incremental path if available, CTS, a second device and production
+  signing remain unqualified. Earlier hosted checks applied to the then-current
+  base; each receiving head requires its own qualification.
 
 ## 4. Acceptance and integration
 
-Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) is merged partial signing evidence, not a completed signing promotion.
+Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) and [PR #219](https://github.com/edithatogo/CallTrack/pull/219) provide partial native signing evidence, not a completed signing promotion.
 
 - [ ] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`
