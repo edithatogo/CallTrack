@@ -11,7 +11,8 @@ internal data class FollowUpPreviewRow(val whenMillis: Long, val label: String?)
 
 /** The bounded Journal snapshot is already ordered newest first. Never copy a phone number. */
 internal fun missedFollowUpRows(calls: List<CallRecord>): List<FollowUpPreviewRow> =
-    calls.asSequence()
+    calls
+        .asSequence()
         .filter { it.type == CallRecord.MISSED }
         .take(FOLLOW_UP_PREVIEW_LIMIT)
         .map { call ->

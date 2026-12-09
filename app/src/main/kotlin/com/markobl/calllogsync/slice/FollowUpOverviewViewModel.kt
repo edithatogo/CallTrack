@@ -39,7 +39,9 @@ internal class FollowUpPreviews(
     fun withoutCalls() = FollowUpPreviews(null, notes, callbacks)
 
     private fun immutableRows(rows: List<FollowUpPreviewRow>?): List<FollowUpPreviewRow>? =
-        rows?.let { Collections.unmodifiableList(ArrayList(it)) }
+        rows?.let {
+            Collections.unmodifiableList(ArrayList(it))
+        }
 }
 
 @Immutable
@@ -62,11 +64,9 @@ constructor(private val journal: JournalDataSource, private val room: Annotation
     val uiState = state.asStateFlow()
     private var loading: Job? = null
 
-    @MainThread
-    fun load() = loadOverview(false)
+    @MainThread fun load() = loadOverview(false)
 
-    @MainThread
-    fun loadPreviews() = loadOverview(true)
+    @MainThread fun loadPreviews() = loadOverview(true)
 
     private fun loadOverview(includePreviews: Boolean) {
         if (state.value.busy) return
@@ -76,8 +76,7 @@ constructor(private val journal: JournalDataSource, private val room: Annotation
             val notes = readOrUnavailable { counts.followUpCount() }
             val callbacks = readOrUnavailable { counts.followUpCounts(System.currentTimeMillis()) }
             val callRead = readCalls(includePreviews)
-            val previews =
-                if (includePreviews) readPreviews(counts, callRead?.second) else null
+            val previews = if (includePreviews) readPreviews(counts, callRead?.second) else null
             currentCoroutineContext().ensureActive()
             val access = journal.hasAccess()
             state.value =
@@ -92,7 +91,7 @@ constructor(private val journal: JournalDataSource, private val room: Annotation
     }
 
     private suspend fun readCalls(
-        includePreviews: Boolean
+        includePreviews: Boolean,
     ): Pair<FollowUpCallCounts, List<FollowUpPreviewRow>?>? = readOrUnavailable {
         if (!journal.hasAccess()) return@readOrUnavailable null
         val snapshot = journal.read()
