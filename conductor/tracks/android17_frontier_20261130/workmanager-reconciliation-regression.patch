@@ -30,13 +30,13 @@ diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/backgroun
 +import org.mockito.Mockito.mock
 +import org.mockito.Mockito.never
 +import org.mockito.Mockito.verify
- 
+
  @SdkSuppress(minSdkVersion = 34)
  @RunWith(AndroidJUnit4::class)
 @@ -126,6 +137,222 @@
          assertThat(preReconcile[null]).hasSize(1)
      }
- 
+
 +    @MediumTest
 +    @Test
 +    fun reconcileRetainedTerminalMappingDoesNotResetValidContentJob() {
