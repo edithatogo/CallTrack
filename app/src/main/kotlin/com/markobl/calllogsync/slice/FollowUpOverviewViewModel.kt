@@ -52,18 +52,17 @@ constructor(private val journal: JournalDataSource, private val room: Annotation
             val counts = room.followUpDao()
             val notes = readOrUnavailable { counts.followUpCount() }
             val callbacks = readOrUnavailable { counts.followUpCounts(System.currentTimeMillis()) }
-            val calls =
-                readOrUnavailable {
-                    if (!journal.hasAccess()) return@readOrUnavailable null
-                    val snapshot = journal.read()
-                    FollowUpCallCounts(
-                        snapshot.calls.count { it.type == CallRecord.MISSED },
-                        snapshot.calls.size,
-                        snapshot.truncated,
-                        snapshot.capturedAt,
-                        snapshot.timezone,
-                    )
-                }
+            val calls = readOrUnavailable {
+                if (!journal.hasAccess()) return@readOrUnavailable null
+                val snapshot = journal.read()
+                FollowUpCallCounts(
+                    snapshot.calls.count { it.type == CallRecord.MISSED },
+                    snapshot.calls.size,
+                    snapshot.truncated,
+                    snapshot.capturedAt,
+                    snapshot.timezone,
+                )
+            }
             currentCoroutineContext().ensureActive()
             state.value =
                 FollowUpOverviewState(

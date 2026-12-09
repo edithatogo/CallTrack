@@ -23,8 +23,12 @@ class AnnotationStoreTest {
             val overview = fixture.room.followUpDao()
             assertEquals(0, overview.followUpCount())
             assertEquals(FollowUpCallbackCounts(0, 0), overview.followUpCounts(1000))
-            fixture.repository.create(AnnotationDraft("Review", outcome = AnnotationOutcome.FOLLOW_UP))
-            fixture.repository.create(AnnotationDraft("Done", outcome = AnnotationOutcome.COMPLETED))
+            fixture.repository.create(
+                AnnotationDraft("Review", outcome = AnnotationOutcome.FOLLOW_UP),
+            )
+            fixture.repository.create(
+                AnnotationDraft("Done", outcome = AnnotationOutcome.COMPLETED),
+            )
             fixture.repository.create(AnnotationDraft("No outcome"))
             val pending =
                 CallbackEntity(

@@ -4,7 +4,10 @@ package com.markobl.calllogsync.slice
 import java.math.BigInteger
 
 /** Whole recorded intervals for the applied selection, not observed work or billable time. */
-internal data class RecordedCallIntervals(val coveredMillis: BigInteger, val excessMillis: BigInteger)
+internal data class RecordedCallIntervals(
+    val coveredMillis: BigInteger,
+    val excessMillis: BigInteger,
+)
 
 internal fun recordedCallIntervals(calls: List<CallRecord>): RecordedCallIntervals {
     var covered = BigInteger.ZERO

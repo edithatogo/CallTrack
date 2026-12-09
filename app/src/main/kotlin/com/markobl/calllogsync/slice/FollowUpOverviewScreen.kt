@@ -40,7 +40,9 @@ internal fun FollowUpOverviewForm(
         if (state.busy) Text(stringResource(R.string.follow_up_loading))
         FollowUpCalls(state.loaded, state.calls) { onOpenSection(CallTrackRoute.Journal) }
         FollowUpNotes(state.loaded, state.notes) { onOpenSection(CallTrackRoute.Annotations) }
-        FollowUpCallbacks(state.loaded, state.callbacks) { onOpenSection(CallTrackRoute.Callbacks()) }
+        FollowUpCallbacks(state.loaded, state.callbacks) {
+            onOpenSection(CallTrackRoute.Callbacks())
+        }
         Text(stringResource(R.string.follow_up_delivery_scope))
     }
 }
@@ -94,7 +96,11 @@ private fun FollowUpNotes(loaded: Boolean, notes: Int?, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun FollowUpCallbacks(loaded: Boolean, callbacks: FollowUpCallbackCounts?, onOpen: () -> Unit) {
+private fun FollowUpCallbacks(
+    loaded: Boolean,
+    callbacks: FollowUpCallbackCounts?,
+    onOpen: () -> Unit,
+) {
     StatusCard {
         SectionHeading(stringResource(R.string.callback_title))
         if (loaded) {

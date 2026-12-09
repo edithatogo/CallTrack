@@ -38,8 +38,9 @@ class RecordedCallIntervalsTest {
                         random.nextLong(0, 20) * 1000L to random.nextLong(0, 8)
                     },
                 )
-            val occupancy =
-                rows.flatMap { row -> (row.start / 1000 until row.start / 1000 + row.seconds).toList() }
+            val occupancy = rows.flatMap { row ->
+                (row.start / 1000 until row.start / 1000 + row.seconds).toList()
+            }
             val covered = occupancy.distinct().size.toLong() * 1000
             val total = occupancy.size.toLong() * 1000
             checkIntervals(rows.shuffled(random), covered, total - covered)
@@ -52,18 +53,17 @@ class RecordedCallIntervalsTest {
         assertEquals(BigInteger.valueOf(excess), result.excessMillis)
     }
 
-    private fun calls(vararg rows: Pair<Long, Long>) =
-        rows.mapIndexed { index, row ->
-            CallRecord(
-                "fixture",
-                index.toString(),
-                row.first,
-                row.second,
-                CallRecord.INCOMING,
-                null,
-                null,
-                false,
-                null,
-            )
-        }
+    private fun calls(vararg rows: Pair<Long, Long>) = rows.mapIndexed { index, row ->
+        CallRecord(
+            "fixture",
+            index.toString(),
+            row.first,
+            row.second,
+            CallRecord.INCOMING,
+            null,
+            null,
+            false,
+            null,
+        )
+    }
 }
