@@ -88,6 +88,14 @@ internal abstract class CallbackDao {
 
     @Query(
         """
+        SELECT COUNT(*) AS pending, COUNT(CASE WHEN dueAtMilliseconds <= :now THEN 1 END) AS due
+        FROM callbacks WHERE completedAtMilliseconds IS NULL
+        """,
+    )
+    abstract suspend fun followUpCounts(now: Long): FollowUpCallbackCounts
+
+    @Query(
+        """
         SELECT * FROM callbacks WHERE reminderState='RETRY' OR
         (completedAtMilliseconds IS NULL AND reminderEnabled=1 AND notifiedGeneration!=generation)
         ORDER BY dueAtMilliseconds,id LIMIT 1000

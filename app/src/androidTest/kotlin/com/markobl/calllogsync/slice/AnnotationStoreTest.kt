@@ -16,6 +16,48 @@ import org.junit.Test
 
 class AnnotationStoreTest {
     @Test
+    fun followUpCountsReadOnlyAndExcludeCompletedCallbacks() = runBlocking {
+        AnnotationStoreFixture(context()).use { fixture ->
+            val notes = fixture.room.annotationDao()
+            val callbacks = fixture.room.callbackDao()
+            assertEquals(0, notes.followUpCount())
+            assertEquals(FollowUpCallbackCounts(0, 0), callbacks.followUpCounts(1000))
+            fixture.repository.create(AnnotationDraft("Review", outcome = AnnotationOutcome.FOLLOW_UP))
+            fixture.repository.create(AnnotationDraft("Done", outcome = AnnotationOutcome.COMPLETED))
+            fixture.repository.create(AnnotationDraft("No outcome"))
+            val pending =
+                CallbackEntity(
+                    id = UUID.randomUUID().toString(),
+                    annotationId = null,
+                    revision = 1,
+                    createdAtMilliseconds = 0,
+                    updatedAtMilliseconds = 0,
+                    label = "Synthetic callback",
+                    number = null,
+                    dueAtMilliseconds = 1000,
+                    timezone = "UTC",
+                    completedAtMilliseconds = null,
+                    reminderEnabled = false,
+                    generation = 1,
+                    notifiedGeneration = 0,
+                    reminderState = CallbackReminderState.OFF.name,
+                )
+            val future = pending.copy(id = UUID.randomUUID().toString(), dueAtMilliseconds = 1001)
+            val completed =
+                pending.copy(id = UUID.randomUUID().toString(), completedAtMilliseconds = 900)
+            listOf(pending, future, completed).forEach { callbacks.insert(it) }
+            assertEquals(1, notes.followUpCount())
+            assertEquals(FollowUpCallbackCounts(2, 0), callbacks.followUpCounts(999))
+            assertEquals(FollowUpCallbackCounts(2, 1), callbacks.followUpCounts(1000))
+            assertEquals(FollowUpCallbackCounts(2, 2), callbacks.followUpCounts(1001))
+            assertEquals(pending, callbacks.get(pending.id))
+            assertEquals(future, callbacks.get(future.id))
+            assertEquals(completed, callbacks.get(completed.id))
+            assertEquals(3, notes.size().count)
+        }
+    }
+
+    @Test
     fun authoredEditsAndIndependentDeletionSurviveReopen() = runBlocking {
         AnnotationStoreFixture(context()).use { fixture ->
             val reference =

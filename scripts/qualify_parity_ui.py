@@ -794,6 +794,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                            'visiblePageKeepsAllMatchingCountAndMovesOnlyOnExplicitNavigation',
                            'detailPanelShowsOnlyBoundedContextAndReturnsOnExplicitAction'):
                 check(method, 'com.markobl.calllogsync.slice.CallJournalPanelTest')
+            check('followUpOverviewLoadsOnlyOnRequestAndDoesNotInferMissingCounts',
+                  'com.markobl.calllogsync.slice.CallJournalPanelTest')
             check_journal_date_pickers(command, check)
             check('journalLargeTextRtlAndKeyboardKeepReviewedActionsAccessible',
                   'com.markobl.calllogsync.slice.CallJournalAccessibilityTest')
@@ -866,7 +868,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
             # Synthetic Room3 preserving upgrades, no provider/calendar write authority.
             check('preservesLedgerSixAndImportTwoOnRoomUpgradeWithoutProviderEffects',
                   'com.markobl.calllogsync.slice.Room3MigrationTest')
-            for method in ('authoredEditsAndIndependentDeletionSurviveReopen',
+            for method in ('followUpCountsReadOnlyAndExcludeCompletedCallbacks',
+                           'authoredEditsAndIndependentDeletionSurviveReopen',
                            'concurrentEditorsCommitExactlyOneCompleteRevision',
                            'failedTagEditRollsBackContentRevisionAndTags',
                            'restoreKeepsExistingAndNeverImportsSourceReferences',

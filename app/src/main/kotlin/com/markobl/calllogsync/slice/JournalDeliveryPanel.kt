@@ -56,6 +56,18 @@ internal fun JournalDeliveryPanel(state: JournalDeliveryUiState, onCheck: () -> 
                 liveRegion = LiveRegionMode.Polite
             },
         )
+        if (state.states.isNotEmpty()) {
+            val confirmed = state.states.count { it == DurableDelivery.State.CONFIRMED }
+            Text(
+                stringResource(
+                    R.string.journal_local_delivery_coverage,
+                    state.states.size,
+                    confirmed,
+                    state.states.size - confirmed,
+                ),
+                Modifier.testTag("journal_local_delivery_coverage"),
+            )
+        }
         state.states.forEachIndexed { index, delivery ->
             Text(
                 stringResource(

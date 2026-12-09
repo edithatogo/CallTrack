@@ -146,3 +146,20 @@ fill the draft, or clear a slot. Closing the dialog leaves the slots alone.
   and 1067 dp with 2× text and RTL. Check 48 dp targets, keyboard regression and
   preserving migration. The integrating change passed hosted accessibility
   and process recovery.
+
+## Post-release follow-up overview and local coverage (#208)
+
+- [~] Candidate first increment: explicit read-only follow-up overview with separate
+  bounded missed-call, authored FOLLOW_UP and pending/due callback counts; absent
+  sources are unavailable, not zero. It reads aggregate authored-store queries,
+  retains no identities and clears on pause. Generic navigation leads to existing
+  owners; no inferred completion or implicit write. Selected-call delivery review
+  displays matched local receipt counts separately from remote synchronization.
+  Hosted DAO/UI/source qualification pending; first signed release stays frozen.
+- [ ] Extend the overview to a bounded row-level inbox with exact owner handoffs,
+  independent pagination and permission/cancellation tests; no inferred identity
+  links or summed cross-lane task denominator.
+- [ ] Qualify eligible/excluded destination denominators and independent remote
+  readback before claiming full coverage; keep route/permission history explicit.
+
+See [post-release execution](../../product-roadmap-android17.md#post-release-execution--9-december-2026).

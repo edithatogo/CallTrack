@@ -42,6 +42,9 @@ internal interface AnnotationDao {
     )
     suspend fun size(): AnnotationStorageSize
 
+    @Query("SELECT COUNT(*) FROM annotations WHERE outcome = 'FOLLOW_UP'")
+    suspend fun followUpCount(): Int
+
     @Insert suspend fun insert(row: AnnotationEntity)
 
     @Insert suspend fun insertTags(tags: List<AnnotationTagEntity>)

@@ -38,6 +38,8 @@ internal sealed interface CallTrackRoute : NavKey {
 
     @Serializable data object Journal : CallTrackRoute
 
+    @Serializable data object FollowUp : CallTrackRoute
+
     @Serializable data object Annotations : CallTrackRoute
 
     @Serializable data object AnnotationPortability : CallTrackRoute
@@ -109,6 +111,15 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 entry<CallTrackRoute.Journal> {
                     JournalEntry(navigateUp) {
                         stack.openFrom(CallTrackRoute.Journal, CallTrackRoute.Annotations)
+                    }
+                }
+                entry<CallTrackRoute.FollowUp> {
+                    CallTrackScaffold(R.string.follow_up_title, navigateUp) {
+                        FollowUpOverviewScreen(
+                            onOpenSection = { section ->
+                                stack.openFrom(CallTrackRoute.FollowUp, section)
+                            },
+                        )
                     }
                 }
                 entry<CallTrackRoute.Annotations> {
@@ -206,6 +217,9 @@ private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRout
         }
         NavigationItem(stringResource(R.string.callback_title), "open_callbacks") {
             openSection(CallTrackRoute.Callbacks())
+        }
+        NavigationItem(stringResource(R.string.follow_up_title), "open_follow_up") {
+            openSection(CallTrackRoute.FollowUp)
         }
         ManualLoggingScreen(activity, onOpenAutomatic = { openSection(CallTrackRoute.Automatic) })
         HomeStatusScreen(

@@ -53,6 +53,15 @@ internal fun JournalSummaryPanel(
             ),
         )
         Text(stringResource(R.string.journal_duration_explanation))
+        Text(
+            stringResource(
+                R.string.journal_recorded_intervals,
+                journalDuration(totals.recordedIntervals.coveredMillis / BigInteger.valueOf(1000L)),
+                journalDuration(totals.recordedIntervals.excessMillis / BigInteger.valueOf(1000L)),
+            ),
+            Modifier.testTag("journal_recorded_intervals"),
+        )
+        Text(stringResource(R.string.journal_recorded_intervals_scope))
         if (onWorkingHours != null) {
             JournalWorkingHoursControls(totals.workingHours, canChangeWorkingHours, onWorkingHours)
         }
