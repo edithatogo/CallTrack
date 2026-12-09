@@ -1,17 +1,42 @@
 diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
 --- a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
 +++ b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
-@@ -33,3 +33,6 @@
+@@ -23,6 +23,7 @@
+ import android.app.job.JobService
+ import android.content.ComponentName
+ import android.content.Context.JOB_SCHEDULER_SERVICE
++import android.content.ContextWrapper
+ import android.net.Uri
+ import android.os.Build
+ import androidx.annotation.RequiresApi
+@@ -32,6 +33,9 @@
+ import androidx.work.Configuration
  import androidx.work.Constraints
  import androidx.work.OneTimeWorkRequest
 +import androidx.work.WorkInfo
 +import androidx.work.impl.model.SystemIdInfo
 +import androidx.work.impl.model.WorkSpec
  import androidx.work.testutils.TestEnv
-@@ -127,6 +130,143 @@
+ import androidx.work.worker.TestWorker
+ import com.google.common.truth.Truth.assertThat
+@@ -40,6 +44,13 @@
+ import org.junit.Before
+ import org.junit.Test
+ import org.junit.runner.RunWith
++import org.mockito.ArgumentMatchers.anyInt
++import org.mockito.Mockito.doAnswer
++import org.mockito.Mockito.doReturn
++import org.mockito.Mockito.doThrow
++import org.mockito.Mockito.mock
++import org.mockito.Mockito.never
++import org.mockito.Mockito.verify
+ 
+ @SdkSuppress(minSdkVersion = 34)
+ @RunWith(AndroidJUnit4::class)
+@@ -126,6 +137,222 @@
+         assertThat(preReconcile[null]).hasSize(1)
      }
--
-+
+ 
 +    @MediumTest
 +    @Test
 +    fun reconcileRetainedTerminalMappingDoesNotResetValidContentJob() {
@@ -128,6 +153,85 @@ diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/backgroun
 +        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
 +    }
 +
++    @MediumTest
++    @Test
++    fun reconcileFailedEnumerationPreservesScheduleUntilReliableRetry() {
++        val missing = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(missing.workSpec, active.workSpec)
++        val missingId = scheduledJobId(missing)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(missing.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        env.context.wmJobScheduler.cancel(missingId)
++        val pending = env.context.wmJobScheduler.allPendingJobs
++        assertThat(pending.map { it.id }).containsExactly(activeId)
++        val proxy = mock(JobScheduler::class.java)
++        val context = reconciliationContext(proxy)
++        doThrow(IllegalStateException("Synthetic enumeration failure"))
++            .`when`(proxy)
++            .allPendingJobs
++
++        // A failed inventory is not authoritative evidence of absence.
++        SystemJobScheduler.reconcileJobs(context, env.db, env.configuration)
++
++        assertThat(storedWork(missing).scheduleRequestedAt).isEqualTo(1000L)
++        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
++        verify(proxy, never()).cancel(anyInt())
++
++        // Explicit second invocation models a reliable read; not a startup retry qualification.
++        doReturn(pending).`when`(proxy).allPendingJobs
++        val reconciled = SystemJobScheduler.reconcileJobs(context, env.db, env.configuration)
++
++        assertThat(reconciled).isTrue()
++        assertThat(storedWork(missing).state).isEqualTo(WorkInfo.State.ENQUEUED)
++        assertThat(storedWork(missing).scheduleRequestedAt)
++            .isEqualTo(WorkSpec.SCHEDULE_NOT_REQUESTED_YET)
++        assertThat(storedWork(active).state).isEqualTo(WorkInfo.State.ENQUEUED)
++        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
++        verify(proxy, never()).cancel(anyInt())
++    }
++
++    @MediumTest
++    @Test
++    fun reconcileCompletionDuringEnumerationPreservesTerminalHistory() {
++        val completed = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(completed.workSpec, active.workSpec)
++        val completedId = scheduledJobId(completed)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(completed.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        val proxy = mock(JobScheduler::class.java)
++        val context = reconciliationContext(proxy)
++        // Deterministic interleaving at the inventory boundary, not a threaded race test.
++        doAnswer {
++                env.db.workSpecDao().setState(WorkInfo.State.SUCCEEDED, completed.stringId)
++                env.context.wmJobScheduler.cancel(completedId)
++                env.context.wmJobScheduler.allPendingJobs
++            }
++            .`when`(proxy)
++            .allPendingJobs
++
++        SystemJobScheduler.reconcileJobs(context, env.db, env.configuration)
++
++        assertThat(storedWork(completed).state).isEqualTo(WorkInfo.State.SUCCEEDED)
++        assertThat(storedWork(completed).scheduleRequestedAt).isEqualTo(1000L)
++        assertThat(storedWork(active).state).isEqualTo(WorkInfo.State.ENQUEUED)
++        assertThat(storedWork(active).scheduleRequestedAt).isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).containsExactly(activeId)
++        verify(proxy, never()).cancel(anyInt())
++    }
++
++    private fun reconciliationContext(proxy: JobScheduler): ContextWrapper {
++        doReturn(proxy).`when`(proxy).forNamespace(WORKMANAGER_NAMESPACE)
++        return object : ContextWrapper(env.context) {
++            override fun getSystemService(name: String): Any? =
++                if (name == JOB_SCHEDULER_SERVICE) proxy else super.getSystemService(name)
++        }
++    }
++
 +    private fun scheduledJobId(request: OneTimeWorkRequest): Int =
 +        requireNotNull(
 +            env.db.systemIdInfoDao().getSystemIdInfo(request.stringId, request.workSpec.generation)
@@ -152,4 +256,3 @@ diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/backgroun
      @SdkSuppress(minSdkVersion = 34)
      @MediumTest
      @Test
-     fun schedule_persistsJobWhenPersistenceEnabled() {
