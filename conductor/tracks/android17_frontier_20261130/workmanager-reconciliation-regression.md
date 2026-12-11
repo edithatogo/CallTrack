@@ -345,3 +345,18 @@ The direct-control setup now precompiles only the two fresh fixture packages,
 matching the existing UI and durable-retry drivers, and captures the emulator's
 crash buffer if an instrumentation control fails. It does not retry or accept a
 failed control. Require a fresh hosted run and preserve this failure.
+
+On receiving candidate `26c39964`, the [hosted WorkManager diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/48736570693)
+passed all three reconciliation controls and the durable-retry driver. The
+process-death retry ran automatically after 35.3 seconds; after reboot, the
+persisted retry was explicitly forced. Both scenarios verified cleanup. The
+[hosted UI run](https://github.com/edithatogo/CallTrack/actions/runs/48736570468)
+passed its settings, imports, recovery and accessibility receipts, including
+fixture cleanup, but the required job failed when the benchmark step timed out.
+No benchmark results were produced, and the cause is not established. The
+benchmark app built and launched on a separate local API 37 emulator, with the
+initializer present in its merged manifest; that startup check does not qualify
+the four benchmark cases or explain the hosted timeout. Its synthetic app was
+removed after the check. The workflow now builds the same benchmark APKs before
+booting the hosted emulator and retains bounded device diagnostics if the
+unchanged four-case benchmark fails. A fresh hosted pass is still required.

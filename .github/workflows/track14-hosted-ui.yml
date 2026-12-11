@@ -100,6 +100,8 @@ jobs:
           mkdir -p .local/slice-evidence
           ln -s "$ANDROID_HOME" .local/android-sdk
           .venv/bin/python scripts/run_slice_build.py --jdk "$JAVA_HOME" --sdk "$ANDROID_HOME"
+      - name: Build benchmark APKs before starting the emulator
+        run: ./gradlew :app:assembleBenchmark :macrobenchmark:assembleBenchmark --console=plain
       - name: Bind generated Room schemas to this build receipt
         if: always() && hashFiles('.local/slice-evidence/build-receipt.json') != ''
         run: |
@@ -200,8 +202,30 @@ jobs:
         env:
           ANDROID_SERIAL: emulator-5554
         run: |
+          set -euo pipefail
+          diagnostics=.local/slice-evidence/benchmark-diagnostics
+          mkdir -p "$diagnostics"
+          state="$(timeout 15 adb -s "$ANDROID_SERIAL" get-state)"
+          printf 'Device state: %s\n' "$state" | tee "$diagnostics/preflight.txt"
+          test "$state" = device
+          booted="$(timeout 15 adb -s "$ANDROID_SERIAL" shell getprop sys.boot_completed | tr -d '\r')"
+          printf 'Boot completed: %s\n' "$booted" | tee -a "$diagnostics/preflight.txt"
+          test "$booted" = 1
+          adb -s "$ANDROID_SERIAL" logcat -v threadtime -s TestRunner:I AndroidRuntime:E '*:S' \
+            > "$diagnostics/logcat.txt" 2>&1 &
+          logcat_pid=$!
+          (
+            while true; do
+              date -u '+%Y-%m-%dT%H:%M:%SZ'
+              timeout 10 adb -s "$ANDROID_SERIAL" get-state || true
+              sleep 30
+            done
+          ) > "$diagnostics/device-health.txt" 2>&1 &
+          health_pid=$!
+          trap 'kill "$logcat_pid" "$health_pid" 2>/dev/null || true; wait "$logcat_pid" "$health_pid" 2>/dev/null || true' EXIT
           ./gradlew :macrobenchmark:verifyBenchmark \
-            -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true
+            -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true \
+            --info --console=plain
       - name: Retain failed benchmark reports
         if: always() && (steps.benchmark.outcome == 'failure' || steps.benchmark.outcome == 'cancelled')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -210,6 +234,8 @@ jobs:
           path: |
             macrobenchmark/build/outputs/androidTest-results/connected/benchmark/TEST-*.xml
             macrobenchmark/build/reports/androidTests/connected/benchmark/
+            .local/slice-evidence/benchmark-diagnostics/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
       - name: Retain source-bound build and native acceptance evidence
