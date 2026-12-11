@@ -1,0 +1,126 @@
+diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/constraints/controllers/NetworkRequestConstraintControllerTest.kt b/work/work-runtime/src/androidTest/java/androidx/work/impl/constraints/controllers/NetworkRequestConstraintControllerTest.kt
+index afe36547f..bb3b70711 100644
+--- a/work/work-runtime/src/androidTest/java/androidx/work/impl/constraints/controllers/NetworkRequestConstraintControllerTest.kt
++++ b/work/work-runtime/src/androidTest/java/androidx/work/impl/constraints/controllers/NetworkRequestConstraintControllerTest.kt
+@@ -17,10 +17,8 @@
+ package androidx.work.impl.constraints.controllers
+
+ import android.net.ConnectivityManager
+-import android.net.Network
+ import android.net.NetworkCapabilities
+ import android.net.NetworkRequest
+-import android.os.Build
+ import androidx.test.ext.junit.runners.AndroidJUnit4
+ import androidx.test.filters.LargeTest
+ import androidx.test.filters.SdkSuppress
+@@ -35,17 +33,15 @@ import androidx.work.impl.constraints.WorkConstraintsTracker
+ import androidx.work.impl.model.WorkSpec
+ import com.google.common.truth.Truth.assertThat
+ import com.google.common.truth.Truth.assertWithMessage
+-import kotlin.coroutines.resume
+ import kotlin.time.Duration.Companion.seconds
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.async
+ import kotlinx.coroutines.awaitAll
++import kotlinx.coroutines.delay
+ import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.runBlocking
+-import kotlinx.coroutines.suspendCancellableCoroutine
+ import kotlinx.coroutines.withTimeoutOrNull
+-import org.junit.AssumptionViolatedException
+ import org.junit.Test
+ import org.junit.runner.RunWith
+
+@@ -125,66 +121,40 @@ class NetworkRequestConstraintControllerTest {
+         enabled: Boolean,
+         block: suspend CoroutineScope.() -> Unit,
+     ): Unit = runBlocking {
+-        val initialState = isWifiConnected()
+-        toggleWifi(enabled)
++        val initialState = isWifiEnabled()
+         try {
++            toggleWifi(enabled)
+             block()
+         } finally {
+             toggleWifi(initialState)
+         }
+     }
+
+-    private suspend fun toggleWifi(enable: Boolean) {
+-        // toggle wifi via adb shell cmd
+-        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+-            .executeShellCommand("svc wifi ${if (enable) "enable" else "disable"}")
+-
+-        // wait for toggle
+-        withTimeoutOrNull(5.seconds) {
+-            suspendCancellableCoroutine<Unit> { cont ->
+-                val callback =
+-                    object : ConnectivityManager.NetworkCallback() {
+-                        var isBlocked = if (Build.VERSION.SDK_INT >= 29) null else false
+-                        var isAvailable: Boolean? = null
+-
+-                        override fun onAvailable(network: Network) {
+-                            isAvailable = true
+-                            maybeContinue()
+-                        }
+-
+-                        override fun onBlockedStatusChanged(network: Network, blocked: Boolean) {
+-                            isBlocked = blocked
+-                            maybeContinue()
+-                        }
+-
+-                        override fun onLost(network: Network) {
+-                            isAvailable = false
+-                            maybeContinue()
+-                        }
++    private fun isWifiEnabled(): Boolean {
++        val status =
++            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
++                .executeShellCommand("cmd wifi status")
++        return when {
++            status.startsWith("Wifi is enabled") -> true
++            status.startsWith("Wifi is disabled") -> false
++            else -> error("Unexpected Wi-Fi status: $status")
++        }
++    }
+
+-                        private fun maybeContinue() {
+-                            if (!cont.isActive) {
+-                                return
+-                            }
+-                            if (isAvailable == null || isBlocked == null) {
+-                                return
+-                            }
+-                            val hasConnectivity = isAvailable!! && !isBlocked!!
+-                            if (enable == hasConnectivity) {
+-                                cont.resume(Unit)
+-                            }
+-                        }
+-                    }
+-                connectivityManager.registerNetworkCallback(createWifiNetworkRequest(), callback)
+-                if (Build.VERSION.SDK_INT < 29 && enable == isWifiConnected() && cont.isActive) {
+-                    // already enabled / disabled
+-                    cont.resume(Unit)
+-                }
+-                cont.invokeOnCancellation {
+-                    connectivityManager.unregisterNetworkCallback(callback)
+-                }
++    private suspend fun toggleWifi(enable: Boolean) {
++        if (isWifiEnabled() != enable) {
++            UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
++                .executeShellCommand("svc wifi ${if (enable) "enable" else "disable"}")
++        }
++        // A callback registered after disabling Wi-Fi may never observe an onLost event.
++        // Check the actual radio and network state so neither transition can be missed.
++        val ready = withTimeoutOrNull(30.seconds) {
++            while (isWifiEnabled() != enable || isWifiConnected() != enable) {
++                delay(250)
+             }
+-        } ?: throw AssumptionViolatedException("Timeout waiting for wifi toggle.")
++            true
++        }
++        check(ready == true) { "Timeout waiting for Wi-Fi toggle to $enable" }
+     }
+
+     private fun createWorkSpecWithWifiConstraint(id: String): WorkSpec {

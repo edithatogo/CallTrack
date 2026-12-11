@@ -36,3 +36,9 @@ build and run its gates on JDK 25. Independent reproduction of the compiled
 classes, full graph parity and all applicable hosted and native gates remain
 required before promotion. Android's scheduler can refuse a new persisted retry;
 that error is surfaced and is not treated as a successful durable registration.
+
+`android17-network-test-fixture.patch` is a separate, test-only Android 17
+qualification aid. It waits for observable Wi-Fi state instead of registering a
+callback after a transition may already have occurred. It leaves the upstream
+network-constraint assertions unchanged and turns a setup timeout into a test
+failure. It is not included in the application AAR or in `source.patch`.

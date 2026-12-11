@@ -399,3 +399,33 @@ the synthetic benchmark packages were absent after the run and the dedicated
 emulator was stopped. Local `ktlintCheck`, `detekt`, debug lint, unit tests and
 APK builds also passed. The debug APK matched the earlier local recovery-tested
 APK byte for byte. The hosted accessibility and benchmark gate is still required.
+
+### Hosted qualification and network fixture — 11 December 2026
+
+On candidate `ff165ba2`, the [hosted WorkManager recovery job](https://github.com/edithatogo/CallTrack/actions/runs/48789029480)
+passed the three reconciliation controls and durable-retry scenarios. After
+abrupt process death, the retry ran automatically after 30.3 seconds. After
+reboot, the persisted retry was observed and explicitly forced; automatic
+delivery after reboot was not established. Both scenarios verified fixture and
+package cleanup. The separate [lifecycle recovery job](https://github.com/edithatogo/CallTrack/actions/runs/48789029390)
+also passed with cleanup verified.
+
+The [hosted Android 17 UI job](https://github.com/edithatogo/CallTrack/actions/runs/48789029360)
+passed the settings, imports, preserving recovery and accessibility journeys,
+including their cleanup receipts, then verified all four existing benchmark
+cases. Its source-bound evidence is retained in the workflow artifact. The
+physical retest remains deferred.
+
+The original full AndroidX instrumentation run remains recorded as 508 passes
+and two assumption skips. For a separate focused qualification, the
+[test-only Wi-Fi fixture patch](../../../workmanager-fork/android17-network-test-fixture.patch)
+waited for the actual radio and validated network state, preserved the four
+original network-constraint assertions, and treated setup timeout as failure.
+All four cases passed without skips on the synthetic Android 17 emulator,
+including the two previously skipped cases. The private receipt SHA-256 is
+`7c4c36a65934db9c508cba681ebac6d1d7cef99b0ef80531c603f5c7345d188c`.
+The test package was removed and the emulator stopped; its synthetic AndroidWifi
+connection was enabled for the test. This is split evidence, not a claim that
+the original full suite completed without skips. The earlier interrupted
+emulator's cleanup remains unverified, and production call-history triggers
+remain disabled pending full qualification.
