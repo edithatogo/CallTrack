@@ -213,6 +213,16 @@ Its scope is the Gradle wrapper, version catalog, WorkManager's Room 2 runtime
 and diagnostic dependency, verification metadata, and affected runtime licence
 notices. Native qualification uses the separate `calltrack-track14-api37`
 emulator in the task's isolated AVD home; it does not use the attached phone.
-The next operation is the source-bound recovery and accessibility qualification.
-The candidate remains subject to its normal dependency stability and hosted gates;
-the frozen release candidate and its physical retest are unchanged.
+The source-bound recovery and accessibility suites passed on that emulator,
+including automatic retry after process death and the existing forced-scheduler
+reboot case. Package cleanup passed. Hosted Android 17 UI qualification passed
+in [run 48892480660](https://github.com/edithatogo/CallTrack/actions/runs/48892480660),
+and the strict hosted dependency audit passed on `ea6d1654bc0ddf2195ca0b37ab804f2b5a3d88bf`
+in [run 48897955210](https://github.com/edithatogo/CallTrack/actions/runs/48897955210).
+
+The offline scanner policy and its exact workflow pin were refreshed after
+image, backport, vulnerability and consumer qualification. The next operation is
+to run the protected source-bound GitHub offline checks on the updated branch.
+The candidate remains subject to its normal dependency stability and hosted
+gates; the frozen release candidate and its physical retest are unchanged.
+Android 18-only work remains on hold.
