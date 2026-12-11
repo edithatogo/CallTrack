@@ -12,6 +12,18 @@ plugins {
 
 val developmentRelease = providers.gradleProperty("calltrackDevelopmentRelease").orNull == "true"
 val strictVersions = providers.gradleProperty("strictVersions").orNull == "true"
+val patchedWorkManager = files(
+    project(":workmanager-fork").layout.buildDirectory.file("patched/work-runtime-2.12.0-calltrack1.aar"),
+).builtBy(":workmanager-fork:patchWorkManager")
+
+// WorkManager's released reconciliation resets unrelated jobs. Fail closed on
+// an upgrade until the upstream correction and the complete graph are requalified.
+check(libs.versions.work.get() == "2.12.0") { "Requalify the WorkManager source fork before upgrading" }
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("androidx.work:work-runtime")).using(project(":workmanager-fork"))
+    }
+}
 
 // The force is needed only for Kotlin 2.5. The explicit CodeQL-only 2.4.21
 // profile must retain the previously qualified Hilt processor dependency graph.
@@ -144,6 +156,7 @@ dependencies {
     implementation(libs.androidx.sqlite)
     implementation(libs.androidx.window.core)
     implementation(libs.androidx.work)
+    implementation(patchedWorkManager)
     implementation(libs.hilt.android)
     implementation(libs.nimbus.jose)
     implementation(libs.protobuf.lite)

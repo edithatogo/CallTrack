@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// Compile the source-qualified WorkManager correction with the app's JDK 25.
+plugins { id 'com.android.library' }
+group = 'androidx.work'
+
+android {
+    namespace = 'androidx.work.calltrack.qualification'
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
+    defaultConfig { minSdk = 37; targetSdk = 37 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        checkAllWarnings = true
+        checkDependencies = true
+    }
+}
+
+dependencies {
+    compileOnly libs.androidx.work
+    compileOnly libs.androidx.workmanager.room.runtime
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(['-Xlint:deprecation', '-Werror'])
+}

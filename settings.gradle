@@ -81,3 +81,6 @@ dependencyResolutionManagement {
 rootProject.name = "CallLogSync"
 include ':app'
 include ':macrobenchmark'
+// Source-qualified local WorkManager correction; see workmanager-fork/README.md.
+include ':workmanager-fork'
+include ':workmanager-source'

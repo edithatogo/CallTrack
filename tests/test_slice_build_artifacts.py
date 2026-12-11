@@ -11,6 +11,44 @@ import run_slice_build as build
 
 
 class BuildArtifactScope(unittest.TestCase):
+    def test_packaged_workmanager_classes_must_be_defined(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            analyzer = root / 'sdk/cmdline-tools/latest/bin/apkanalyzer'
+            analyzer.parent.mkdir(parents=True)
+            analyzer.touch()
+            apk = root / 'app.apk'
+            apk.write_bytes(b'synthetic APK')
+
+            def analyze(command, **_kwargs):
+                name = command[command.index('--class') + 1]
+                descriptor = 'L' + name.replace('.', '/') + ';'
+                contents = '.class public ' + descriptor + '\n'
+                if name.endswith('.SystemJobScheduler'):
+                    contents += '.method static reconcileJobsForRetry(\n.method private static scheduleReconciliationRetry(\n'
+                return subprocess.CompletedProcess(command, 0, contents, '')
+
+            with patch.object(build.subprocess, 'run', side_effect=analyze):
+                result = build.verify_workmanager_apk(apk, root / 'sdk', root / 'jdk')
+            self.assertEqual('passed', result['result'])
+            self.assertEqual(3, len(result['classes']))
+
+            # A reference in another class is not a definition of the initializer.
+            reference = subprocess.CompletedProcess([], 0,
+                '.class public Lother/Class;\nconst-class Landroidx/work/WorkManagerInitializer;\n', '')
+            with patch.object(build.subprocess, 'run', return_value=reference):
+                with self.assertRaisesRegex(RuntimeError, 'WorkManagerInitializer'):
+                    build.verify_workmanager_apk(apk, root / 'sdk', root / 'jdk')
+
+            def unpatched(command, **_kwargs):
+                name = command[command.index('--class') + 1]
+                return subprocess.CompletedProcess(command, 0,
+                    '.class public L' + name.replace('.', '/') + ';\n', '')
+
+            with patch.object(build.subprocess, 'run', side_effect=unpatched):
+                with self.assertRaisesRegex(RuntimeError, 'qualified correction'):
+                    build.verify_workmanager_apk(apk, root / 'sdk', root / 'jdk')
+
     def test_stale_release_apk_is_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -61,6 +99,23 @@ class BuildArtifactScope(unittest.TestCase):
                 sources_changed = build.inputs()
             self.assertNotEqual(initial[paths[-2]], config_changed[paths[-2]])
             self.assertNotEqual(config_changed[paths[-1]], sources_changed[paths[-1]])
+
+    def test_workmanager_fork_inputs_bind_the_receipt_but_outputs_do_not(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew',
+                         'gradle/libs.versions.toml', 'app/build.gradle.kts', 'app/proguard-rules.pro',
+                         'workmanager-fork/build.gradle', 'workmanager-source/src/Service.java',
+                         'workmanager-fork/build/patched/work-runtime.aar'):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('initial')
+            with patch.object(build, 'ROOT', root):
+                initial = build.inputs()
+                (root / 'workmanager-fork/build/patched/work-runtime.aar').write_text('new output')
+                self.assertEqual(initial, build.inputs())
+                (root / 'workmanager-source/src/Service.java').write_text('different patch')
+                self.assertNotEqual(initial, build.inputs())
 
     def test_tracked_schema_baselines_bind_receipt_but_generated_outputs_do_not(self):
         with tempfile.TemporaryDirectory() as directory:

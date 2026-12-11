@@ -1,0 +1,182 @@
+// SPDX-License-Identifier: Apache-2.0
+// Temporary source-qualified WorkManager 2.12.0 fork. See README.md.
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import java.time.LocalDateTime
+import java.nio.file.Files
+import java.util.Arrays
+import java.util.zip.CRC32
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import org.gradle.api.attributes.Category
+import org.gradle.api.attributes.LibraryElements
+import org.gradle.api.attributes.Usage
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+
+plugins { id 'base' }
+
+def sha256 = { byte[] value -> MessageDigest.getInstance('SHA-256').digest(value).encodeHex().toString() }
+def metadataFile = file('work-runtime-2.12.0.module.json')
+byte[] storedMetadata = metadataFile.bytes
+if (storedMetadata.length == 0 || storedMetadata[storedMetadata.length - 1] != 10) {
+    throw new GradleException('WorkManager metadata is missing its repository newline')
+}
+byte[] publisherBytes = Arrays.copyOf(storedMetadata, storedMetadata.length - 1)
+if (sha256(publisherBytes) != '94580b65309cc319020fc18bb4136b035aea2e0c20a448a3df7f7b258a90e296') {
+    throw new GradleException('WorkManager publisher metadata fingerprint changed')
+}
+def publisherMetadata = new JsonSlurper().parseText(new String(publisherBytes, 'UTF-8'))
+if (publisherMetadata.component.group != 'androidx.work' ||
+    publisherMetadata.component.module != 'work-runtime' ||
+    publisherMetadata.component.version != '2.12.0') {
+    throw new GradleException('Unexpected WorkManager publisher metadata')
+}
+
+abstract class PatchWorkManager extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.NONE)
+    abstract ConfigurableFileCollection getOriginalAar()
+
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getReplacementClasses()
+
+    @OutputFile
+    abstract RegularFileProperty getPatchedAar()
+
+    private static String sha(byte[] value) {
+        MessageDigest.getInstance('SHA-256').digest(value).encodeHex().toString()
+    }
+
+    private static Map<String, byte[]> readArchive(byte[] bytes) {
+        def result = new TreeMap<String, byte[]>()
+        new ZipInputStream(new ByteArrayInputStream(bytes)).withCloseable { zip ->
+            for (ZipEntry entry = zip.nextEntry; entry != null; entry = zip.nextEntry) {
+                if (result.containsKey(entry.name)) throw new GradleException('Duplicate archive entry')
+                result.put(entry.name, zip.readAllBytes())
+            }
+        }
+        return result
+    }
+
+    private static byte[] writeArchive(Map<String, byte[]> entries) {
+        def buffer = new ByteArrayOutputStream()
+        new ZipOutputStream(buffer).withCloseable { zip ->
+            entries.each { name, content ->
+                def crc = new CRC32()
+                crc.update(content)
+                def entry = new ZipEntry(name)
+                entry.setTimeLocal(LocalDateTime.of(1980, 1, 1, 0, 0))
+                entry.method = ZipEntry.STORED
+                entry.size = content.length
+                entry.compressedSize = content.length
+                entry.crc = crc.value
+                zip.putNextEntry(entry)
+                zip.write(content)
+                zip.closeEntry()
+            }
+        }
+        return buffer.toByteArray()
+    }
+
+    @TaskAction
+    void patch() {
+        byte[] original = originalAar.singleFile.bytes
+        if (sha(original) != 'a967c776d2c2ff9a7a541679d2fb51cefdc78d4010fcf68f3fdd4c57c29e89dc') {
+            throw new GradleException('WorkManager publisher AAR fingerprint changed')
+        }
+        def outer = readArchive(original)
+        if (!outer.containsKey('classes.jar') || outer.keySet().any {
+            it.startsWith('META-INF/') && (it.endsWith('.SF') || it.endsWith('.RSA') || it.endsWith('.DSA'))
+        }) throw new GradleException('Unexpected or signed WorkManager archive')
+        def classes = readArchive(outer.get('classes.jar'))
+        def changes = new TreeMap<String, byte[]>()
+        def root = replacementClasses.singleFile.toPath()
+        Files.walk(root).withCloseable { files ->
+            files.filter { Files.isRegularFile(it) }.forEach { path ->
+                changes.put(root.relativize(path).toString().replace(File.separatorChar, '/' as char),
+                    Files.readAllBytes(path))
+            }
+        }
+        def prefix = 'androidx/work/impl/background/systemjob/'
+        def expected = [
+            prefix + 'SystemJobScheduler.class', prefix + 'SystemJobService.class'
+        ] as Set
+        if (changes.keySet() != expected || changes.keySet().any { !classes.containsKey(it) }) {
+            throw new GradleException('Unexpected WorkManager class replacement set')
+        }
+        classes.putAll(changes)
+        outer.put('classes.jar', writeArchive(classes))
+        byte[] result = writeArchive(outer)
+        if (sha(result) != '12b8b2d67ae6f0a9dabc13d4751296fa789a7d6bec9de5bf372ecc3b59680fb6') {
+            throw new GradleException('WorkManager fork output fingerprint changed')
+        }
+        def output = patchedAar.get().asFile
+        output.parentFile.mkdirs()
+        output.bytes = result
+    }
+}
+
+configurations {
+    upstreamWork { canBeConsumed = false; canBeResolved = true; transitive = false }
+    forkApi { canBeConsumed = false; canBeResolved = false }
+    forkRuntime { canBeConsumed = false; canBeResolved = false }
+    apiElements {
+        canBeConsumed = true; canBeResolved = false
+        extendsFrom forkApi
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, 'aar'))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+        }
+    }
+    runtimeElements {
+        canBeConsumed = true; canBeResolved = false
+        extendsFrom forkRuntime
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, 'aar'))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+        }
+    }
+}
+
+dependencies { upstreamWork 'androidx.work:work-runtime:2.12.0@aar' }
+[
+    forkApi: 'releaseVariantReleaseApiPublication',
+    forkRuntime: 'releaseVariantReleaseRuntimePublication'
+].each { configuration, variantName ->
+    def variants = publisherMetadata.variants.findAll { it.name == variantName }
+    if (variants.size() != 1) throw new GradleException('Unexpected WorkManager publisher variant')
+    def variant = variants[0]
+    (variant.dependencies ?: []).each { item ->
+        if (item.keySet() != (['group', 'module', 'version'] as Set) ||
+            item.version.keySet() != (['requires'] as Set)) {
+            throw new GradleException('Unsupported WorkManager publisher dependency metadata')
+        }
+        dependencies.add(configuration, "${item.group}:${item.module}:${item.version.requires}")
+    }
+    (variant.dependencyConstraints ?: []).each { item ->
+        if (item.keySet() != (['group', 'module', 'version', 'reason'] as Set) ||
+            item.version.keySet() != (['requires'] as Set)) {
+            throw new GradleException('Unsupported WorkManager publisher constraint metadata')
+        }
+        dependencies.constraints.add(configuration, "${item.group}:${item.module}:${item.version.requires}") {
+            because(item.reason)
+        }
+    }
+}
+
+evaluationDependsOn(':workmanager-source')
+def compiler = project(':workmanager-source').tasks.named('compileReleaseJavaWithJavac', JavaCompile)
+def patch = tasks.register('patchWorkManager', PatchWorkManager) {
+    dependsOn(compiler)
+    originalAar.from(configurations.upstreamWork)
+    replacementClasses.from(compiler.flatMap { it.destinationDirectory })
+    patchedAar.set(layout.buildDirectory.file('patched/work-runtime-2.12.0-calltrack1.aar'))
+}

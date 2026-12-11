@@ -670,7 +670,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
         raise RuntimeError('Successful build receipt does not match current source')
     apks = [ROOT / 'app/build/outputs/apk/debug/app-debug.apk',
             ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']
-    aapt = ROOT / '.local/android-sdk/build-tools/35.0.0/aapt'
+    aapt = ROOT / '.local/android-sdk/build-tools/37.0.0/aapt'
     for package, apk in zip((PACKAGE, TEST_PACKAGE), apks):
         if build['artifacts'].get(str(apk.relative_to(ROOT))) != hashlib.sha256(apk.read_bytes()).hexdigest():
             raise RuntimeError('Artifact differs from successful build')

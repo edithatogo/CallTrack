@@ -99,7 +99,8 @@ jobs:
               "codeql": "2.27.6", "expires_utc": "2026-12-13",
               "profile_files": {p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
                                 for p in ("settings.gradle", "gradle/libs.versions.toml",
-                                          "app/build.gradle.kts", "build.gradle")},
+                                          "app/build.gradle.kts", "build.gradle",
+                                          "workmanager-fork/build.gradle", "workmanager-source/build.gradle")},
           }
           (out / "profile.json").write_text(json.dumps(receipt, indent=2) + "\n")
           PY
@@ -139,9 +140,10 @@ jobs:
 
           root = Path.cwd()
           out = Path(os.environ["RUNNER_TEMP"]) / "codeql-compatibility"
-          tracked = subprocess.check_output(["git", "ls-files", "app/src", "macrobenchmark/src"], text=True).splitlines()
+          tracked = subprocess.check_output(["git", "ls-files", "app/src", "macrobenchmark/src",
+                                             "workmanager-source/src"], text=True).splitlines()
           expected = {p for p in tracked if p.endswith((".kt", ".java"))}
-          production = {p for p in expected if p.startswith("app/src/main/")}
+          production = {p for p in expected if p.startswith(("app/src/main/", "workmanager-source/src/main/"))}
           observed = set()
           with (out / "source-coverage.csv").open(newline="") as stream:
               for row in csv.reader(stream):
