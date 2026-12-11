@@ -12,6 +12,12 @@ import qualify_workmanager_durable_retry as probe
 
 
 class DurableRetrySafety(unittest.TestCase):
+    def test_serial_is_a_canonical_emulator_console_port(self):
+        self.assertEqual('emulator-5558', probe.emulator_serial('emulator-5558'))
+        for value in ('emulator-1', 'emulator-5555', 'emulator-9999', 'emulator-5558;echo'):
+            with self.subTest(value=value), self.assertRaisesRegex(RuntimeError, 'dedicated emulator'):
+                probe.emulator_serial(value)
+
     def test_non_emulator_is_rejected_before_device_access(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'evidence'

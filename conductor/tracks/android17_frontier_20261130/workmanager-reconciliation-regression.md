@@ -290,3 +290,28 @@ same SHA-256 under UTC, Pacific/Kiritimati and America/Los_Angeles in an
 independent repack, and the source qualification workflow now compares clean
 Gradle builds in two timezones. Hosted qualification must still pass; the
 failed hosted run remains part of the record.
+
+The subsequent [hosted source qualification](https://github.com/edithatogo/CallTrack/actions/runs/48722442384)
+passed, including its two-timezone comparison. The separate hosted CodeQL gate
+found five command-line injection findings in the emulator driver, and its
+Java analysis built the fork with JDK 21 instead of the qualified JDK 25. The
+driver now resolves the SDK executable from the established local SDK path and
+validates and reconstructs emulator serials; the source module selects a JDK 25
+compiler even when analysis runs Gradle on JDK 21. The latter configuration
+reproduced the expected AAR fingerprint locally. Hosted CodeQL must still
+qualify these changes; no security finding or gate is suppressed. A local
+CodeQL 2.27.6 run with the hosted local threat model and the same command-line
+injection query reproduced all five findings before the driver change and
+reported none after it. The paired SARIF files remain in the private evidence
+directory.
+
+The complete synthetic retry driver then passed on the fresh API 37 emulator
+with the same source-bound app and test APK hashes above. After abrupt process
+death, the retry ran without forcing after 53.7 seconds, preserved the existing
+job and rescheduled missing work. After reboot, the persisted retry was
+observed and explicitly forced; both work records and cleanup were verified.
+The private overall receipt SHA-256 is
+`199afdafc08f8972f879e7974867c7d40960cf915358cd66920071253f823fe6`.
+The earlier interrupted emulator's cleanup and the two upstream Wi-Fi
+assumption-skipped cases remain open. This result does not establish an
+automatic delivery time after reboot or authorize production trigger enablement.

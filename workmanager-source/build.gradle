@@ -27,5 +27,8 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach {
+    javaCompiler.set(javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    })
     options.compilerArgs.addAll(['-Xlint:deprecation', '-Werror'])
 }

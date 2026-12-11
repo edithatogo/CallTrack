@@ -187,3 +187,11 @@ unresponsive. A separate reboot check passed on a fresh dedicated API 37
 emulator, with verified package cleanup and an explicitly forced scheduler
 run. Physical retesting remains deferred and Android 18-only work remains on
 hold.
+
+The hardened driver subsequently completed both scenarios on the fresh API 37
+emulator: automatic retry after abrupt process death and persisted retry after
+reboot with an explicitly forced run. Synthetic package cleanup passed. The
+hosted source qualification passed, while the hosted CodeQL findings and JDK
+selection fix require a fresh protected run. The original interrupted
+emulator's cleanup and two upstream Wi-Fi assumption-skipped cases remain open;
+production content triggers remain disabled.

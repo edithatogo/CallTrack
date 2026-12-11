@@ -2,7 +2,6 @@
 """Run synthetic retry persistence checks on the dedicated API 37 emulator."""
 import argparse
 import hashlib
-import os
 import json
 import re
 import sqlite3
@@ -13,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = None
-ADB = None
+ADB = str(ROOT / '.local/android-sdk/platform-tools/adb')
 SERIAL = None
 EXPECTED_AVD = None
 APP = 'org.calltrack.community.dev'
@@ -288,23 +287,28 @@ def reboot(result):
     inspect_recovery(result, 'reboot', rebooted=True)
 
 
+def emulator_serial(value):
+    match = re.fullmatch(r'emulator-([0-9]+)', value)
+    if match is None:
+        raise RuntimeError('A dedicated emulator serial is required')
+    port = int(match.group(1))
+    if not 5554 <= port <= 5682 or port % 2:
+        raise RuntimeError('A dedicated emulator serial is required')
+    return f'emulator-{port}'
+
+
 def main():
-    global OUT, ADB, SERIAL, EXPECTED_AVD
+    global OUT, SERIAL, EXPECTED_AVD
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--serial', required=True)
     parser.add_argument('--avd', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reboot-only', action='store_true')
     args = parser.parse_args()
-    if not re.fullmatch(r'emulator-[0-9]+', args.serial):
-        raise RuntimeError('A dedicated emulator serial is required')
+    SERIAL = emulator_serial(args.serial)
     if not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', args.avd):
         raise RuntimeError('A dedicated AVD name is required')
-    sdk = os.environ.get('ANDROID_HOME')
-    if not sdk:
-        raise RuntimeError('ANDROID_HOME is required')
-    ADB = str(Path(sdk) / 'platform-tools/adb')
-    SERIAL, EXPECTED_AVD, OUT = args.serial, args.avd, args.output.resolve()
+    EXPECTED_AVD, OUT = args.avd, args.output.resolve()
     OUT.mkdir(mode=0o700, parents=True, exist_ok=False)
     healthy()
     if not absent(APP) or not absent(TEST):
