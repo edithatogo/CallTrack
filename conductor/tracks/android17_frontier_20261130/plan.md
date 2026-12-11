@@ -48,16 +48,16 @@ record the API assessments, proposed paths, selectors and prerequisites.
   phone and unified-provider changes. The test confirmed each registration across
   Android job namespaces, observed the CallLog authority in the worker, rearmed
   the second request, and removed the fixture rows. The probe makes no automatic
-  delivery attempt. A [process-recovery probe](trigger-recovery-observations.md)
-  fails after prior completed WorkManager requests on both local and hosted
-  Android 17 emulators. Production rearming across process death, reboot,
-  permissions and activation changes, and real calling-app emissions need their
-  own evidence. Existing periodic recovery and durable per-calendar delivery
-  remain authoritative. A local diagnostic using a modified, unpublished
-  WorkManager 2.12 artifact passed the original process-death scenario; the
-  [PR #201](https://github.com/edithatogo/CallTrack/pull/201) description records
-  its limits. Enumeration-failure retry and the gate with an officially
-  qualified dependency remain open; production triggers remain disabled.
+  delivery attempt. An earlier [process-recovery probe](trigger-recovery-observations.md)
+  failed after prior completed WorkManager requests on local and hosted Android
+  17 emulators. [PR #201](https://github.com/edithatogo/CallTrack/pull/201)
+  merged a source-derived WorkManager 2.12.0 correction after the hosted
+  process-recovery and retry checks passed; it is a locally maintained fork,
+  not an upstream WorkManager release. The [qualification record](workmanager-reconciliation-regression.md)
+  retains the earlier failures and limits. Production rearming across process
+  death, reboot, permissions and activation changes, and real calling-app
+  emissions need their own evidence. Existing periodic recovery and durable
+  per-calendar delivery remain authoritative; production triggers remain disabled.
 
 ### Android 17 development checkpoint
 
@@ -156,7 +156,7 @@ tree after the protected hosted checks passed.
 
 ## 4. Acceptance and integration
 
-Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206); the process-death failure remains in [PR #201](https://github.com/edithatogo/CallTrack/pull/201). [PR #203](https://github.com/edithatogo/CallTrack/pull/203) and [PR #219](https://github.com/edithatogo/CallTrack/pull/219) provide partial native signing evidence, not a completed signing promotion.
+Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206). [PR #201](https://github.com/edithatogo/CallTrack/pull/201) merged the qualified synthetic process-recovery correction; it does not qualify production trigger activation. [PR #203](https://github.com/edithatogo/CallTrack/pull/203) and [PR #219](https://github.com/edithatogo/CallTrack/pull/219) provide partial native signing evidence, not a completed signing promotion.
 
 - [ ] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`

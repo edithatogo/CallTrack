@@ -1,5 +1,14 @@
 # Track 32 integrator handoff
 
+## Recovery integration checkpoint — 12 December 2026
+
+Owner: Codex chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834`.
+Reconciliation checkout: `/Users/doughnut/.codex/worktrees/calltrack-201-conductor-20261212/calltrack`.
+Scope: Track 32 plan and recovery evidence, plus the live track registry.
+Native scope: synthetic emulator and hosted evidence only; the physical retest
+remains deferred. PR #201 merged. The next operation is to qualify this status
+update and continue the separately recorded production-trigger gates.
+
 Date: 1 December 2026 (Australia/Brisbane).
 Inspected base: `4d964fe16eb4fd29a174169e27fb08bff374ae8f` (main, PR #179).
 Branch: `track32/generic-launcher-shortcuts-20261201`.

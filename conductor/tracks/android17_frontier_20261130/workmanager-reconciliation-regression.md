@@ -459,3 +459,13 @@ private instrumentation log SHA-256 is
 `b1f5db83d2e40080fa3ab19904b3ed1cd673a71445168cc2cc54baeb0dcfe968`.
 Its synthetic packages were removed. This local pass does not replace the
 required hosted UI gate.
+
+## Merged receiving-head qualification — 12 December 2026
+
+[PR #201](https://github.com/edithatogo/CallTrack/pull/201) merged at
+`43b4774a33ae10e12cbe75634db5603f6d38b091` after its exact head passed the
+[hosted Android 17 UI, accessibility and recovery gate](https://github.com/edithatogo/CallTrack/actions/runs/48800341801)
+and the [isolated WorkManager reconciliation diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/48800341821)
+on attempt 2. The earlier UI failure and the diagnostic's first attempt, which
+encountered an HTTP 429 before native testing, remain part of the record.
+Production content triggers remain disabled; the physical retest is deferred.

@@ -3,7 +3,9 @@
 These checks use synthetic fixtures and a debug-only WorkManager probe. They do
 not turn on automatic call delivery or close the production, physical-provider,
 cloud, accessibility, recovery or release gates. [PR #201](https://github.com/edithatogo/CallTrack/pull/201)
-retains the proposed process-recovery test as blocked while its hosted gate fails.
+subsequently merged the source-derived WorkManager correction after hosted
+process-recovery and retry qualification. The [qualification record](workmanager-reconciliation-regression.md)
+retains the earlier failures and later evidence. Production triggers remain off.
 
 ## Process death after earlier work
 
@@ -32,14 +34,14 @@ strongly suggest a reconciliation race involving retained completed-work mapping
 they do not establish every triggering condition or an upstream fix.
 
 Do not depend on one notification surviving this sequence or prune other work
-history to make the test pass. The next increment needs a supported, tested
-recovery design and the unchanged hosted process, accessibility and recovery
-checks. The existing periodic scan and durable per-calendar protections stay in
+history to make the test pass. At this checkpoint, a tested recovery design and
+the unchanged hosted process, accessibility and recovery checks were still
+needed. The existing periodic scan and durable per-calendar protections stay in
 place. Real calling-app provider notifications remain a separate qualification.
 
 A separate local reboot exploration passed after allowing Android's package-state
 write to settle and verifying an unlocked user and non-stopped app. It does not
-close the production reboot gate. The [blocked PR](https://github.com/edithatogo/CallTrack/pull/201)
+close the production reboot gate. [PR #201](https://github.com/edithatogo/CallTrack/pull/201)
 links the earlier failures, standalone comparison and cleanup details.
 
 ## Earlier diagnostic and reboot receipts
