@@ -222,7 +222,16 @@ jobs:
             done
           ) > "$diagnostics/device-health.txt" 2>&1 &
           health_pid=$!
-          trap 'kill "$logcat_pid" "$health_pid" 2>/dev/null || true; wait "$logcat_pid" "$health_pid" 2>/dev/null || true' EXIT
+          (
+            sleep 90
+            "$JAVA_HOME/bin/jcmd" -l > "$diagnostics/java-processes.txt" 2>&1 || true
+            while read -r pid; do
+              timeout 15 "$JAVA_HOME/bin/jcmd" "$pid" Thread.print \
+                > "$diagnostics/java-threads-$pid.txt" 2>&1 || true
+            done < <(awk '/^[0-9]+ / {print $1}' "$diagnostics/java-processes.txt")
+          ) &
+          threads_pid=$!
+          trap 'kill "$logcat_pid" "$health_pid" "$threads_pid" 2>/dev/null || true; wait "$logcat_pid" "$health_pid" "$threads_pid" 2>/dev/null || true' EXIT
           ./gradlew :macrobenchmark:verifyBenchmark \
             -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true \
             --info --console=plain

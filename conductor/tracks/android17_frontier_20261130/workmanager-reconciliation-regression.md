@@ -360,3 +360,14 @@ the four benchmark cases or explain the hosted timeout. Its synthetic app was
 removed after the check. The workflow now builds the same benchmark APKs before
 booting the hosted emulator and retains bounded device diagnostics if the
 unchanged four-case benchmark fails. A fresh hosted pass is still required.
+
+On candidate `cd8e28f8`, the [hosted retry diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/48768281418)
+and strict Compose lifecycle recovery passed. Its [hosted UI run](https://github.com/edithatogo/CallTrack/actions/runs/48768281492)
+again passed the four journey receipts, but its benchmark still timed out after
+the APKs were built before emulator startup. ADB continued to report a device,
+while the retained filtered test log showed no benchmark test starting; that
+host-side state alone does not establish that all device services responded.
+The job-owned emulator accepted its normal shutdown command. Capture bounded
+Java thread dumps during a future long benchmark to identify the wait before
+changing the benchmark or its four-case verification. This is not a passing
+hosted UI gate.
