@@ -28,10 +28,10 @@ pluginManagement {
     }
 }
 // Temporary analysis compiler compatibility (issue #207).
-// Observed default-setup environment for CodeQL action 4.39.5 / CLI 2.27.6.
+// Observed default-setup environments for CodeQL actions 4.39.5 and 4.39.6 / CLI 2.27.6.
 def managedCodeql = providers.environmentVariable('CODE_SCANNING_IS_STEADY_STATE_DEFAULT_SETUP').orNull == 'true' &&
     providers.environmentVariable('CODEQL_ACTION_INIT_HAS_RUN').orNull == 'true' &&
-    providers.environmentVariable('CODEQL_ACTION_VERSION').orNull == '4.39.5'
+    (providers.environmentVariable('CODEQL_ACTION_VERSION').orNull in ['4.39.5', '4.39.6'])
 def diagnosticCodeql = providers.environmentVariable('GITHUB_WORKFLOW').orNull == 'Kotlin CodeQL compatibility experiment' &&
     (providers.environmentVariable('GITHUB_EVENT_NAME').orNull in ['pull_request', 'push']) &&
     providers.environmentVariable('CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE').orNull == '2.27.6'

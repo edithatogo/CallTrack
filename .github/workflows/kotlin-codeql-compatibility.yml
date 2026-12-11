@@ -78,6 +78,18 @@ jobs:
           GRADLE
           bash scripts/codeql_catalog_check.sh production
           bash scripts/codeql_catalog_check.sh analysis
+          # Exercise the managed-action guard itself as well as the diagnostic
+          # profile. An unrecognized action must keep the production compiler.
+          for selection in '4.39.6:2.4.21' '4.39.7:2.5.0'; do
+            action_version="${selection%%:*}"
+            compiler="${selection##*:}"
+            env -u CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE \
+              CODE_SCANNING_IS_STEADY_STATE_DEFAULT_SETUP=true \
+              CODEQL_ACTION_INIT_HAS_RUN=true CODEQL_ACTION_VERSION="$action_version" \
+              CALLTRACK_EXPECTED_COMPILER="$compiler" \
+              sh gradlew --no-daemon --console=plain -q -I "$RUNNER_TEMP/verify-kotlin-catalog.gradle" help \
+              > "$RUNNER_TEMP/codeql-compatibility/managed-$action_version-catalog.log" 2>&1
+          done
           git diff --exit-code HEAD
           .venv/bin/python - <<'PY'
           import datetime
