@@ -336,3 +336,12 @@ before the 300-second limit. The local receipt remains failed despite verified
 fixture cleanup, package removal and emulator restoration. The earlier local
 accessibility pass and the hosted passing accessibility receipt remain separate
 evidence for their respective APKs.
+
+The next [hosted diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/48734057148)
+failed because its first instrumentation process crashed before reporting a
+test start. The other two reconciliation controls passed and package cleanup
+was verified. No crash buffer was retained, so the cause is not established.
+The direct-control setup now precompiles only the two fresh fixture packages,
+matching the existing UI and durable-retry drivers, and captures the emulator's
+crash buffer if an instrumentation control fails. It does not retry or accept a
+failed control. Require a fresh hosted run and preserve this failure.

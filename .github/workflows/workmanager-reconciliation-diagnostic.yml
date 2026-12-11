@@ -125,6 +125,12 @@ jobs:
           trap cleanup EXIT
           adb install app/build/outputs/apk/debug/app-debug.apk
           adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          # Match the UI and durable-retry harnesses: compile only the two
+          # fresh fixture packages before the first instrumentation launch.
+          for package in "$app" "$testapp"; do
+            adb shell cmd package compile -m speed "$package" | tr -d '\r' | tee "$out/$package-compile.log"
+            grep -Fxq 'Success' "$out/$package-compile.log"
+          done
           status=0
           testclass=com.markobl.calllogsync.slice.WorkManagerReconciliationDiagnosticTest
           for method in intactContentJobControl retainedTerminalMappingDoesNotResetValidContentJob missingUnfinishedJobResetsOnlyMissingWork; do
@@ -136,10 +142,14 @@ jobs:
                 printf '%s\tpassed\n' "$method" >> "$out/results.tsv"
               else
                 printf '%s\tfailed-or-incomplete\n' "$method" >> "$out/results.tsv"
+                timeout 20 "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 logcat -d -b crash -t 400 \
+                  > "$out/$method-crash.log" 2>&1 || true
                 status=1
               fi
             else
               printf '%s\tinstrumentation-failed\n' "$method" >> "$out/results.tsv"
+              timeout 20 "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 logcat -d -b crash -t 400 \
+                > "$out/$method-crash.log" 2>&1 || true
               status=1
             fi
           done
