@@ -42,6 +42,28 @@ write to settle and verifying an unlocked user and non-stopped app. It does not
 close the production reboot gate. The [blocked PR](https://github.com/edithatogo/CallTrack/pull/201)
 links the earlier failures, standalone comparison and cleanup details.
 
+## Earlier diagnostic and reboot receipts
+
+On the dedicated Android 17 ARM64 emulator, a synthetic call-history request
+was registered before a reboot. The final exploratory run allowed Android's
+package-state write to settle, then confirmed the app was not stopped and the
+user was unlocked after reboot. A WorkManager job reappeared; a tagged synthetic
+call-log insertion was followed by the exact request reporting `SUCCEEDED` and
+the CallLog authority. Cleanup removed the fixture and packages. The earlier
+immediate-reboot attempts did not establish a regression: one had not confirmed
+user unlock, and another found the fresh app stopped after reboot.
+
+The debug app and test APKs were built from Android source at `6a95475`; their
+SHA-256 values were `a8fa50d279363ebf7c91c3af149b652d1be878feed1c76a45a4d1232c30d1339`
+and `118debc41b4f9034cf66ff94f38743ce764586514df24604481654b5927133f6`.
+The local exploratory runner and private receipt are retained in this
+qualification workspace; their SHA-256 values are
+`25991a81d1844f68a03c69907f7b35089aa972d5829732a0fb8cb331b52c7594`
+and `bc21c74f98bf1405dc3bfc55a080be31bea535c39f95b7d7a946787b5d163a2d`.
+This local result is not the protected hosted reboot gate.
+
+The [initial hosted failure](https://github.com/edithatogo/CallTrack/actions/runs/47370603843), [separate hosted diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/47376841728) and [debug-logging diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/47381689344) remain part of the failure history. The earlier instrumentation-interference hypothesis is superseded by the later shell-driven reproduction after completed work. None of these results proves a production fix.
+
 ## Matched native comparison reviewed on 6 December 2026
 
 The [diagnostic comparison](https://github.com/edithatogo/CallTrack/actions/runs/47599378877)
@@ -114,3 +136,17 @@ at PR #201 head `382e730f00119ac93c4c07e5ffd08fc84ab8ad53`, with SHA-256 values
 `a7bcc3f9e79c1dd050c5ebacdcab8bca095eea05122acbdcd777b4115b5983c4` respectively.
 Source-bound receipts and screenshots remain in the private qualification
 workspace; the PR description records the publicly shareable outcomes.
+
+## Upstream regression preparation
+
+The full [receiving-head run 47643780326](https://github.com/edithatogo/CallTrack/actions/runs/47643780326/job/146063911263)
+on `395141b4` reproduced the process-death timeout and verified fixture
+cleanup and package removal. The [test-only upstream proposal](workmanager-reconciliation-regression.md)
+contains two desired-behaviour regression cases for the pinned AndroidX
+JobSchedulerNamespaceTest. They distinguish retained terminal mappings
+from missing unfinished jobs and preserve the valid content-trigger job
+and its schedule timestamp. No actual library test result or correction
+is claimed. Receive accepted main `cd500eb9e2d768039d48bd218f68d9c026f17737` without changing the
+existing app-level test assertions.
+
+The [direct published-library diagnostic](workmanager-reconciliation-regression.md#direct-published-library-diagnostic--7-december-2026) adds an isolated API 37 reproduction of the actual reconcile method, with a control and both desired-state regressions. Execution is pending. Original app-level recovery and production trigger-off boundary remain unchanged.

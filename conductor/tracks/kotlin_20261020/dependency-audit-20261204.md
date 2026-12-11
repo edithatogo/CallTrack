@@ -136,6 +136,19 @@ remain distinct; source coverage does not prove compiler/plugin semantic
 equivalence. Reassess at any extractor update and before expiry. No
 production promotion or security exception activation on main is claimed.
 
+### Managed action update — 11 December 2026
+
+The [new managed run](https://github.com/edithatogo/CallTrack/actions/runs/48726467812/job/149785068297)
+used CodeQL action 4.39.6 with CLI 2.27.6. Its earlier WorkManager AAR
+fingerprint error was resolved, exposing the existing Kotlin 2.5 extractor
+incompatibility because the guard recognized only action 4.39.5. Extend the
+same expiring, analysis-only profile to the observed 4.39.6 action. The
+independent diagnostic now exercises that exact managed selection and an
+unrecognized-version control, in addition to its production and diagnostic
+catalog checks. Keep the 13 December UTC expiry, source coverage, SARIF,
+dependency verification and required managed analysis unchanged. Fresh hosted
+managed and independent passes are required before accepting this update.
+
 ## Managed compatibility qualification and receiving-main continuity
 
 The [managed run](https://github.com/edithatogo/CallTrack/actions/runs/47647027766/job/146074199773)

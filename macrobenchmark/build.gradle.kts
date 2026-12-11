@@ -32,6 +32,10 @@ android {
 androidComponents {
     beforeVariants { it.enable = it.buildType == "benchmark" }
 }
+// The tested APK already contains its runtime; this configuration selects the APK itself.
+configurations.matching { it.name == "benchmarkTestedApks" }.configureEach {
+    isTransitive = false
+}
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11

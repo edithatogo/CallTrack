@@ -142,3 +142,56 @@ matrix, and the added tests do not yet cover every item. No checks are waived.
 
 Do not merge this branch in this lane. Keep this first entry increment separate
 from adaptive scenes, widgets, scheduling changes and all four experiments.
+
+## WorkManager recovery ownership — 9 December 2026
+
+Chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834` owns the recovery investigation in
+`/Users/doughnut/.codex/worktrees/calltrack-workmanager-recovery-20261209/calltrack`,
+originally based on PR #201 head `9bf96479` and reconciled with `b52dbe05`.
+Its isolated AndroidX test checkout is
+`/Users/doughnut/.codex/worktrees/calltrack-androidx-retry-20261209/androidx`.
+The isolated retry candidate and its released-ABI diagnostic have now been
+exercised on the dedicated Android 17 emulator. See the
+[source-bound checkpoint](workmanager-reconciliation-regression.md#retry-and-released-abi-diagnostic--9-december-2026)
+for the passing local process-death probe, the bounded-retry limitation and the
+remaining dependency and hosted qualification. Existing production scheduling,
+accessibility, recovery and security gates remain unchanged; the physical call
+retest stays deferred. Android 18-only implementation remains deferred until
+Android 17 implementation is complete.
+
+The same chat now owns durable-retry and dependency qualification in the
+isolated AndroidX release checkout
+`/Users/doughnut/.codex/worktrees/calltrack-androidx-release-20261209/androidx`,
+based on Google's WorkManager 2.12.0 source commit `cbf5ea2a`. The next operation
+is a source build and comparison with the published artifact, followed by retry
+qualification. The previous experimental and application probe worktrees remain
+preserved; no physical retest or Android 18-only work is in scope.
+
+The same chat owns the separate experimental dependency-integration checkout
+`/Users/doughnut/.codex/worktrees/calltrack-workmanager-fork-integration-20261209/calltrack`.
+Its scope is the source-qualified WorkManager project dependency and its tests;
+production promotion and shared Conductor integration remain with the recovery
+checkout. The integration is experimental until source reproducibility and all
+existing native and protected gates pass.
+
+On 11 December, the integration checkout corrected the packaged initializer and
+verified its presence alongside the patched scheduler and service in the APK.
+The synthetic retry survived abrupt process death, but Android did not dispatch
+it within the diagnostic's two-minute window, including with a scheduling
+deadline. That failed receipt is retained; automatic retry remains unqualified
+for that first setup. A later user-launched synthetic setup received the retry
+without forcing it after 258.1 seconds and preserved the existing job. Its
+separate reboot scenario was interrupted when PortableSSD disconnected; the
+original reboot fixture's cleanup remains unverified because that emulator is
+unresponsive. A separate reboot check passed on a fresh dedicated API 37
+emulator, with verified package cleanup and an explicitly forced scheduler
+run. Physical retesting remains deferred and Android 18-only work remains on
+hold.
+
+The hardened driver subsequently completed both scenarios on the fresh API 37
+emulator: automatic retry after abrupt process death and persisted retry after
+reboot with an explicitly forced run. Synthetic package cleanup passed. The
+hosted source qualification passed, while the hosted CodeQL findings and JDK
+selection fix require a fresh protected run. The original interrupted
+emulator's cleanup and two upstream Wi-Fi assumption-skipped cases remain open;
+production content triggers remain disabled.

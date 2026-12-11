@@ -287,6 +287,7 @@ def qualify(serial):
         process = subprocess.Popen([str(ROOT / '.local/android-sdk/platform-tools/adb'), '-s', serial, *args],
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         terminated = False
+        recorded = False
         try:
             deadline = time.monotonic() + 40
             while time.monotonic() < deadline:
@@ -295,6 +296,8 @@ def qualify(serial):
                 if event_count() == expected:
                     if PACKAGE not in command('shell', 'ps', '-A', '-o', 'NAME').splitlines():
                         raise RuntimeError('Held application process disappeared before host termination')
+                    if process.poll() is not None:
+                        raise RuntimeError('Held insertion exited before host termination')
                     command('shell', 'am', 'force-stop', PACKAGE)
                     if PACKAGE in command('shell', 'ps', '-A', '-o', 'NAME').splitlines():
                         raise RuntimeError('Held application process survived force-stop')
@@ -306,19 +309,31 @@ def qualify(serial):
             output, _ = process.communicate(timeout=30)
             receipt['steps'].append({'args': args, 'exit_code': process.returncode,
                                      'output': output, 'expected_process_termination': True})
+            recorded = True
             for key, value in re.findall(r'INSTRUMENTATION_STATUS: (fixtureCalendar|expectedEvents|fixtureSourceAt)=(\d+)', output):
                 metadata[key] = int(value)
             if metadata['expectedEvents'] != expected:
                 raise RuntimeError('Held insertion metadata was not committed before process termination')
             receipt['held_process_termination_verified'] = True
         finally:
-            if process.poll() is None:
-                command('shell', 'am', 'force-stop', PACKAGE)
+            if not recorded:
+                # Early guest death and cleanup-only termination are failure evidence.
                 try:
-                    process.communicate(timeout=15)
-                except subprocess.TimeoutExpired:
-                    process.terminate()
-                    process.communicate(timeout=15)
+                    if process.poll() is None:
+                        command('shell', 'am', 'force-stop', PACKAGE)
+                except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+                    receipt['held_insertion_stop_error'] = type(error).__name__
+                try:
+                    try:
+                        output, _ = process.communicate(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        # Stop only the owned host adb subprocess after scoped guest cleanup.
+                        process.kill()
+                        output, _ = process.communicate(timeout=15)
+                    receipt['steps'].append({'args': args, 'exit_code': process.returncode,
+                                             'output': output, 'expected_process_termination': False})
+                except (OSError, subprocess.SubprocessError) as error:
+                    receipt['held_instrumentation_capture_error'] = type(error).__name__
 
     if command('shell', 'getprop', 'ro.kernel.qemu') != '1':
         raise RuntimeError('Not an emulator')
