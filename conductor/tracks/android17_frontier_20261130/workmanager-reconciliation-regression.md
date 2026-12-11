@@ -315,3 +315,24 @@ The private overall receipt SHA-256 is
 The earlier interrupted emulator's cleanup and the two upstream Wi-Fi
 assumption-skipped cases remain open. This result does not establish an
 automatic delivery time after reboot or authorize production trigger enablement.
+
+On receiving candidate `4e2dfe5b`, the [hosted WorkManager job](https://github.com/edithatogo/CallTrack/actions/runs/48728004979)
+passed its direct reconciliation controls and complete durable-retry driver.
+Its process-death retry ran automatically after 45.3 seconds; the reboot
+scenario verified persistence and explicitly forced the retry. Both scenarios
+verified fixture and package cleanup. The [hosted UI job](https://github.com/edithatogo/CallTrack/actions/runs/48728005055)
+retained passing settings, imports, recovery and accessibility receipts, but
+the overall required job was cancelled at its 40-minute limit during the
+benchmark. It is not a passing required check. Allow 60 minutes for the same
+job and bound the unchanged benchmark step to 20 minutes; retain its reports
+on failure or cancellation. All four benchmark cases and UI assertions remain
+required on a fresh hosted run.
+
+A subsequent local rebuild passed its unit, lint and APK packaging checks;
+the preserving-recovery suite passed against its exact APKs. On the same fresh
+local emulator, the accessibility runner reported one test finished with zero
+failures and retained captures for all four screens, but its command did not return
+before the 300-second limit. The local receipt remains failed despite verified
+fixture cleanup, package removal and emulator restoration. The earlier local
+accessibility pass and the hosted passing accessibility receipt remain separate
+evidence for their respective APKs.

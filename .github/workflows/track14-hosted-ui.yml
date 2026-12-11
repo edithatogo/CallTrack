@@ -34,7 +34,9 @@ concurrency:
 jobs:
   hosted-ui:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Allow the unchanged UI suites and a bounded benchmark to finish on a
+    # slower hosted emulator; neither assertion set is optional.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -194,13 +196,14 @@ jobs:
           done
       - name: Exercise startup and history benchmarks on the job-owned emulator
         id: benchmark
+        timeout-minutes: 20
         env:
           ANDROID_SERIAL: emulator-5554
         run: |
           ./gradlew :macrobenchmark:verifyBenchmark \
             -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true
       - name: Retain failed benchmark reports
-        if: failure() && steps.benchmark.outcome == 'failure'
+        if: always() && (steps.benchmark.outcome == 'failure' || steps.benchmark.outcome == 'cancelled')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android17-hosted-benchmark-failure-${{ github.run_attempt }}
