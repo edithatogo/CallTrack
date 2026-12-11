@@ -66,9 +66,16 @@ jobs:
           sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
           test -n "$sdkmanager_path"
           "$sdkmanager_path" "platforms;android-37.1" "build-tools;35.0.0" "build-tools;36.0.0"
-          ./gradlew --no-daemon --no-build-cache --rerun-tasks --dependency-verification=strict \
+          TZ=UTC ./gradlew --no-daemon --no-build-cache --rerun-tasks --dependency-verification=strict \
             :workmanager-fork:patchWorkManager :workmanager-source:lintRelease \
             | tee "$RUNNER_TEMP/workmanager-qualification/build.log"
+          cp workmanager-fork/build/patched/work-runtime-2.12.0-calltrack1.aar \
+            "$RUNNER_TEMP/workmanager-qualification/fork-utc.aar"
+          TZ=Pacific/Kiritimati ./gradlew --no-daemon --no-build-cache --rerun-tasks \
+            --dependency-verification=strict :workmanager-fork:patchWorkManager \
+            | tee "$RUNNER_TEMP/workmanager-qualification/build-east.log"
+          cmp "$RUNNER_TEMP/workmanager-qualification/fork-utc.aar" \
+            workmanager-fork/build/patched/work-runtime-2.12.0-calltrack1.aar
           sha256sum workmanager-fork/build/patched/work-runtime-2.12.0-calltrack1.aar \
             > "$RUNNER_TEMP/workmanager-qualification/fork-aar.sha256"
           find workmanager-source/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes \

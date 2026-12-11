@@ -23,7 +23,8 @@ Gradle resolves the original `work-runtime-2.12.0.aar` through the existing
 strict dependency-verification policy. The fork task additionally checks that
 AAR's SHA-256, the publisher metadata SHA-256, the exact compiled replacement
 set and the resulting AAR SHA-256. All other publisher AAR entries, including
-inspector and licence metadata, are retained. A project dependency supplies the
+inspector and licence metadata, are retained. ZIP timestamps avoid the JDK's
+timezone-dependent epoch sentinel. A project dependency supplies the
 publisher's transitive graph; the app packages the generated AAR as a local file
 dependency so Android's build tools include its classes in the APK. The build
 fails configuration if the catalog version changes; future upgrades need a fresh

@@ -71,7 +71,8 @@ abstract class PatchWorkManager extends DefaultTask {
                 def crc = new CRC32()
                 crc.update(content)
                 def entry = new ZipEntry(name)
-                entry.setTimeLocal(LocalDateTime.of(1980, 1, 1, 0, 0))
+                // The ZIP epoch itself is a JDK sentinel that adds a timezone-dependent extra field.
+                entry.setTimeLocal(LocalDateTime.of(2000, 1, 1, 0, 0))
                 entry.method = ZipEntry.STORED
                 entry.size = content.length
                 entry.compressedSize = content.length
@@ -113,7 +114,7 @@ abstract class PatchWorkManager extends DefaultTask {
         classes.putAll(changes)
         outer.put('classes.jar', writeArchive(classes))
         byte[] result = writeArchive(outer)
-        if (sha(result) != '12b8b2d67ae6f0a9dabc13d4751296fa789a7d6bec9de5bf372ecc3b59680fb6') {
+        if (sha(result) != 'b8ea0b85b1c2d6c27c7b83f1477067687674015b44689c9bdc1e266c66bd48fd') {
             throw new GradleException('WorkManager fork output fingerprint changed')
         }
         def output = patchedAar.get().asFile

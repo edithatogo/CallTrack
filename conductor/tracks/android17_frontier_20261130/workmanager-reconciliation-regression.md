@@ -275,3 +275,18 @@ was present after reboot, the test explicitly forced its execution, the two
 synthetic work records were recovered, and fixture/package cleanup passed. The
 old disconnected emulator remains unresponsive, so cleanup of its interrupted
 reboot fixture is not verified.
+
+The released-source JVM suite passed 295 tests with no failures or skips. The
+full Android 17 upstream instrumentation run reported 510 tests: 508 passed
+and two Wi-Fi constraint tests were skipped by upstream assumptions after a
+Wi-Fi toggle timeout. Its package was removed; Wi-Fi returned to its initial
+state after Android completed the asynchronous toggle. Those two cases remain
+an explicit upstream qualification gap, not passing tests.
+
+The first hosted run rejected the fork's AAR fingerprint across Mac and Linux.
+The exact ZIP epoch was treated as a JDK sentinel and introduced a
+timezone-dependent extra field. A non-sentinel fixed timestamp produced the
+same SHA-256 under UTC, Pacific/Kiritimati and America/Los_Angeles in an
+independent repack, and the source qualification workflow now compares clean
+Gradle builds in two timezones. Hosted qualification must still pass; the
+failed hosted run remains part of the record.
