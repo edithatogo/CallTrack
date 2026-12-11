@@ -418,7 +418,7 @@ physical retest remains deferred.
 
 The original full AndroidX instrumentation run remains recorded as 508 passes
 and two assumption skips. For a separate focused qualification, the
-[test-only Wi-Fi fixture patch](../../../workmanager-fork/android17-network-test-fixture.patch)
+[test-only Wi-Fi fixture patch](android17-network-test-fixture.patch)
 waited for the actual radio and validated network state, preserved the four
 original network-constraint assertions, and treated setup timeout as failure.
 All four cases passed without skips on the synthetic Android 17 emulator,
