@@ -379,3 +379,23 @@ It is not yet established whether that error also caused the earlier timeouts.
 The benchmark invocation now limits Gradle to one worker as a focused mitigation;
 the test cases, their verification and the timeout are unchanged. A passing
 hosted run is required before accepting the mitigation.
+
+A build-only local probe reproduced the same state error with one worker. Its
+stack trace led to the string task path used to build the patched AAR; replacing
+it with the actual task provider moved the probe past that error. The benchmark
+APK lookup then tried to resolve unrelated desktop variants of the app's runtime
+dependencies. Selecting only the already-packaged tested APK allowed the same
+probe to resolve `org.calltrack.community.dev.benchmark` offline. The application
+still resolves and packages its full runtime graph. The single-worker mitigation
+has been removed; a fresh hosted benchmark and all existing checks remain
+required before promoting this fix.
+
+With those repository changes, the focused app-ID probe passed offline using
+normal Gradle worker settings. The local Android 17 benchmark then ran all four
+cases with zero failures or skips, and the existing verification task accepted
+the result. Its JUnit XML SHA-256 is
+`c62b4ae0ce102b35d89bda3c17eb1c686e95fa545595ca8e6e53d8dd13cd2470`;
+the synthetic benchmark packages were absent after the run and the dedicated
+emulator was stopped. Local `ktlintCheck`, `detekt`, debug lint, unit tests and
+APK builds also passed. The debug APK matched the earlier local recovery-tested
+APK byte for byte. The hosted accessibility and benchmark gate is still required.

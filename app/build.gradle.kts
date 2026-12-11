@@ -12,9 +12,11 @@ plugins {
 
 val developmentRelease = providers.gradleProperty("calltrackDevelopmentRelease").orNull == "true"
 val strictVersions = providers.gradleProperty("strictVersions").orNull == "true"
+val workManagerFork = project(":workmanager-fork")
+evaluationDependsOn(workManagerFork.path)
 val patchedWorkManager = files(
-    project(":workmanager-fork").layout.buildDirectory.file("patched/work-runtime-2.12.0-calltrack1.aar"),
-).builtBy(":workmanager-fork:patchWorkManager")
+    workManagerFork.layout.buildDirectory.file("patched/work-runtime-2.12.0-calltrack1.aar"),
+).builtBy(workManagerFork.tasks.named("patchWorkManager"))
 
 // WorkManager's released reconciliation resets unrelated jobs. Fail closed on
 // an upgrade until the upstream correction and the complete graph are requalified.
