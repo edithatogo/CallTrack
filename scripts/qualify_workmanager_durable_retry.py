@@ -93,6 +93,11 @@ def install():
     for apk in APKS:
         if 'Success' not in command('install', str(apk)):
             raise RuntimeError('Install did not report success')
+    # Match the existing UI acceptance setup and avoid first-launch ART
+    # extraction delays being mistaken for a recovery failure.
+    for package in (APP, TEST):
+        if 'Success' not in command('shell', 'cmd', 'package', 'compile', '-m', 'speed', package):
+            raise RuntimeError('Package dex compilation was not confirmed: ' + package)
 
 
 def uninstall():

@@ -33,6 +33,18 @@ class DurableRetrySafety(unittest.TestCase):
                     probe.main()
             uninstall.assert_not_called()
 
+    def test_fresh_packages_are_precompiled_before_the_fixture_starts(self):
+        with patch.object(probe, 'absent', return_value=True), \
+                patch.object(probe, 'APKS', [Path('app.apk'), Path('test.apk')]), \
+                patch.object(probe, 'command', return_value='Success') as command:
+            probe.install()
+        self.assertEqual([
+            ('install', 'app.apk'),
+            ('install', 'test.apk'),
+            ('shell', 'cmd', 'package', 'compile', '-m', 'speed', probe.APP),
+            ('shell', 'cmd', 'package', 'compile', '-m', 'speed', probe.TEST),
+        ], [item.args for item in command.call_args_list])
+
     def test_missing_job_is_distinct_from_missing_package(self):
         missing_job = subprocess.CompletedProcess([], 24, 'unknown(u0a100/jid0)\n', '')
         missing_package = subprocess.CompletedProcess([], 24, 'unknown(org.calltrack.community.dev)\n', '')
