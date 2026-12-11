@@ -371,3 +371,11 @@ The job-owned emulator accepted its normal shutdown command. Capture bounded
 Java thread dumps during a future long benchmark to identify the wait before
 changing the benchmark or its four-case verification. This is not a passing
 hosted UI gate.
+
+The next [hosted run](https://github.com/edithatogo/CallTrack/actions/runs/48777158650)
+again passed the journey suite, but the benchmark failed before starting tests
+with a Gradle project-state error while evaluating `testData.testedApplicationId`.
+It is not yet established whether that error also caused the earlier timeouts.
+The benchmark invocation now limits Gradle to one worker as a focused mitigation;
+the test cases, their verification and the timeout are unchanged. A passing
+hosted run is required before accepting the mitigation.
