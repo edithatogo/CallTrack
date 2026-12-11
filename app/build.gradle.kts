@@ -158,6 +158,9 @@ dependencies {
     implementation(libs.androidx.sqlite)
     implementation(libs.androidx.window.core)
     implementation(libs.androidx.work)
+    // Keep WorkManager's Room 2 runtime and its diagnostic on the same qualified version.
+    // The application's own database uses Room 3.
+    implementation(libs.androidx.workmanager.room.runtime)
     implementation(patchedWorkManager)
     implementation(libs.hilt.android)
     implementation(libs.nimbus.jose)
@@ -177,8 +180,7 @@ dependencies {
     testImplementation(libs.androidx.compose.test.junit)
     androidTestImplementation(enforcedPlatform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.junit)
-    // The isolated WorkManager 2.12.0 diagnostic needs its already-resolved Room 2 ABI.
-    // This test-only edge does not replace the application's Room 3 database.
+    // The isolated WorkManager 2.12.0 diagnostic needs the production Room 2 ABI.
     androidTestImplementation(libs.androidx.workmanager.room.runtime)
     androidTestImplementation(libs.androidx.test.espresso)
     androidTestImplementation(libs.androidx.compose.test.junit)

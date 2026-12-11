@@ -204,3 +204,15 @@ hosted source qualification passed, while the hosted CodeQL findings and JDK
 selection fix require a fresh protected run. The original interrupted
 emulator's cleanup and two upstream Wi-Fi assumption-skipped cases remain open;
 production content triggers remain disabled.
+
+## Dependency audit candidate — 2026-12-12
+
+Chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834` owns the dependency-audit
+candidate in `/Users/doughnut/.codex/worktrees/calltrack-dependency-audit-20261212/calltrack`.
+Its scope is the Gradle wrapper, version catalog, WorkManager's Room 2 runtime
+and diagnostic dependency, verification metadata, and affected runtime licence
+notices. Native qualification uses the separate `calltrack-track14-api37`
+emulator in the task's isolated AVD home; it does not use the attached phone.
+The next operation is the source-bound recovery and accessibility qualification.
+The candidate remains subject to its normal dependency stability and hosted gates;
+the frozen release candidate and its physical retest are unchanged.
