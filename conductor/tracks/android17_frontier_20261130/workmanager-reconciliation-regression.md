@@ -219,3 +219,59 @@ The private evidence is retained under `/Volumes/PortableSSD/calltrack-workmanag
 While the local checks ran, PR #201 advanced to `b52dbe059912cd97347e6fa4cbf6c8403257bba8`, adding separate test-only enumeration and completion-interleaving proposals and their documentation. Its changes do not alter the application inputs used in these receipts. This local branch retains both the newer PR work and this diagnostic without overwriting that head.
 
 Keep production content triggers disabled and periodic recovery authoritative. A supported, source- and dependency-qualified correction, a durable enumeration-failure disposition, and the unchanged native and protected hosted gates remain necessary. The physical call retest remains deferred.
+
+### Source-fork qualification in progress — 11 December 2026
+
+The isolated integration now builds its experimental correction from the exact
+released AndroidX source revision `cbf5ea2a1e5a7e5999144c2cb7f170802046e1c9`.
+It verifies the publisher AAR and metadata, compiles the two modified classes
+with JDK 25, and checks that every other publisher AAR and class entry is
+unchanged. The generated AAR is an experimental local modification, not an
+adopted production dependency. Independent reproduction, the full applicable
+upstream suite and unchanged hosted gates are still required.
+
+The first integration packaged the manifest without the WorkManager classes.
+The corrected debug APK explicitly defines `WorkManagerInitializer`, the
+scheduler and service, and contains the retry methods. A packaging regression
+checks actual DEX class definitions. The source-bound app and instrumentation
+APK SHA-256 values are `7f8a3709ff665cc0fe12c389b559bb4d9d590c034657c210f4b11d51e7ac9be3`
+and `b01af826893904a04a78bc11b70a0e74b50eda236da47d6c2cd36359f3bdd5a5`.
+
+Against those exact APKs, the existing Android 17 accessibility and preserving
+recovery suites passed, as did the original call-history process-death probe
+and three released-ABI reconciliation controls. All fixtures and packages were
+removed. Twenty-five AndroidX scheduler and service controls passed on the
+dedicated emulator. The retry survived an emulator reboot and recovered the
+synthetic work after a **forced** scheduler run; this is not evidence of
+automatic delivery after reboot.
+
+An automatic retry survived abrupt process death but was not dispatched within
+the first two-minute diagnostic window, even with a scheduling deadline. That
+failure remains retained. Android can defer ready background work; a longer
+observation requiring actual unforced delivery is in progress. No delivery-time
+guarantee is inferred. Production content triggers remain disabled, the
+physical call retest is deferred, and Android 18-only work remains on hold.
+Private synthetic receipts are retained under
+`/Volumes/PortableSSD/calltrack-workmanager-release-evidence-20261209/`.
+
+During the longer observation, the instrumentation-only fresh installation
+entered Android's `NEVER` standby bucket with no background quota. That run was
+stopped and its synthetic packages removed; its scheduler evidence is retained.
+The fixture now opens the app once before preparation and verifies the active
+standby bucket, reflecting the user action needed to enable the feature. It
+received the retry without a forced run 258.1 seconds after abrupt process
+death and verified both the preserved existing job and the rescheduled missing
+job. Its reboot scenario was interrupted when PortableSSD disconnected, leaving
+that scenario and its cleanup unverified. A fresh dedicated Android 17 emulator
+was used for a separate reboot check. The interrupted run did not produce a
+passing overall receipt.
+
+Two first attempts on the fresh emulator timed out before the instrumentation
+fixture was ready; both verified package cleanup. The driver now precompiles
+only its two freshly installed packages, as the existing UI acceptance driver
+does, while retaining the same readiness and recovery assertions. The failed
+receipts are preserved. The subsequent separate reboot check passed: the retry
+was present after reboot, the test explicitly forced its execution, the two
+synthetic work records were recovered, and fixture/package cleanup passed. The
+old disconnected emulator remains unresponsive, so cleanup of its interrupted
+reboot fixture is not verified.
