@@ -429,3 +429,33 @@ connection was enabled for the test. This is split evidence, not a claim that
 the original full suite completed without skips. The earlier interrupted
 emulator's cleanup remains unverified, and production call-history triggers
 remain disabled pending full qualification.
+
+The corrected test fixture was then used for a complete Android 17 AndroidX
+instrumentation run: all 510 cases passed, with no failures or skips. Its
+private receipt SHA-256 is
+`40fb71fe2569a926b4d7a83ef0cddf5c8ef2cac2ad2ebb8d30c186c30f943bd8`.
+This later result does not alter the original run's two recorded skips.
+
+A separate comparison on commit `824b3072` resolved the published WorkManager
+dependency and the fork across debug compile, debug runtime, debug test runtime,
+release runtime and benchmark runtime. After accounting for the intended
+WorkManager substitution, all resolved component and dependency-edge
+multisets and every other artifact's filename and SHA-256 matched. Both builds
+used strict dependency verification. The private comparison receipt SHA-256 is
+`7f296f30aafe039dd8a21a27f3869d00940461b5061a4504bd63072c9b59812b`.
+
+The next [hosted UI run](https://github.com/edithatogo/CallTrack/actions/runs/48795450670)
+failed its first large-text RTL manual-action test: the target was reported
+visible, enabled and focused, but one injected touch produced no observed action.
+The failure and its receipt are retained. The test had not captured a screenshot,
+so its synthetic packages were retained and their removal was not verified
+before the job-owned emulator stopped. The test now waits a bounded time for
+the result of that single touch, records whether down and up reached the
+viewport, and captures the failure when possible. It still requires exactly one
+action and retains its accessibility and visibility assertions. A fresh hosted
+pass is required; the failure's underlying cause has not been established.
+The revised single-touch case passed on the isolated Android 17 emulator; its
+private instrumentation log SHA-256 is
+`b1f5db83d2e40080fa3ab19904b3ed1cd673a71445168cc2cc54baeb0dcfe968`.
+Its synthetic packages were removed. This local pass does not replace the
+required hosted UI gate.

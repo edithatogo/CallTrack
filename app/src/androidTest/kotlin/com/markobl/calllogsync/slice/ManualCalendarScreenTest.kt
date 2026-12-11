@@ -7,6 +7,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.semantics
@@ -23,6 +26,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import androidx.test.platform.app.InstrumentationRegistry
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -91,8 +95,9 @@ class ManualCalendarScreenTest {
     fun largeTextAndRtlKeepManualActionReachable() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val viewportTag = "manual_test_viewport"
-        var actions = 0
-        setLargeTextManualContent(viewportTag) { actions++ }
+        val actions = AtomicInteger()
+        val touches = TouchObservations()
+        setLargeTextManualContent(viewportTag, touches) { actions.incrementAndGet() }
         val actionTag = "slice_log_latest"
         compose.onNodeWithTag(actionTag).performScrollTo().assertIsDisplayed().assertIsEnabled()
         val ui = RenderedUi(instrumentation)
@@ -111,11 +116,20 @@ class ManualCalendarScreenTest {
                 ui.tapIdWithinViewport(actionTag, "missing_test_viewport")
             }
         assertTrue(rejected.message.orEmpty().contains("Viewport missing"))
-        compose.runOnIdle { assertEquals(0, actions) }
-        verifySingleManualTouch(ui, actionTag, viewportTag) { actions }
+        compose.runOnIdle { assertEquals(0, actions.get()) }
+        verifySingleManualTouch(ui, actionTag, viewportTag, touches) { actions.get() }
     }
 
-    private fun setLargeTextManualContent(viewportTag: String, onLogLatest: () -> Unit) {
+    private class TouchObservations {
+        val down = AtomicInteger()
+        val up = AtomicInteger()
+    }
+
+    private fun setLargeTextManualContent(
+        viewportTag: String,
+        touches: TouchObservations,
+        onLogLatest: () -> Unit,
+    ) {
         compose.setContent {
             val density = LocalDensity.current.density
             CompositionLocalProvider(
@@ -123,10 +137,23 @@ class ManualCalendarScreenTest {
                 LocalLayoutDirection provides LayoutDirection.Rtl,
             ) {
                 Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).semantics {
-                        testTagsAsResourceId = true
-                        testTag = viewportTag
-                    },
+                    Modifier.fillMaxSize()
+                        .pointerInput(touches) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    when (awaitPointerEvent(PointerEventPass.Initial).type) {
+                                        PointerEventType.Press -> touches.down.incrementAndGet()
+                                        PointerEventType.Release -> touches.up.incrementAndGet()
+                                        else -> Unit
+                                    }
+                                }
+                            }
+                        }
+                        .verticalScroll(rememberScrollState())
+                        .semantics {
+                            testTagsAsResourceId = true
+                            testTag = viewportTag
+                        },
                 ) {
                     ManualCalendarScreen(
                         intro = "Manual logging explanation",
@@ -155,6 +182,7 @@ class ManualCalendarScreenTest {
         ui: RenderedUi,
         actionTag: String,
         viewportTag: String,
+        touches: TouchObservations,
         actions: () -> Int,
     ) {
         var before = "not-observed"
@@ -170,14 +198,26 @@ class ManualCalendarScreenTest {
                 node.boundsInRoot,
             )
             ui.tapIdWithinViewport(actionTag, viewportTag)
+            ui.await({ actions() > 0 }, "Manual action did not respond to the single touch", 5_000)
             compose.runOnIdle { assertEquals("Only the explicit tap delivers", 1, actions()) }
+            assertEquals("One touch down reaches the viewport", 1, touches.down.get())
+            assertEquals("One touch up reaches the viewport", 1, touches.up.get())
             ui.capture("manual-large-text-rtl")
         } catch (failure: AssertionError) {
+            val capture =
+                runCatching { ui.capture("manual-large-text-rtl-failure") }
+                    .exceptionOrNull()
+                    ?.javaClass
+                    ?.simpleName ?: "saved"
             val after = runCatching {
                 ui.touchTargetSummary(actionTag, viewportTag)
             }
                 .getOrDefault("unavailable")
-            throw AssertionError("${failure.message}; before=[$before]; after=[$after]", failure)
+            throw AssertionError(
+                "${failure.message}; before=[$before]; after=[$after]; " +
+                    "touch-down=${touches.down.get()} touch-up=${touches.up.get()} capture=$capture",
+                failure,
+            )
         }
     }
 }
