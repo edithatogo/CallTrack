@@ -10,13 +10,6 @@ the remaining
 [Track 5 release gates](../release_20261020/verification.md#active-release-gates)
 pass.
 
-The 4 December strict version audit initially held Kotlin 2.5.0 in
-[draft PR #202](https://github.com/edithatogo/CallTrack/pull/202) while CodeQL
-2.27.6 rejected that compiler. The [December dependency audit](dependency-audit-20261204.md)
-subsequently qualified Kotlin 2.5.0, Compose BOM 2026.12.00, Hilt 2.61, KSP
-2.3.15 and Roborazzi 1.81.0 on this branch (`203ebc26`), separately from the
-signed release candidate; this does not close K07 or the Track 5 release gates.
-
 The [K07 host qualification checkpoint](k07-qualification-20261201.md) repairs the
 standalone lifecycle observer for Proto DataStore, verifies its host contracts
 and reuses source-equivalent Android 17 migration/UI recovery evidence. The
@@ -32,6 +25,12 @@ native Android 17 emulator execution pending). Source `166b780` also migrates
 redacted Proto DataStore observation (`files/datastore/calltrack_settings.pb`
 via `scripts/lifecycle_status.py`), passing all 339 Python host regressions.
 Candidate-bound release and the other K07 gates remain open.
+
+The [December dependency audit](dependency-audit-20261204.md) records the
+proposed compiler update, historical library qualification and bounded CodeQL
+compatibility evidence separately from the signed release candidate. The
+managed and independent scans passed on the earlier candidate; receiving-main
+continuity and exact-head native acceptance remain open.
 
 ## Phase 1: Discovery and mapping
 

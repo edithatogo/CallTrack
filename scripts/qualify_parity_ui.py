@@ -23,6 +23,11 @@ from run_slice_build import inputs
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'org.calltrack.community.dev'
 TEST_PACKAGE = PACKAGE + '.test'
+PROBE_JOB_QUERY = (
+    r"""set -o pipefail || exit 1; dumpsys jobscheduler | { grep -E """
+    r"""'org\.calltrack\.community\.dev/.*#CallHistoryTriggerProbe#|"""
+    r"""#CallHistoryTriggerProbe#.*org\.calltrack\.community\.dev/'; code=$?; [ "$code" -le 1 ]; }"""
+)
 TEST_CLASS = 'com.markobl.calllogsync.slice.PositiveUiTest'
 RECEIPT_NAMES = {
     'settings': 'parity-ui-receipt.json',
@@ -65,6 +70,10 @@ def check_adaptive_windows(command, check):
             resize(width, height)
             check(f'{profile}WindowKeepsPrimaryActionAccessible',
                   'com.markobl.calllogsync.slice.AdaptiveCallTrackScreenTest')
+            if profile in ('compact', 'expanded'):
+                for method in ('mouseAndKeyboardNavigateAnUnsavedNote',
+                               'cancelledPredictiveBackPreservesDraftAndCompletedBackDiscardsIt'):
+                    check(method, 'com.markobl.calllogsync.slice.AdaptiveAnnotationInteractionTest')
             if profile == 'expanded':
                 check('expandedSettingsShowsOneActiveDetailWithAccessibleNavigation',
                       'com.markobl.calllogsync.slice.AdaptiveCallTrackNavigationTest')
@@ -84,9 +93,9 @@ def check_call_history_process_recovery(command, check, token):
         return value
 
     def pending_probe():
+        # A failed scheduler read is not evidence that the job is absent.
         # Only retain lines for the fixed synthetic worker, not the system job dump.
-        lines = command('shell', "dumpsys jobscheduler | grep -F '#CallHistoryTriggerProbe#' "
-                        "| grep -F 'org.calltrack.community.dev/' || true")
+        lines = command('shell', PROBE_JOB_QUERY)
         return any(line.strip().startswith('JOB ') and PACKAGE in line and
                    '#CallHistoryTriggerProbe#' in line for line in lines.splitlines())
 
@@ -661,7 +670,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
         raise RuntimeError('Successful build receipt does not match current source')
     apks = [ROOT / 'app/build/outputs/apk/debug/app-debug.apk',
             ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']
-    aapt = ROOT / '.local/android-sdk/build-tools/35.0.0/aapt'
+    aapt = ROOT / '.local/android-sdk/build-tools/37.0.0/aapt'
     for package, apk in zip((PACKAGE, TEST_PACKAGE), apks):
         if build['artifacts'].get(str(apk.relative_to(ROOT))) != hashlib.sha256(apk.read_bytes()).hexdigest():
             raise RuntimeError('Artifact differs from successful build')
@@ -819,6 +828,8 @@ def qualify(serial, suite="settings", receipt_dir=None):
                 check(method, 'com.markobl.calllogsync.slice.LauncherShortcutNavigationTest')
             check('recordDetailsAndEditorFollowAdaptiveNavigationAndSystemBack',
                   'com.markobl.calllogsync.slice.AdaptiveRecordReviewTest')
+            check('platformPayloadIsGenericAndHandoffRemainsDisabled',
+                  'com.markobl.calllogsync.slice.JournalHandoffPlatformTest')
             check('journalWidgetIsDiscoverableAndHasNoPeriodicRefresh',
                   'com.markobl.calllogsync.slice.JournalWidgetTest')
             check('journalWidgetFitsLargeTextAtMinimumSizeInRtl',

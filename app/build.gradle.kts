@@ -12,6 +12,28 @@ plugins {
 
 val developmentRelease = providers.gradleProperty("calltrackDevelopmentRelease").orNull == "true"
 val strictVersions = providers.gradleProperty("strictVersions").orNull == "true"
+val workManagerFork = project(":workmanager-fork")
+evaluationDependsOn(workManagerFork.path)
+val patchedWorkManager = files(
+    workManagerFork.layout.buildDirectory.file("patched/work-runtime-2.12.0-calltrack1.aar"),
+).builtBy(workManagerFork.tasks.named("patchWorkManager"))
+
+// WorkManager's released reconciliation resets unrelated jobs. Fail closed on
+// an upgrade until the upstream correction and the complete graph are requalified.
+check(libs.versions.work.get() == "2.12.0") { "Requalify the WorkManager source fork before upgrading" }
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("androidx.work:work-runtime")).using(project(":workmanager-fork"))
+    }
+}
+
+// The force is needed only for Kotlin 2.5. The explicit CodeQL-only 2.4.21
+// profile must retain the previously qualified Hilt processor dependency graph.
+if (libs.versions.kotlin.get() == "2.5.0") {
+    configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {
+        resolutionStrategy.force("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")
+    }
+}
 
 // Hilt's processor resolves an older metadata reader than the Kotlin compiler.
 configurations.matching { it.name.startsWith("hiltAnnotationProcessor") }.configureEach {
@@ -141,6 +163,7 @@ dependencies {
     implementation(libs.androidx.sqlite)
     implementation(libs.androidx.window.core)
     implementation(libs.androidx.work)
+    implementation(patchedWorkManager)
     implementation(libs.hilt.android)
     implementation(libs.nimbus.jose)
     implementation(libs.protobuf.lite)
@@ -159,6 +182,9 @@ dependencies {
     testImplementation(libs.androidx.compose.test.junit)
     androidTestImplementation(enforcedPlatform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.junit)
+    // The isolated WorkManager 2.12.0 diagnostic needs its already-resolved Room 2 ABI.
+    // This test-only edge does not replace the application's Room 3 database.
+    androidTestImplementation(libs.androidx.workmanager.room.runtime)
     androidTestImplementation(libs.androidx.test.espresso)
     androidTestImplementation(libs.androidx.compose.test.junit)
     androidTestImplementation(libs.androidx.compose.test.accessibility)

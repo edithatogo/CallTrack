@@ -98,6 +98,49 @@ class HybridSigningSafetyTest(unittest.TestCase):
             hybrid.verify_hybrid(base.replace('v3.2 scheme (APK Signature Scheme v3.2): true',
                                                'v3.2 scheme (APK Signature Scheme v3.2): false') + classical + pqc)
 
+    def test_same_signer_version_downgrade_requires_rejection_and_unchanged_version(self):
+        calls = []
+        def adb(*args, expected=0):
+            calls.append((args, expected))
+            if args[0] == 'install':
+                return result('INSTALL_FAILED_VERSION_DOWNGRADE', 1)
+            return result('    versionCode=3 minSdk=37 targetSdk=37')
+        hybrid.require_same_signer_downgrade(adb, Path('fixture.apk'))
+        self.assertEqual((('install', '--streaming', '-r', 'fixture.apk'), None), calls[0])
+        self.assertEqual(('shell', 'dumpsys', 'package', hybrid.PACKAGE), calls[1][0])
+        for rejection in (result('Success'), result('INSTALL_FAILED_UPDATE_INCOMPATIBLE', 1)):
+            with self.assertRaisesRegex(RuntimeError, 'VERSION_DOWNGRADE'):
+                hybrid.require_same_signer_downgrade(lambda *a, **k: rejection, Path('fixture.apk'))
+        def changed(*args, expected=0):
+            return result('INSTALL_FAILED_VERSION_DOWNGRADE', 1) if args[0] == 'install' else result('versionCode=30 ')
+        with self.assertRaisesRegex(RuntimeError, 'version 3'):
+            hybrid.require_same_signer_downgrade(changed, Path('fixture.apk'))
+
+    def test_incremental_signature_and_install_are_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / 'fixture.apk'
+            apk.write_bytes(b'fixture')
+            idsig = Path(str(apk) + '.idsig')
+            with self.assertRaisesRegex(RuntimeError, 'v4 sidecar'):
+                hybrid.require_v4_sidecar(apk)
+            idsig.touch()
+            with self.assertRaisesRegex(RuntimeError, 'v4 sidecar'):
+                hybrid.require_v4_sidecar(apk)
+            idsig.write_bytes(b'synthetic v4 sidecar')
+            self.assertEqual(idsig, hybrid.require_v4_sidecar(apk))
+            with self.assertRaisesRegex(RuntimeError, 'v4 signature'):
+                hybrid.require_v4_verified('Verified using v4 scheme (APK Signature Scheme v4): false')
+            hybrid.require_v4_verified('Verified using v4 scheme (APK Signature Scheme v4): true')
+            calls = []
+            def adb(*args):
+                calls.append(args)
+                return result('versionCode=4 ' if args[0] == 'shell' else 'Success')
+            hybrid.require_incremental_install(adb, apk)
+            self.assertEqual(('install', '--incremental', '--wait', '-r', str(apk)), calls[0])
+            self.assertEqual(2, len(calls))
+            with self.assertRaisesRegex(RuntimeError, 'version 4'):
+                hybrid.require_incremental_install(lambda *a: result('versionCode=40 '), apk)
+
     def test_fixture_is_fixed_and_contains_no_permissions(self):
         text = hybrid.manifest(2)
         self.assertIn('package="' + hybrid.PACKAGE + '"', text)

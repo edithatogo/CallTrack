@@ -41,10 +41,13 @@
 
 Use the [remaining execution order](product-roadmap-android17.md#remaining-execution-order),
 [Android 17 scope](active-scope.json) and [track registry](tracks.md) to select work.
+Seven tracks are in progress; completed tracks remain in the active product
+scope because their functionality is retained. The selected `c2219dd1` release
+candidate predates later main features; review its actual scope before publication.
 
 | Track | Remaining work |
 |---|---|
-| 5 · Release | The signed `c2219dd1` rehearsal passed. Complete the selected physical and account checks and seven-day observation before publishing. The unpublished draft still targets `a2c7a8a2`. [Rehearsal and gates](tracks/release_20261020/verification.md#signed-android-17-rehearsal--2026-12-04) |
+| 5 · Release | The signed `c2219dd1` rehearsal passed and the unpublished draft now contains its matching assets. Complete the selected physical and account checks and seven-day observation before publishing. [Draft readback and gates](tracks/release_20261020/verification.md#draft-candidate-reconciliation--2026-12-08-utc) |
 | 6 · Kotlin | The signed rehearsal preserved delivery records and recovered a partial import on Android 17. K07 still awaits operational and release acceptance. [Track 6](tracks/kotlin_20261020/plan.md) |
 | 14 · Android Compose | The signed candidate passed the manual Android 17 emulator accessibility walkthrough. Complete production acceptance with Tracks 5 and 6. [Track 14 plan](tracks/compose_app_20261021/plan.md) |
 | 23 and 31 · Call routing | Third-party call and affected rule qualification require physical or account readback. Outlook and DAVx5 each need a writable Android calendar and independent remote readback. [Call routes](tracks/android17_call_routing_20261125/plan.md) · [Routing rules](tracks/routing_rules_20261129/plan.md) |

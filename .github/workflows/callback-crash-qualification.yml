@@ -1,56 +1,19 @@
 name: Callback crash-window qualification
+# Automatic selection is owned by Strict Compose CI; keep this independent manual qualification.
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/callback-crash-qualification.yml'
-      - 'app/src/main/kotlin/com/markobl/calllogsync/slice/*Callback*.kt'
-      - 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/Callback*.kt'
-      - 'app/src/main/AndroidManifest.xml'
-      - 'app/src/main/res/**'
-      - 'app/schemas/**'
-      - 'scripts/qualify_callback_crash_windows.py'
-      - 'scripts/run_slice_build.py'
-      - 'scripts/parity_health.py'
-      - 'scripts/parity_targets.py'
-      - 'scripts/verify_python_runtime.py'
-      - 'gradle/**'
-      - 'build.gradle'
-      - 'gradle.properties'
-      - 'gradlew'
-      - 'settings.gradle'
-      - 'app/build.gradle.kts'
-      - '.python-version'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/callback-crash-qualification.yml'
-      - 'app/src/main/kotlin/com/markobl/calllogsync/slice/*Callback*.kt'
-      - 'app/src/androidTest/kotlin/com/markobl/calllogsync/slice/Callback*.kt'
-      - 'app/src/main/AndroidManifest.xml'
-      - 'app/src/main/res/**'
-      - 'app/schemas/**'
-      - 'scripts/qualify_callback_crash_windows.py'
-      - 'scripts/run_slice_build.py'
-      - 'scripts/parity_health.py'
-      - 'scripts/parity_targets.py'
-      - 'scripts/verify_python_runtime.py'
-      - 'gradle/**'
-      - 'build.gradle'
-      - 'gradle.properties'
-      - 'gradlew'
-      - 'settings.gradle'
-      - 'app/build.gradle.kts'
-      - '.python-version'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   callback-crash-windows:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +26,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '25.0.5+100000002.0.LTS'
+      # Downloaded dependencies only; never cache built APKs, task outputs or credentials.
+      # Gradle's checked-in verification metadata remains authoritative on every resolution.
+      - name: Restore verified-dependency artifact cache
+        id: gradle-artifact-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2/files-2.1
+          key: calltrack-gradle-artifacts-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'gradle/libs.versions.toml', '**/*.gradle', '**/*.gradle.kts', 'gradle.properties') }}
       - name: Prepare the qualified tools and source-bound APKs
         run: |
           set -euo pipefail

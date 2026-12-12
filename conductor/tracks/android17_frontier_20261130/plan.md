@@ -48,20 +48,20 @@ record the API assessments, proposed paths, selectors and prerequisites.
   phone and unified-provider changes. The test confirmed each registration across
   Android job namespaces, observed the CallLog authority in the worker, rearmed
   the second request, and removed the fixture rows. The probe makes no automatic
-  delivery attempt. A [process-recovery probe](trigger-recovery-observations.md)
-  fails after prior completed WorkManager requests on both local and hosted
-  Android 17 emulators. Production rearming across process death, reboot,
-  permissions and activation changes, and real calling-app emissions need their
-  own evidence. Existing periodic recovery and durable per-calendar delivery
-  remain authoritative. Source `00d393b` adds the generation-bound
-  `CallHistoryTriggerPolicy` and `CallHistoryTriggerPolicyTest` (3 Robolectric
-  API 37 unit tests covering phone vs unified URI selection, paused/revoked
-  refusal and KEEP vs REPLACE reconciliation), and `e526dff` adds
-  `CallHistoryTriggerCoordinator` and `CallHistoryTriggerCoordinatorTest` (5
-  Robolectric API 37 tests covering generation rotation, catch-up fallback after
-  cancelled/failed reconciliation without pruning work history, and
-  scheduler-failure isolation). Native emulator process-death, reboot and
-  calling-app wiring remain open.
+  delivery attempt. An earlier [process-recovery probe](trigger-recovery-observations.md)
+  failed after prior completed WorkManager requests on local and hosted Android
+  17 emulators. [PR #201](https://github.com/edithatogo/CallTrack/pull/201)
+  merged a source-derived WorkManager 2.12.0 correction after the hosted
+  process-recovery and retry checks passed; it is a locally maintained fork,
+  not an upstream WorkManager release. The [qualification record](workmanager-reconciliation-regression.md)
+  retains the earlier failures and limits. Production rearming across process
+  death, reboot, permissions and activation changes, and real calling-app
+  emissions need their own evidence. Existing periodic recovery and durable
+  per-calendar delivery remain authoritative; production triggers remain disabled.
+  Sources `00d393b` and `e526dff` add the generation-bound
+  `CallHistoryTriggerPolicy`, `CallHistoryTriggerCoordinator`, and 8 Robolectric
+  API 37 unit tests covering URI selection, paused/revoked refusal, generation
+  rotation, and catch-up fallback without pruning work history.
 
 ### Android 17 development checkpoint
 
@@ -86,14 +86,17 @@ tree after the protected hosted checks passed.
   passed for the adaptive editor and the actual Journal and annotation
   journeys. [Additional emulator checks](trigger-recovery-observations.md#adaptive-emulator-checks)
   cover the component and actual Journal and note journeys at small and expanded
-  sizes, plus three reported foldable postures. Source `00d393b` adds
+  sizes, plus three reported foldable postures. The
+  [interaction checkpoint](adaptive-interaction-qualification.md) adds mouse,
+  keyboard and simulated predictive-Back cancellation and completion on compact
+  and expanded Android 17 windows, with accessibility checks enabled. Later
+  synthetic touchscreen input also exercised system edge completion and
+  cancellation on both sizes. Source `00d393b` adds
   `AdaptiveRecordReviewContractTest` (Robolectric API 37 Compose checks at
   320 × 480 dp 200% RTL small app-bubble and 1280 × 800 dp desktop keyboard
   navigation with draft retention), and `26e8a60` extends
   `AdaptiveRecordReviewTest` with native Android 17 keyboard navigation and
-  unsaved-draft retention checks (compiled cleanly with
-  `:app:compileDebugAndroidTestKotlin`). Further native emulator form-factor,
-  predictive-back cancellation and physical-foldable qualification remain open.
+  unsaved-draft retention checks. Physical form factors remain separate checks.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -126,46 +129,53 @@ tree after the protected hosted checks passed.
   supported Gemini Nano / ML Kit GenAI API. Check device availability, model
   downloads, foreground restrictions, applicable terms, generated-output
   accuracy, user review and unsupported-device behaviour. Keep inputs and
-  inference local and preserve the existing authored-note ownership. Source
-  `153b887` implements the disabled-by-default `AuthoredNoteSummaryPolicy` and
-  `AuthoredNoteSummaryController` state machine behind a fakeable local
-  boundary with `AuthoredNoteSummaryPolicyTest` (3 tests) and
-  `AuthoredNoteSummaryControllerTest` (4 tests); `3912195` adds the opt-in
-  `AuthoredNoteSummaryPanel` (sensitive-content protected, EN/DE strings) and
-  `AuthoredNoteSummaryPanelTest` (2 Robolectric API 37 Compose large-RTL
-  accessibility tests). Provider dependency/terms review, real model
-  download/inference and supported-device fidelity trials remain open.
+  inference local and preserve the existing authored-note ownership. A
+  [synthetic availability probe](bounded-platform-probes.md) returned
+  unavailable on an emulator without AICore. Sources `153b887` and `3912195`
+  implement the disabled-by-default `AuthoredNoteSummaryPolicy`,
+  `AuthoredNoteSummaryController`, opt-in `AuthoredNoteSummaryPanel` (EN/DE,
+  sensitive-content protected) and 9 unit/Compose tests behind a fakeable local
+  boundary. Provider dependency/terms review, real model download/inference and
+  supported-device fidelity trials remain open.
 - [~] Prototype narrowly scoped Android AppFunctions for user-directed journal
   and callback entry. Verify caller authorization, user-visible data scope,
   preview availability, cancellation and the app's existing confirmation rules.
   Record the Google Connected Apps preview prerequisites for Gemini testing.
-  Source `153b887` implements the disabled-by-default same-package
-  `GenericEntryAppFunctions` contract returning a fixed immutable Journal
-  `PendingIntent` with `GenericEntryAppFunctionTest` (3 Robolectric API 37
-  tests), and `26e8a60` adds the native `GenericEntryAppFunctionPlatformTest`
-  selector (compiled for API 37 androidTest). Jetpack AppFunctions dependency
-  qualification, manifest/service wiring, emulator/platform invocation and
-  Connected Apps preview remain open.
+  A [disposable platform probe](bounded-platform-probes.md) verified default-off
+  indexing, a privileged synthetic Journal entry and rejection of an unprivileged
+  caller. Sources `153b887` and `26e8a60` add the disabled-by-default
+  `GenericEntryAppFunctions` contract (fixed immutable Journal `PendingIntent`),
+  `GenericEntryAppFunctionTest` (3 Robolectric tests), and native
+  `GenericEntryAppFunctionPlatformTest`. Product integration, authorized-agent
+  contracts and Connected Apps preview remain open.
 - [~] Implement and test supported Android 17 Handoff for non-sensitive screen
   context across two eligible Android devices. Verify unavailable destination
   data, no sensitive extras, lifecycle interruption and duplicate-free recovery.
-  Source `153b887` implements `JournalHandoff` (default-off API 37
-  `HandoffActivityData` with fixed Journal component, empty extras, no web
-  fallback and `allowHandoffWithoutPackageInstalled = false`), wires
-  default-off `onHandoffActivityDataRequested` and `onNewIntent` sanitization in
-  `JournalShortcutActivity`, and adds `HandoffNavigationContractTest` (3
-  Robolectric API 37 tests); `26e8a60` adds the native `JournalHandoffTest`
-  selector (compiled for API 37 androidTest). Native emulator execution and
-  two-device Handoff service qualification remain open.
+  The [platform payload checkpoint](adaptive-interaction-qualification.md)
+  uses a fixed Journal component with no extras or fallback and confirms that
+  Handoff remains disabled. Sources `153b887` and `26e8a60` add
+  `JournalHandoff`, default-off `JournalShortcutActivity` Handoff callbacks and
+  `onNewIntent` payload sanitization, `HandoffNavigationContractTest` (3
+  Robolectric tests), and native `JournalHandoffTest`. Cross-device delivery
+  across two eligible devices remains open.
 - [~] Qualify hybrid APK signing with disposable keys and a test signing lineage.
   Verify Android 17 install and in-place update, signer lineage, rollback,
   reproducible artifacts and key recovery. Keep the current signed 0.1.0
   candidate and its [release qualification](../release_20261020/plan.md) distinct.
   The [disposable emulator experiment](hybrid-signing-qualification.md)
-  verified streamed install and update with restored test stores; managed
-  rollback, incremental installation and CTS remain open.
+  verified streamed install and update with restored test stores. The dedicated
+  Android 17 probe in [PR #219](https://github.com/edithatogo/CallTrack/pull/219)
+  rejected a same-signer downgrade and preserved the installed version. Its
+  no-fallback v4 incremental attempt failed because the hybrid block lacked a v4
+  signing-info block; [Google's documentation](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
+  describes hybrid signing as incompatible with APK v4. Managed rollback, a
+  supported incremental path if available, CTS, a second device and production
+  signing remain unqualified. Earlier hosted checks applied to the then-current
+  base; each receiving head requires its own qualification.
 
 ## 4. Acceptance and integration
+
+Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206). [PR #201](https://github.com/edithatogo/CallTrack/pull/201) merged the qualified synthetic process-recovery correction; it does not qualify production trigger activation. [PR #203](https://github.com/edithatogo/CallTrack/pull/203) and [PR #219](https://github.com/edithatogo/CallTrack/pull/219) provide partial native signing evidence, not a completed signing promotion.
 
 - [~] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`

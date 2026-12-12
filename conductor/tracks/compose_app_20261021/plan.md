@@ -161,3 +161,153 @@ outcome for the integrated dashboard and navigation.
 - [x] Task: Diagnose the first hosted failure and expose each stable manual-screen tag on its own Compose semantics node; split the rendered assertions to isolate any missing identifier (commit `ffab440`).
 - [x] Task: Correct the rendered harness to query the stable Compose resource IDs in ID mode rather than searching for them as visible text (commit `733ffc2`).
 - [x] Task: Rerun the pure Compose callback test and manual provider journey on API26/API33/API36, then record exact-source receipts and cleanup results (PR #86 hosted matrix run 40170407847; see [review](review-20261025-manual-screen.md)).
+
+## Shared build handoff pilot — 6 December 2026
+
+Related [issue #207](https://github.com/edithatogo/CallTrack/issues/207). The
+new `.github/workflows/shared-android-build-canary.yml` builds the exact debug
+and instrumentation APKs once using the unchanged `run_slice_build.py` command,
+then exercises the existing independent lifecycle and callback crash-window
+harnesses on two fresh emulators. The producer and both consumers share the
+same Git checkout commit/tree and Actions run/attempt. No cross-run cache,
+release artifact, signer secret, or alternate test selector is permitted.
+The download action enforces transport digest verification; the receiver
+requires exactly the two debug APKs, the original successful build receipt,
+and the manifest, checks every original input and SHA-256, refuses symlinks,
+extra files, pre-existing destinations, and stale identities. The native
+harnesses independently recheck source and APK identities before installation.
+On a failed-job-only retry, the old attempt's bundle is refused; rerun the
+whole canary to produce a fresh bundle. Retain the producer and both consumer
+receipts before considering replacement of the duplicate builds.
+
+Six focused synthetic host tests passed on available Python 3.13.5 after
+missing-module RED. The selected repo-local Python 3.15.2 and full host suite
+must pass in CI; Android execution and wall-clock/runner-minute savings have
+not yet been qualified. The existing protected hosted UI, lifecycle, callback,
+release, benchmark and security jobs remain unchanged. This is a canary,
+not promotion of shared artifacts or a reduction in test coverage.
+
+### Shared-build security follow-up — 6 December 2026
+
+The original [hosted canary](https://github.com/edithatogo/CallTrack/actions/runs/47646560723)
+on `7a10f343` passed its producer and both fresh-emulator consumers, including
+the existing lifecycle and callback crash-window tests. It is not accepted:
+managed CodeQL flagged 17 uncontrolled path-expression results in
+`scripts/shared_slice_bundle.py`, rooted in the environment-derived staging path.
+
+The corrected candidate uses one fixed checkout-relative
+`.local/shared-slice-transfer` path, treats the advertised workspace as a
+string equality check only, checks all path components for symlinks, rejects
+absolute/parent components and pre-existing consumer transfer locations.
+Upload includes the fixed hidden staging directory only. No rule is suppressed.
+The two added path-boundary regressions failed against the earlier module,
+then all eight focused tests passed on local Python 3.13.5. The selected
+Python 3.15.2 full host qualification, managed CodeQL and a new full native
+canary are required. The earlier successful artifact is not re-used as
+qualification of the corrected source. The required independent native UI
+workflow remains unchanged.
+
+### Canary producer dependency-cache correction — 7 December 2026
+
+On `372a6539`, the initial shared-build producer and callback passed;
+the lifecycle job reported an Android LOW_MEMORY exit and the independent
+UI job reported app/test-process low-memory kills. One complete producer
+and dependents retry was requested to maintain same-attempt binding. The
+[retry producer](https://github.com/edithatogo/CallTrack/actions/runs/47658007322/job/146115026166)
+failed before either consumer ran: Maven Central returned HTTP 429 for the
+pinned Robolectric SDK JAR during prepareRobolectricSdk. This is a new
+infrastructure failure, not a qualified native pass.
+
+The receiving-main [Strict Compose job](https://github.com/edithatogo/CallTrack/actions/runs/47657859292/job/146108344775)
+saved exact dependency cache key
+`calltrack-gradle-artifacts-v1-Linux-X64-d51deeb1776c98996508811a3281705bc99d300fc7ef503ccab2f441cbceebe9`.
+Reuse the same immutable restore-only step in the independent canary
+producer before its existing complete build. No fallback key, PR save,
+compiled output, metadata, credential, consumer cache or trust-policy
+change. The independent consumer/receipt contract remains intact.
+A static contract check against the exact prior and revised workflow
+failed before insertion and passed afterward; a persistent Python
+regression is added for hosted qualification. Actual restore, build,
+both native consumers, protected UI, CodeQL and offline scans remain
+required on the new head. Receive independent #224 Rust-only main
+without altering accepted compiler or verification metadata.
+
+### Shared recovery integration candidate — 6 December 2026
+
+Follow-on to [#220](https://github.com/edithatogo/CallTrack/pull/220) and
+[#207](https://github.com/edithatogo/CallTrack/issues/207). The corrected
+[handoff run 47648320731](https://github.com/edithatogo/CallTrack/actions/runs/47648320731)
+and all 13 protected checks passed on `3b0a6c6a`. The canary subsequently
+received restored all-branch offline security coverage from #221 without
+changing any canary/test blobs; exact receiving-head requalification is
+required before its own integration.
+
+The stacked promotion reuses the existing Strict Compose build, not a
+second debug build. It preserves its lint, unit, screenshot, Java format,
+dependency-audit, debug/instrumentation and release tasks. Selected
+lifecycle and callback jobs consume only the exact same-run/attempt
+handoff using the already tested fixed-path verifier. Each native job
+retains its original dedicated emulator, assertions, evidence and cleanup.
+The independent hosted UI and benchmark job is unchanged. The original
+lifecycle and callback workflow entry points remain available for explicit
+manual qualification, and the canary remains independent.
+
+The recovery selector compares the checkout to its verified first parent
+for a single push or PR receiving diff, with no rename hiding and no
+event-derived Git arguments. The original affected path sets are covered;
+common build/harness files or unknown changes run both suites. Only
+known editorial README/Conductor Markdown paths omit both additional
+recovery jobs. Missing or mismatched ancestry, multiple-commit pushes,
+empty/unavailable diff and explicit dispatch run both. Required UI and
+all original Strict Compose checks continue on documentation changes.
+Selection is recorded in the job outputs. The protected `slice` check
+becomes an always-evaluated aggregate: the complete build must succeed
+and every selected suite must succeed; only an explicitly unselected
+suite may be skipped. This strengthens the existing required check
+without changing its name or branch protection. The old automated
+standalone native builds are disabled only by the proposed promotion.
+
+Six focused host regressions passed on local Python 3.13.5 after a
+missing-module RED. Exact selected-runtime, workflow/security, full native
+and receiving-main qualification remain open. This is a stacked draft,
+not a replacement of the accepted CI. Measure matched runner-minutes
+and critical path before claiming savings; consumers now wait for the
+producer and independent hosted UI remains parallel. An interrupted
+same-attempt handoff requires a complete rerun rather than a consumer
+using stale producer output.
+
+### Consolidated recovery qualification and runtime follow-up
+
+The [stacked run 47652462654](https://github.com/edithatogo/CallTrack/actions/runs/47652462654)
+on head `b9597489` passed the complete Strict Compose producer, both selected
+native recovery consumers and the protected-name `slice` aggregate.
+The three [producer](https://github.com/edithatogo/CallTrack/actions/runs/47652462654/artifacts/15989276660),
+[lifecycle](https://github.com/edithatogo/CallTrack/actions/runs/47652462654/artifacts/15988834445)
+and [callback](https://github.com/edithatogo/CallTrack/actions/runs/47652462654/artifacts/15989247663)
+archives were independently downloaded; their SHA-256 digests match GitHub's
+published digests. All three original build receipts are byte-identical,
+SHA-256 `476053da9f8fdd52593e043103e28d8377958674261a229945f7aac406bec724`,
+exit 0, 392 input identities, unchanged inputs and identical APK hashes.
+Both consumer manifests bind checkout `10a1b4219310d8afe1da1047ce155075ede5f32e`,
+tree `a5b8fe40777b8d552a96d4d453354f0b3469d45d`, run 47652462654/attempt 1,
+and receipt/APK digests. Lifecycle recovery, reboot, Doze, held process,
+restoration and cleanup passed; callback saved/scheduled/submitted cases and
+cleanup passed. The independent hosted UI check also passed. Managed CodeQL
+was not triggered on the feature-branch target; this is not main acceptance.
+
+The original producer used 696 seconds, lifecycle 370, callback 204 and
+aggregate 11 (1,281 runner-seconds, 21.35 minutes total). End-to-end
+producer/consumer/aggregate interval was 1,095 seconds (18.25 minutes).
+Compare against equivalent accepted-main runs after promotion; no matched
+causal cost or critical-path estimate yet. The original slice-build phase
+took 151.6 seconds in the retained producer receipt.
+
+The aggregate previously selected the manifest Python but invoked a global
+interpreter. The follow-up creates a repo-local .venv, verifies it with the
+existing runtime guard and runs the same acceptance predicate through
+.venv/bin/python. A focused static regression failed on the exact prior
+aggregate job fixture and passed after correction on available Python 3.13.5;
+the selected runtime and complete workflow must pass in hosted CI.
+No acceptance predicate, required check name, branch protection or
+application code changed. Keep this PR stacked and draft until #220 is
+received, then retarget to main and qualify every required context.
