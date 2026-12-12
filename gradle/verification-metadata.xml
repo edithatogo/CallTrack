@@ -11029,5 +11029,118 @@
             <sha256 value="afb28052ac6c3d605c0f661816ea653e073eb039682fed35bfa6cdc704c0911c" origin="Canonical HTTPS repository byte comparison 2026-12-04" />
          </artifact>
       </component>
+      <component group="androidx.room" name="room-common-jvm" version="2.8.5">
+         <artifact name="room-common-jvm-2.8.5.jar">
+            <sha256 value="dc7b4e1a75a790f29c97afd5516b8bf8002d9b6e83e295bc569b33566f3b1ec0" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="room-common-jvm-2.8.5.module">
+            <sha256 value="a574f7f5e30810b39493a33fe75e3715ae90c6831227284031baabd7829f8d3e" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.room" name="room-common" version="2.8.5">
+         <artifact name="room-common-2.8.5.module">
+            <sha256 value="f54bdce2bc68aeac2f4d6cfca30ea20b956e852ef3e4c3c1b99e2474ca8a3b5d" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.room" name="room-runtime-android" version="2.8.5">
+         <artifact name="room-runtime-android-2.8.5.module">
+            <sha256 value="dd4dd36e34ff39b39a79f5008f565ab6281479c7d605a50d51747c53530174ef" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="room-runtime.aar">
+            <sha256 value="ab6f951f6e7b63ed419eaf740b34dbe51560532f78289fd9c5dadabf46401dba" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.room" name="room-runtime" version="2.8.5">
+         <artifact name="room-runtime-2.8.5.module">
+            <sha256 value="a02eebccc172c6839563764d922f385996ef4b84b25ddbfd575383076ea0d6dc" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.sqlite" name="sqlite-android" version="2.6.2">
+         <artifact name="sqlite-android-2.6.2.module">
+            <sha256 value="d1be3d7890b541d28f7677f0a5a6cf74d1cc412efab32cf712f8d16c2ac73f35" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="sqlite.aar">
+            <sha256 value="514f8de4f7bdba2fa8d748d2b22fdcdfb623bd3770a667bf0adc0ad259f03ed2" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.sqlite" name="sqlite-framework-android" version="2.6.2">
+         <artifact name="sqlite-framework-android-2.6.2.module">
+            <sha256 value="589f0d6b6fc030696f12f89f539efe614978d8a8fdfe0c9d20844dd5243773c1" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="sqlite-framework.aar">
+            <sha256 value="b19125c7fff34222e0f380361fc179ab214e4d82e1a50b0c068ca26c851a6231" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.sqlite" name="sqlite-framework" version="2.6.2">
+         <artifact name="sqlite-framework-2.6.2.module">
+            <sha256 value="d2b02979d1c6fbbd399d3a35e8be6906ee03f651c196ad76d79a317ff3beca91" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="androidx.sqlite" name="sqlite" version="2.6.2">
+         <artifact name="sqlite-2.6.2.module">
+            <sha256 value="4c07c73ad3e06a6e523dcd591d892eda3500ecde14e51977c1f92821e51dbf7e" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="com.google.protobuf" name="protobuf-bom" version="4.37.0">
+         <artifact name="protobuf-bom-4.37.0.pom">
+            <sha256 value="af004348ce21d5083c056e197aff4fc09ca47bf259e87a6daad17cea4cb863d3" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="com.google.protobuf" name="protobuf-javalite" version="4.37.0">
+         <artifact name="protobuf-javalite-4.37.0.jar">
+            <sha256 value="6f3b270f8d5ce252328c62d103f180bb3f8ca02528652288e4536fc059f890f8" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="protobuf-javalite-4.37.0.pom">
+            <sha256 value="ed0a2452e5b4878870cb51c02c754f8505d6ffd546c321e5d8a4ae4eea1f5e7f" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="com.google.protobuf" name="protobuf-parent" version="4.37.0">
+         <artifact name="protobuf-parent-4.37.0.pom">
+            <sha256 value="589a4b77f7236d1f9edc90d9a1a333c19885c5f87a550673aee3c8829ff71f60" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="com.google.protobuf" name="protoc" version="4.37.0">
+         <artifact name="protoc-4.37.0-osx-aarch_64.exe">
+            <sha256 value="35ab0a624e7168059c7e5793759b6ec3b72c87d76a0def27674c75e94df8ac40" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="protoc-4.37.0.pom">
+            <sha256 value="95ebfb5e1cb4b48c4a0216bb0ed08d32c775aa4df154248281f1ec6991259a2d" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="protoc-4.37.0-linux-x86_64.exe">
+            <sha256 value="c1a0b2f4ad929f6ab168eb7eb1af9b6be10c9ad634cc37f858ecc4ca3b9eb2f8" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification" />
+         </artifact>
+      </component>
+      <component group="com.nimbusds" name="nimbus-jose-jwt" version="10.11.1">
+         <artifact name="nimbus-jose-jwt-10.11.1.jar">
+            <sha256 value="ffd6a3d4652ef4bc0bc3b688d63124e97a5e67f9ddd24a64f236e3c98f64d7c4" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="nimbus-jose-jwt-10.11.1.pom">
+            <sha256 value="1e3d4affc24eaacb643e1765243a9020f68a93fe29f934d50d8d253bdfffa417" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="dev.detekt" name="detekt-cli" version="2.0.0-alpha.8">
+         <artifact name="detekt-cli-2.0.0-alpha.8-all.jar">
+            <sha256 value="ccd64e300167dea08270c51b67d5aee0cf1d5f89b1be9f03da8a9dfd4f7dcc4c" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="detekt-cli-2.0.0-alpha.8.module">
+            <sha256 value="058f968fc2e74ed52869a97f161fa80683e87465f747a97c579a1d815759ccef" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="io.nlopez.compose.rules" name="common-detekt" version="0.7.0">
+         <artifact name="common-detekt-0.7.0.jar">
+            <sha256 value="b898b9dcb8f5bf4e82b00ea03d6c085fa035972c4a9c379250605f3d3c9da998" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="common-detekt-0.7.0.module">
+            <sha256 value="64b30b8066ef0c0967b305b4ae74d1f637f3dc7b1f0fdf56ff2e838320efe663" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
+      <component group="io.nlopez.compose.rules" name="detekt" version="0.7.0">
+         <artifact name="detekt-0.7.0.jar">
+            <sha256 value="f38f8e9ab178399d6a99afacdd797145610ec777b91cd6184d8986ccd8d65777" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+         <artifact name="detekt-0.7.0.module">
+            <sha256 value="ec61e6a42c83a4a45fd237a1fcdc7e0d891d306c0be8fcc797df25b4ceefb492" origin="Canonical HTTPS repository byte comparison 2026-12-12; Android dependency qualification"/>
+         </artifact>
+      </component>
       </components>
 </verification-metadata>
