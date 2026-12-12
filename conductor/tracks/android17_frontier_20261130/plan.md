@@ -181,12 +181,19 @@ Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTra
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`
   and the affected native, multi-form-factor, screenshot and accessibility
   checks. Keep existing recovery, security and protected hosted checks intact.
-  Sources `00d393b`, `153b887`, `e526dff`, `3912195` and `26e8a60` passed
-  strict `:detektCore`, `:ktfmtCheck`, `:ktlintCheck`, `:detekt`,
-  `:app:lintDebug`, `:app:verifyRoborazziDebug`,
-  `:app:compileDebugAndroidTestKotlin`, all 407 debug unit tests and all 339
-  Python host regressions; native Android 17 emulator and protected hosted runs
-  remain open for these additions.
+  Sources `00d393b`, `153b887`, `e526dff`, `3912195`, `26e8a60` and `f240e02`
+  (merged with `origin/main` at `69f779d`) passed strict `:detektCore`,
+  `:ktfmtCheck`, `:ktlintCheck`, `:detekt`, `:app:lintDebug`,
+  `:app:verifyRoborazziDebug`, `:app:assembleDebug`, `:app:assembleDebugAndroidTest`,
+  all 407 debug unit tests and all 413 Python host regressions. On dedicated
+  `calltrack-qualification-api37` (API 37, 16 KiB pages, `69f779d` APKs
+  `f87bb113...` / `d545aa0d...`), `SettingsMigrationTest` (2/2),
+  `GenericEntryAppFunctionPlatformTest` (1/1), `JournalHandoffPlatformTest`
+  (1/1) and `AdaptiveRecordReviewTest` (2/2, accessibility enabled) passed with
+  disposable package cleanup verified. `JournalHandoffTest` caught an
+  `ActivityScenario` launch-intent mismatch from `onCreate`'s `setIntent(...)`,
+  fixed in `f240e02` (rebuilt APKs `40d10b5b...` / `d545aa0d...`); native
+  re-execution of `JournalHandoffTest` and protected hosted CI remain open.
 - [ ] Record actual device, provider and cloud outcomes where applicable; retain
   partial results and unresolved limitations. Reconcile completed increments
   with Tracks 14, 23 and 25–31 and the release plan without marking untested

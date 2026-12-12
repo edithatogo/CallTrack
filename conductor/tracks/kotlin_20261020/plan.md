@@ -19,11 +19,14 @@ affected native lifecycle journey passed on the integrated tree in
 Source `e1ffb6b` adds the interrupted initial `SharedPreferences` → Proto
 DataStore migration recovery case (`BEFORE_WRITE` and `AFTER_SERIALIZATION`
 with retry under a fresh DataStore owner) in `SettingsMigrationTest.kt` and
-`SettingsTestFixture.kt` (compiled cleanly with `:app:compileDebugAndroidTestKotlin`;
-native Android 17 emulator execution pending). Source `166b780` also migrates
+`SettingsTestFixture.kt`; on merged tree `69f779d` (`calltrack-qualification-api37`,
+API 37, 16 KiB pages), `SettingsMigrationTest` passed 2/2 native Android 17
+cases (APK SHA-256 `f87bb113df65644a67047eabe0365215a792dbebf4ef721b5c1cf03a406b42ce` /
+`d545aa0d3d72b810c0d8de24cced1e90d77a6dc0860d1d609af9fe9335c6f13c`) with
+post-run package removal verified. Source `166b780` also migrates
 `scripts/qualify_parity_telephony.py` from legacy `shared_prefs/slice.xml` to
 redacted Proto DataStore observation (`files/datastore/calltrack_settings.pb`
-via `scripts/lifecycle_status.py`), passing all 339 Python host regressions.
+via `scripts/lifecycle_status.py`), passing all 413 Python host regressions.
 Candidate-bound release and the other K07 gates remain open.
 
 The [December dependency audit](dependency-audit-20261204.md) records the
