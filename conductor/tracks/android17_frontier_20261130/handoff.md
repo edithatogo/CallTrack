@@ -61,8 +61,33 @@ and its aggregate passed at `7584afc5` on a 4,096 MB guest. The earlier
 low-memory failure was intermittent. The memory change adds headroom.
 The [third diagnostic attempt](https://github.com/edithatogo/CallTrack/actions/runs/48962654861/attempts/3)
 on that tree covered 162/162 production files with zero findings or analysis
-warnings. These receipts predate the integrated change. Next, verify the
-protected checks on the updated PR head.
+warnings. These receipts predate the integrated change.
+
+### After the follow-up overview merged
+
+The other checkout integrated #238 and retained the repair in `d28ecfb1`.
+The resulting tree matched the independent merge. The new Android build
+passed lint, packaging, assembly and 410 JVM tests. All four shortcut tests
+passed again on the dedicated Google APIs 37.2 emulator. Package removal and
+guest restoration passed. The receipt matched 432 inputs and both debug APKs.
+
+On that tree the [required recovery job](https://github.com/edithatogo/CallTrack/actions/runs/48966264310)
+passed. The [separate canary](https://github.com/edithatogo/CallTrack/actions/runs/48966264285/job/150610348713)
+reported another low-memory exit 1.1 seconds into the launcher recovery test
+despite the 6,144 MB guest. Cleanup passed. A consumer-only rerun correctly
+rejected a bundle from an earlier attempt. Rebuild and consume the bundle
+in the same run attempt.
+
+The API 37 lifecycle harness now precompiles both verified APKs in ART speed
+mode, as in the UI harness, before granting permissions or creating fixtures.
+The purpose is to reduce compilation during repeated process startup. No
+test is retried. The two new host tests failed before this change and passed
+afterward, including package removal on compilation failure. The host suite
+passed all 419 tests. Both compilation steps then reported success on the
+local Google APIs emulator, and all 12 lifecycle invocations passed with
+the updated APKs. Reboot, held-process termination, offline and Doze recovery,
+guest restoration and package removal were verified in `compile-lifecycle.json`.
+Hosted verification remains tied to the new PR revision.
 
 ## Recovery integration checkpoint — 12 December 2026
 
