@@ -154,3 +154,29 @@ passed. The subsequent
 [combined main run](https://github.com/edithatogo/CallTrack/actions/runs/46756793470)
 passed the existing native suites with the corrected dialog fixture. Affected
 physical/account and signed-release acceptance remain open.
+
+## Post-release selected-call route comparison (#208)
+
+- [~] Candidate compares an explicitly reviewed, unchanged selected call with the
+  same saved automatic activation observed before and after the local ledger
+  read. Reuse the actual activation fence and `settings.policy(calendar).includes`
+  rather than inventing a routing engine. Each current route is matched,
+  excluded or paused, separately from its identity-matched historical local
+  state. Unavailable/changed settings or source, excessive routes and duplicate
+  matched records withhold comparison. Local record exclusions and truncation
+  disclose incomplete evidence. Route ordinal is local-ID order, not provider
+  identity or verified writability. Historical receipts outside current routes
+  are counted separately; no local ID or caller identifier is presented.
+  The actual selected-call identity and lifecycle rechecks are retained. No
+  new permission, provider write, scheduling or route activation authority.
+  Ten isolated reducer checks passed (Kotlin 1.9/JDK 21; policy/receipt doubles,
+  exact candidate helper a58a4edd); new JUnit cases use actual activation rules
+  and identity matching but full selected-runtime/Android tests remain pending.
+- [ ] Qualify destination identity/name resolution, historical applied-policy
+  provenance, full eligible/excluded denominator and independent remote readback.
+  Current filter matches are not historical eligibility, sync, or delivery proof.
+
+This is an independent sibling of the row-preview child, both dependent only on
+#238's Journal overview and local evidence presentation. Receive the parent to
+main first, then retarget and qualify each child; no merge into an unprotected
+feature branch or scope expansion of the frozen signed release.
