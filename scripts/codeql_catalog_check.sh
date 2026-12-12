@@ -19,6 +19,22 @@ out="${RUNNER_TEMP:?}/codeql-compatibility"
 init="$RUNNER_TEMP/verify-kotlin-catalog.gradle"
 test -d "$out"
 test -f "$init"
+
+# Gradle validates cached POMs with HEAD and downloads missing ones with GET.
+# Match each HTTP response to its own preceding request. A denial or a failed
+# verification anywhere in the same attempt must remain visible immediately.
+central_rate_limited() {
+  LC_ALL=C awk '
+    /Received status code/ {
+      if (central && /Received status code 429 from server: Too Many Requests/) limited = 1
+      else blocked = 1
+    }
+    tolower($0) ~ /dependency verification failed|checksum.*(mismatch|failed)/ { blocked = 1 }
+    { central = /Could not (HEAD|GET) \047https:\/\/repo\.maven\.apache\.org\/maven2\// }
+    END { exit !(limited && !blocked) }
+  ' "$1"
+}
+
 for attempt in 1 2; do
   log="$out/$mode-catalog-attempt-$attempt.log"
   if sh gradlew --no-daemon --console=plain -q -I "$init" help 2>&1 | tee "$log"; then
@@ -29,9 +45,7 @@ for attempt in 1 2; do
   fi
   # An exact failed command is retained. Only rate limiting from the Maven
   # Central endpoint is eligible; an unsuccessful retry remains a failure.
-  if [ "$attempt" -eq 1 ] && grep -Fq "Could not GET 'https://repo.maven.apache.org/maven2/" "$log" && \
-      grep -Fq 'Received status code 429 from server: Too Many Requests' "$log" && \
-      ! grep -Eiq 'dependency verification failed|checksum.*(mismatch|failed)' "$log"; then
+  if [ "$attempt" -eq 1 ] && central_rate_limited "$log"; then
     echo 'Maven Central rate limit during catalog configuration; retrying once in 15 seconds.' >&2
     sleep 15
   else

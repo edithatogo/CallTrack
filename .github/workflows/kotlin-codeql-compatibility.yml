@@ -99,7 +99,9 @@ jobs:
           from pathlib import Path
           import subprocess
 
-          if datetime.datetime.now(datetime.timezone.utc).date() > datetime.date(2026, 12, 27):
+          expiry_file = Path("gradle/codeql-compatibility-expiry.txt")
+          expiry = datetime.date.fromisoformat(expiry_file.read_text(encoding="ascii").strip())
+          if datetime.datetime.now(datetime.timezone.utc).date() > expiry:
               raise SystemExit("Compatibility experiment expired: review current CodeQL")
           out = Path(os.environ["RUNNER_TEMP"]) / "codeql-compatibility"
           receipt = {
@@ -108,9 +110,9 @@ jobs:
               "pr_head": os.environ["PR_HEAD"], "pr_base": os.environ["PR_BASE"],
               "event": os.environ["GITHUB_EVENT_NAME"],
               "production_kotlin": "2.5.0", "analysis_kotlin": "2.4.21",
-              "codeql": "2.27.6", "expires_utc": "2026-12-27",
+              "codeql": "2.27.6", "expires_utc": expiry.isoformat(),
               "profile_files": {p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
-                                for p in ("settings.gradle", "gradle/libs.versions.toml",
+                                for p in (str(expiry_file), "settings.gradle", "gradle/libs.versions.toml",
                                           "app/build.gradle.kts", "build.gradle",
                                           "workmanager-fork/build.gradle", "workmanager-source/build.gradle")},
           }
