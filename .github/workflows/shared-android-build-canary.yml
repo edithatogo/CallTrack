@@ -139,7 +139,7 @@ jobs:
           "$tools_dir/avdmanager" create avd --name calltrack-qualification-api37 \
             --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
             --device pixel_6 --path "$ANDROID_AVD_HOME/calltrack-qualification-api37.avd"
-          "$ANDROID_HOME/emulator/emulator" -avd calltrack-qualification-api37 -port 5554 \
+          "$ANDROID_HOME/emulator/emulator" -avd calltrack-qualification-api37 -port 5554 -memory 6144 \
             -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect \
             > .local/slice-evidence/lifecycle-emulator.log 2>&1 &
           timeout 180 "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 wait-for-device
@@ -153,6 +153,8 @@ jobs:
           test "$("$ANDROID_HOME/platform-tools/adb" -s emulator-5554 emu avd name | tr -d '\r' | head -n 1)" = calltrack-qualification-api37
           test "$("$ANDROID_HOME/platform-tools/adb" -s emulator-5554 shell getprop ro.build.version.sdk | tr -d '\r')" = 37
           test "$("$ANDROID_HOME/platform-tools/adb" -s emulator-5554 shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          free -m
+          "$ANDROID_HOME/platform-tools/adb" -s emulator-5554 shell cat /proc/meminfo | grep -E '^Mem(Total|Available):'
       - name: Qualify lifecycle and process recovery
         run: |
           .venv/bin/python scripts/qualify_parity_lifecycle.py --serial emulator-5554

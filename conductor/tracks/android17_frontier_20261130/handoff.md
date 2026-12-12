@@ -1,5 +1,26 @@
 # Track 32 integrator handoff
 
+## Android 17 qualification repair — 12 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the isolated worktree
+`/Users/doughnut/.codex/worktrees/8158/calltrack` on
+`codex/release-native-repair-244-20261212` from PR #244 at `1060c0cf`.
+Scope covers Journal shortcut and Handoff dispatch, native regression tests,
+the lifecycle CI guest and its host checks. Next, qualify those paths on a
+disposable worktree-specific Android 17 emulator and check the hosted evidence.
+The original checkout and its running emulator remain with their current owner.
+No release APK or account settings are changed by the repair.
+
+In the [lifecycle failure](https://github.com/edithatogo/CallTrack/actions/runs/48956957835/job/150582618309),
+the 4,096 MB guest reported a low-memory exit during the first receipt check
+after the provider returned one event. The aggregate correctly failed.
+The protected job, manual lifecycle job and shared-build canary now request
+the same 6,144 MB as hosted UI and record host and guest memory. All receipt,
+reboot, offline, Doze, recovery and cleanup assertions remain required.
+The workflow regression failed on all three former launches and passed after
+the change. Actionlint 1.7.12 and 414 host tests passed with the worktree's
+selected CPython 3.15.2. Hosted acceptance requires a fresh native run.
+
 ## Recovery integration checkpoint — 12 December 2026
 
 Owner: Codex chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834`.
