@@ -146,3 +146,7 @@ fill the draft, or clear a slot. Closing the dialog leaves the slots alone.
   and 1067 dp with 2× text and RTL. Check 48 dp targets, keyboard regression and
   preserving migration. The integrating change passed hosted accessibility
   and process recovery.
+
+## Phase: Review Fixes
+
+- [x] Task: Apply review suggestions 67b214e

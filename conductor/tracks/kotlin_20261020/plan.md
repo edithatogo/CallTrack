@@ -10,11 +10,12 @@ the remaining
 [Track 5 release gates](../release_20261020/verification.md#active-release-gates)
 pass.
 
-The 4 December strict version audit requests Kotlin 2.5.0, but the current
-CodeQL 2.27.6 Java/Kotlin analyzer rejects that compiler. The tested upgrade is
-retained in [draft PR #202](https://github.com/edithatogo/CallTrack/pull/202).
-Keep the current compiler and both checks until a released CodeQL version
-supports the upgrade; this does not close K07 or the release gates.
+The 4 December strict version audit initially held Kotlin 2.5.0 in
+[draft PR #202](https://github.com/edithatogo/CallTrack/pull/202) while CodeQL
+2.27.6 rejected that compiler. The [December dependency audit](dependency-audit-20261204.md)
+subsequently qualified Kotlin 2.5.0, Compose BOM 2026.12.00, Hilt 2.61, KSP
+2.3.15 and Roborazzi 1.81.0 on this branch (`203ebc26`), separately from the
+signed release candidate; this does not close K07 or the Track 5 release gates.
 
 The [K07 host qualification checkpoint](k07-qualification-20261201.md) repairs the
 standalone lifecycle observer for Proto DataStore, verifies its host contracts
@@ -23,10 +24,6 @@ affected native lifecycle journey passed on the integrated tree in
 [PR #187](https://github.com/edithatogo/CallTrack/pull/187) and again in the
 [merged-main lifecycle run](https://github.com/edithatogo/CallTrack/actions/runs/46756792958).
 Candidate-bound release and the other K07 gates remain open.
-
-The [December dependency audit](dependency-audit-20261204.md) records the
-current Android compiler and library qualification separately from the signed
-release candidate.
 
 ## Phase 1: Discovery and mapping
 
@@ -62,6 +59,7 @@ release candidate.
 ## Phase: Review Fixes
 
 - [x] Task: Review bounded migration, apply findings, record evidence/commit and remaining gates — 491f936
+- [x] Task: Reconcile Kotlin 2.5.0 dependency-audit note on 2026-12-12 review; retain Track 6 active until K07 and Track 5 release gates pass
 
 ## Historical pilot checkpoint
 
