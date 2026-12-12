@@ -16,6 +16,7 @@ from pathlib import Path
 import subprocess
 import uuid
 from run_slice_build import inputs
+from lifecycle_status import completed_for_source, status_snapshot
 from xml_safety import parse_xml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +24,8 @@ PACKAGE = 'org.calltrack.community.dev'
 TEST_PACKAGE = PACKAGE + '.test'
 TEST_CLASS = 'com.markobl.calllogsync.slice.TelephonyProviderTest'
 NUMBER = '+12025550109'
+# DataStore's dataStoreFile places the configured name under filesDir/datastore.
+SETTINGS_READ = ('exec-out', 'run-as', PACKAGE, 'cat', 'files/datastore/calltrack_settings.pb')
 
 
 def qualify(serial):
@@ -41,19 +44,37 @@ def qualify(serial):
         identity = subprocess.check_output([str(aapt), 'dump', 'badging', str(apk)], text=True)
         if "package: name='" + package + "'" not in identity:
             raise RuntimeError('Unexpected APK identity')
-    receipt = {'fixture_token': uuid.uuid4().hex, 'steps': [], 'artifacts': build['artifacts'], 'inputs': build['inputs']}
+    receipt = {'fixture_token': uuid.uuid4().hex, 'steps': [], 'artifacts': build['artifacts'],
+               'inputs': build['inputs'], 'status_source': SETTINGS_READ[-1]}
     installed = []
     fixture_possible = False
     fixture_clean = False
     call_attempted = False
 
     def command(*args):
+        reading_status = args == SETTINGS_READ
         result = subprocess.run([str(ROOT / '.local/android-sdk/platform-tools/adb'), '-s', serial, *args],
-                                capture_output=True, text=True, timeout=180)
+                                capture_output=True, text=not reading_status, timeout=180)
+        status = None
+        if reading_status:
+            # Do not decode or log raw settings bytes or stderr, even on failure.
+            shown = '<settings unavailable>'
+            if result.returncode == 0:
+                try:
+                    status = status_snapshot(result.stdout)
+                    shown = json.dumps(status)
+                except ValueError:
+                    shown = '<invalid settings protobuf>'
+        else:
+            shown = result.stdout + result.stderr
         receipt['steps'].append({'args': list(args), 'exit_code': result.returncode,
-                                 'output': result.stdout + result.stderr})
+                                 'output': shown})
         if result.returncode:
             raise RuntimeError('ADB command failed: ' + ' '.join(args))
+        if reading_status:
+            if status is None:
+                raise RuntimeError('Persisted worker status unavailable')
+            return status
         return result.stdout.strip()
 
     def check(method):
@@ -124,12 +145,13 @@ def qualify(serial):
         while time.monotonic() < deadline:
             events = command('shell', 'content', 'query', '--uri', 'content://com.android.calendar/events',
                              '--projection', '_id', '--where', 'calendar_id=' + str(calendar))
-            xml = parse_xml(command('shell', 'run-as', PACKAGE, 'cat', 'shared_prefs/slice.xml'))
-            values = {x.get('name'): x.get('value') if x.tag != 'string' else x.text for x in xml}
-            if (len(re.findall(r'Row: \d+', events)) == 1
-                    and values.get('automaticStatusCode') == 'COMPLETE'
-                    and int(values.get('automaticStatusAt', '0')) >= ended_at):
-                break
+            count = len(re.findall(r'Row: \d+', events))
+            if count > 1:
+                raise RuntimeError('Unexpected duplicate calendar effect')
+            if count == 1:
+                status = command(*SETTINGS_READ)
+                if completed_for_source(status, ended_at):
+                    break
             time.sleep(1)
         else:
             raise RuntimeError('No verified background effect/status after actual telephony end')
