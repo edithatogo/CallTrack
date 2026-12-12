@@ -16,4 +16,4 @@ deleting the confirmed revisions.
 
 Approved as part of the [Android product sequence](../../product-roadmap-android17.md).
 See the [development qualification](plan.md#source-mapping-callback-transfer-and-erasure)
-and the [signed release gates](../release_20261020/verification.md#active-release-gates).
+and the [signed release gates](../../tracks/release_20261020/verification.md#active-release-gates).

@@ -7,18 +7,13 @@ The owner approved the [Android product sequence](product-roadmap-android17.md) 
 - [~] **Track 6 — Kotlin native migration / retaining source contracts**. Development lifecycle recovery and candidate-bound preserving recovery passed. Close K07 after release and operational acceptance. [Track plan](tracks/kotlin_20261020/plan.md)
 - [~] **Track 5 — Android 17 release qualification**. The emulator rehearsal passed for signed `c2219dd1`. Physical Google acceptance, observation and distribution remain open. [Rehearsal evidence](tracks/release_20261020/verification.md#signed-android-17-rehearsal--2026-12-04)
 - [~] **Track 14 — Native Jetpack Compose**. The four screen roots and durable writer passed Android 17 development qualification, and the signed candidate passed manual emulator accessibility. Production acceptance follows Tracks 5 and 6. [Track plan](tracks/compose_app_20261021/plan.md) · [issue #116](https://github.com/edithatogo/CallTrack/issues/116).
-- [x] **Track 22 — Room 3.0.3 preserving migration**. Suspend DAOs own both preserved databases. [Track and evidence](tracks/room3_android17_20261124/plan.md). [issue #115](https://github.com/edithatogo/CallTrack/issues/115).
 - [~] **Track 23 — Android 17 call sources and calendar routing**. Source discovery, historical import and opt-in routing using Android's unified history and writable calendars are implemented. Real third-party calls and Outlook/DAVx5 remote readback remain open. [Track](tracks/android17_call_routing_20261125/plan.md)
-- [x] **Track 24 — Android 17 engineering standards**. Native settings, screen state, adaptive Navigation 3 and compile-time injection are qualified for Android 17 development. [Track and evidence](tracks/android17_standards_20261125/plan.md).
 
 ## Approved Android product sequence
 
-- [x] **Track 25 — Call journal and search**: The bounded journal, details, related history, date controls, saved filters and verified local delivery review are accepted. Android 17 date-picker qualification covers English, German, large text, RTL, system Back and independent date bounds. [Track and evidence](tracks/journal_search_20261129/plan.md)
-- [x] **Track 26 — Call summaries and analysis**: Bounded summaries and localized durations are accepted. The working-hours calculation is merged. The session controls and accessibility regression merged in [PR #194](https://github.com/edithatogo/CallTrack/pull/194). [Track and follow-up](tracks/call_analytics_20261129/plan.md)
-- [x] **Track 27 — Explicit CSV, JSON and ICS exports**: [Track](tracks/call_exports_20261129/index.md) — reviewed document creation with identifiers excluded by default; no restore or delivery authority.
-- [x] **Track 28 — Notes, tags and call outcomes**: [Track](tracks/call_annotations_20261129/index.md) — independent Room store and explicit editing accepted and merged in PR #158, including fresh cancel-after-recreation qualification. Development complete; production adoption remains false.
-- [x] **Track 29 — Portability, restore and privacy controls**: Readable and encrypted annotation backup, local source mapping for saved filters, encrypted callback transfer with reminders off, and reviewed retention and bulk erasure passed Android 17 development qualification. [Track and evidence](tracks/portable_privacy_20261129/plan.md)
-- [~] **Track 30 — Callback queue and reminders**: Queue, preserving migration, normal emulator reboot and process-death crash windows passed. Autonomous timing, physical notification delivery and release qualification remain open. [Track and evidence](tracks/callback_workflow_20261129/plan.md)
+Completed Android 17 tracks (Tracks 22 and 24–29) were reviewed and archived on 2026-12-12 in [archive](archive/index.md); production release acceptance remains with Track 5.
+
+- [~] **Track 30 — Callback queue and reminders**: Queue, preserving migration, normal emulator reboot, process-death crash windows, and physical notification delivery/tap-through (2026-12-12, signed `c2219dd1`) passed. Autonomous timing and release qualification remain open. [Track and evidence](tracks/callback_workflow_20261129/plan.md)
 - [~] **Track 31 — Reviewed routing and privacy rules**: Typed exclusions, time profiles, caller-detail rules and their native follow-up passed. Affected physical/account routes and signed-release gates remain. [Track and evidence](tracks/routing_rules_20261129/plan.md)
 - [~] **Track 32 — Android 17 usability, reliability and emerging APIs**. The Journal and review shortcuts, widget, work diagnostics, callback contact picker and screen-sharing protection have Android 17 development evidence. [PR #201](https://github.com/edithatogo/CallTrack/pull/201) merged the qualified WorkManager process-recovery and retry correction; production call-history triggers remain disabled pending their separate activation and provider qualification. Adaptive qualification and four bounded experiments remain open; their partial probes and hybrid-signing follow-up are recorded in the [track plan](tracks/android17_frontier_20261130/plan.md) and PR #219.
 
@@ -293,13 +288,12 @@ diagnostic's SARIF from [run 48049037468](https://github.com/edithatogo/CallTrac
 also passed #222's stricter validator with CodeQL 2.27.6 and analysis Kotlin
 2.4.21. Actual #227 post-merge main checks remain separate evidence.
 
-The repository now requires 14 app-pinned contexts, including the trusted
+The repository now requires [17 app-pinned checks](tracks/kotlin_20261020/codeql-renovate-qualification-20261207.md#security-settings-and-privacy-follow-up), including the trusted
 `renovate/stability-days` guard; strict up-to-date and administrator enforcement
 remain enabled. Ordinary PR checks passed, while a real Renovate pending-to-success
 transition still needs observation. The owner chose normal protected GitHub
-merges and requested Merget removal. Its queue is paused, but removing its app
-installation remains outstanding because the current CLI token cannot manage it.
-Do not infer app removal from a successful GitHub merge.
+merges. The [12 December installation check](tracks/kotlin_20261020/codeql-renovate-qualification-20261207.md#merget-removal--12-december-2026)
+confirmed that MergetAI was absent from the owner's installed GitHub Apps.
 
 The read-only conflict observer's PR-target wakeup is blocked by the existing
 Actions event policy; its push and workflow-completion wakeups still run. An

@@ -40,6 +40,7 @@ class LifecycleSafety(unittest.TestCase):
         self.cleanup_fails = False
         self.phone_available = True
         self.avd = 'calltrack-parity-api36-20261020'
+        self.compile_result = 'Success'
 
     def fake_run(self, command, **kwargs):
         args = command[3:]
@@ -48,6 +49,7 @@ class LifecycleSafety(unittest.TestCase):
             ('shell', 'getprop', 'ro.kernel.qemu'): '1',
             ('emu', 'avd', 'name'): self.avd + '\nOK',
             ('shell', 'getprop', 'sys.boot_completed'): '1',
+            ('shell', 'getprop', 'ro.build.version.sdk'): '37' if self.avd == 'calltrack-qualification-api37' else '36',
             ('shell', 'service', 'check', 'phone'): 'Service phone: found' if self.phone_available else 'Service phone: not found',
             ('shell', 'cmd', 'connectivity', 'airplane-mode'): 'disabled',
             ('shell', 'cmd', 'wifi', 'status'): 'Wifi is enabled',
@@ -59,6 +61,8 @@ class LifecycleSafety(unittest.TestCase):
         }
         output = exact.get(tuple(args), '')
         if args[0] in ('install', 'uninstall'): output = 'Success'
+        if args[:4] == ['shell', 'cmd', 'package', 'compile']:
+            output = self.compile_result
         if args[:3] == ['shell', 'am', 'instrument']:
             # Fail before power/network mutations to exercise cleanup regardless of test outcome.
             output = 'OK (1 test)' if 'cleanupFixture' in ' '.join(args) and not self.cleanup_fails else 'FAILURES'
@@ -101,6 +105,29 @@ class LifecycleSafety(unittest.TestCase):
         self.cleanup_fails = True
         self.assertEqual(1, self.qualify())
         self.assertFalse(any(args[0] == 'uninstall' for args in self.calls))
+
+    def test_api37_precompiles_both_packages_before_grants_or_tests(self):
+        self.avd = 'calltrack-qualification-api37'
+        self.assertEqual(1, self.qualify())  # First synthetic test deliberately fails.
+        compile_cmd = ['shell', 'cmd', 'package', 'compile', '-m', 'speed']
+        steps = [i for i, args in enumerate(self.calls) if args[:4] == compile_cmd[:4]]
+        self.assertEqual([compile_cmd + [p] for p in (DEVICE.PACKAGE, DEVICE.TEST_PACKAGE)],
+                         [self.calls[i] for i in steps])
+        self.assertLess(max(i for i, a in enumerate(self.calls) if a[0] == 'install'), steps[0])
+        self.assertLess(steps[-1], min(i for i, a in enumerate(self.calls)
+                                      if a[:3] in (['shell', 'pm', 'grant'], ['shell', 'am', 'instrument'])))
+
+    def test_compile_failure_stops_before_permissions_and_removes_both_packages(self):
+        self.avd = 'calltrack-qualification-api37'
+        self.compile_result = 'Failure'
+        self.assertEqual(1, self.qualify())
+        self.assertFalse(any(a[:3] in (['shell', 'pm', 'grant'], ['shell', 'am', 'instrument'])
+                             for a in self.calls))
+        self.assertEqual([DEVICE.TEST_PACKAGE, DEVICE.PACKAGE],
+                         [a[1] for a in self.calls if a[0] == 'uninstall'])
+        result = json.loads(self.receipt.with_name('parity-lifecycle-receipt.json').read_text())
+        self.assertTrue(result['packages_removed'])
+        self.assertIn('compilation', result['error'])
 
     def test_restore_failure_is_retained_as_a_failed_result(self):
         with patch.object(DEVICE.EmulatorEnvironment, 'restore', return_value={'verified': False}) as restore:

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
 import java.time.Instant
@@ -45,7 +46,7 @@ internal fun <T : PortableAuthoredRecord> AuthoredArchiveReviewPanel(
                 R.string.portable_preview_count,
                 review.rows.size,
                 review.available,
-                AnnotationBundleCodec.MAX_RECORDS,
+                review.limit,
             ),
         )
         Text(
@@ -153,7 +154,7 @@ private fun PortableDispositionLabel(disposition: PortableDisposition, ordinal: 
 
 @Composable
 private fun PortableAuthoredContent(record: AnnotationRecord) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.sensitiveContent(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(record.note.ifEmpty { stringResource(R.string.annotations_without_note) })
         Text(
             stringResource(

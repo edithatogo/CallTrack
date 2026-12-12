@@ -23,3 +23,17 @@
 - [Parity and durable synchronisation](parity_20261020/index.md) — implemented, reviewed with fixes and archived2026-10-21 for the selected API36 emulator scope.110 JVM/73 host tests,89 successful native invocations plus1 expected process termination across10 suites;40 screenshot/tree pairs and final cleanup/restoration readback. Physical/cloud/release/wider-platform gates remain in the handoff.
 
 - [Python3.15 migration and qualification](../tracks/python315_20261023/index.md) — completed and reviewed 2026-10-24. Python3.15.1 is enforced for active Python paths; 152 tests pass on macOS and isolated Linux, and merged PR #31 passes hosted qualification. The repository goal and independent release tracks remain active.
+
+- [Track 22 — Room 3.0.3 preserving migration](room3_android17_20261124/index.md) — completed, reviewed and archived 2026-12-12. Room 3.0.3 with `AndroidSQLiteDriver` and suspend DAOs owns both preserved databases (`calltrack-ledger.db` schema 7 and `calltrack-imports.db` schema 3) without destructive fallback. Release gates remain in Track 5.
+
+- [Track 24 — Android 17 engineering standards](android17_standards_20261125/index.md) — completed, reviewed and archived 2026-12-12. Strict Kotlin/Java/Gradle checks, Proto DataStore one-time migration, Hilt ViewModels with 5-second `StateFlow` sharing and adaptive Navigation 3 scenes qualified for Android 17 development; production release gates remain in Track 5.
+
+- [Track 25 — Call journal and search](journal_search_20261129/index.md) — completed, reviewed with fix (`67b214e`, sensitive-content protection on the journal search field) and archived 2026-12-12. Bounded 10,000-row read-only journal, details, related history, date pickers, saved filters and local delivery review qualified for Android 17 development; release gates remain in Track 5.
+
+- [Track 26 — Call summaries and analysis](call_analytics_20261129/index.md) — completed, reviewed and archived 2026-12-12. Exact `BigInteger` duration totals, localized duration labels and session working-hours summaries qualified for Android 17 development; release gates remain in Track 5.
+
+- [Track 27 — Explicit CSV, JSON and ICS exports](call_exports_20261129/index.md) — completed, reviewed and archived 2026-12-12. Previewed SAF document exports with identifiers excluded by default, CSV formula neutralization, deterministic JSON and RFC 5545 UTF-8 folded ICS qualified for Android 17 development; release gates remain in Track 5.
+
+- [Track 28 — Notes, tags and call outcomes](call_annotations_20261129/index.md) — completed, reviewed and archived 2026-12-12. Independent Room annotation store, conditional revision updates, atomic normalized tags, permission-free editing and cancel-after-recreation qualified for Android 17 development; production adoption remains gated on Track 5.
+
+- [Track 29 — Portability, restore and privacy controls](portable_privacy_20261129/index.md) — completed, reviewed with fixes (`7cf5a4e`, cancellation wait before buffer zeroing/writer close, sensitive-content hints on archive previews and per-archive preview record limits) and archived 2026-12-12. Readable/encrypted annotation backup, saved-filter source mapping, encrypted callback transfer with reminders off, and previewed retention/bulk erasure qualified for Android 17 development; production release gates remain in Track 5.

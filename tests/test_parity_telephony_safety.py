@@ -12,6 +12,35 @@ import qualify_parity_telephony as device
 from parity_targets import RECOVERY_AVD
 
 
+def _varint(value):
+    if value < 0:
+        value &= (1 << 64) - 1
+    out = bytearray()
+    while True:
+        part = value & 127
+        value >>= 7
+        out.append(part | (128 if value else 0))
+        if not value:
+            return bytes(out)
+
+
+def _field(number, wire, payload):
+    tag = _varint((number << 3) | wire)
+    if wire == 0:
+        return tag + _varint(payload)
+    return tag + _varint(len(payload)) + payload
+
+
+def settings_pb(generation=1, enabled=True, status_generation=1, status_at=2000, code=b'COMPLETE',
+                secret=b'private-calendar-binding'):
+    automatic = _field(1, 0, generation) + _field(2, 0, int(enabled))
+    execution = (_field(1, 0, status_generation)
+                 + _field(2, 0, status_at)
+                 + _field(3, 2, secret)
+                 + _field(4, 2, code))
+    return _field(2, 2, secret) + _field(3, 2, automatic) + _field(4, 2, execution)
+
+
 class TelephonySafety(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -33,11 +62,14 @@ class TelephonySafety(unittest.TestCase):
         self.cancel_failure = False
         self.cleaned = False
         self.state_xml = '<map><long name="calendar" value="1"/><long name="sourceAt" value="0"/></map>'
-        self.status_xml = '<map><string name="automaticStatusCode">COMPLETE</string><long name="automaticStatusAt" value="2000"/></map>'
+        self.status_bytes = settings_pb()
+        self.status_stderr = b''
 
     def command(self, command, **kwargs):
         args = command[3:]
         self.calls.append(args)
+        if tuple(args) == device.SETTINGS_READ:
+            return subprocess.CompletedProcess(command, 0, self.status_bytes, self.status_stderr)
         output, code = '', 0
         if args == ['shell', 'getprop', 'ro.kernel.qemu'] or args == ['shell', 'getprop', 'sys.boot_completed']:
             output = '1'
@@ -69,7 +101,7 @@ class TelephonySafety(unittest.TestCase):
         elif args == ['shell', 'date', '+%s']:
             output = '1'
         elif args[:3] == ['shell', 'run-as', device.PACKAGE]:
-            output = self.state_xml if args[-1].endswith('-telephony.xml') else self.status_xml
+            output = self.state_xml
         elif (len(args) == 2 and args[0] == 'shell' and args[1].startswith('content query')) or args[:3] == ['shell', 'content', 'query']:
             output = 'No result found.' if self.cleaned else 'Row: 0 _id=1'
         return subprocess.CompletedProcess(command, code, output, '')
@@ -140,12 +172,21 @@ class TelephonySafety(unittest.TestCase):
         self.assertTrue(receipt['fixture_cleanup_verified'])
         self.assertTrue(receipt['packages_removed'])
 
-    def test_status_rejects_doctype_and_cleans_up_the_call(self):
-        self.status_xml = '<!DOCTYPE map>' + self.status_xml
+    def test_status_reads_datastore_protobuf_and_redacts_secrets(self):
+        self.assertEqual(0, self.run_fixture())
+        self.assertIn(list(device.SETTINGS_READ), self.calls)
+        self.assertFalse(any('shared_prefs/slice.xml' in args for args in self.calls))
+        raw = (self.root / '.local/slice-evidence/parity-telephony-receipt.json').read_text()
+        self.assertNotIn('private-calendar-binding', raw)
+        receipt = json.loads(raw)
+        self.assertEqual('files/datastore/calltrack_settings.pb', receipt['status_source'])
+
+    def test_status_rejects_malformed_protobuf_and_cleans_up_the_call(self):
+        self.status_bytes = b'\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff'
         self.assertEqual(1, self.run_fixture())
         self.assertFalse(self.active)
         self.assertFalse(any('verifyRealMissedCallAndUniqueReceipt' in ' '.join(args) for args in self.calls))
         receipt = json.loads((self.root / '.local/slice-evidence/parity-telephony-receipt.json').read_text())
-        self.assertIn('DTD declarations are not allowed', receipt['error'])
+        self.assertIn('Persisted worker status unavailable', receipt['error'])
         self.assertTrue(receipt['fixture_cleanup_verified'])
         self.assertTrue(receipt['packages_removed'])

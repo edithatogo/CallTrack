@@ -39,7 +39,8 @@ def analysisCompiler = providers.environmentVariable('GITHUB_ACTIONS').orNull ==
     providers.environmentVariable('GITHUB_REPOSITORY').orNull == 'edithatogo/CallTrack' &&
     (managedCodeql || diagnosticCodeql)
 if (analysisCompiler) {
-    if (java.time.LocalDate.now(java.time.ZoneOffset.UTC).isAfter(java.time.LocalDate.of(2026, 12, 13))) {
+    def expiry = java.time.LocalDate.parse(file('gradle/codeql-compatibility-expiry.txt').getText('US-ASCII').trim())
+    if (java.time.LocalDate.now(java.time.ZoneOffset.UTC).isAfter(expiry)) {
         throw new GradleException('CallTrack CodeQL compiler compatibility expired; requalify current extractor')
     }
     if (!file('gradle/libs.versions.toml').getText('UTF-8').readLines().contains('kotlin = "2.5.0"')) {
@@ -48,7 +49,7 @@ if (analysisCompiler) {
     if (providers.gradleProperty('calltrackDevelopmentRelease').orNull == 'true') {
         throw new GradleException('Analysis compiler profile is not a development release build')
     }
-    println('CallTrack CodeQL analysis-only compiler: Kotlin 2.4.21 for production Kotlin 2.5.0; expires 2026-12-13 UTC')
+    println("CallTrack CodeQL analysis-only compiler: Kotlin 2.4.21 for production Kotlin 2.5.0; expires ${expiry} UTC")
 }
 dependencyResolutionManagement {
     if (analysisCompiler) {
