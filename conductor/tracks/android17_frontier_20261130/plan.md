@@ -192,8 +192,13 @@ Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTra
   (1/1) and `AdaptiveRecordReviewTest` (2/2, accessibility enabled) passed with
   disposable package cleanup verified. `JournalHandoffTest` caught an
   `ActivityScenario` launch-intent mismatch from `onCreate`'s `setIntent(...)`,
-  fixed in `f240e02` (rebuilt APKs `40d10b5b...` / `d545aa0d...`); native
-  re-execution of `JournalHandoffTest` and protected hosted CI remain open.
+  fixed in `f240e02` and updated in test teardown (`callActivityOnNewIntent` and
+  restoring the launch intent before `ActivityScenarioRule` close). On
+  `calltrack-qualification-api37` (API 37.2, 16 KiB pages, rebuilt APKs
+  `4c23dfd1...` / `1379d90f...`), `JournalHandoffTest` (1/1),
+  `JournalHandoffPlatformTest` (1/1) and `GenericEntryAppFunctionPlatformTest`
+  (1/1) passed (`3/3` in `19.901s`) with disposable package cleanup verified;
+  protected hosted CI remains open for these additions.
 - [ ] Record actual device, provider and cloud outcomes where applicable; retain
   partial results and unresolved limitations. Reconcile completed increments
   with Tracks 14, 23 and 25–31 and the release plan without marking untested

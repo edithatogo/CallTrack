@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
@@ -37,6 +38,7 @@ class JournalHandoffTest {
         }
         compose.enableAccessibilityChecks()
         val activity = compose.activity
+        val launchIntent = activity.intent
         assertEquals(
             PackageManager.PERMISSION_DENIED,
             activity.checkSelfPermission(Manifest.permission.READ_CALL_LOG),
@@ -45,6 +47,30 @@ class JournalHandoffTest {
         assertNull(activity.onHandoffActivityDataRequested(HandoffActivityDataRequestInfo(true)))
 
         compose.runOnUiThread { activity.configureHandoff(true) }
+        try {
+            assertHandoffPayloadAndSanitizedIntent(activity)
+            compose.waitUntilExactlyOneExists(hasTestTag("journal_read"), timeoutMillis = 10_000)
+            compose
+                .onNodeWithTag("journal_read")
+                .performScrollTo()
+                .assertIsDisplayed()
+                .assertHeightIsAtLeast(48.dp)
+            assertFalse(SettingsTestFixture.snapshot(activity).hasAutomatic())
+            assertTrue(
+                WorkManager.getInstance(activity)
+                    .getWorkInfosByTag(AutomaticScheduling.TAG)
+                    .get(10, TimeUnit.SECONDS)
+                    .isEmpty(),
+            )
+        } finally {
+            compose.runOnUiThread {
+                activity.intent = launchIntent
+                activity.configureHandoff(false)
+            }
+        }
+    }
+
+    private fun assertHandoffPayloadAndSanitizedIntent(activity: JournalShortcutActivity) {
         compose.runOnIdle {
             assertTrue(activity.handoffEnabled)
             val data =
@@ -58,32 +84,19 @@ class JournalHandoffTest {
             assertTrue(data.extras.isEmpty)
             assertNull(data.fallbackUri)
         }
-
         val injected =
             Intent(activity, JournalShortcutActivity::class.java)
                 .setData(Uri.parse("content://synthetic.invalid/call/42"))
                 .putExtra("number", "5550199")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        compose.runOnUiThread { activity.startActivity(injected) }
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        compose.runOnUiThread {
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, injected)
+        }
         compose.waitForIdle()
         compose.runOnIdle {
             assertNull(activity.intent.extras)
             assertNull(activity.intent.data)
             assertNull(activity.intent.action)
         }
-
-        compose.waitUntilExactlyOneExists(hasTestTag("journal_read"), timeoutMillis = 10_000)
-        compose
-            .onNodeWithTag("journal_read")
-            .performScrollTo()
-            .assertIsDisplayed()
-            .assertHeightIsAtLeast(48.dp)
-        assertFalse(SettingsTestFixture.snapshot(activity).hasAutomatic())
-        assertTrue(
-            WorkManager.getInstance(activity)
-                .getWorkInfosByTag(AutomaticScheduling.TAG)
-                .get(10, TimeUnit.SECONDS)
-                .isEmpty(),
-        )
     }
 }
