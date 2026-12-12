@@ -99,3 +99,15 @@ After a stable extractor supports the rich reference nodes, rerun the full
 tracked-source and zero-diagnostic qualification with production Kotlin 2.5.0,
 then verify GitHub's managed analysis before retiring the profile. Do not
 substitute a nightly or treat file observation alone as a pass.
+
+## Reassessment checkpoint — 12 December 2026
+
+A 12 December 2026 check of `github/codeql-cli-binaries` confirmed that the
+latest official stable CodeQL CLI release remains `v2.27.6` (published
+`2026-11-24T11:06:05Z`). Because no stable extractor with Kotlin 2.5.0 rich
+reference support has been released before the 13 December 2026 UTC review
+gate, this bounded increment extends the analysis-only Kotlin `2.4.21`
+compatibility profile expiry from `2026-12-13` to `2026-12-27` UTC while
+retaining production Kotlin `2.5.0`, strict SARIF/source-coverage validation,
+managed CodeQL checks, and [PR #237](https://github.com/edithatogo/CallTrack/pull/237)
+as the compiler-aligned fallback contingency.
