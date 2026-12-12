@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="follow_up_title">Übersicht zur Nachverfolgung</string>
+    <string name="follow_up_scope">Lokale Anzahlen werden getrennt auf Anfrage gelesen. Verpasste Anrufe sind Quelldatensätze, keine abgeleiteten Aufgaben. Anzahlen können sich überschneiden und ergeben keine Gesamtarbeitslast. Hier werden keine Anrufe, Kalendereinträge oder Erinnerungen ausgelöst.</string>
+    <string name="follow_up_load">Übersicht laden oder aktualisieren</string>
+    <string name="follow_up_loading">Lokale Anzahlen werden gelesen</string>
+    <string name="follow_up_unavailable">Nicht verfügbar; nicht als null gezählt.</string>
+    <plurals name="follow_up_missed">
+        <item quantity="one">Verpasste Anrufe: %1$d von %2$d geladenem Datensatz</item>
+        <item quantity="other">Verpasste Anrufe: %1$d von %2$d geladenen Datensätzen</item>
+    </plurals>
+    <string name="follow_up_capture">Momentaufnahme: %1$s; Zeitzone: %2$s</string>
+    <string name="follow_up_notes">Ausdrücklich zur Nachverfolgung markierte Notizen: %1$d</string>
+    <string name="follow_up_callbacks">Offene Rückrufe: %1$d; zum Lesezeitpunkt fällig: %2$d</string>
+    <string name="follow_up_delivery_scope">Prüfen Sie die Übertragung eines ausgewählten Anrufs in den Journaldetails. Lokale Belege belegen keine entfernte Synchronisierung.</string>
+    <string name="journal_recorded_intervals">Aufgezeichnete Zeitintervalle einfach gezählt: %1$s; Mehrfachzählung durch Überschneidungen: %2$s (ganze Sekunden).</string>
+    <string name="journal_recorded_intervals_scope">Ganze Dauer der ausgewählten Anrufe, auch über die Datumsgrenze hinaus. Dies ist keine Arbeitszeit, abrechenbare Zeit oder Ermüdungsmessung.</string>
+    <string name="journal_local_delivery_coverage">Zugeordnete lokale Datensätze: %1$d; lokal bestätigt: %2$d; andere Zustände: %3$d. Entfernte Synchronisierung nicht geprüft.</string>
+</resources>

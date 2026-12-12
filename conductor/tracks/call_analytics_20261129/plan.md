@@ -43,3 +43,19 @@ disabled. The existing native journey now verifies that re-enabling it
 leaves the editor closed and preserves the applied result. The receiving
 [hosted Android 17 run](https://github.com/edithatogo/CallTrack/actions/runs/47258296840)
 executed that journey on PR head `fb5b38eb`. The protected checks passed.
+
+## Post-release recorded intervals (#208)
+
+- [~] Candidate computes the union of whole recorded intervals and the excess of
+  summed source durations over that union in exact milliseconds. Zero-duration
+  records contribute no interval. All applied matches are included, even if a
+  recorded call extends beyond the date boundary; existing duration, denominator,
+  timezone and truncation remain unchanged. Display whole seconds, rounded down.
+  This is not an observed workload, billable time or fatigue estimate. Local
+  isolated JVM validation passed seven named cases and 250 randomized occupancy
+  oracle comparisons on Kotlin 1.9.0/JDK 21 using the exact existing CallRecord
+  blob and candidate interval implementation; selected Kotlin/JDK and Android
+  UI/native checks remain pending.
+- [ ] Add explicitly configured roster-overlap measures, local-time heatmaps,
+  defined interruption-cluster thresholds and aggregate export only after
+  denominator, DST, privacy and native accessibility acceptance.

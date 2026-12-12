@@ -41,8 +41,10 @@
 
 Use the [remaining execution order](product-roadmap-android17.md#remaining-execution-order),
 [Android 17 scope](active-scope.json) and [track registry](tracks.md) to select work.
-Seven tracks are in progress; completed tracks remain in the active product
-scope because their functionality is retained. The selected `c2219dd1` release
+Seven tracks are in progress; completed baseline tracks remain in active scope.
+The [9 December execution matrix](product-roadmap-android17.md#post-release-execution--9-december-2026)
+separates release acceptance, frontier and engineering blockers from #208
+post-release extensions; new draft features are not accepted baseline changes. The selected `c2219dd1` release
 candidate predates later main features; review its actual scope before publication.
 
 | Track | Remaining work |
