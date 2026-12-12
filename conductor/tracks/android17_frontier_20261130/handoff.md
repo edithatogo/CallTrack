@@ -220,9 +220,17 @@ in [run 48892480660](https://github.com/edithatogo/CallTrack/actions/runs/488924
 and the strict hosted dependency audit passed on `ea6d1654bc0ddf2195ca0b37ab804f2b5a3d88bf`
 in [run 48897955210](https://github.com/edithatogo/CallTrack/actions/runs/48897955210).
 
-The offline scanner policy and its exact workflow pin were refreshed after
-image, backport, vulnerability and consumer qualification. The next operation is
-to run the protected source-bound GitHub offline checks on the updated branch.
-The candidate remains subject to its normal dependency stability and hosted
-gates; the frozen release candidate and its physical retest are unchanged.
-Android 18-only work remains on hold.
+The offline scanner policy and exact workflow pin were refreshed after image,
+backport, vulnerability and consumer qualification; the pin merged separately
+in [PR #243](https://github.com/edithatogo/CallTrack/pull/243). On dependency
+head `5af5222b5ac8c13e37f36abe223cd107056440c4`, both the source-bound
+[push scan](https://github.com/edithatogo/CallTrack/actions/runs/48900498350)
+and [pull-request scan](https://github.com/edithatogo/CallTrack/actions/runs/48900504922)
+passed, as did the complete hosted check set, including
+[Android 17 UI](https://github.com/edithatogo/CallTrack/actions/runs/48900504551).
+
+After reconciling the branch with `main`, repeat the affected protected checks.
+The candidate remains draft until the existing three-day dependency stability
+window has elapsed; the newest selected Compose Rules release reaches that age
+after 21:14 Brisbane time on 14 December. The frozen release candidate and
+physical retest are unchanged. Android 18-only work remains on hold.
