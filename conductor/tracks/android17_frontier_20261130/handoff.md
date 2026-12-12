@@ -1,5 +1,69 @@
 # Track 32 integrator handoff
 
+## Android 17 qualification repair — 12 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the isolated worktree
+`/Users/doughnut/.codex/worktrees/8158/calltrack` on
+`codex/release-native-repair-244-20261212` from PR #244 at `1060c0cf`.
+Scope covers Journal shortcut and Handoff dispatch, native regression tests,
+the lifecycle CI guest and its host checks. For local verification, `5ad1f97d`
+combines the native changes through `9dfdf359` (including PR #244 at `7584afc5`)
+with the [CodeQL fixes](../kotlin_20261020/active-migration-handoff.md) at
+`00c4fb2e` based on the merged PR #245.
+The original checkout and its running emulator remain with their current owner.
+No release APK or account settings are changed by the repair.
+The owner assigned PRs #244 and #245 to this chat at the handoff.
+PR #245 had already merged, so #244 carries the follow-up correction.
+
+In the [lifecycle failure](https://github.com/edithatogo/CallTrack/actions/runs/48956957835/job/150582618309),
+the 4,096 MB guest reported a low-memory exit during the first receipt check
+after the provider returned one event. The aggregate correctly failed.
+The protected job, manual lifecycle job and shared-build canary now request
+the same 6,144 MB as hosted UI and record host and guest memory. All receipt,
+reboot, offline, Doze, recovery and cleanup assertions remain required.
+The workflow regression failed on all three former launches and passed after
+the change. Actionlint 1.7.12 and 414 host tests passed with the worktree's
+selected CPython 3.15.2. Hosted acceptance requires a fresh native run.
+
+The [hosted shortcut failure](https://github.com/edithatogo/CallTrack/actions/runs/48956957837/job/150577176052)
+also reproduced locally at `1060c0cf` during recreation. After incorporating
+`5489c972`, `0f6eb517` keeps the original launch intent and passes only a
+payload-free Journal destination to new-intent listeners. The native test
+checks both identities and no longer repairs the launch intent during teardown.
+The focused `shortcuts` suite on API 37.2 (16 KiB pages) passed all four
+selectors before provider grants, with package removal and emulator restoration
+verified. Its receipt is separate from the full settings suite. Cross-device
+Handoff and release acceptance remain open.
+
+The integrated build passed Android lint, packaging and assembly. It reused
+the same 407 passing JVM tests and produced identical debug and instrumentation
+APKs. Their SHA-256 digests are
+`3505623f8d16f04b5156311b82887f5084aa0066381185dfa545cd2fb02ad53c` and
+`ffe8326c19e75ac8f0e4ea70044b8c98410bdab3b09ecc92a4961024ac8fb43b`.
+The four changed workflows passed actionlint, and all 417 host tests passed.
+The workspace retains the receipts under `.local/acceptance-244/`.
+
+On the two-core Play Store image, the first lifecycle run passed held-process
+recovery and observed a new boot ID. Only three events appeared during the
+180-second post-boot window. Three system apps stopped responding, and the
+app process first started for cleanup. The failed receipt is retained as
+`first-lifecycle.json`. Fixture removal and guest restoration passed.
+
+With the CI Google APIs 37.2 image family (ARM64 locally, 16 KiB pages),
+Pixel 6 default four cores and 6,144 MB, all 12 lifecycle instrumentation
+invocations passed at `5ad1f97d`. The post-reboot event and receipt appeared
+within the unchanged 180 seconds. Process termination, offline recovery,
+Doze deferral, restoration and package removal all passed. The local
+`integrated-lifecycle.json` matched the build's 425 inputs and both APKs.
+
+Independently, [hosted lifecycle](https://github.com/edithatogo/CallTrack/actions/runs/48962654803/job/150599355889)
+and its aggregate passed at `7584afc5` on a 4,096 MB guest. The earlier
+low-memory failure was intermittent. The memory change adds headroom.
+The [third diagnostic attempt](https://github.com/edithatogo/CallTrack/actions/runs/48962654861/attempts/3)
+on that tree covered 162/162 production files with zero findings or analysis
+warnings. These receipts predate the integrated change. Next, verify the
+protected checks on the updated PR head.
+
 ## Recovery integration checkpoint — 12 December 2026
 
 Owner: Codex chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834`.

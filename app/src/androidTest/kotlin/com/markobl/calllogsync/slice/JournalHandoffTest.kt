@@ -17,12 +17,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.compose.ui.unit.dp
+import androidx.core.util.Consumer
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +40,6 @@ class JournalHandoffTest {
         }
         compose.enableAccessibilityChecks()
         val activity = compose.activity
-        val launchIntent = activity.intent
         assertEquals(
             PackageManager.PERMISSION_DENIED,
             activity.checkSelfPermission(Manifest.permission.READ_CALL_LOG),
@@ -63,10 +64,7 @@ class JournalHandoffTest {
                     .isEmpty(),
             )
         } finally {
-            compose.runOnUiThread {
-                activity.intent = launchIntent
-                activity.configureHandoff(false)
-            }
+            compose.runOnUiThread { activity.configureHandoff(false) }
         }
     }
 
@@ -86,17 +84,34 @@ class JournalHandoffTest {
         }
         val injected =
             Intent(activity, JournalShortcutActivity::class.java)
+                .setAction(Intent.ACTION_VIEW)
                 .setData(Uri.parse("content://synthetic.invalid/call/42"))
                 .putExtra("number", "5550199")
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         compose.runOnUiThread {
-            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(activity, injected)
-        }
-        compose.waitForIdle()
-        compose.runOnIdle {
-            assertNull(activity.intent.extras)
-            assertNull(activity.intent.data)
-            assertNull(activity.intent.action)
+            val launch = activity.intent
+            val entries = mutableListOf<Intent>()
+            val listener = Consumer<Intent> { entries.add(it) }
+            activity.addOnNewIntentListener(listener)
+            try {
+                InstrumentationRegistry.getInstrumentation()
+                    .callActivityOnNewIntent(activity, injected)
+            } finally {
+                activity.removeOnNewIntentListener(listener)
+            }
+            assertSame(launch, activity.intent)
+            val entry = entries.single()
+            assertEquals(
+                ComponentName(activity, JournalShortcutActivity::class.java),
+                entry.component,
+            )
+            assertEquals(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                entry.flags,
+            )
+            assertNull(entry.extras)
+            assertNull(entry.data)
+            assertNull(entry.action)
         }
     }
 }
