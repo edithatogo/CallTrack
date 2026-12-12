@@ -15,7 +15,7 @@ picker entry and additional reminder diagnostics using this queue and its gates.
 - [x] Integrate durable queue and Navigation 3 UI using authored notes, Room and StateFlow.
 - [x] Implement opt-in generic notifications, deferrable WorkManager work and reviewed dialer handoff.
 - [x] Preserve durable success across cancellation failures; retain completed/off cleanup without reactivation and failed deletions until cancellation is confirmed.
-- [x] Retain the actual schema-1 JSON with [Track 28 provenance](../call_annotations_20261129/plan.md#initial-schema-provenance).
+- [x] Retain the actual schema-1 JSON with [Track 28 provenance](../../archive/call_annotations_20261129/plan.md#initial-schema-provenance).
 - [x] Qualify schema-1-to-2 migration, retention, cancellation/post races, denied permissions, source-independent navigation and native accessibility at the accepted `bb54c6c3` source.
 - [x] Retain the actual generated schema 2 with verified source/build provenance below.
 - [x] Record the accepted `bb54c6c3` Android build, lint, 225 JVM tests and all eight callback native methods with immutable source and artifact binding.

@@ -34,8 +34,8 @@ covered fresh state with permissions denied, recovery navigation, recreation
 and existing accessibility checks. [PR #181](https://github.com/edithatogo/CallTrack/pull/181)
 added the next setup action from the existing snapshot. Its
 [Android 17 run](https://github.com/edithatogo/CallTrack/actions/runs/46592897903)
-passed the setup panel's Compose tests and the existing native journeys. [Track 25](../journal_search_20261129/plan.md)
-owns journal follow-ups, [Track 26](../call_analytics_20261129/plan.md) owns the
+passed the setup panel's Compose tests and the existing native journeys. [Track 25](../../archive/journal_search_20261129/plan.md)
+owns journal follow-ups, [Track 26](../../archive/call_analytics_20261129/plan.md) owns the
 analytics follow-up, and [Track 32](../android17_frontier_20261130/plan.md)
 owns generic shortcuts. Production acceptance remains in Phase 4 below.
 

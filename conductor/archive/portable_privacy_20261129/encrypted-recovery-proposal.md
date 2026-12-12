@@ -168,7 +168,7 @@ hashes. The binary includes relocated Gson 2.14.0 and JCIP annotations 1.0-1.
 Their Apache-2.0 notices and exact source publications accompany the candidate
 source inventory. The exact-version OSV queries returned no advisories for
 these three coordinates at qualification time.
-[Canonical audit](../release_20261020/nimbus-runtime-audit-20261130.json) ·
+[Canonical audit](../../tracks/release_20261020/nimbus-runtime-audit-20261130.json) ·
 [Source inventory](../../../qualification/release/runtime-sources.json)
 
 GitHub's generated CodeQL build received HTTP 429 from Maven Central fetching

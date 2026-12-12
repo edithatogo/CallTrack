@@ -92,7 +92,7 @@ the [Android 17 receiving run](https://github.com/edithatogo/CallTrack/actions/r
 review of verified local delivery evidence for the selected call.
 [Android 17 qualification](https://github.com/edithatogo/CallTrack/actions/runs/46588391657)
 covered the integrated provider, navigation, accessibility and recovery checks.
-Remote calendar acceptance remains with [Track 23](../android17_call_routing_20261125/plan.md).
+Remote calendar acceptance remains with [Track 23](../../tracks/android17_call_routing_20261125/plan.md).
 
 ## Calendar-date controls follow-up
 
