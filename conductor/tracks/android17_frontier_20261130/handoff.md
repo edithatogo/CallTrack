@@ -89,6 +89,25 @@ the updated APKs. Reboot, held-process termination, offline and Doze recovery,
 guest restoration and package removal were verified in `compile-lifecycle.json`.
 Hosted verification remains tied to the new PR revision.
 
+### Trigger recovery and security settings — 12 December 2026
+
+The same chat and worktree own the trigger coordinator, its tests, this
+handoff and the [security settings record](../kotlin_20261020/codeql-renovate-qualification-20261207.md#security-settings-and-privacy-follow-up).
+After #240, the tree at `9f5e932d` matched the independent integration.
+Its [UI run](https://github.com/edithatogo/CallTrack/actions/runs/48969217046)
+passed four suites and the benchmark dry run. All 138 screenshot digests
+matched. The protected and canary recovery receipts matched 436 inputs and
+both APKs from their respective builds.
+
+The [open review](https://github.com/edithatogo/CallTrack/pull/244#discussion_r4898183779)
+identified checked failures from WorkManager futures. The fake scheduler
+reproduced an uncaught timeout, execution failure and interruption. The
+coordinator now returns the fallback outcome for failed waits, restores the
+interrupt flag, and avoids resubmitting a timed-out catch-up. Cancellation
+after permission loss remains best effort. All nine coordinator tests and
+the Kotlin format and static checks passed. The final tree needs its own
+hosted results before a protected merge. Keep the release unpublished.
+
 ## Recovery integration checkpoint — 12 December 2026
 
 Owner: Codex chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834`.

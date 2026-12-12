@@ -288,7 +288,7 @@ diagnostic's SARIF from [run 48049037468](https://github.com/edithatogo/CallTrac
 also passed #222's stricter validator with CodeQL 2.27.6 and analysis Kotlin
 2.4.21. Actual #227 post-merge main checks remain separate evidence.
 
-The repository now requires 14 app-pinned contexts, including the trusted
+The repository now requires [17 app-pinned checks](tracks/kotlin_20261020/codeql-renovate-qualification-20261207.md#security-settings-and-privacy-follow-up), including the trusted
 `renovate/stability-days` guard; strict up-to-date and administrator enforcement
 remain enabled. Ordinary PR checks passed, while a real Renovate pending-to-success
 transition still needs observation. The owner chose normal protected GitHub

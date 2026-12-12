@@ -6,7 +6,9 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 internal enum class TriggerReconcileOutcome {
     CANCELLED,
@@ -68,16 +70,19 @@ internal class CallHistoryTriggerCoordinator(
         settings: ActivationControl.Settings?,
         hasCallLogAccess: Boolean,
         previousGeneration: Long? = null,
-    ): TriggerReconcileOutcome =
-        try {
+    ): TriggerReconcileOutcome {
+        val outcome = schedulerResult {
             cancelStaleGeneration(settings, previousGeneration)
             reconcileActive(settings, hasCallLogAccess)
-        } catch (_: RuntimeException) {
-            if (settings != null && settings.enabled && hasCallLogAccess) {
-                ignoreFailure { triggerCatchUp(settings) }
-            }
-            TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED
         }
+        if (outcome != null) return outcome
+        if (
+            settings?.enabled == true && hasCallLogAccess && !Thread.currentThread().isInterrupted
+        ) {
+            schedulerResult { triggerCatchUp(settings) }
+        }
+        return TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED
+    }
 
     fun rearmAfterDelivery(
         settings: ActivationControl.Settings?,
@@ -89,27 +94,35 @@ internal class CallHistoryTriggerCoordinator(
                 ?.generation
                 ?.takeIf { it > 0 }
                 ?.let {
-                    ignoreFailure { scheduler.cancel(CallHistoryTriggerPolicy.uniqueWorkName(it)) }
+                    schedulerResult {
+                        scheduler.cancel(CallHistoryTriggerPolicy.uniqueWorkName(it))
+                    }
                 }
             return TriggerReconcileOutcome.CANCELLED
         }
-        return try {
+        return schedulerResult {
             val active = checkNotNull(settings)
             val name = CallHistoryTriggerPolicy.uniqueWorkName(active.generation)
             scheduler.enqueue(name, ExistingWorkPolicy.REPLACE, request)
             TriggerReconcileOutcome.REARMED
-        } catch (_: RuntimeException) {
-            TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED
-        }
+        } ?: TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED
     }
 
-    private fun ignoreFailure(action: () -> Unit) {
+    // A timed Future.get can fail even after WorkManager has accepted the operation.
+    // Leave recovery to the caller and preserve a cancellation signal from this thread.
+    private inline fun <T : Any> schedulerResult(action: () -> T): T? =
         try {
             action()
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
+        } catch (_: TimeoutException) {
+            null
+        } catch (_: ExecutionException) {
+            null
         } catch (_: RuntimeException) {
-            // Periodic recovery remains authoritative when a trigger call fails.
+            null
         }
-    }
 
     private fun cancelStaleGeneration(
         settings: ActivationControl.Settings?,
@@ -147,8 +160,10 @@ internal class CallHistoryTriggerCoordinator(
                 val request = checkNotNull(CallHistoryTriggerPolicy.request(settings, true))
                 scheduler.enqueue(name, ExistingWorkPolicy.REPLACE, request)
                 if (states.any { it == WorkInfo.State.CANCELLED || it == WorkInfo.State.FAILED }) {
-                    triggerCatchUp(settings)
-                    TriggerReconcileOutcome.REARMED_WITH_CATCH_UP
+                    schedulerResult {
+                        triggerCatchUp(settings)
+                        TriggerReconcileOutcome.REARMED_WITH_CATCH_UP
+                    } ?: TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED
                 } else {
                     TriggerReconcileOutcome.REARMED
                 }

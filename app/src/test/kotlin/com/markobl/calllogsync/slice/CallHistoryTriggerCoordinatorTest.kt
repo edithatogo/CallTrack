@@ -5,6 +5,8 @@ import android.app.Application
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeoutException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -84,7 +86,7 @@ class CallHistoryTriggerCoordinatorTest {
             scheduler.cancelled,
         )
 
-        scheduler.failEnqueue = true
+        scheduler.enqueueFailure = IllegalStateException("WorkManager unavailable")
         val failed = coordinator.reconcile(settings(generation = 4L, enabled = true), true)
         assertEquals(TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED, failed)
         assertEquals(1, catchUps)
@@ -109,6 +111,87 @@ class CallHistoryTriggerCoordinatorTest {
         assertEquals(listOf("calltrack.automatic.trigger.6"), scheduler.cancelled)
     }
 
+    @Test
+    fun timedOutQueryAndFailedEnqueueEachRequestOneCatchUp() {
+        val scheduler = FakeScheduler()
+        val active = settings(generation = 4L, enabled = true)
+        var catchUps = 0
+        val coordinator = CallHistoryTriggerCoordinator(scheduler) { catchUps++ }
+
+        scheduler.queryFailure = TimeoutException()
+        assertEquals(
+            TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED,
+            coordinator.reconcile(active, true),
+        )
+        assertEquals(1, catchUps)
+        scheduler.queryFailure = null
+        scheduler.enqueueFailure = ExecutionException(IllegalStateException())
+        assertEquals(
+            TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED,
+            coordinator.reconcile(active, true),
+        )
+        assertEquals(2, catchUps)
+        assertEquals(
+            TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED,
+            coordinator.rearmAfterDelivery(active, true),
+        )
+        assertEquals(2, catchUps)
+    }
+
+    @Test
+    fun timedOutCatchUpIsNotSubmittedTwice() {
+        val scheduler =
+            FakeScheduler(mapOf("calltrack.automatic.trigger.4" to listOf(WorkInfo.State.FAILED)))
+        var attempts = 0
+        val coordinator =
+            CallHistoryTriggerCoordinator(scheduler) {
+                attempts++
+                throw TimeoutException()
+            }
+        assertEquals(
+            TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED,
+            coordinator.reconcile(settings(generation = 4L, enabled = true), true),
+        )
+        assertEquals(1, attempts)
+    }
+
+    @Test
+    fun failedCancellationDoesNotScheduleWorkAfterRevocation() {
+        val scheduler = FakeScheduler()
+        val active = settings(generation = 4L, enabled = true)
+        val coordinator =
+            CallHistoryTriggerCoordinator(scheduler) { throw AssertionError("Unexpected catch-up") }
+        scheduler.cancelFailure = ExecutionException(IllegalStateException())
+        assertEquals(
+            TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED,
+            coordinator.reconcile(active, false),
+        )
+        scheduler.cancelFailure = TimeoutException()
+        assertEquals(
+            TriggerReconcileOutcome.CANCELLED,
+            coordinator.rearmAfterDelivery(active, false),
+        )
+        assertTrue(scheduler.enqueued.isEmpty())
+    }
+
+    @Test
+    fun interruptedWaitRestoresInterruptAndDoesNotStartAnotherWait() {
+        val scheduler = FakeScheduler()
+        val active = settings(generation = 4L, enabled = true)
+        val coordinator =
+            CallHistoryTriggerCoordinator(scheduler) { throw AssertionError("Unexpected catch-up") }
+        scheduler.queryFailure = InterruptedException()
+        try {
+            assertEquals(
+                TriggerReconcileOutcome.FAILED_FALLBACK_REQUIRED,
+                coordinator.reconcile(active, true),
+            )
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
     private fun settings(generation: Long, enabled: Boolean) =
         ActivationControl.Settings(
             generation,
@@ -125,23 +208,28 @@ class CallHistoryTriggerCoordinatorTest {
     private class FakeScheduler(
         private val initial: Map<String, List<WorkInfo.State>> = emptyMap(),
     ) : CallHistoryTriggerScheduler {
-        var failEnqueue = false
+        var queryFailure: Exception? = null
+        var enqueueFailure: Exception? = null
+        var cancelFailure: Exception? = null
         val enqueued = mutableListOf<Triple<String, ExistingWorkPolicy, OneTimeWorkRequest>>()
         val cancelled = mutableListOf<String>()
 
-        override fun states(uniqueName: String): List<WorkInfo.State> =
-            initial[uniqueName].orEmpty()
+        override fun states(uniqueName: String): List<WorkInfo.State> {
+            queryFailure?.let { throw it }
+            return initial[uniqueName].orEmpty()
+        }
 
         override fun enqueue(
             uniqueName: String,
             policy: ExistingWorkPolicy,
             request: OneTimeWorkRequest,
         ) {
-            if (failEnqueue) throw IllegalStateException("WorkManager unavailable")
+            enqueueFailure?.let { throw it }
             enqueued.add(Triple(uniqueName, policy, request))
         }
 
         override fun cancel(uniqueName: String) {
+            cancelFailure?.let { throw it }
             cancelled.add(uniqueName)
         }
     }
