@@ -32,7 +32,16 @@ class JournalShortcutActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Strip caller payloads without recreating or overwriting an active Journal session.
-        setIntent(JournalHandoff.sanitizeIncoming(packageName, intent))
+        val hasPayload =
+            intent.action != null ||
+                intent.data != null ||
+                intent.type != null ||
+                intent.extras != null ||
+                intent.clipData != null ||
+                intent.selector != null
+        if (hasPayload || this.intent?.action != Intent.ACTION_MAIN) {
+            setIntent(JournalHandoff.sanitizeIncoming(packageName, intent))
+        }
     }
 
     internal fun configureHandoff(enabled: Boolean) {
