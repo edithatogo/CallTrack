@@ -111,3 +111,20 @@ compatibility profile expiry from `2026-12-13` to `2026-12-27` UTC while
 retaining production Kotlin `2.5.0`, strict SARIF/source-coverage validation,
 managed CodeQL checks, and [PR #237](https://github.com/edithatogo/CallTrack/pull/237)
 as the compiler-aligned fallback contingency.
+
+The merged workflow update in #245 left a separate 13 December deadline in
+Gradle. Both now read the [same UTC date](../../../gradle/codeql-compatibility-expiry.txt).
+The [diagnostic for the updated PR](https://github.com/edithatogo/CallTrack/actions/runs/48966264308)
+at `d28ecfb1` covered 166/166 production files. Independent verification of
+the seven profile digests and SARIF found no missing files, findings, warnings
+or validation errors. The diagnostic remains separate from managed analysis.
+
+## Merget removal — 12 December 2026
+
+The owner's installed GitHub Apps list initially included MergetAI. The
+repository-scoped API request was denied. A later native check found that
+the former installation URL returned 404 and MergetAI was absent from both
+pages of the refreshed list. This verifies removal without attributing it
+to the denied request. The app's earlier action-required result remained
+attached to `d28ecfb1`. Normal protected GitHub merges and the 14 required
+contexts remain in place.

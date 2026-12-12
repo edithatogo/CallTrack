@@ -292,9 +292,8 @@ The repository now requires 14 app-pinned contexts, including the trusted
 `renovate/stability-days` guard; strict up-to-date and administrator enforcement
 remain enabled. Ordinary PR checks passed, while a real Renovate pending-to-success
 transition still needs observation. The owner chose normal protected GitHub
-merges and requested Merget removal. Its queue is paused, but removing its app
-installation remains outstanding because the current CLI token cannot manage it.
-Do not infer app removal from a successful GitHub merge.
+merges. The [12 December installation check](tracks/kotlin_20261020/codeql-renovate-qualification-20261207.md#merget-removal--12-december-2026)
+confirmed that MergetAI was absent from the owner's installed GitHub Apps.
 
 The read-only conflict observer's PR-target wakeup is blocked by the existing
 Actions event policy; its push and workflow-completion wakeups still run. An
