@@ -18,12 +18,12 @@ androidxRules = "1.7.0"
 espresso = "3.7.0"
 coroutines = "1.11.0"
 hilt = "2.61"
-protobuf = "4.36.2"
+protobuf = "4.37.0"
 ksp = "2.3.15"
 protobufPlugin = "0.10.1"
 slackComposeLints = "1.6.1"
 detekt = "1.23.8"
-detektCompose = "0.6.10"
+detektCompose = "0.7.0"
 konsist = "0.18.1"
 roborazzi = "1.81.0"
 robolectric = "4.18.1"
@@ -60,8 +60,8 @@ androidx-navigation-runtime = { module = "androidx.navigation3:navigation3-runti
 androidx-navigation-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 androidx-room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
-# Released WorkManager Room 2 ABI; instrumentation diagnostic only, not production persistence.
-androidx-workmanager-room-runtime = "androidx.room:room-runtime:2.7.0"
+# Room 2 for WorkManager and its diagnostic; the app database uses Room 3.
+androidx-workmanager-room-runtime = "androidx.room:room-runtime:2.8.5"
 androidx-sqlite = { module = "androidx.sqlite:sqlite-framework", version.ref = "sqlite" }
 androidx-tracing = { module = "androidx.tracing:tracing", version.ref = "tracing" }
 androidx-window = { module = "androidx.window:window", version.ref = "window" }
@@ -77,13 +77,13 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 protobuf-lite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
-nimbus-jose = "com.nimbusds:nimbus-jose-jwt:10.11"
+nimbus-jose = "com.nimbusds:nimbus-jose-jwt:10.11.1"
 protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
 junit = "junit:junit:4.13.2"
 turbine = "app.cash.turbine:turbine:1.2.1"
 slack-compose-lints = { module = "com.slack.lint.compose:compose-lint-checks", version.ref = "slackComposeLints" }
-# Compose Rules 0.6.10 targets Detekt alpha.7. See https://github.com/mrmans0n/compose-rules/pull/743.
-detekt-core-cli = { module = "dev.detekt:detekt-cli", version = { strictly = "2.0.0-alpha.7" } }
+# Compose Rules 0.7.0 targets Detekt alpha.8. The separate ktlint CLI does not load these rules.
+detekt-core-cli = { module = "dev.detekt:detekt-cli", version = { strictly = "2.0.0-alpha.8" } }
 ktfmt = "org.jetbrains.kotlinx:ktfmt:0.65.1"
 detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
 detekt-compose = { module = "io.nlopez.compose.rules:detekt", version.ref = "detektCompose" }

@@ -312,3 +312,33 @@ hosted source qualification passed, while the hosted CodeQL findings and JDK
 selection fix require a fresh protected run. The original interrupted
 emulator's cleanup and two upstream Wi-Fi assumption-skipped cases remain open;
 production content triggers remain disabled.
+
+## Dependency audit candidate — 2026-12-12
+
+Chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834` owns the dependency-audit
+candidate in `/Users/doughnut/.codex/worktrees/calltrack-dependency-audit-20261212/calltrack`.
+Its scope is the Gradle wrapper, version catalog, WorkManager's Room 2 runtime
+and diagnostic dependency, verification metadata, and affected runtime licence
+notices. Native qualification uses the separate `calltrack-track14-api37`
+emulator in the task's isolated AVD home; it does not use the attached phone.
+The source-bound recovery and accessibility suites passed on that emulator,
+including automatic retry after process death and the existing forced-scheduler
+reboot case. Package cleanup passed. Hosted Android 17 UI qualification passed
+in [run 48892480660](https://github.com/edithatogo/CallTrack/actions/runs/48892480660),
+and the strict hosted dependency audit passed on `ea6d1654bc0ddf2195ca0b37ab804f2b5a3d88bf`
+in [run 48897955210](https://github.com/edithatogo/CallTrack/actions/runs/48897955210).
+
+The offline scanner policy and exact workflow pin were refreshed after image,
+backport, vulnerability and consumer qualification; the pin merged separately
+in [PR #243](https://github.com/edithatogo/CallTrack/pull/243). On dependency
+head `5af5222b5ac8c13e37f36abe223cd107056440c4`, both the source-bound
+[push scan](https://github.com/edithatogo/CallTrack/actions/runs/48900498350)
+and [pull-request scan](https://github.com/edithatogo/CallTrack/actions/runs/48900504922)
+passed, as did the complete hosted check set, including
+[Android 17 UI](https://github.com/edithatogo/CallTrack/actions/runs/48900504551).
+
+After reconciling the branch with `main`, repeat the affected protected checks.
+The candidate remains draft until the existing three-day dependency stability
+window has elapsed; the newest selected Compose Rules release reaches that age
+after 21:14 Brisbane time on 14 December. The frozen release candidate and
+physical retest are unchanged. Android 18-only work remains on hold.

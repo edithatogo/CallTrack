@@ -109,8 +109,8 @@ original copyright headers and are included in the source bundle.
 | androidx.profileinstaller:profileinstaller:1.4.0 | Apache-2.0 |
 | androidx.room3:room3-common-jvm:3.0.3 | Apache-2.0 |
 | androidx.room3:room3-runtime-android:3.0.3 | Apache-2.0 |
-| androidx.room:room-common-jvm:2.7.0 | Apache-2.0 |
-| androidx.room:room-runtime-android:2.7.0 | Apache-2.0 |
+| androidx.room:room-common-jvm:2.8.5 | Apache-2.0 |
+| androidx.room:room-runtime-android:2.8.5 | Apache-2.0 |
 | androidx.savedstate:savedstate-android:1.5.0 | Apache-2.0 |
 | androidx.savedstate:savedstate-compose-android:1.5.0 | Apache-2.0 |
 | androidx.savedstate:savedstate-ktx:1.5.0 | Apache-2.0 |
@@ -131,8 +131,8 @@ original copyright headers and are included in the source bundle.
 | com.google.dagger:hilt-android:2.60.1 | Apache-2.0 |
 | com.google.dagger:hilt-core:2.60.1 | Apache-2.0 |
 | com.google.guava:listenablefuture:1.0 | Apache-2.0 (parent POM and source header) |
-| com.google.protobuf:protobuf-javalite:4.36.2 | BSD-3-Clause |
-| com.nimbusds:nimbus-jose-jwt:10.11 | Apache-2.0 |
+| com.google.protobuf:protobuf-javalite:4.37.0 | BSD-3-Clause |
+| com.nimbusds:nimbus-jose-jwt:10.11.1 | Apache-2.0 |
 | com.squareup.okio:okio-jvm:3.17.0 | Apache-2.0 |
 | jakarta.inject:jakarta.inject-api:2.0.1 | Apache-2.0 |
 | javax.inject:javax.inject:1 | Apache-2.0 |
