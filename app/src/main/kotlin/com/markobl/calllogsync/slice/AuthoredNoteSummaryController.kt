@@ -21,6 +21,14 @@ internal data class NoteSummaryPreview(
         "NoteSummaryPreview(revision=$sourceRevision, length=${summary.length})"
 }
 
+internal class NoteSummaryActions(
+    val onToggleEnabled: (Boolean) -> Unit,
+    val onCheckAvailability: () -> Unit,
+    val onDownloadModel: () -> Unit,
+    val onSummarize: () -> Unit,
+    val onDismissPreview: () -> Unit,
+)
+
 internal data class NoteSummaryUiState(
     val enabled: Boolean = false,
     val availability: SummarizerAvailability = SummarizerAvailability.UNCHECKED,
