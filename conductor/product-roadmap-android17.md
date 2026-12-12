@@ -14,11 +14,11 @@ Android successors are indefinitely deferred.
 
 | Order / track | Deliverable | Current disposition | Requirement |
 |---|---|---|---|
-| A · 25 | [Call journal and search](tracks/journal_search_20261129/plan.md) | Bounded journal, details, dates, saved filters and local delivery review accepted in PRs #155, #165, #174, #175 and #182 | R28 |
-| B · 26 | [Call summaries and analysis](tracks/call_analytics_20261129/plan.md) | Bounded summaries and readable durations accepted. PR #180 added the calculation. Journal session controls and the editor lifecycle regression merged in PR #194 | R29 |
-| C · 27 | [Explicit CSV, JSON and ICS exports](tracks/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
-| D · 28 | [Notes, tags and call outcomes](tracks/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
-| E · 29 | [Portability, restore and privacy controls](tracks/portable_privacy_20261129/index.md) | Android 17 development complete. Annotation backup, reviewed saved-filter source mapping, encrypted callback transfer with reminders off, and previewed retention and bulk erasure are qualified | R32 |
+| A · 25 | [Call journal and search](archive/journal_search_20261129/plan.md) | Bounded journal, details, dates, saved filters and local delivery review accepted in PRs #155, #165, #174, #175 and #182 | R28 |
+| B · 26 | [Call summaries and analysis](archive/call_analytics_20261129/plan.md) | Bounded summaries and readable durations accepted. PR #180 added the calculation. Journal session controls and the editor lifecycle regression merged in PR #194 | R29 |
+| C · 27 | [Explicit CSV, JSON and ICS exports](archive/call_exports_20261129/index.md) | Merged and natively qualified · PR #155 | R30 |
+| D · 28 | [Notes, tags and call outcomes](archive/call_annotations_20261129/index.md) | Accepted and merged · PR #158, including lifecycle correction | R31 |
+| E · 29 | [Portability, restore and privacy controls](archive/portable_privacy_20261129/index.md) | Android 17 development complete. Annotation backup, reviewed saved-filter source mapping, encrypted callback transfer with reminders off, and previewed retention and bulk erasure are qualified | R32 |
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/plan.md) | Queue, migration, emulator reboot and crash-window recovery accepted. Physical delivery, autonomous timing and release qualification remain open | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/plan.md) | Bounded native rules and follow-up qualification accepted. Physical/account and release gates remain open | R34 |
 | H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Launcher shortcuts, widget, diagnostics, picker and sensitive-screen protection merged in PRs #186, #193, #199 and #200. Adaptive qualification, process-death trigger recovery (#201) and four partially probed experiments, including hybrid signing (#219), remain open | R35 |
@@ -127,7 +127,7 @@ before and during the file write; denial destroys the pending bytes. Process
 death invalidates the pending export and requires a fresh review. Do not persist
 raw history, pending export content or the sensitive query in saved-state bundles.
 The three file formats have a 5 MiB output limit and a
-[versioned field contract](tracks/call_exports_20261129/formats.md).
+[versioned field contract](archive/call_exports_20261129/formats.md).
 
 ## Dependency and simplification decision
 
@@ -392,8 +392,8 @@ ledger and import schemas remain unchanged. Track 29 and Track 30 consume the
 authored repository and explicit navigation hooks in separate increments.
 
 The actual generated schema 1 is retained with
-[source/build provenance](tracks/call_annotations_20261129/plan.md#initial-schema-provenance).
-The [native checkpoint](tracks/call_annotations_20261129/native-checkpoint.json)
+[source/build provenance](archive/call_annotations_20261129/plan.md#initial-schema-provenance).
+The [native checkpoint](archive/call_annotations_20261129/native-checkpoint.json)
 accepts source `bc227efa6a30333b970d74583c9f320288559a7e`: both APKs, lint,
 185 JVM tests and all four native suites passed. All 69 native invocations,
 including the nine notes methods, and 187 UI files were verified. The checkpoint
@@ -443,7 +443,7 @@ binds 202 JVM tests, all four suites with 71 successful native executions and
 191 UI files to that exact source. Both real document/restore and picker
 cancellation passed, as did the corrected notes recreation/Cancel journey.
 Input/keyset, APK receipt, unchanged-schema and cleanup bindings were verified;
-the [track checkpoint](tracks/portable_privacy_20261129/native-checkpoint.json)
+the [track checkpoint](archive/portable_privacy_20261129/native-checkpoint.json)
 retains source-specific evidence and historical provenance.
 
 [PR #159](https://github.com/edithatogo/CallTrack/pull/159) merged through the normal
@@ -454,10 +454,10 @@ the earlier identical-content `6e608325` result remains historical provenance.
 This checkpoint records the initial readable-JSON scope. Routing has its
 own [qualification checkpoint](#implementation-checkpoint).
 
-The [authored encrypted recovery increment](tracks/portable_privacy_20261129/plan.md#encrypted-recovery)
+The [authored encrypted recovery increment](archive/portable_privacy_20261129/plan.md#encrypted-recovery)
 adds a portable passphrase and authenticates the file before the same conflict
 preview and atomic restore. The [source mapping, callback transfer and erasure
-increment](tracks/portable_privacy_20261129/plan.md#source-mapping-callback-transfer-and-erasure)
+increment](archive/portable_privacy_20261129/plan.md#source-mapping-callback-transfer-and-erasure)
 completes Track 29 development. Signed-candidate acceptance follows the
 [release checkpoint](tracks/release_20261020/verification.md#active-release-gates).
 
@@ -494,7 +494,7 @@ explicit queue reopening to retry; no exact deadline or recovery guarantee is
 claimed for a failed scheduler.
 
 The real schema-1 asset and unchanged Room identity retain the [Track 28
-provenance](tracks/call_annotations_20261129/plan.md#initial-schema-provenance).
+provenance](archive/call_annotations_20261129/plan.md#initial-schema-provenance).
 The native migration fixture executes its entity/index SQL and master setup
 queries before opening the additive schema-2 database. Tracked schema JSON is a
 build input; new KSP exports retain their separate output receipt. No hand-made
@@ -627,8 +627,8 @@ Reuse the current owners and native stack. The first increment contains no
 schema migration, new permission, dependency, writer, coordinator, inference
 or remote API. SQL count semantics checked locally against the tracked authored
 schema (six assertions, query-only connection); actual Room mapping and native
-form behavior need hosted acceptance. The [Journal](tracks/journal_search_20261129/plan.md#post-release-follow-up-overview-and-local-coverage-208)
-and [analytics](tracks/call_analytics_20261129/plan.md#post-release-recorded-intervals-208)
+form behavior need hosted acceptance. The [Journal](archive/journal_search_20261129/plan.md#post-release-follow-up-overview-and-local-coverage-208)
+and [analytics](archive/call_analytics_20261129/plan.md#post-release-recorded-intervals-208)
 plans carry the acceptance boundary. Do not close the approved baseline tracks
 again or count new draft code as production adoption. Use one coherent feature
 PR, keep upstream/engineering drafts independent; preserve all release gates.

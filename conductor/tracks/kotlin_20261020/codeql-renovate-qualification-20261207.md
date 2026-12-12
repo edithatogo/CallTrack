@@ -111,3 +111,51 @@ compatibility profile expiry from `2026-12-13` to `2026-12-27` UTC while
 retaining production Kotlin `2.5.0`, strict SARIF/source-coverage validation,
 managed CodeQL checks, and [PR #237](https://github.com/edithatogo/CallTrack/pull/237)
 as the compiler-aligned fallback contingency.
+
+The merged workflow update in #245 left a separate 13 December deadline in
+Gradle. Both now read the [same UTC date](../../../gradle/codeql-compatibility-expiry.txt).
+The [diagnostic for the updated PR](https://github.com/edithatogo/CallTrack/actions/runs/48966264308)
+at `d28ecfb1` covered 166/166 production files. Independent verification of
+the seven profile digests and SARIF found no missing files, findings, warnings
+or validation errors. The diagnostic remains separate from managed analysis.
+
+## Merget removal — 12 December 2026
+
+The owner's installed GitHub Apps list initially included MergetAI. The
+repository-scoped API request was denied. A later native check found that
+the former installation URL returned 404 and MergetAI was absent from both
+pages of the refreshed list. This verifies removal without attributing it
+to the denied request. The app's earlier action-required result remained
+attached to `d28ecfb1`. Normal protected GitHub merges and the original 14
+required checks remain in place.
+
+## Security settings and privacy follow-up
+
+On 12 December 2026 the owner assigned CallTrack security settings to the
+[Track 32 integrator](../android17_frontier_20261130/handoff.md).
+GitHub reported extended CodeQL analysis for local and remote threats.
+The [CodeQL rule](https://github.com/edithatogo/CallTrack/rules/27936995)
+blocks all severities for both security and other alerts on main. A
+[second rule](https://github.com/edithatogo/CallTrack/rules/29360896)
+requires the GitHub Actions checks for offline security, Scorecard and
+Kotlin compatibility on an up-to-date branch. Both rules are active with
+no bypass actors. The combined set has 17 distinct required checks.
+
+External fork workflows require approval for every contributor. GitHub
+Actions requires full commit pins. The 17 allowed references include the
+shared actions' dependencies. Check the exact new references when updating
+actions. The default token is read-only and cannot approve pull requests.
+Secret scanning, push protection and Dependabot security updates are enabled.
+Generic secret patterns and validity checks still read as disabled.
+The owner requested signed commits on main after #244 merges.
+
+The [separate sensitive scan](https://github.com/edithatogo/CallTrack/actions/runs/48971069014)
+failed on `9f5e932d`. The pinned scanner reproduced its report locally.
+Main at `aad934c1` had the same 1,185 matches by file, entity, matched
+value and frequency. The one hit in the 113 changed files was an existing
+emulator fixture moving from line 25 to 26. Both scans excluded seven
+binary files. These results include Android logs, test fixtures and numeric
+timings. They do not establish that every historical record is safe to share.
+The owner directed separate follow-up for the full-tree scan. Preserve
+the original evidence, review historical matches and binary coverage, and
+keep the PR privacy and secret checks enforced. No matches were suppressed.

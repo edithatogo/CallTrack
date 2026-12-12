@@ -20,11 +20,14 @@ internal class SettingsTestFixture
 constructor(
     context: Context,
     legacyName: String? = null,
+    private val file: File =
+        File.createTempFile("calltrack-settings-fixture-", ".pb", context.cacheDir),
+    initialFailure: Failure? = null,
+    private val deleteOnClose: Boolean = true,
 ) : AutoCloseable {
-    private val file = File.createTempFile("calltrack-settings-fixture-", ".pb", context.cacheDir)
     private val job = SupervisorJob()
 
-    @Volatile private var failure: Failure? = null
+    @Volatile private var failure: Failure? = initialFailure
 
     enum class Failure {
         BEFORE_WRITE,
@@ -69,7 +72,9 @@ constructor(
 
     override fun close() {
         runBlocking { job.cancelAndJoin() }
-        check(file.delete()) { "Fixture settings file was not removed" }
+        if (deleteOnClose) {
+            check(file.delete()) { "Fixture settings file was not removed" }
+        }
     }
 
     companion object {

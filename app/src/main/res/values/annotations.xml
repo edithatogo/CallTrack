@@ -45,4 +45,23 @@
     <string name="annotations_add_to_call">Write annotation</string>
     <string name="annotations_portability">Export, restore and privacy</string>
     <string name="annotations_callbacks">Callbacks and reminders</string>
+    <string name="note_summary_heading">Optional on-device summary preview</string>
+    <string name="note_summary_scope">Local-only experimental preview for one selected non-clinical note. Disabled by default; never edits your saved note or uses call audio.</string>
+    <string name="note_summary_enable">Enable local summary preview</string>
+    <string name="note_summary_check">Check availability</string>
+    <string name="note_summary_download">Download model</string>
+    <string name="note_summary_run">Preview summary</string>
+    <string name="note_summary_dismiss">Dismiss preview</string>
+    <string name="note_summary_preview_notice">Generated preview only. Your saved note is unchanged.</string>
+    <string name="note_summary_status_unchecked">Model availability has not been checked.</string>
+    <string name="note_summary_status_unavailable">On-device summarization is unavailable on this device.</string>
+    <string name="note_summary_status_downloadable">On-device model download is required before previewing.</string>
+    <string name="note_summary_status_downloading">Downloading on-device model…</string>
+    <string name="note_summary_status_available">On-device summarization is ready.</string>
+    <string name="note_summary_error_disabled">Enable local summary preview first.</string>
+    <string name="note_summary_error_download_required">Download the on-device model before running a summary.</string>
+    <string name="note_summary_error_invalid_input">Select one valid note within the supported length limits.</string>
+    <string name="note_summary_error_language">This language is not supported for on-device summary preview.</string>
+    <string name="note_summary_error_quota">On-device inference quota reached. Your saved note is unchanged.</string>
+    <string name="note_summary_error_failed">Summary preview could not be generated. Your saved note is unchanged.</string>
 </resources>

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import android.app.HandoffActivityData
+import android.app.HandoffActivityDataRequestInfo
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import com.markobl.calllogsync.R
@@ -9,6 +12,9 @@ import dagger.hilt.android.AndroidEntryPoint
 /** An internal, reusable Journal task; opening it does not load history or authorize a write. */
 @AndroidEntryPoint
 class JournalShortcutActivity : ComponentActivity() {
+    internal var handoffEnabled: Boolean = false
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setCallTrackContent {
@@ -22,4 +28,19 @@ class JournalShortcutActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        // A repeat entry only resumes this task. Keep the original launch intent through
+        // recreation and give listeners only the fixed, payload-free Journal destination.
+        super.onNewIntent(JournalHandoff.sanitizeIncoming(packageName, intent))
+    }
+
+    internal fun configureHandoff(enabled: Boolean) {
+        handoffEnabled = enabled
+        JournalHandoff.apply(this, enabled)
+    }
+
+    override fun onHandoffActivityDataRequested(
+        requestInfo: HandoffActivityDataRequestInfo,
+    ): HandoffActivityData? = JournalHandoff.activityData(packageName, handoffEnabled, requestInfo)
 }

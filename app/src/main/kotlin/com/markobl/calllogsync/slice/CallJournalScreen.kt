@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.sensitiveContent
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -276,7 +277,7 @@ private fun JournalFiltersPanel(
         OutlinedTextField(
             value = filters.text,
             onValueChange = { onChange(filters.copy(text = it)) },
-            modifier = Modifier.fillMaxWidth().testTag("journal_search"),
+            modifier = Modifier.fillMaxWidth().testTag("journal_search").sensitiveContent(),
             enabled = enabled,
             singleLine = true,
             label = { Text(stringResource(R.string.journal_search)) },

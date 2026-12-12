@@ -58,6 +58,10 @@ record the API assessments, proposed paths, selectors and prerequisites.
   death, reboot, permissions and activation changes, and real calling-app
   emissions need their own evidence. Existing periodic recovery and durable
   per-calendar delivery remain authoritative; production triggers remain disabled.
+  Sources `00d393b` and `e526dff` add the generation-bound
+  `CallHistoryTriggerPolicy`, `CallHistoryTriggerCoordinator`, and 8 Robolectric
+  API 37 unit tests covering URI selection, paused/revoked refusal, generation
+  rotation, and catch-up fallback without pruning work history.
 
 ### Android 17 development checkpoint
 
@@ -82,13 +86,17 @@ tree after the protected hosted checks passed.
   passed for the adaptive editor and the actual Journal and annotation
   journeys. [Additional emulator checks](trigger-recovery-observations.md#adaptive-emulator-checks)
   cover the component and actual Journal and note journeys at small and expanded
-  sizes, plus three reported foldable postures. Further form-factor and gesture
-  qualification remains open. The
+  sizes, plus three reported foldable postures. The
   [interaction checkpoint](adaptive-interaction-qualification.md) adds mouse,
   keyboard and simulated predictive-Back cancellation and completion on compact
   and expanded Android 17 windows, with accessibility checks enabled. Later
   synthetic touchscreen input also exercised system edge completion and
-  cancellation on both sizes. Physical form factors remain separate checks.
+  cancellation on both sizes. Source `00d393b` adds
+  `AdaptiveRecordReviewContractTest` (Robolectric API 37 Compose checks at
+  320 × 480 dp 200% RTL small app-bubble and 1280 × 800 dp desktop keyboard
+  navigation with draft retention), and `26e8a60` extends
+  `AdaptiveRecordReviewTest` with native Android 17 keyboard navigation and
+  unsaved-draft retention checks. Physical form factors remain separate checks.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -123,22 +131,33 @@ tree after the protected hosted checks passed.
   accuracy, user review and unsupported-device behaviour. Keep inputs and
   inference local and preserve the existing authored-note ownership. A
   [synthetic availability probe](bounded-platform-probes.md) returned
-  unavailable on an emulator without AICore; supported-device inference and the
-  other stated checks remain open.
+  unavailable on an emulator without AICore. Sources `153b887` and `3912195`
+  implement the disabled-by-default `AuthoredNoteSummaryPolicy`,
+  `AuthoredNoteSummaryController`, opt-in `AuthoredNoteSummaryPanel` (EN/DE,
+  sensitive-content protected) and 9 unit/Compose tests behind a fakeable local
+  boundary. Provider dependency/terms review, real model download/inference and
+  supported-device fidelity trials remain open.
 - [~] Prototype narrowly scoped Android AppFunctions for user-directed journal
   and callback entry. Verify caller authorization, user-visible data scope,
   preview availability, cancellation and the app's existing confirmation rules.
   Record the Google Connected Apps preview prerequisites for Gemini testing.
   A [disposable platform probe](bounded-platform-probes.md) verified default-off
   indexing, a privileged synthetic Journal entry and rejection of an unprivileged
-  caller. The product integration and authorized-agent contract remain open.
+  caller. Sources `153b887` and `26e8a60` add the disabled-by-default
+  `GenericEntryAppFunctions` contract (fixed immutable Journal `PendingIntent`),
+  `GenericEntryAppFunctionTest` (3 Robolectric tests), and native
+  `GenericEntryAppFunctionPlatformTest`. Product integration, authorized-agent
+  contracts and Connected Apps preview remain open.
 - [~] Implement and test supported Android 17 Handoff for non-sensitive screen
   context across two eligible Android devices. Verify unavailable destination
   data, no sensitive extras, lifecycle interruption and duplicate-free recovery.
   The [platform payload checkpoint](adaptive-interaction-qualification.md)
   uses a fixed Journal component with no extras or fallback and confirms that
-  Handoff remains disabled. A receiving contract and cross-device delivery have
-  not been qualified.
+  Handoff remains disabled. Sources `153b887` and `26e8a60` add
+  `JournalHandoff`, default-off `JournalShortcutActivity` Handoff callbacks and
+  `onNewIntent` payload sanitization, `HandoffNavigationContractTest` (3
+  Robolectric tests), and native `JournalHandoffTest`. Cross-device delivery
+  across two eligible devices remains open.
 - [~] Qualify hybrid APK signing with disposable keys and a test signing lineage.
   Verify Android 17 install and in-place update, signer lineage, rollback,
   reproducible artifacts and key recovery. Keep the current signed 0.1.0
@@ -158,10 +177,31 @@ tree after the protected hosted checks passed.
 
 Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTrack/issues/206). [PR #201](https://github.com/edithatogo/CallTrack/pull/201) merged the qualified synthetic process-recovery correction; it does not qualify production trigger activation. [PR #203](https://github.com/edithatogo/CallTrack/pull/203) and [PR #219](https://github.com/edithatogo/CallTrack/pull/219) provide partial native signing evidence, not a completed signing promotion.
 
-- [ ] Qualify each changed increment with source-bound host and Android 17
+- [~] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`
   and the affected native, multi-form-factor, screenshot and accessibility
   checks. Keep existing recovery, security and protected hosted checks intact.
+  Sources `00d393b`, `153b887`, `e526dff`, `3912195`, `26e8a60` and `f240e02`
+  (merged with `origin/main` at `69f779d`) passed strict `:detektCore`,
+  `:ktfmtCheck`, `:ktlintCheck`, `:detekt`, `:app:lintDebug`,
+  `:app:verifyRoborazziDebug`, `:app:assembleDebug`, `:app:assembleDebugAndroidTest`,
+  all 407 debug unit tests and all 413 Python host regressions. On dedicated
+  `calltrack-qualification-api37` (API 37, 16 KiB pages, `69f779d` APKs
+  `f87bb113...` / `d545aa0d...`), `SettingsMigrationTest` (2/2),
+  `GenericEntryAppFunctionPlatformTest` (1/1), `JournalHandoffPlatformTest`
+  (1/1) and `AdaptiveRecordReviewTest` (2/2, accessibility enabled) passed with
+  disposable package cleanup verified. `JournalHandoffTest` caught an
+  `ActivityScenario` launch-intent mismatch from `onCreate`'s `setIntent(...)`,
+  fixed in `f240e02` and updated in test teardown (`callActivityOnNewIntent` and
+  restoring the launch intent before `ActivityScenarioRule` close). On
+  `calltrack-qualification-api37` (API 37.2, 16 KiB pages, rebuilt APKs
+  `4c23dfd1...` / `1379d90f...`), `JournalHandoffTest` (1/1),
+  `JournalHandoffPlatformTest` (1/1) and `GenericEntryAppFunctionPlatformTest`
+  (1/1) passed (`3/3` in `19.901s`) with disposable package cleanup verified;
+  protected hosted CI remains open for these additions.
+  The [12 December follow-up](handoff.md#android-17-qualification-repair--12-december-2026)
+  supersedes the test teardown workaround. It records the repeat-entry and
+  lifecycle results and keeps the physical release checks separate.
 - [ ] Record actual device, provider and cloud outcomes where applicable; retain
   partial results and unresolved limitations. Reconcile completed increments
   with Tracks 14, 23 and 25–31 and the release plan without marking untested

@@ -3,9 +3,10 @@
 The callback candidate at `bb54c6c3` passed its recorded Android checks,
 including the shared notes Cancel-after-pause correction from `bc227efa`, through
 portability `6e608325`. The qualified source merged through PR #162 with its exact tree preserved,
-as recorded below. The normal Android 17 emulator restart check passed. Native
-physical notification delivery, autonomous timing and release qualification
-remain open. The later crash-window candidates have separate hosted results
+as recorded below. The normal Android 17 emulator restart check passed, and physical notification
+delivery and saved-queue tap-through passed on 2026-12-12 on the signed
+`c2219dd1` candidate. Autonomous timing and release qualification remain open
+with Track 5. The later crash-window candidates have separate hosted results
 recorded below.
 
 [Track 32](../android17_frontier_20261130/plan.md) plans selective contact
@@ -15,7 +16,7 @@ picker entry and additional reminder diagnostics using this queue and its gates.
 - [x] Integrate durable queue and Navigation 3 UI using authored notes, Room and StateFlow.
 - [x] Implement opt-in generic notifications, deferrable WorkManager work and reviewed dialer handoff.
 - [x] Preserve durable success across cancellation failures; retain completed/off cleanup without reactivation and failed deletions until cancellation is confirmed.
-- [x] Retain the actual schema-1 JSON with [Track 28 provenance](../call_annotations_20261129/plan.md#initial-schema-provenance).
+- [x] Retain the actual schema-1 JSON with [Track 28 provenance](../../archive/call_annotations_20261129/plan.md#initial-schema-provenance).
 - [x] Qualify schema-1-to-2 migration, retention, cancellation/post races, denied permissions, source-independent navigation and native accessibility at the accepted `bb54c6c3` source.
 - [x] Retain the actual generated schema 2 with verified source/build provenance below.
 - [x] Record the accepted `bb54c6c3` Android build, lint, 225 JVM tests and all eight callback native methods with immutable source and artifact binding.
@@ -24,7 +25,7 @@ picker entry and additional reminder diagnostics using this queue and its gates.
 - [x] Add a native gate for saved-queue persistence and withdrawal of delete approval across actual app-process death, using the existing separate-process runner.
 - [x] Verify reminder rescheduling and notification delivery after a normal Android 17 emulator restart, before reopening CallTrack.
 - [x] Record native process-death recovery in the reminder scheduling and delivery crash windows, including the interval between notification submission and the durable marker, on the source-bound hosted candidate below.
-- [ ] Verify physical notification delivery and navigation to the saved queue using a synthetic callback with no number.
+- [x] Verify physical notification delivery and navigation to the saved queue using a synthetic callback with no number.
 
 ## Additional process-persistence gate
 
@@ -60,6 +61,23 @@ Use the [accepted native checkpoint](native-checkpoint.json) and the
 Each result is bound to its immutable source and retained artifact. Prior local
 results and earlier failed runs retain their recorded scope. Existing Android,
 migration and release gates remain intact.
+
+### Physical notification delivery — 12 December 2026
+
+On 12 December 2026 the frozen signed `c2219dd1` (`v0.1.0`) APK
+(`2ff002382429a1d83be8babfc3f1c46eaa5c62a4d094a1b7bda53ca0934d063c`, owner
+signer `8afa1f6256d889f24e63233c8e982980c152cc690ba49fc873df63d46839c669`) was
+updated in place on a physical Android 17 (SDK 37.2, `arm64-v8a`) handset. After
+user-granted `POST_NOTIFICATIONS` through the Android permission dialog, a
+synthetic callback with no phone number and no annotation link was saved and
+CallTrack was backgrounded via Home. Normal Android scheduling delivered one
+generic `PRIVATE` reminder notification on `calltrack.callbacks.v1` one second
+after due time; tapping the notification opened the saved Callback queue and
+dismissed the notification, and explicit delete confirmation returned the queue
+to zero callbacks.
+
+The private receipt is at
+`.local/release-evidence/physical-session-20261212/track30-physical-receipt.json`.
 
 ### Crash-window candidate on Android 17
 
