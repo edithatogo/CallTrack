@@ -17,6 +17,17 @@ def inputs():
     paths += [p for p in (ROOT / 'gradle/verification-metadata.xml', ROOT / 'app/lint.xml') if p.is_file()]
     paths += [ROOT / 'gradle/libs.versions.toml', ROOT / 'app/build.gradle.kts', ROOT / 'app/proguard-rules.pro']
     paths += sorted(p for p in (ROOT / 'app/src').rglob('*') if p.is_file())
+    for name in ('run_slice_build.py', 'qualify_workmanager_durable_retry.py'):
+        helper = ROOT / 'scripts' / name
+        if helper.is_file():
+            paths.append(helper)
+    # The WorkManager correction is an app dependency. Bind its source and
+    # publisher metadata, but not generated class files or AARs.
+    for name in ('workmanager-fork', 'workmanager-source'):
+        directory = ROOT / name
+        paths += sorted(p for p in directory.rglob('*') if p.is_file()
+                        and not any(part == 'build' or part.startswith('.')
+                                    for part in p.relative_to(directory).parts))
     if (ROOT / 'app/schemas').is_dir():
         # Retained migration baselines are test assets; new KSP exports are outputs,
         # whose separate generated-schema receipt must not appear as changed inputs.
@@ -36,6 +47,35 @@ def debug_artifacts():
             for p in paths}
 
 
+def verify_workmanager_apk(apk, sdk, jdk):
+    """Require real class definitions in the packaged APK, not just its manifest."""
+    analyzers = sorted((sdk / 'cmdline-tools').glob('*/bin/apkanalyzer'))
+    latest = sdk / 'cmdline-tools/latest/bin/apkanalyzer'
+    if latest.is_file():
+        analyzer = latest
+    elif analyzers:
+        analyzer = analyzers[-1]
+    else:
+        raise RuntimeError('Android SDK apkanalyzer is unavailable')
+    required = ('androidx.work.WorkManagerInitializer',
+                'androidx.work.impl.background.systemjob.SystemJobScheduler',
+                'androidx.work.impl.background.systemjob.SystemJobService')
+    for name in required:
+        result = subprocess.run([str(analyzer), 'dex', 'code', '--class', name, str(apk)],
+                                env=dict(os.environ, JAVA_HOME=str(jdk)),
+                                capture_output=True, text=True, timeout=120)
+        descriptor = 'L' + name.replace('.', '/') + ';'
+        if result.returncode or not any(line.startswith('.class ') and descriptor in line
+                                        for line in result.stdout.splitlines()):
+            raise RuntimeError('Packaged WorkManager class missing or unreadable: ' + name)
+        if name.endswith('.SystemJobScheduler') and not all(
+                marker in result.stdout for marker in
+                ('.method static reconcileJobsForRetry(', '.method private static scheduleReconciliationRetry(')):
+            raise RuntimeError('Packaged WorkManager scheduler does not contain the qualified correction')
+    return {'result': 'passed', 'classes': list(required),
+            'apk_sha256': hashlib.sha256(apk.read_bytes()).hexdigest()}
+
+
 def run(jdk, sdk):
     evidence = ROOT / '.local/slice-evidence'
     evidence.mkdir(parents=True, exist_ok=True)
@@ -47,9 +87,17 @@ def run(jdk, sdk):
     with (evidence / 'build.log').open('w') as stream:
         result = subprocess.run(command, cwd=ROOT, env=dict(os.environ, JAVA_HOME=str(jdk),
                                  ANDROID_HOME=str(sdk)), stdout=stream, stderr=subprocess.STDOUT)
+    packaging = {'result': 'not-run'}
+    if result.returncode == 0:
+        try:
+            packaging = verify_workmanager_apk(ROOT / 'app/build/outputs/apk/debug/app-debug.apk', sdk, jdk)
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+            packaging = {'result': 'failed', 'error': str(error)}
     unchanged = before == inputs()
     artifacts = debug_artifacts()
-    receipt = {'exit_code': result.returncode, 'inputs_unchanged': unchanged, 'inputs': before,
+    exit_code = result.returncode or (0 if packaging['result'] == 'passed' else 1)
+    receipt = {'exit_code': exit_code, 'gradle_exit_code': result.returncode,
+               'workmanager_packaging': packaging, 'inputs_unchanged': unchanged, 'inputs': before,
                'artifacts': artifacts, 'command': command, 'jdk': str(jdk), 'sdk': str(sdk),
                'elapsed_seconds': round(time.monotonic() - start, 1)}
     (evidence / 'build-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
@@ -63,7 +111,9 @@ def run(jdk, sdk):
         if lint_report.is_file() and lint_report.stat().st_mtime_ns >= started_at:
             print('Current build Android lint findings (up to 500 lines):')
             print('\n'.join(lint_report.read_text(errors='replace').splitlines()[:500]))
-    return result.returncode if result.returncode else (0 if unchanged else 1)
+    elif packaging['result'] != 'passed':
+        print('APK packaging verification failed: ' + packaging.get('error', 'unknown error'))
+    return exit_code if exit_code else (0 if unchanged else 1)
 
 
 if __name__ == '__main__':

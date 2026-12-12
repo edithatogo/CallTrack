@@ -1,0 +1,952 @@
+diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
+index 3b46c4050..c6ddeb36a 100644
+--- a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
++++ b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
+@@ -23,21 +23,30 @@ import android.app.job.JobScheduler.RESULT_SUCCESS
+ import android.app.job.JobService
+ import android.content.ComponentName
+ import android.content.Context.JOB_SCHEDULER_SERVICE
++import android.content.ContextWrapper
++import android.net.Uri
+ import android.os.Build
+ import androidx.annotation.RequiresApi
+ import androidx.test.ext.junit.runners.AndroidJUnit4
+ import androidx.test.filters.MediumTest
+ import androidx.test.filters.SdkSuppress
+ import androidx.work.Configuration
++import androidx.work.Constraints
+ import androidx.work.OneTimeWorkRequest
++import androidx.work.WorkInfo
++import androidx.work.impl.model.SystemIdInfo
++import androidx.work.impl.model.WorkSpec
+ import androidx.work.testutils.TestEnv
+ import androidx.work.worker.TestWorker
+ import com.google.common.truth.Truth.assertThat
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.Executors
+ import java.util.concurrent.TimeUnit
+ import org.junit.After
+ import org.junit.Before
+ import org.junit.Test
+ import org.junit.runner.RunWith
++import org.mockito.Mockito
+
+ @SdkSuppress(minSdkVersion = 34)
+ @RunWith(AndroidJUnit4::class)
+@@ -123,6 +132,257 @@ class JobSchedulerNamespaceTest {
+         assertThat(preReconcile[null]).hasSize(1)
+     }
+
++    @MediumTest
++    @Test
++    fun failedEnumerationPersistsRetryWithoutResettingExistingJobs() {
++        val missing = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(missing.workSpec, active.workSpec)
++        val missingId =
++            requireNotNull(
++                    env.db
++                        .systemIdInfoDao()
++                        .getSystemIdInfo(missing.stringId, missing.workSpec.generation)
++                )
++                .systemId
++        val activeId =
++            requireNotNull(
++                    env.db
++                        .systemIdInfoDao()
++                        .getSystemIdInfo(active.stringId, active.workSpec.generation)
++                )
++                .systemId
++        env.db.workSpecDao().markWorkSpecScheduled(missing.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        env.context.wmJobScheduler.cancel(missingId)
++
++        val failing = Mockito.mock(JobScheduler::class.java)
++        Mockito.`when`(failing.allPendingJobs).thenThrow(IllegalStateException("synthetic failure"))
++        val retryScheduler = globalJobScheduler.forNamespace("androidx.work.reconciliation")
++        val context = contextWithSchedulers(failing, retryScheduler)
++
++        SystemJobScheduler.reconcileJobs(context, env.db)
++
++        val retry = globalJobScheduler.forNamespace("androidx.work.reconciliation").getPendingJob(0)
++        assertThat(retry).isNotNull()
++        assertThat(retry!!.isPersisted).isTrue()
++        assertThat(retry.maxExecutionDelayMillis).isEqualTo(60_000L)
++        assertThat(retry.service.className).isEqualTo(SystemJobService::class.java.name)
++        assertThat(env.db.workSpecDao().getWorkSpec(missing.stringId)!!.scheduleRequestedAt)
++            .isEqualTo(1000L)
++        assertThat(env.db.workSpecDao().getWorkSpec(active.stringId)!!.scheduleRequestedAt)
++            .isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id })
++            .containsExactly(activeId)
++        SystemJobScheduler.reconcileJobs(context, env.db)
++        assertThat(retryScheduler.allPendingJobs).hasSize(1)
++    }
++
++    @MediumTest
++    @Test
++    fun unreadableRetryInventoryStillAllowsRegistration() {
++        val failing = failingScheduler()
++        val retry = Mockito.mock(JobScheduler::class.java)
++        Mockito.`when`(retry.getPendingJob(0)).thenThrow(IllegalStateException("synthetic failure"))
++        Mockito.`when`(retry.schedule(Mockito.any(JobInfo::class.java))).thenReturn(RESULT_SUCCESS)
++
++        val result = SystemJobScheduler.reconcileJobs(contextWithSchedulers(failing, retry), env.db)
++
++        assertThat(result).isFalse()
++        Mockito.verify(retry).schedule(Mockito.any(JobInfo::class.java))
++    }
++
++    @MediumTest
++    @Test
++    fun rejectedRetryIsReportedWithoutResettingWork() {
++        val request = prepareWorkSpec()
++        env.db.workSpecDao().markWorkSpecScheduled(request.stringId, 1000L)
++        val retry = Mockito.mock(JobScheduler::class.java)
++        Mockito.`when`(retry.schedule(Mockito.any(JobInfo::class.java)))
++            .thenReturn(JobScheduler.RESULT_FAILURE)
++
++        val failure =
++            runCatching {
++                    SystemJobScheduler.reconcileJobs(
++                        contextWithSchedulers(failingScheduler(), retry),
++                        env.db,
++                    )
++                }
++                .exceptionOrNull()
++
++        assertThat(failure).isInstanceOf(IllegalStateException::class.java)
++        assertThat(failure).hasMessageThat().contains("Unable to persist reconciliation retry")
++        assertThat(env.db.workSpecDao().getWorkSpec(request.stringId)!!.scheduleRequestedAt)
++            .isEqualTo(1000L)
++    }
++
++    @MediumTest
++    @Test
++    fun existingRetryIsNotReplaced() {
++        val retry = Mockito.mock(JobScheduler::class.java)
++        Mockito.`when`(retry.getPendingJob(0)).thenReturn(Mockito.mock(JobInfo::class.java))
++
++        SystemJobScheduler.reconcileJobs(contextWithSchedulers(failingScheduler(), retry), env.db)
++
++        Mockito.verify(retry, Mockito.never()).schedule(Mockito.any(JobInfo::class.java))
++    }
++
++    @MediumTest
++    @Test
++    fun completionDuringEnumerationPreservesTerminalHistory() {
++        val completed = prepareWorkSpec()
++        val active = prepareWorkSpec()
++        systemJobScheduler.schedule(completed.workSpec, active.workSpec)
++        env.db.workSpecDao().markWorkSpecScheduled(completed.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        val completedId =
++            requireNotNull(
++                    env.db
++                        .systemIdInfoDao()
++                        .getSystemIdInfo(completed.stringId, completed.workSpec.generation)
++                )
++                .systemId
++        val scheduler = Mockito.mock(JobScheduler::class.java)
++        Mockito.`when`(scheduler.allPendingJobs).thenAnswer {
++            env.db.workSpecDao().setState(WorkInfo.State.SUCCEEDED, completed.stringId)
++            env.context.wmJobScheduler.cancel(completedId)
++            env.context.wmJobScheduler.allPendingJobs
++        }
++
++        SystemJobScheduler.reconcileJobs(
++            contextWithSchedulers(
++                scheduler,
++                globalJobScheduler.forNamespace("androidx.work.reconciliation"),
++            ),
++            env.db,
++        )
++
++        val terminal = requireNotNull(env.db.workSpecDao().getWorkSpec(completed.stringId))
++        val valid = requireNotNull(env.db.workSpecDao().getWorkSpec(active.stringId))
++        assertThat(terminal.state).isEqualTo(WorkInfo.State.SUCCEEDED)
++        assertThat(terminal.scheduleRequestedAt).isEqualTo(1000L)
++        assertThat(valid.scheduleRequestedAt).isEqualTo(2000L)
++    }
++
++    @MediumTest
++    @Test
++    fun oldGenerationDoesNotSatisfyMissingCurrentGeneration() {
++        val missing = prepareWorkSpec()
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(missing.workSpec, active.workSpec)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(missing.stringId, 1000L)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        env.db.workSpecDao().incrementGeneration(missing.stringId)
++        val generation =
++            requireNotNull(env.db.workSpecDao().getWorkSpec(missing.stringId)).generation
++        env.db
++            .systemIdInfoDao()
++            .insertSystemIdInfo(SystemIdInfo(missing.stringId, generation, 9000))
++
++        val changed = SystemJobScheduler.reconcileJobs(env.context, env.db)
++
++        assertThat(changed).isTrue()
++        assertThat(env.db.workSpecDao().getWorkSpec(missing.stringId)!!.scheduleRequestedAt)
++            .isEqualTo(WorkSpec.SCHEDULE_NOT_REQUESTED_YET)
++        assertThat(env.db.workSpecDao().getWorkSpec(active.stringId)!!.scheduleRequestedAt)
++            .isEqualTo(2000L)
++        assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id }).contains(activeId)
++    }
++
++    @MediumTest
++    @Test
++    fun concurrentSchedulingWaitsForSnapshotTransaction() {
++        val active = prepareContentTriggerSpec()
++        systemJobScheduler.schedule(active.workSpec)
++        val activeId = scheduledJobId(active)
++        env.db.workSpecDao().markWorkSpecScheduled(active.stringId, 2000L)
++        val snapshotTaken = CountDownLatch(1)
++        val releaseSnapshot = CountDownLatch(1)
++        val schedulingStarted = CountDownLatch(1)
++        val schedulingFinished = CountDownLatch(1)
++        val scheduler = Mockito.mock(JobScheduler::class.java)
++        Mockito.`when`(scheduler.allPendingJobs).thenAnswer {
++            val snapshot = env.context.wmJobScheduler.allPendingJobs
++            snapshotTaken.countDown()
++            check(releaseSnapshot.await(10, TimeUnit.SECONDS))
++            snapshot
++        }
++        val executor = Executors.newFixedThreadPool(2)
++        try {
++            val reconcile =
++                executor.submit<Boolean> {
++                    SystemJobScheduler.reconcileJobs(
++                        contextWithSchedulers(
++                            scheduler,
++                            globalJobScheduler.forNamespace("androidx.work.reconciliation"),
++                        ),
++                        env.db,
++                    )
++                }
++            assertThat(snapshotTaken.await(10, TimeUnit.SECONDS)).isTrue()
++            val concurrent =
++                executor.submit<OneTimeWorkRequest> {
++                    schedulingStarted.countDown()
++                    val request = prepareWorkSpec()
++                    systemJobScheduler.schedule(request.workSpec)
++                    env.db.workSpecDao().markWorkSpecScheduled(request.stringId, 3000L)
++                    schedulingFinished.countDown()
++                    request
++                }
++            assertThat(schedulingStarted.await(10, TimeUnit.SECONDS)).isTrue()
++            assertThat(schedulingFinished.await(1, TimeUnit.SECONDS)).isFalse()
++            releaseSnapshot.countDown()
++            reconcile.get(10, TimeUnit.SECONDS)
++            val request = concurrent.get(10, TimeUnit.SECONDS)
++            assertThat(env.db.workSpecDao().getWorkSpec(active.stringId)!!.scheduleRequestedAt)
++                .isEqualTo(2000L)
++            assertThat(env.db.workSpecDao().getWorkSpec(request.stringId)!!.scheduleRequestedAt)
++                .isEqualTo(3000L)
++            assertThat(env.context.wmJobScheduler.allPendingJobs.map { it.id })
++                .containsExactly(activeId, scheduledJobId(request))
++        } finally {
++            releaseSnapshot.countDown()
++            executor.shutdownNow()
++        }
++    }
++
++    private fun failingScheduler(): JobScheduler =
++        Mockito.mock(JobScheduler::class.java).also {
++            Mockito.`when`(it.allPendingJobs).thenThrow(IllegalStateException("synthetic failure"))
++        }
++
++    private fun contextWithSchedulers(work: JobScheduler, retry: JobScheduler): ContextWrapper {
++        val global = Mockito.mock(JobScheduler::class.java)
++        Mockito.`when`(global.forNamespace(WORKMANAGER_NAMESPACE)).thenReturn(work)
++        Mockito.`when`(global.forNamespace("androidx.work.reconciliation")).thenReturn(retry)
++        return object : ContextWrapper(env.context) {
++            override fun getSystemService(name: String): Any? =
++                if (name == JOB_SCHEDULER_SERVICE) global else super.getSystemService(name)
++        }
++    }
++
++    private fun scheduledJobId(request: OneTimeWorkRequest): Int =
++        requireNotNull(
++                env.db
++                    .systemIdInfoDao()
++                    .getSystemIdInfo(request.stringId, request.workSpec.generation)
++            )
++            .systemId
++
++    private fun prepareContentTriggerSpec(): OneTimeWorkRequest {
++        val request =
++            OneTimeWorkRequest.Builder(TestWorker::class.java)
++                .setConstraints(
++                    Constraints.Builder()
++                        .addContentUriTrigger(Uri.parse("content://workmanager-test"), false)
++                        .build()
++                )
++                .build()
++        env.db.workSpecDao().insertWorkSpec(request.workSpec)
++        return request
++    }
++
+     @After
+     fun tearDown() {
+         globalJobScheduler.cancelInAllNamespaces()
+diff --git a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/SystemJobServiceTest.java b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/SystemJobServiceTest.java
+index bb9f8b938..7a14ea5b3 100644
+--- a/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/SystemJobServiceTest.java
++++ b/work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/SystemJobServiceTest.java
+@@ -34,7 +34,9 @@ import static org.mockito.Mockito.when;
+
+ import android.app.Instrumentation;
+ import android.app.job.JobParameters;
++import android.app.job.JobScheduler;
+ import android.content.Context;
++import android.content.ContextWrapper;
+ import android.net.Network;
+ import android.net.Uri;
+ import android.os.Build;
+@@ -70,6 +72,7 @@ import org.junit.Before;
+ import org.junit.Test;
+ import org.junit.runner.RunWith;
+
++import java.util.Collections;
+ import java.util.List;
+ import java.util.concurrent.Executors;
+
+@@ -119,7 +122,7 @@ public class SystemJobServiceTest extends WorkManagerTest {
+         mWorkManagerImpl = createWorkManager(context, configuration, taskExecutor,
+                 mDatabase, new Trackers(context, taskExecutor), mProcessor, schedulers(mScheduler));
+         WorkManagerImpl.setDelegate(mWorkManagerImpl);
+-        mSystemJobServiceSpy = spy(new SystemJobService());
++        mSystemJobServiceSpy = spy(new RecordingSystemJobService());
+         doReturn(context).when(mSystemJobServiceSpy).getApplicationContext();
+         doNothing().when(mSystemJobServiceSpy).onExecuted(any(), anyBoolean());
+         mSystemJobServiceSpy.onCreate();
+@@ -255,6 +258,80 @@ public class SystemJobServiceTest extends WorkManagerTest {
+         assertThat(NetworkLoggingWorker.sNetwork, is(mockNetwork));
+     }
+
++    @Test
++    @LargeTest
++    @SdkSuppress(minSdkVersion = 34)
++    public void testReconciliationFailureRequestsAnotherRetry() {
++        JobScheduler scheduler = mock(JobScheduler.class);
++        when(scheduler.getAllPendingJobs())
++                .thenThrow(new IllegalStateException("synthetic read failure"));
++        JobParameters params = reconciliationParameters(scheduler);
++
++        mInstrumentation.runOnMainSync(
++                () -> assertThat(mSystemJobServiceSpy.onStartJob(params), is(true)));
++
++        RecordingSystemJobService service = (RecordingSystemJobService) mSystemJobServiceSpy;
++        assertThat(service.lastFinished, is(params));
++        assertThat(service.requestedRetry, is(true));
++    }
++
++    @Test
++    @LargeTest
++    @SdkSuppress(minSdkVersion = 34)
++    public void testSuccessfulReconciliationFinishesWithoutRetry() {
++        JobScheduler scheduler = mock(JobScheduler.class);
++        when(scheduler.getAllPendingJobs()).thenReturn(Collections.emptyList());
++        JobParameters params = reconciliationParameters(scheduler);
++
++        mInstrumentation.runOnMainSync(
++                () -> assertThat(mSystemJobServiceSpy.onStartJob(params), is(true)));
++
++        RecordingSystemJobService service = (RecordingSystemJobService) mSystemJobServiceSpy;
++        assertThat(service.lastFinished, is(params));
++        assertThat(service.requestedRetry, is(false));
++    }
++
++    @Test
++    @LargeTest
++    @SdkSuppress(minSdkVersion = 34)
++    public void testStoppedReconciliationRequestsAnotherRetry() {
++        JobParameters params = reconciliationParameters(mock(JobScheduler.class));
++        mInstrumentation.runOnMainSync(
++                () -> assertThat(mSystemJobServiceSpy.onStopJob(params), is(true)));
++    }
++
++    @RequiresApi(34)
++    private JobParameters reconciliationParameters(JobScheduler workScheduler) {
++        Context context = ApplicationProvider.getApplicationContext();
++        JobScheduler global = mock(JobScheduler.class);
++        when(global.forNamespace("androidx.work.systemjobscheduler")).thenReturn(workScheduler);
++        ContextWrapper wrapper =
++                new ContextWrapper(context) {
++                    @Override
++                    public Object getSystemService(@NonNull String name) {
++                        return Context.JOB_SCHEDULER_SERVICE.equals(name)
++                                ? global
++                                : super.getSystemService(name);
++                    }
++                };
++        doReturn(wrapper).when(mSystemJobServiceSpy).getApplicationContext();
++        JobParameters params = mock(JobParameters.class);
++        when(params.getJobNamespace()).thenReturn(SystemJobScheduler.RECONCILIATION_NAMESPACE);
++        when(params.getJobId()).thenReturn(SystemJobScheduler.RECONCILIATION_JOB_ID);
++        return params;
++    }
++
++    public static class RecordingSystemJobService extends SystemJobService {
++        JobParameters lastFinished;
++        boolean requestedRetry;
++
++        @Override
++        void finishReconciliationJob(@NonNull JobParameters params, boolean needsRetry) {
++            lastFinished = params;
++            requestedRetry = needsRetry;
++        }
++    }
++
+     private JobParameters createMockJobParameters(String id) {
+         JobParameters jobParameters = mock(JobParameters.class);
+         PersistableBundle persistableBundle = new PersistableBundle();
+diff --git a/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobScheduler.java b/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobScheduler.java
+index 269903633..4efbdceab 100644
+--- a/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobScheduler.java
++++ b/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobScheduler.java
+@@ -31,13 +31,14 @@ import android.app.job.JobInfo;
+ import android.app.job.JobScheduler;
+ import android.content.ComponentName;
+ import android.content.Context;
+-import android.os.Build;
+ import android.os.PersistableBundle;
+
++import androidx.annotation.OptIn;
+ import androidx.annotation.RestrictTo;
+ import androidx.annotation.VisibleForTesting;
+ import androidx.core.util.Consumer;
+ import androidx.work.Configuration;
++import androidx.work.ExperimentalConfigurationApi;
+ import androidx.work.Logger;
+ import androidx.work.WorkInfo;
+ import androidx.work.impl.Scheduler;
+@@ -64,6 +65,12 @@ import java.util.Set;
+ public class SystemJobScheduler implements Scheduler {
+
+     private static final String TAG = Logger.tagWithPrefix("SystemJobScheduler");
++    private static final int RECONCILE_MAX_ATTEMPTS = 3;
++    private static final long RECONCILE_RETRY_DELAY_MS = 100L;
++    static final String RECONCILIATION_NAMESPACE = "androidx.work.reconciliation";
++    static final int RECONCILIATION_JOB_ID = 0;
++    private static final long DURABLE_RETRY_DELAY_MS = 30_000L;
++    private static final long DURABLE_RETRY_DEADLINE_MS = 60_000L;
+
+     private final Context mContext;
+     private final JobScheduler mJobScheduler;
+@@ -72,7 +79,10 @@ public class SystemJobScheduler implements Scheduler {
+     private final WorkDatabase mWorkDatabase;
+     private final Configuration mConfiguration;
+
+-    public SystemJobScheduler(@NonNull Context context, @NonNull WorkDatabase workDatabase,
++    @OptIn(markerClass = ExperimentalConfigurationApi.class)
++    public SystemJobScheduler(
++            @NonNull Context context,
++            @NonNull WorkDatabase workDatabase,
+             @NonNull Configuration configuration) {
+         this(context,
+                 workDatabase,
+@@ -102,81 +112,49 @@ public class SystemJobScheduler implements Scheduler {
+         IdGenerator idGenerator = new IdGenerator(mWorkDatabase);
+
+         for (WorkSpec workSpec : workSpecs) {
+-            mWorkDatabase.beginTransaction();
+-            try {
+-                WorkSpec currentDbWorkSpec = mWorkDatabase.workSpecDao().getWorkSpec(workSpec.id);
+-                if (currentDbWorkSpec == null) {
+-                    Logger.get().warning(
+-                            TAG,
+-                            "Skipping scheduling " + workSpec.id
+-                                    + " because it's no longer in the DB");
+-
+-                    // Marking this transaction as successful, as we don't want this transaction
+-                    // to affect transactions for unrelated WorkSpecs.
+-                    mWorkDatabase.setTransactionSuccessful();
+-                    continue;
+-                } else if (currentDbWorkSpec.state != WorkInfo.State.ENQUEUED) {
+-                    Logger.get().warning(
+-                            TAG,
+-                            "Skipping scheduling " + workSpec.id
+-                                    + " because it is no longer enqueued");
+-
+-                    // Marking this transaction as successful, as we don't want this transaction
+-                    // to affect transactions for unrelated WorkSpecs.
+-                    mWorkDatabase.setTransactionSuccessful();
+-                    continue;
+-                }
+-                WorkGenerationalId generationalId = generationalId(workSpec);
+-                SystemIdInfo info = mWorkDatabase.systemIdInfoDao().getSystemIdInfo(generationalId);
+-
+-                int jobId = info != null ? info.systemId : idGenerator.nextJobSchedulerIdWithRange(
+-                        mConfiguration.getMinJobSchedulerId(),
+-                        mConfiguration.getMaxJobSchedulerId());
+-
+-                if (info == null) {
+-                    SystemIdInfo newSystemIdInfo = systemIdInfo(generationalId, jobId);
+-                    mWorkDatabase.systemIdInfoDao().insertSystemIdInfo(newSystemIdInfo);
+-                }
+-
+-                scheduleInternal(workSpec, jobId);
+-
+-                // API 23 JobScheduler only kicked off jobs if there were at least two jobs in the
+-                // queue, even if the job constraints were met.  This behavior was considered
+-                // undesirable and later changed in Marshmallow MR1.  To match the new behavior,
+-                // we will double-schedule jobs on API 23 and de-dupe them
+-                // in SystemJobService as needed.
+-                if (Build.VERSION.SDK_INT == 23) {
+-                    // Get pending jobIds that might be currently being used.
+-                    // This is useful only for API 23, because we double schedule jobs.
+-                    List<Integer> jobIds = getPendingJobIds(mContext, mJobScheduler, workSpec.id);
+-
+-                    // jobIds can be null if getPendingJobIds() throws an Exception.
+-                    // When this happens this will not setup a second job, and hence might delay
+-                    // execution, but it's better than crashing the app.
+-                    if (jobIds != null) {
+-                        // Remove the jobId which has been used from the list of eligible jobIds.
+-                        int index = jobIds.indexOf(jobId);
+-                        if (index >= 0) {
+-                            jobIds.remove(index);
++            mWorkDatabase.runInTransaction(
++                    () -> {
++                        WorkSpec currentDbWorkSpec =
++                                mWorkDatabase.workSpecDao().getWorkSpec(workSpec.id);
++                        if (currentDbWorkSpec == null) {
++                            Logger.get()
++                                    .warning(
++                                            TAG,
++                                            "Skipping scheduling "
++                                                    + workSpec.id
++                                                    + " because it's no longer in the DB");
++
++                            return false;
++                        } else if (currentDbWorkSpec.state != WorkInfo.State.ENQUEUED) {
++                            Logger.get()
++                                    .warning(
++                                            TAG,
++                                            "Skipping scheduling "
++                                                    + workSpec.id
++                                                    + " because it is no longer enqueued");
++
++                            return false;
+                         }
+-
+-                        int nextJobId;
+-                        if (!jobIds.isEmpty()) {
+-                            // Use the next eligible jobId
+-                            nextJobId = jobIds.get(0);
+-                        } else {
+-                            // Create a new jobId
+-                            nextJobId = idGenerator.nextJobSchedulerIdWithRange(
+-                                    mConfiguration.getMinJobSchedulerId(),
+-                                    mConfiguration.getMaxJobSchedulerId());
++                        WorkGenerationalId generationalId = generationalId(workSpec);
++                        SystemIdInfo info =
++                                mWorkDatabase.systemIdInfoDao().getSystemIdInfo(generationalId);
++
++                        int jobId =
++                                info != null
++                                        ? info.systemId
++                                        : idGenerator.nextJobSchedulerIdWithRange(
++                                                mConfiguration.getMinJobSchedulerId(),
++                                                mConfiguration.getMaxJobSchedulerId());
++
++                        if (info == null) {
++                            SystemIdInfo newSystemIdInfo = systemIdInfo(generationalId, jobId);
++                            mWorkDatabase.systemIdInfoDao().insertSystemIdInfo(newSystemIdInfo);
+                         }
+-                        scheduleInternal(workSpec, nextJobId);
+-                    }
+-                }
+-                mWorkDatabase.setTransactionSuccessful();
+-            } finally {
+-                mWorkDatabase.endTransaction();
+-            }
++
++                        scheduleInternal(workSpec, jobId);
++
++                        return true;
++                    });
+         }
+     }
+
+@@ -200,8 +178,7 @@ public class SystemJobScheduler implements Scheduler {
+                         && workSpec.outOfQuotaPolicy == RUN_AS_NON_EXPEDITED_WORK_REQUEST) {
+                     // Falling back to a non-expedited job.
+                     workSpec.expedited = false;
+-                    String message = String.format(
+-                            "Scheduling a non-expedited job (work ID %s)", workSpec.id);
++                    String message = "Scheduling a non-expedited job (work ID " + workSpec.id + ")";
+                     Logger.get().debug(TAG, message);
+                     scheduleInternal(workSpec, jobId);
+                 }
+@@ -269,16 +246,10 @@ public class SystemJobScheduler implements Scheduler {
+      * @param context The {@link Context} for the {@link JobScheduler}
+      */
+     public static void cancelAllInAllNamespaces(@NonNull Context context) {
+-        // on API 34+ at first we cancel everything in our own namespace.
+-        if (Build.VERSION.SDK_INT >= 34) {
+-            JobScheduler namespacedScheduler = getWmJobScheduler(context);
+-            namespacedScheduler.cancelAll();
+-        }
++        JobScheduler namespacedScheduler = getWmJobScheduler(context);
++        namespacedScheduler.cancelAll();
+
+-        // on API 34+ we still cancel our jobs in the default namespace, because
+-        // there can be jobs scheduled by older version of library in the default namespace.
+-        // On the previous APIs there is no namespaces, so we cancel our jobs in the only one
+-        // global JobScheduler.
++        // Jobs from an earlier WorkManager version may still use the default namespace.
+         JobScheduler jobScheduler = (JobScheduler) context.getSystemService(JOB_SCHEDULER_SERVICE);
+         List<JobInfo> jobs = getPendingJobs(context, jobScheduler);
+         if (jobs != null && !jobs.isEmpty()) {
+@@ -306,56 +277,90 @@ public class SystemJobScheduler implements Scheduler {
+     public static boolean reconcileJobs(
+             @NonNull Context context,
+             @NonNull WorkDatabase workDatabase) {
+-        // reconcile only in the namespaced jobscheduler.
+-        // all the work is explicitly migrated to namespace on API 34+.
+-        JobScheduler jobScheduler = getWmJobScheduler(context);
+-        List<JobInfo> jobs = getPendingJobs(context, jobScheduler);
+-        List<String> workManagerWorkSpecs =
+-                workDatabase.systemIdInfoDao().getWorkSpecIds();
++        int result = reconcileJobsForRetry(context, workDatabase);
++        if (result < 0) {
++            scheduleReconciliationRetry(context);
++        }
++        return result == 1;
++    }
+
+-        int jobSize = jobs != null ? jobs.size() : 0;
+-        Set<String> jobSchedulerWorkSpecs = new HashSet<>(jobSize);
+-        if (jobs != null && !jobs.isEmpty()) {
+-            for (JobInfo jobInfo : jobs) {
+-                WorkGenerationalId id = getWorkGenerationalIdFromJobInfo(jobInfo);
+-                if (id != null) {
+-                    jobSchedulerWorkSpecs.add(id.getWorkSpecId());
+-                } else {
+-                    // Cancels invalid jobs owned by WorkManager.
+-                    // These jobs are invalid (in-actionable on our part) but occupy slots in
+-                    // JobScheduler. This is meant to help mitigate problems like b/134058261,
+-                    // where we have faulty implementations of JobScheduler.
+-                    cancelJobById(jobScheduler, jobInfo.getId());
++    // Returns -1 for an unavailable snapshot, 0 for no changes, and 1 for missing work.
++    static int reconcileJobsForRetry(@NonNull Context context, @NonNull WorkDatabase workDatabase) {
++        JobScheduler jobScheduler = getWmJobScheduler(context);
++        for (int attempt = 0; attempt < RECONCILE_MAX_ATTEMPTS; attempt++) {
++            int result =
++                    workDatabase.runInTransaction(
++                            () -> {
++                                List<JobInfo> jobs = getPendingJobs(context, jobScheduler);
++                                if (jobs == null) return -1;
++                                List<String> workSpecs =
++                                        workDatabase.systemIdInfoDao().getWorkSpecIds();
++                                Set<WorkGenerationalId> pending = new HashSet<>(jobs.size());
++                                for (JobInfo job : jobs) {
++                                    WorkGenerationalId id = getWorkGenerationalIdFromJobInfo(job);
++                                    if (id != null) {
++                                        pending.add(id);
++                                    } else {
++                                        cancelJobById(jobScheduler, job.getId());
++                                    }
++                                }
++                                boolean needsReconciling = false;
++                                WorkSpecDao workSpecDao = workDatabase.workSpecDao();
++                                for (String id : workSpecs) {
++                                    WorkSpec workSpec = workSpecDao.getWorkSpec(id);
++                                    if (workSpec != null
++                                            && !workSpec.state.isFinished()
++                                            && !pending.contains(generationalId(workSpec))) {
++                                        workSpecDao.markWorkSpecScheduled(
++                                                id, SCHEDULE_NOT_REQUESTED_YET);
++                                        needsReconciling = true;
++                                    }
++                                }
++                                if (needsReconciling) Logger.get().debug(TAG, "Reconciling jobs");
++                                return needsReconciling ? 1 : 0;
++                            });
++            if (result >= 0) return result;
++            if (attempt < RECONCILE_MAX_ATTEMPTS - 1) {
++                try {
++                    Thread.sleep(RECONCILE_RETRY_DELAY_MS * (attempt + 1));
++                } catch (InterruptedException interrupted) {
++                    Thread.currentThread().interrupt();
++                    return -1;
+                 }
+             }
+         }
+-        boolean needsReconciling = false;
+-        for (String workSpecId : workManagerWorkSpecs) {
+-            if (!jobSchedulerWorkSpecs.contains(workSpecId)) {
+-                Logger.get().debug(TAG, "Reconciling jobs");
+-                needsReconciling = true;
+-                break;
+-            }
+-        }
++        Logger.get().warning(TAG, "Could not enumerate jobs; leaving reconciliation pending");
++        return -1;
++    }
+
+-        if (needsReconciling) {
+-            workDatabase.beginTransaction();
++    private static void scheduleReconciliationRetry(@NonNull Context context) {
++        try {
++            JobScheduler scheduler =
++                    ((JobScheduler) context.getSystemService(JOB_SCHEDULER_SERVICE))
++                            .forNamespace(RECONCILIATION_NAMESPACE);
++            // A running job also appears here. Do not replace and stop it.
+             try {
+-                WorkSpecDao workSpecDao = workDatabase.workSpecDao();
+-                for (String workSpecId : workManagerWorkSpecs) {
+-                    // Mark every WorkSpec instance with SCHEDULE_NOT_REQUESTED_AT = -1
+-                    // so that it can be picked up by JobScheduler again. This is required
+-                    // because from WorkManager's perspective this job was actually scheduled
+-                    // (but subsequently dropped). For this job to be picked up by schedulers
+-                    // observing scheduling limits this bit needs to be reset.
+-                    workSpecDao.markWorkSpecScheduled(workSpecId, SCHEDULE_NOT_REQUESTED_YET);
+-                }
+-                workDatabase.setTransactionSuccessful();
+-            } finally {
+-                workDatabase.endTransaction();
++                if (scheduler.getPendingJob(RECONCILIATION_JOB_ID) != null) return;
++            } catch (RuntimeException exception) {
++                // A broken scheduler read must not prevent an otherwise valid registration.
++                Logger.get().warning(TAG, "Could not read reconciliation retry", exception);
++            }
++            JobInfo job =
++                    new JobInfo.Builder(
++                                    RECONCILIATION_JOB_ID,
++                                    new ComponentName(context, SystemJobService.class))
++                            .setPersisted(true)
++                            .setMinimumLatency(DURABLE_RETRY_DELAY_MS)
++                            .setOverrideDeadline(DURABLE_RETRY_DEADLINE_MS)
++                            .setBackoffCriteria(
++                                    DURABLE_RETRY_DELAY_MS, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
++                            .build();
++            if (scheduler.schedule(job) != JobScheduler.RESULT_SUCCESS) {
++                throw new IllegalStateException("JobScheduler rejected reconciliation retry");
+             }
++        } catch (RuntimeException exception) {
++            throw new IllegalStateException("Unable to persist reconciliation retry", exception);
+         }
+-        return needsReconciling;
+     }
+
+     static @Nullable List<JobInfo> getPendingJobs(
+@@ -420,4 +425,4 @@ public class SystemJobScheduler implements Scheduler {
+         }
+         return null;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobService.java b/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobService.java
+index 307b8b53a..580f1c68f 100644
+--- a/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobService.java
++++ b/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobService.java
+@@ -40,20 +40,18 @@ import android.app.Application;
+ import android.app.job.JobParameters;
+ import android.app.job.JobScheduler;
+ import android.app.job.JobService;
+-import android.net.Network;
+-import android.net.Uri;
+-import android.os.Build;
+ import android.os.Looper;
+ import android.os.PersistableBundle;
+
+ import androidx.annotation.MainThread;
+-import androidx.annotation.RequiresApi;
+ import androidx.annotation.RestrictTo;
++import androidx.annotation.VisibleForTesting;
+ import androidx.work.Logger;
+ import androidx.work.WorkInfo;
+ import androidx.work.WorkerParameters;
+ import androidx.work.impl.ExecutionListener;
+ import androidx.work.impl.Processor;
++import androidx.work.impl.Schedulers;
+ import androidx.work.impl.StartStopToken;
+ import androidx.work.impl.StartStopTokens;
+ import androidx.work.impl.WorkLauncher;
+@@ -78,6 +76,7 @@ public class SystemJobService extends JobService implements ExecutionListener {
+     private final Map<WorkGenerationalId, JobParameters> mJobParameters = new HashMap<>();
+     private final StartStopTokens mStartStopTokens = StartStopTokens.create(false);
+     private WorkLauncher mWorkLauncher;
++    private int mReconciliationGeneration;
+
+     @Override
+     public void onCreate() {
+@@ -114,6 +113,7 @@ public class SystemJobService extends JobService implements ExecutionListener {
+
+     @Override
+     public void onDestroy() {
++        mReconciliationGeneration++;
+         super.onDestroy();
+         if (mWorkManagerImpl != null) {
+             mWorkManagerImpl.getProcessor().removeExecutionListener(this);
+@@ -129,6 +129,11 @@ public class SystemJobService extends JobService implements ExecutionListener {
+             return false;
+         }
+
++        if (isReconciliationJob(params)) {
++            startReconciliationJob(params);
++            return true;
++        }
++
+         WorkGenerationalId workGenerationalId = workGenerationalIdFromJobParameters(params);
+         if (workGenerationalId == null) {
+             Logger.get().error(TAG, "WorkSpec id not found!");
+@@ -150,21 +155,15 @@ public class SystemJobService extends JobService implements ExecutionListener {
+         Logger.get().debug(TAG, "onStartJob for " + workGenerationalId);
+         mJobParameters.put(workGenerationalId, params);
+
+-        WorkerParameters.RuntimeExtras runtimeExtras = null;
+-        if (Build.VERSION.SDK_INT >= 24) {
+-            runtimeExtras = new WorkerParameters.RuntimeExtras();
+-            if (Api24Impl.getTriggeredContentUris(params) != null) {
+-                runtimeExtras.triggeredContentUris =
+-                        Arrays.asList(Api24Impl.getTriggeredContentUris(params));
+-            }
+-            if (Api24Impl.getTriggeredContentAuthorities(params) != null) {
+-                runtimeExtras.triggeredContentAuthorities =
+-                        Arrays.asList(Api24Impl.getTriggeredContentAuthorities(params));
+-            }
+-            if (Build.VERSION.SDK_INT >= 28) {
+-                runtimeExtras.network = Api28Impl.getNetwork(params);
+-            }
++        WorkerParameters.RuntimeExtras runtimeExtras = new WorkerParameters.RuntimeExtras();
++        if (params.getTriggeredContentUris() != null) {
++            runtimeExtras.triggeredContentUris = Arrays.asList(params.getTriggeredContentUris());
++        }
++        if (params.getTriggeredContentAuthorities() != null) {
++            runtimeExtras.triggeredContentAuthorities =
++                    Arrays.asList(params.getTriggeredContentAuthorities());
+         }
++        runtimeExtras.network = params.getNetwork();
+
+         // It is important that we return true, and hang on this onStartJob() request.
+         // The call to startWork() may no-op because the WorkRequest could have been picked up
+@@ -185,6 +184,11 @@ public class SystemJobService extends JobService implements ExecutionListener {
+             return true;
+         }
+
++        if (isReconciliationJob(params)) {
++            mReconciliationGeneration++;
++            return true;
++        }
++
+         WorkGenerationalId workGenerationalId = workGenerationalIdFromJobParameters(params);
+         if (workGenerationalId == null) {
+             Logger.get().error(TAG, "WorkSpec id not found!");
+@@ -196,18 +200,59 @@ public class SystemJobService extends JobService implements ExecutionListener {
+         mJobParameters.remove(workGenerationalId);
+         StartStopToken runId = mStartStopTokens.remove(workGenerationalId);
+         if (runId != null) {
+-            int stopReason;
+-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+-                stopReason = Api31Impl.getStopReason(params);
+-            } else {
+-                stopReason = WorkInfo.STOP_REASON_UNKNOWN;
+-            }
+-            //
+-            mWorkLauncher.stopWorkWithReason(runId, stopReason);
++            mWorkLauncher.stopWorkWithReason(runId, stopReason(params.getStopReason()));
+         }
+         return !mWorkManagerImpl.getProcessor().isCancelled(workGenerationalId.getWorkSpecId());
+     }
+
++    private void startReconciliationJob(@NonNull JobParameters params) {
++        final int generation = ++mReconciliationGeneration;
++        final WorkManagerImpl workManager = mWorkManagerImpl;
++        workManager
++                .getWorkTaskExecutor()
++                .executeOnTaskThread(
++                        () -> {
++                            boolean needsRetry = true;
++                            try {
++                                int result =
++                                        SystemJobScheduler.reconcileJobsForRetry(
++                                                getApplicationContext(),
++                                                workManager.getWorkDatabase());
++                                if (result >= 0) {
++                                    if (result == 1) {
++                                        Schedulers.schedule(
++                                                workManager.getConfiguration(),
++                                                workManager.getWorkDatabase(),
++                                                workManager.getSchedulers());
++                                    }
++                                    needsRetry = false;
++                                }
++                            } catch (RuntimeException exception) {
++                                Logger.get().error(TAG, "Reconciliation retry failed", exception);
++                            }
++                            final boolean reschedule = needsRetry;
++                            workManager
++                                    .getWorkTaskExecutor()
++                                    .getMainThreadExecutor()
++                                    .execute(
++                                            () -> {
++                                                if (generation == mReconciliationGeneration) {
++                                                    finishReconciliationJob(params, reschedule);
++                                                }
++                                            });
++                        });
++    }
++
++    @VisibleForTesting
++    void finishReconciliationJob(@NonNull JobParameters params, boolean needsRetry) {
++        jobFinished(params, needsRetry);
++    }
++
++    private static boolean isReconciliationJob(@NonNull JobParameters params) {
++        return SystemJobScheduler.RECONCILIATION_NAMESPACE.equals(params.getJobNamespace())
++                && params.getJobId() == SystemJobScheduler.RECONCILIATION_JOB_ID;
++    }
++
+     @MainThread
+     @Override
+     public void onExecuted(@NonNull WorkGenerationalId id, boolean needsReschedule) {
+@@ -236,43 +281,6 @@ public class SystemJobService extends JobService implements ExecutionListener {
+         return null;
+     }
+
+-    @RequiresApi(24)
+-    static class Api24Impl {
+-        private Api24Impl() {
+-            // This class is not instantiable.
+-        }
+-
+-        static Uri[] getTriggeredContentUris(JobParameters jobParameters) {
+-            return jobParameters.getTriggeredContentUris();
+-        }
+-
+-        static String[] getTriggeredContentAuthorities(JobParameters jobParameters) {
+-            return jobParameters.getTriggeredContentAuthorities();
+-        }
+-    }
+-
+-    @RequiresApi(28)
+-    static class Api28Impl {
+-        private Api28Impl() {
+-            // This class is not instantiable.
+-        }
+-
+-        static Network getNetwork(JobParameters jobParameters) {
+-            return jobParameters.getNetwork();
+-        }
+-    }
+-
+-    @RequiresApi(31)
+-    static class Api31Impl {
+-        private Api31Impl() {
+-            // This class is not instantiable.
+-        }
+-
+-        static int getStopReason(JobParameters jobParameters) {
+-            return stopReason(jobParameters.getStopReason());
+-        }
+-    }
+-
+     // making sure that we return only values that WorkManager is aware of.
+     static int stopReason(int jobReason) {
+         int reason;

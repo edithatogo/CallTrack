@@ -60,6 +60,8 @@ androidx-navigation-runtime = { module = "androidx.navigation3:navigation3-runti
 androidx-navigation-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 androidx-room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
+# Released WorkManager Room 2 ABI; instrumentation diagnostic only, not production persistence.
+androidx-workmanager-room-runtime = "androidx.room:room-runtime:2.7.0"
 androidx-sqlite = { module = "androidx.sqlite:sqlite-framework", version.ref = "sqlite" }
 androidx-tracing = { module = "androidx.tracing:tracing", version.ref = "tracing" }
 androidx-window = { module = "androidx.window:window", version.ref = "window" }
