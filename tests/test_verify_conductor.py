@@ -66,14 +66,14 @@ class VerificationFailures(unittest.TestCase):
             VERIFY.verify()
 
     def reset_track19_gate(self):
-        path = self.root / 'conductor/tracks/cross_platform_20261021/metadata.json'
+        path = self.root / 'conductor/archive/cross_platform_20261021/metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'new'
         data.pop('prerequisite_deferral_document', None)
         path.write_text(json.dumps(data))
 
     def reset_track20_gate(self):
-        path = self.root / 'conductor/tracks/ios_companion_20261021/metadata.json'
+        path = self.root / 'conductor/archive/ios_companion_20261021/metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'new'
         data.pop('prerequisite_deferral_document', None)
@@ -97,7 +97,7 @@ class VerificationFailures(unittest.TestCase):
 
     def test_ios_cannot_start_before_earlier_stages(self):
         self.reset_track20_gate()
-        path = self.root / 'conductor/tracks/ios_companion_20261021/metadata.json'
+        path = self.root / 'conductor/archive/ios_companion_20261021/metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -140,7 +140,7 @@ class VerificationFailures(unittest.TestCase):
         compose.write_text(json.dumps(data))
         self.run_verifier()
 
-        shared_core = self.root / 'conductor/tracks/shared_core_20261021/metadata.json'
+        shared_core = self.root / 'conductor/archive/shared_core_20261021/metadata.json'
         data = json.loads(shared_core.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -159,7 +159,7 @@ class VerificationFailures(unittest.TestCase):
             self.run_verifier()
 
     def test_scoped_track15_deferral_does_not_unlock_track16(self):
-        shared_core = self.root / 'conductor/tracks/shared_core_20261021'
+        shared_core = self.root / 'conductor/archive/shared_core_20261021'
         path = shared_core / 'metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
@@ -180,7 +180,7 @@ class VerificationFailures(unittest.TestCase):
         data['implementation_status'] = 'in-progress'
         path.write_text(json.dumps(data))
 
-        macos = self.root / 'conductor/tracks/macos_companion_20261021/metadata.json'
+        macos = self.root / 'conductor/archive/macos_companion_20261021/metadata.json'
         data = json.loads(macos.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -190,7 +190,7 @@ class VerificationFailures(unittest.TestCase):
             self.run_verifier()
 
     def test_scoped_track16_deferral_allows_only_bounded_stage5_work(self):
-        macos = self.root / 'conductor/tracks/macos_companion_20261021'
+        macos = self.root / 'conductor/archive/macos_companion_20261021'
         path = macos / 'metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
@@ -202,7 +202,7 @@ class VerificationFailures(unittest.TestCase):
         )
         self.run_verifier()
 
-        shared_ui = self.root / 'conductor/tracks/shared_ui_20261021/metadata.json'
+        shared_ui = self.root / 'conductor/archive/shared_ui_20261021/metadata.json'
         data = json.loads(shared_ui.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -218,7 +218,7 @@ class VerificationFailures(unittest.TestCase):
             self.run_verifier()
 
     def test_scoped_track17_deferral_allows_only_bounded_stage6_work(self):
-        shared_ui = self.root / 'conductor/tracks/shared_ui_20261021'
+        shared_ui = self.root / 'conductor/archive/shared_ui_20261021'
         path = shared_ui / 'metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
@@ -228,7 +228,7 @@ class VerificationFailures(unittest.TestCase):
         (shared_ui / 'prerequisite-deferral.md').write_text(
             'Synthetic bounded stage6 work; no earlier stage is resolved.'
         )
-        rust = self.root / 'conductor/tracks/rust_component_20261021/metadata.json'
+        rust = self.root / 'conductor/archive/rust_component_20261021/metadata.json'
         rust_data = json.loads(rust.read_text())
         rust_data['status'] = 'new'
         rust_data['implementation_status'] = 'pending'
@@ -251,7 +251,7 @@ class VerificationFailures(unittest.TestCase):
 
     def test_track18_rust_deferral_does_not_unlock_track19(self):
         self.reset_track19_gate()
-        rust = self.root / 'conductor/tracks/rust_component_20261021'
+        rust = self.root / 'conductor/archive/rust_component_20261021'
         path = rust / 'metadata.json'
         data = json.loads(path.read_text())
         data.pop('prerequisite_deferral_document', None)
@@ -268,7 +268,7 @@ class VerificationFailures(unittest.TestCase):
         (rust / 'deferral.md').write_text('Synthetic Rust adoption deferral.')
         self.run_verifier()
 
-        cross_platform = self.root / 'conductor/tracks/cross_platform_20261021/metadata.json'
+        cross_platform = self.root / 'conductor/archive/cross_platform_20261021/metadata.json'
         data = json.loads(cross_platform.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -278,7 +278,7 @@ class VerificationFailures(unittest.TestCase):
 
     def test_scoped_track18_work_does_not_complete_or_unlock_track19(self):
         self.reset_track19_gate()
-        rust = self.root / 'conductor/tracks/rust_component_20261021'
+        rust = self.root / 'conductor/archive/rust_component_20261021'
         path = rust / 'metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
@@ -291,7 +291,7 @@ class VerificationFailures(unittest.TestCase):
         )
         self.run_verifier()
 
-        cross_platform = self.root / 'conductor/tracks/cross_platform_20261021/metadata.json'
+        cross_platform = self.root / 'conductor/archive/cross_platform_20261021/metadata.json'
         data = json.loads(cross_platform.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -307,7 +307,7 @@ class VerificationFailures(unittest.TestCase):
 
     def test_scoped_track19_evidence_reconciliation_does_not_unlock_ios(self):
         self.reset_track20_gate()
-        cross_platform = self.root / 'conductor/tracks/cross_platform_20261021'
+        cross_platform = self.root / 'conductor/archive/cross_platform_20261021'
         path = cross_platform / 'metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
@@ -319,7 +319,7 @@ class VerificationFailures(unittest.TestCase):
         )
         self.run_verifier()
 
-        ios = self.root / 'conductor/tracks/ios_companion_20261021/metadata.json'
+        ios = self.root / 'conductor/archive/ios_companion_20261021/metadata.json'
         data = json.loads(ios.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -337,7 +337,7 @@ class VerificationFailures(unittest.TestCase):
         self.reset_track20_gate()
         sequence = json.loads((self.root / 'conductor/future-sequence.json').read_text())
         for entry in sequence['stages'][:-1]:
-            folder = self.root / 'conductor/tracks' / entry['track_id']
+            folder = next((self.root / 'conductor').glob(f"*/{entry['track_id']}"))
             path = folder / 'metadata.json'
             data = json.loads(path.read_text())
             data['implementation_status'] = 'deferred'
@@ -346,7 +346,7 @@ class VerificationFailures(unittest.TestCase):
                                 'reconsideration_trigger': 'Reopen before support claim'}
             path.write_text(json.dumps(data))
             (folder / 'deferral.md').write_text('Synthetic justified deferral; no capability accepted.')
-        path = self.root / 'conductor/tracks/ios_companion_20261021/metadata.json'
+        path = self.root / 'conductor/archive/ios_companion_20261021/metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
         data['implementation_status'] = 'in-progress'
@@ -354,7 +354,7 @@ class VerificationFailures(unittest.TestCase):
         self.run_verifier()
 
     def test_scoped_ios_research_does_not_resolve_earlier_stages_or_complete_track(self):
-        ios = self.root / 'conductor/tracks/ios_companion_20261021'
+        ios = self.root / 'conductor/archive/ios_companion_20261021'
         path = ios / 'metadata.json'
         data = json.loads(path.read_text())
         data['status'] = 'in_progress'
