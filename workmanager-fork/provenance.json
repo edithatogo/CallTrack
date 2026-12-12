@@ -1,0 +1,29 @@
+{
+  "android17_scheduler_and_service_controls": {
+    "failures": 0,
+    "result_xml_sha256": "f02a10e44eaac927137f7c0b80dcb725ab8fc1743df82cf21f1d033fd9481ce9",
+    "skips": 0,
+    "tests": 25
+  },
+  "application_build_jdk": "Eclipse Temurin 25.0.5.1+2",
+  "corrected_source_files": {
+    "SystemJobScheduler.java": "ba2df05a2807ffc8ba498ef4eda4a9bba768949cdc3e23c6eea9f2e6bcce091c",
+    "SystemJobService.java": "f0a2ece12eb96a95f929db6fec5592b00852300ad1eb0ce89309e1dea48f076f"
+  },
+  "jdk25_compiled_classes": {
+    "androidx/work/impl/background/systemjob/SystemJobScheduler.class": "a4545a35fb55f03a06147726dd90d4887cc8313b41c4d3dade6062e3756c07c3",
+    "androidx/work/impl/background/systemjob/SystemJobService.class": "e7beb6ebb3c604588282d2539c5b9f6f0f2fe4e6d0f9c55e1873c090c1785c4c"
+  },
+  "modified_upstream_source_aar_sha256": "e53e30c3bf2cf30466de413d5c31a7c8558ae38ab4ec67cdc103ac696ca613e7",
+  "patched_aar_sha256": "b8ea0b85b1c2d6c27c7b83f1477067687674015b44689c9bdc1e266c66bd48fd",
+  "pristine_source_aar_sha256": "274292f86931747672ff902e57dbd23a6fc2f9d15be64564c65cbe0bcd77d125",
+  "publisher_aar_sha256": "a967c776d2c2ff9a7a541679d2fb51cefdc78d4010fcf68f3fdd4c57c29e89dc",
+  "publisher_coordinate": "androidx.work:work-runtime:2.12.0",
+  "publisher_module_sha256": "94580b65309cc319020fc18bb4136b035aea2e0c20a448a3df7f7b258a90e296",
+  "scope": "experimental local source fork; independent reproduction and protected checks pending",
+  "source_patch_sha256": "85dce4752ffef82b0b3f37149f5475c0da9b61b227b96c574d669ac409252974",
+  "source_repository": "https://android.googlesource.com/platform/frameworks/support",
+  "source_revision": "cbf5ea2a1e5a7e5999144c2cb7f170802046e1c9",
+  "upstream_build_gradle": "9.6.0",
+  "upstream_build_jdk": "Eclipse Temurin 21.0.13.1+2"
+}

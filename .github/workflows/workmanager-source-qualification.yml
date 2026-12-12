@@ -1,0 +1,91 @@
+name: WorkManager source qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/workmanager-source-qualification.yml'
+      - 'workmanager-fork/**'
+      - 'workmanager-source/**'
+      - 'app/build.gradle.kts'
+      - 'settings.gradle'
+      - 'gradle/**'
+      - 'gradle.properties'
+      - 'gradlew'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  source-qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+100000002.0.LTS'
+      - name: Verify upstream source and apply the exact patch
+        run: |
+          set -euo pipefail
+          source_root="$RUNNER_TEMP/androidx-source"
+          mkdir -p "$source_root" "$RUNNER_TEMP/workmanager-qualification"
+          revision=cbf5ea2a1e5a7e5999144c2cb7f170802046e1c9
+          paths=(
+            work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobScheduler.java
+            work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/SystemJobService.java
+            work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/JobSchedulerNamespaceTest.kt
+            work/work-runtime/src/androidTest/java/androidx/work/impl/background/systemjob/SystemJobServiceTest.java
+          )
+          for source_path in "${paths[@]}"; do
+            mkdir -p "$source_root/$(dirname "$source_path")"
+            curl --fail --location --silent --show-error --retry 3 --proto '=https' --proto-redir '=https' \
+              "https://android.googlesource.com/platform/frameworks/support/+/$revision/$source_path?format=TEXT" \
+              | base64 --decode > "$source_root/$source_path"
+          done
+          sha256sum "${paths[@]/#/$source_root/}" > "$RUNNER_TEMP/workmanager-qualification/upstream-source.sha256"
+          (cd "$source_root" && git apply --check "$GITHUB_WORKSPACE/workmanager-fork/source.patch")
+          (cd "$source_root" && git apply "$GITHUB_WORKSPACE/workmanager-fork/source.patch")
+          for name in SystemJobScheduler.java SystemJobService.java; do
+            cmp "$source_root/work/work-runtime/src/main/java/androidx/work/impl/background/systemjob/$name" \
+              "workmanager-source/src/main/java/androidx/work/impl/background/systemjob/$name"
+          done
+          sha256sum "${paths[@]/#/$source_root/}" > "$RUNNER_TEMP/workmanager-qualification/patched-source.sha256"
+      - name: Build and verify the source-derived dependency
+        run: |
+          set -euo pipefail
+          java -version 2>&1 | grep -F 'Temurin-25.0.5.1+2'
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$sdkmanager_path"
+          "$sdkmanager_path" "platforms;android-37.1" "build-tools;35.0.0" "build-tools;36.0.0"
+          TZ=UTC ./gradlew --no-daemon --no-build-cache --rerun-tasks --dependency-verification=strict \
+            :workmanager-fork:patchWorkManager :workmanager-source:lintRelease \
+            | tee "$RUNNER_TEMP/workmanager-qualification/build.log"
+          cp workmanager-fork/build/patched/work-runtime-2.12.0-calltrack1.aar \
+            "$RUNNER_TEMP/workmanager-qualification/fork-utc.aar"
+          TZ=Pacific/Kiritimati ./gradlew --no-daemon --no-build-cache --rerun-tasks \
+            --dependency-verification=strict :workmanager-fork:patchWorkManager \
+            | tee "$RUNNER_TEMP/workmanager-qualification/build-east.log"
+          cmp "$RUNNER_TEMP/workmanager-qualification/fork-utc.aar" \
+            workmanager-fork/build/patched/work-runtime-2.12.0-calltrack1.aar
+          sha256sum workmanager-fork/build/patched/work-runtime-2.12.0-calltrack1.aar \
+            > "$RUNNER_TEMP/workmanager-qualification/fork-aar.sha256"
+          find workmanager-source/build/intermediates/javac/release/compileReleaseJavaWithJavac/classes \
+            -type f -name '*.class' -exec sha256sum {} + | sort \
+            > "$RUNNER_TEMP/workmanager-qualification/source-classes.sha256"
+      - name: Retain source and dependency qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workmanager-source-qualification-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/workmanager-qualification/
+          if-no-files-found: warn
+          retention-days: 30
