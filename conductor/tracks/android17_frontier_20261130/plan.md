@@ -199,6 +199,9 @@ Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTra
   `JournalHandoffPlatformTest` (1/1) and `GenericEntryAppFunctionPlatformTest`
   (1/1) passed (`3/3` in `19.901s`) with disposable package cleanup verified;
   protected hosted CI remains open for these additions.
+  The [12 December follow-up](handoff.md#android-17-qualification-repair--12-december-2026)
+  supersedes the test teardown workaround. It records the repeat-entry and
+  lifecycle results and keeps the physical release checks separate.
 - [ ] Record actual device, provider and cloud outcomes where applicable; retain
   partial results and unresolved limitations. Reconcile completed increments
   with Tracks 14, 23 and 25–31 and the release plan without marking untested
