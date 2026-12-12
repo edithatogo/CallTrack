@@ -116,5 +116,22 @@ copies of the two guards, both accepted 13, 14 and 27 December and rejected
 and unrecognised action 4.39.7, and 2.4.21 for the diagnostic and managed
 action 4.39.6. The initial offline check lacked cached 2.4.21 plugins. Normal
 dependency verification succeeded when resolving them online. The Conductor
-test fixture now includes the linked date file. The next step is integration
-and hosted diagnosis and managed analysis on the resulting revision.
+test fixture now includes the linked date file. All 413 host tests passed at
+`d903da73` using repo-local CPython 3.15.2.
+
+### Maven Central catalog checks
+
+The same checkout covers the catalog helper and its tests. On PR #244 at
+`7584afc5`, the [first diagnostic attempt](https://github.com/edithatogo/CallTrack/actions/runs/48962654861/attempts/1)
+received HTTP 403. The [second attempt](https://github.com/edithatogo/CallTrack/actions/runs/48962654861/attempts/2)
+received HTTP 429 on two Maven Central HEAD requests. Both failed before
+extraction. The earlier GET-only helper missed the second case.
+
+The catalog helper now pairs the 429 with its preceding Maven Central HEAD
+or GET. It retains the one 15-second retry for catalog configuration only.
+Replaying the saved failure logs against a simulated Gradle process stopped
+on the first 403 and tried the 429 once more. Both persistent failures kept
+the original nonzero exit. A denial, mixed status, unrelated host or checksum
+failure stops immediately. The HEAD regression failed before the change and
+all 16 CodeQL host tests then passed. Extraction, coverage, SARIF and managed
+analysis still require a successful hosted run on the integrated revision.
