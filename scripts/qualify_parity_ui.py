@@ -31,6 +31,7 @@ PROBE_JOB_QUERY = (
 TEST_CLASS = 'com.markobl.calllogsync.slice.PositiveUiTest'
 RECEIPT_NAMES = {
     'settings': 'parity-ui-receipt.json',
+    'shortcuts': 'parity-ui-shortcuts-receipt.json',
     'imports': 'parity-ui-imports-receipt.json',
     'recovery': 'parity-ui-recovery-receipt.json',
     'accessibility': 'parity-ui-accessibility-receipt.json',
@@ -655,9 +656,10 @@ def instrumentation_failure_summary(method, output, activity_dump='', logcat='',
 
 
 def qualify(serial, suite="settings", receipt_dir=None):
-    if suite not in ("settings", "imports", "recovery", "accessibility"):
+    if suite not in RECEIPT_NAMES:
         raise ValueError("Unknown UI suite")
-    test_class = {"settings": TEST_CLASS, "imports": "com.markobl.calllogsync.slice.ImportUiTest",
+    test_class = {"settings": TEST_CLASS, "shortcuts": TEST_CLASS,
+                  "imports": "com.markobl.calllogsync.slice.ImportUiTest",
                   "recovery": "com.markobl.calllogsync.slice.RecoveryUiTest", "accessibility": TEST_CLASS}[suite]
     if not re.fullmatch(r'emulator-\d+', serial):
         raise RuntimeError('Provider harness refuses a physical-device serial')
@@ -815,17 +817,20 @@ def qualify(serial, suite="settings", receipt_dir=None):
         for package in (PACKAGE, TEST_PACKAGE):
             if 'Success' not in command('shell', 'cmd', 'package', 'compile', '-m', 'speed', package):
                 raise RuntimeError('Package dex compilation not confirmed: ' + package)
-        if suite == 'settings':
+        if suite in ('settings', 'shortcuts'):
             # Capture a rendered fixture before qualifying shortcuts on a fresh install.
             ui_attempted = True
             check('largeTextAndRtlKeepManualActionReachable',
                   'com.markobl.calllogsync.slice.ManualCalendarScreenTest')
             for permission in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS'):
                 command('shell', 'pm', 'revoke', PACKAGE, 'android.permission.' + permission)
-            fixture_possible = True
+            fixture_possible = suite == 'settings'
             for method in ('packagedShortcutOpensWithoutAccessOrAutomaticWorkAndSurvivesRecreation',
                            'repeatedShortcutResumesTheSameJournalTaskWithoutOtherWorkflowEntryPoints'):
                 check(method, 'com.markobl.calllogsync.slice.LauncherShortcutNavigationTest')
+            check('handoffDefaultsOffEmitsEmptyPayloadWhenEnabledAndStripsInjectedIntents',
+                  'com.markobl.calllogsync.slice.JournalHandoffTest')
+        if suite == 'settings':
             check('recordDetailsAndEditorFollowAdaptiveNavigationAndSystemBack',
                   'com.markobl.calllogsync.slice.AdaptiveRecordReviewTest')
             check('platformPayloadIsGenericAndHandoffRemainsDisabled',
@@ -836,9 +841,10 @@ def qualify(serial, suite="settings", receipt_dir=None):
                   'com.markobl.calllogsync.slice.JournalWidgetTest')
             check('shortcutsOpenWithoutReconcilingRemindersOrExpiringPayloads',
                   'com.markobl.calllogsync.slice.ReviewShortcutNavigationTest')
-        for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
-            command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
-        fixture_possible = True
+        if suite != 'shortcuts':
+            for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
+                command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
+            fixture_possible = True
         if suite == 'accessibility':
             ui_attempted = True
             check('renderedAccessibilityLabelsTargetsAndKeyboardFocus')
@@ -1019,7 +1025,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
             check('removedDestinationBlocksDeliveryWithoutSwitchingCalendars')
             check('renderedHistoricalAppImportPersistsItsSourceAndWritesOnlyTheSelectedCall',
                   'com.markobl.calllogsync.slice.CallRoutingProviderTest')
-        else:
+        elif suite == 'recovery':
             check('busyManagementAndPaginationActionsAreDisabled',
                   'com.markobl.calllogsync.slice.RecoveryCardsPanelTest')
             check('preparePendingWithoutCallAccess')
@@ -1038,8 +1044,9 @@ def qualify(serial, suite="settings", receipt_dir=None):
             check('renderedExplicitRetentionClearsOnlyExpiredPayload')
         capture_ui()
         ui_captured = True
-        check('cleanupFixture')
-        fixture_clean = True
+        if fixture_possible:
+            check('cleanupFixture')
+            fixture_clean = True
         receipt['result'] = 'passed'
     except Exception as error:
         receipt['result'] = 'failed'
@@ -1091,7 +1098,7 @@ def qualify(serial, suite="settings", receipt_dir=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--serial', required=True)
-    parser.add_argument('--suite', choices=('settings', 'imports', 'recovery', 'accessibility'), default='settings')
+    parser.add_argument('--suite', choices=tuple(RECEIPT_NAMES), default='settings')
     parser.add_argument('--receipt-dir', type=Path,
                         help='New per-run directory under repository .local; refuse reuse')
     args = parser.parse_args()
