@@ -203,3 +203,17 @@ Track execution is tracked by [issue #206](https://github.com/edithatogo/CallTra
   partial results and unresolved limitations. Reconcile completed increments
   with Tracks 14, 23 and 25–31 and the release plan without marking untested
   physical delivery, cloud synchronization or release acceptance as passed.
+
+### 9 December execution reconciliation
+
+#201 remains the independent recovery draft. Its upstream test patch contains
+six proposed regression controls, including failed enumeration followed by a
+reliable read and completion at the inventory boundary; those new upstream
+cases are not native qualifications. Preserve the existing released-library RED
+and periodic recovery. The previous modified-library local receipt remains
+unavailable for independent assessment. #219 merged the partial disposable
+signing result; its v4 failure, managed rollback, CTS and second-device evidence
+remain open. No product Handoff receiver, authorized AppFunction, supported
+AICore inference or physical form-factor qualification has been established.
+The [post-release execution matrix](../../product-roadmap-android17.md#post-release-execution--9-december-2026)
+keeps these gates explicit and separates them from the first-release freeze.

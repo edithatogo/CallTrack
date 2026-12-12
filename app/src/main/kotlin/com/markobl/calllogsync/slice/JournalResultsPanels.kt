@@ -53,6 +53,7 @@ internal fun JournalSummaryPanel(
             ),
         )
         Text(stringResource(R.string.journal_duration_explanation))
+        RecordedIntervalsText(totals.recordedIntervals)
         if (onWorkingHours != null) {
             JournalWorkingHoursControls(totals.workingHours, canChangeWorkingHours, onWorkingHours)
         }
@@ -81,6 +82,21 @@ internal fun JournalSummaryPanel(
                 ),
             )
         }
+    }
+}
+
+@Composable
+private fun RecordedIntervalsText(intervals: RecordedCallIntervals) {
+    Column {
+        Text(
+            stringResource(
+                R.string.journal_recorded_intervals,
+                journalDuration(intervals.coveredMillis / MILLIS_PER_SECOND),
+                journalDuration(intervals.excessMillis / MILLIS_PER_SECOND),
+            ),
+            Modifier.testTag("journal_recorded_intervals"),
+        )
+        Text(stringResource(R.string.journal_recorded_intervals_scope))
     }
 }
 
@@ -286,3 +302,4 @@ private const val SUMMARY_DAY_LIMIT = 14
 private const val SUMMARY_GROUP_LIMIT = 20
 private const val SECONDS_PER_HOUR = 3_600L
 private const val SECONDS_PER_MINUTE = 60L
+private val MILLIS_PER_SECOND = BigInteger.valueOf(1_000L)

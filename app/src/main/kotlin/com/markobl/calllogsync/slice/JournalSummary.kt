@@ -16,6 +16,7 @@ private constructor(calls: List<CallRecord>, zone: ZoneId, hours: JournalWorking
     val missed = calls.count { it.type == CallRecord.MISSED }
     val other = count - incoming - outgoing - missed
     val seconds: BigInteger = totalSeconds(calls)
+    val recordedIntervals = recordedCallIntervals(calls)
     val days: List<JournalGroup> =
         groups(calls) { Instant.ofEpochMilli(it.start).atZone(zone).toLocalDate().toString() }
             .sortedByDescending { it.label }

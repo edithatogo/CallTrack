@@ -606,3 +606,29 @@ The separately authored callback process-persistence follow-up was absent from
 that source and did not execute in this run. Broader privacy, callback recovery,
 physical notification, real-account route and release gates remain separate;
 production adoption remains false.
+
+## Post-release execution — 9 December 2026
+
+[Issue #208](https://github.com/edithatogo/CallTrack/issues/208) owns the product
+follow-up independently of the staged c2219dd1 release. Review current main
+b4e28164: both engineering stacks and partial signing #219 received; #201 remains
+an independent published-library recovery RED and #237 is a held compiler-alignment
+contingency (strict freshness failure). No first-release feature expansion or
+conditional merge through a failed gate.
+
+| Owner | Next executable increment | Remaining qualification |
+| --- | --- | --- |
+| #205 / 5,6,14,23,30,31 | Exact candidate scope comparison (139 commits, 198 paths, 74 application paths since c2219dd1) recorded in #205 | Select final signed scope, physical carrier/notification/calendar routes, seven real accepted intervals, authorized publication. |
+| #206 / 32 | Preserve #201's six upstream regression controls; qualify selective reconciliation and bounded startup retry | Recover prior local modified-library source/receipt; actual native upstream tests; local AI, AppFunctions, Handoff, physical form factors, managed rollback/CTS. Hybrid v4 unsupported. |
+| #207 / engineering | Keep #237 separate, unchanged strict audit; shared observer needs unprivileged PR-event support centrally | Stable extractor or reviewed compiler policy before 13 December UTC; offline events, real Renovate transition, hardware benchmark and admin runner/app decisions. |
+| #208 / 25,26,28,29,30,31,32 | First read-only overview, selected-call local receipt coverage and recorded-interval union in this draft | Room query, permission/lifecycle, UI and native gates; row-level follow-up, destination coverage, heatmap/roster/cluster/export, templates and linked summaries, opt-in biometric/work-profile protection. |
+
+Reuse the current owners and native stack. The first increment contains no
+schema migration, new permission, dependency, writer, coordinator, inference
+or remote API. SQL count semantics checked locally against the tracked authored
+schema (six assertions, query-only connection); actual Room mapping and native
+form behavior need hosted acceptance. The [Journal](archive/journal_search_20261129/plan.md#post-release-follow-up-overview-and-local-coverage-208)
+and [analytics](archive/call_analytics_20261129/plan.md#post-release-recorded-intervals-208)
+plans carry the acceptance boundary. Do not close the approved baseline tracks
+again or count new draft code as production adoption. Use one coherent feature
+PR, keep upstream/engineering drafts independent; preserve all release gates.

@@ -312,6 +312,25 @@ installation check failed. [Google documents](https://support.google.com/googlep
 that quantum-ready hybrid signatures are incompatible with APK v4 signing.
 Do not mark the v4, managed rollout or release-signing qualifications complete.
 
+### Current execution checkpoint — 9 December 2026
+
+Receiving main `b4e28164c965a412a2cfd6b5152a7c9c6ae3a224` contains both former engineering stacks,
+#232–#236 and the partial #219 signing result. Keep the seven accepted
+development baseline tracks distinct from their post-release extensions.
+The [execution matrix](product-roadmap-android17.md#post-release-execution--9-december-2026)
+links all four current owner issues. #201 retains six upstream regression
+controls; the last published library and app-level failures remain open.
+#237's aligned compiler candidate passed the managed and independent
+CodeQL checks, source-bound build and both recovery consumers, but
+failed strict freshness (three findings) and both hosted UI download
+attempts (HTTP 429). Its two offline scans remain outstanding. Preserve
+the current main profile expiry and all required gates. The post-release
+overview, selected-call receipt counts and recorded-interval calculation
+are a separate candidate increment; no accepted release evidence yet.
+Do not stack either unresolved experiment under the product increment.
+The existing frozen signed release remains selected, with zero accepted
+operational intervals. See #205–#208 for their current owner records.
+
 ## Deferred: no active implementation or automatic CI
 
 - [ ] **Track 15 — Kotlin Multiplatform shared core**: [Deferral](tracks/shared_core_20261021/deferral.md)
