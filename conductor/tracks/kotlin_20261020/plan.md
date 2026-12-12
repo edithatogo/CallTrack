@@ -23,7 +23,12 @@ and reuses source-equivalent Android 17 migration/UI recovery evidence. The
 affected native lifecycle journey passed on the integrated tree in
 [PR #187](https://github.com/edithatogo/CallTrack/pull/187) and again in the
 [merged-main lifecycle run](https://github.com/edithatogo/CallTrack/actions/runs/46756792958).
-Candidate-bound release and the other K07 gates remain open.
+Source `e1ffb6b` adds the interrupted initial `SharedPreferences` → Proto
+DataStore migration recovery case (`BEFORE_WRITE` and `AFTER_SERIALIZATION`
+with retry under a fresh DataStore owner) in `SettingsMigrationTest.kt` and
+`SettingsTestFixture.kt` (compiled cleanly with `:app:compileDebugAndroidTestKotlin`;
+native Android 17 emulator execution pending). Candidate-bound release and the
+other K07 gates remain open.
 
 ## Phase 1: Discovery and mapping
 

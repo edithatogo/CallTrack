@@ -53,7 +53,11 @@ record the API assessments, proposed paths, selectors and prerequisites.
   Android 17 emulators. Production rearming across process death, reboot,
   permissions and activation changes, and real calling-app emissions need their
   own evidence. Existing periodic recovery and durable per-calendar delivery
-  remain authoritative.
+  remain authoritative. Source `00d393b` adds the generation-bound
+  `CallHistoryTriggerPolicy` and `CallHistoryTriggerPolicyTest` (3 Robolectric
+  API 37 unit tests covering phone vs unified URI selection, paused/revoked
+  refusal and KEEP vs REPLACE reconciliation); native emulator process-death,
+  reboot and calling-app wiring remain open.
 
 ### Android 17 development checkpoint
 
@@ -78,8 +82,11 @@ tree after the protected hosted checks passed.
   passed for the adaptive editor and the actual Journal and annotation
   journeys. [Additional emulator checks](trigger-recovery-observations.md#adaptive-emulator-checks)
   cover the component and actual Journal and note journeys at small and expanded
-  sizes, plus three reported foldable postures. Further form-factor and gesture
-  qualification remains open.
+  sizes, plus three reported foldable postures. Source `00d393b` adds
+  `AdaptiveRecordReviewContractTest` (Robolectric API 37 Compose checks at
+  320 × 480 dp 200% RTL small app-bubble and 1280 × 800 dp desktop keyboard
+  navigation with draft retention). Further native emulator form-factor,
+  predictive-back cancellation and physical-foldable qualification remain open.
 - [x] Implement and qualify the first generic static Journal shortcut. It opens
   Journal without access or automatic work, survives recreation and resumes the
   same Journal task on repeated entry. The two native selectors and the existing
@@ -108,19 +115,37 @@ tree after the protected hosted checks passed.
 
 ## 3. Experimental opportunities
 
-- [ ] Prototype optional on-device AI over selected authored notes using the
+- [~] Prototype optional on-device AI over selected authored notes using the
   supported Gemini Nano / ML Kit GenAI API. Check device availability, model
   downloads, foreground restrictions, applicable terms, generated-output
   accuracy, user review and unsupported-device behaviour. Keep inputs and
-  inference local and preserve the existing authored-note ownership.
-- [ ] Prototype narrowly scoped Android AppFunctions for user-directed journal
+  inference local and preserve the existing authored-note ownership. Source
+  `153b887` implements the disabled-by-default `AuthoredNoteSummaryPolicy` and
+  `AuthoredNoteSummaryController` state machine behind a fakeable local
+  boundary with `AuthoredNoteSummaryPolicyTest` (3 tests) and
+  `AuthoredNoteSummaryControllerTest` (4 tests); provider dependency/terms
+  review, real model download/inference and supported-device fidelity trials
+  remain open.
+- [~] Prototype narrowly scoped Android AppFunctions for user-directed journal
   and callback entry. Verify caller authorization, user-visible data scope,
   preview availability, cancellation and the app's existing confirmation rules.
   Record the Google Connected Apps preview prerequisites for Gemini testing.
-- [ ] Implement and test supported Android 17 Handoff for non-sensitive screen
+  Source `153b887` implements the disabled-by-default same-package
+  `GenericEntryAppFunctions` contract returning a fixed immutable Journal
+  `PendingIntent` with `GenericEntryAppFunctionTest` (3 Robolectric API 37
+  tests); Jetpack AppFunctions dependency qualification, manifest/service
+  wiring, platform invocation and Connected Apps preview remain open.
+- [~] Implement and test supported Android 17 Handoff for non-sensitive screen
   context across two eligible Android devices. Verify unavailable destination
   data, no sensitive extras, lifecycle interruption and duplicate-free recovery.
-- [ ] Qualify hybrid APK signing with disposable keys and a test signing lineage.
+  Source `153b887` implements `JournalHandoff` (default-off API 37
+  `HandoffActivityData` with fixed Journal component, empty extras, no web
+  fallback and `allowHandoffWithoutPackageInstalled = false`), wires
+  default-off `onHandoffActivityDataRequested` and `onNewIntent` sanitization in
+  `JournalShortcutActivity`, and adds `HandoffNavigationContractTest` (3
+  Robolectric API 37 tests); native emulator and two-device Handoff service
+  qualification remain open.
+- [~] Qualify hybrid APK signing with disposable keys and a test signing lineage.
   Verify Android 17 install and in-place update, signer lineage, rollback,
   reproducible artifacts and key recovery. Keep the current signed 0.1.0
   candidate and its [release qualification](../release_20261020/plan.md) distinct.
@@ -130,10 +155,15 @@ tree after the protected hosted checks passed.
 
 ## 4. Acceptance and integration
 
-- [ ] Qualify each changed increment with source-bound host and Android 17
+- [~] Qualify each changed increment with source-bound host and Android 17
   emulator evidence. Run `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest`
   and the affected native, multi-form-factor, screenshot and accessibility
   checks. Keep existing recovery, security and protected hosted checks intact.
+  Sources `00d393b` and `153b887` passed strict `:detektCore`, `:ktfmtCheck`,
+  `:ktlintCheck`, `:detekt`, `:app:lintDebug`, `:app:verifyRoborazziDebug`,
+  `:app:compileDebugAndroidTestKotlin`, all 400 debug unit tests and all 338
+  Python host regressions; native Android 17 emulator and protected hosted runs
+  remain open for these additions.
 - [ ] Record actual device, provider and cloud outcomes where applicable; retain
   partial results and unresolved limitations. Reconcile completed increments
   with Tracks 14, 23 and 25–31 and the release plan without marking untested
