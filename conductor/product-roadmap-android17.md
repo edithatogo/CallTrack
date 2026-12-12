@@ -637,7 +637,7 @@ PR, keep upstream/engineering drafts independent; preserve all release gates.
 
 The first product increment #238 remains independently held on main; the next
 child adds explicit bounded row previews, not a completed unified task inbox.
-See the [Journal plan](tracks/journal_search_20261129/plan.md#bounded-row-preview-child--9-december-2026).
+See the [Journal plan](archive/journal_search_20261129/plan.md#bounded-row-preview-child--9-december-2026).
 Receive the parent first, then retarget and qualify this child on receiving main;
 no merge into an unprotected feature branch or change to release scope. Full
 pagination, exact owner handoff, destination eligibility, roster/heatmap/cluster
