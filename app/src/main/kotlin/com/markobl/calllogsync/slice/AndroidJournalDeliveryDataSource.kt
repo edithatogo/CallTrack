@@ -8,6 +8,7 @@ import androidx.room3.useReaderConnection
 import androidx.sqlite.SQLiteStatement
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -43,17 +44,32 @@ constructor(@ApplicationContext private val context: Context) : JournalDeliveryD
             val identity = matchJournalDeliveries(call, current, emptyList())
             if (identity.problem != null) return@withContext identity
             currentCoroutineContext().ensureActive()
+            val settingsBefore = readActivation()
             val records =
                 SqliteLedger(context).use { ledger ->
                     readJournalDeliveryRecords(ledger.room, call.key())
                 }
             currentCoroutineContext().ensureActive()
             checkAccess()
+            val settingsAfter = readActivation()
             // A concurrent provider change while reading the ledger invalidates the review too.
             val checked = source.at(id)
             checkAccess()
             currentCoroutineContext().ensureActive()
-            matchJournalDeliveries(call, checked, records)
+            val review = matchJournalDeliveries(call, checked, records)
+            val stableSettings = settingsBefore?.takeIf { it.same(settingsAfter) }
+            val coverage = currentJournalRouteCoverage(stableSettings, call, review)
+            review.copy(routeCoverage = coverage)
+        }
+
+    private suspend fun readActivation(): ActivationControl.Settings? =
+        try {
+            AndroidActivationStore(context).get()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: RuntimeException) {
+            currentCoroutineContext().ensureActive()
+            null
         }
 
     private fun checkAccess() {
