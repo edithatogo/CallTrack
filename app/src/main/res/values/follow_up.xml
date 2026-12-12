@@ -16,4 +16,9 @@
     <string name="journal_recorded_intervals">Recorded intervals counted once: %1$s; excess from overlapping records: %2$s (whole seconds).</string>
     <string name="journal_recorded_intervals_scope">Whole durations for selected call starts, including intervals beyond the date boundary. This is not work time, billable time or fatigue.</string>
     <string name="journal_local_delivery_coverage">Matched local records: %1$d; locally confirmed: %2$d; other states: %3$d. Remote synchronization not checked.</string>
+    <string name="follow_up_preview_load">Load row previews</string>
+    <string name="follow_up_preview_title">Read-only row previews</string>
+    <string name="follow_up_preview_scope">Preview limit per lane: %1$d. Call times, note update times and callback due times are in UTC. Counts and authored previews are separate reads. Open the original screens above to review or edit; no inferred links or actions.</string>
+    <string name="follow_up_preview_empty">No matching preview rows.</string>
+    <string name="follow_up_preview_no_label">No preview text</string>
 </resources>
