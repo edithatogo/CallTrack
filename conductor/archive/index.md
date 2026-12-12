@@ -37,3 +37,14 @@
 - [Track 28 — Notes, tags and call outcomes](call_annotations_20261129/index.md) — completed, reviewed and archived 2026-12-12. Independent Room annotation store, conditional revision updates, atomic normalized tags, permission-free editing and cancel-after-recreation qualified for Android 17 development; production adoption remains gated on Track 5.
 
 - [Track 29 — Portability, restore and privacy controls](portable_privacy_20261129/index.md) — completed, reviewed with fixes (`7cf5a4e`, cancellation wait before buffer zeroing/writer close, sensitive-content hints on archive previews and per-archive preview record limits) and archived 2026-12-12. Readable/encrypted annotation backup, saved-filter source mapping, encrypted callback transfer with reminders off, and previewed retention/bulk erasure qualified for Android 17 development; production release gates remain in Track 5.
+
+## Retired multiplatform and companion tracks (2026-12-12)
+
+Superseded by the Android 17-only native architecture (`conductor/active-scope.json`); moved out of active tracking while retaining historical deferral records:
+
+- [Track 15 — Kotlin Multiplatform shared core](shared_core_20261021/deferral.md) — retired; Android 17-only native Kotlin app with Room 3.0.3, Hilt, and Proto DataStore has no second platform consumer.
+- [Track 16 — macOS companion](macos_companion_20261021/deferral.md) — retired; cloud sync is out of scope and macOS Calendar already views synced Google/Outlook/DAVx5 calendars.
+- [Track 17 — Compose Multiplatform shared UI](shared_ui_20261021/deferral.md) — retired; UI uses Android-only Navigation 3, Material 3 Expressive, Glance, Sensitive Content Protection, and Android 17 Contact Picker.
+- [Track 18 — Rust component evaluation](rust_component_20261021/index.md) — completed evaluation and retired; production Rust rejected in favor of native Kotlin.
+- [Track 19 — Consolidated cross-platform qualification](cross_platform_20261021/deferral.md) — retired; only existed to qualify Tracks 15–17 and 20 together.
+- [Track 20 — iOS companion](ios_companion_20261021/deferral.md) — retired; iOS does not expose call history to third-party apps.

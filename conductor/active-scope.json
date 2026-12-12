@@ -47,10 +47,12 @@
     "routing_rules_20261129",
     "android17_frontier_20261130"
   ],
-  "deferred_tracks": [
+  "deferred_tracks": [],
+  "archived_deferred_tracks": [
     "shared_core_20261021",
     "macos_companion_20261021",
     "shared_ui_20261021",
+    "rust_component_20261021",
     "cross_platform_20261021",
     "ios_companion_20261021"
   ],
