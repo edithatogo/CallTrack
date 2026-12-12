@@ -1,0 +1,152 @@
+--- a/androidx/work/impl/background/systemjob/SystemJobScheduler.java
++++ b/androidx/work/impl/background/systemjob/SystemJobScheduler.java
+@@ -64,6 +64,8 @@
+ public class SystemJobScheduler implements Scheduler {
+
+     private static final String TAG = Logger.tagWithPrefix("SystemJobScheduler");
++    private static final int RECONCILE_MAX_ATTEMPTS = 3;
++    private static final long RECONCILE_RETRY_DELAY_MS = 100L;
+
+     private final Context mContext;
+     private final JobScheduler mJobScheduler;
+@@ -102,8 +104,7 @@
+         IdGenerator idGenerator = new IdGenerator(mWorkDatabase);
+
+         for (WorkSpec workSpec : workSpecs) {
+-            mWorkDatabase.beginTransaction();
+-            try {
++            mWorkDatabase.runInTransaction(() -> {
+                 WorkSpec currentDbWorkSpec = mWorkDatabase.workSpecDao().getWorkSpec(workSpec.id);
+                 if (currentDbWorkSpec == null) {
+                     Logger.get().warning(
+@@ -111,20 +112,14 @@
+                             "Skipping scheduling " + workSpec.id
+                                     + " because it's no longer in the DB");
+
+-                    // Marking this transaction as successful, as we don't want this transaction
+-                    // to affect transactions for unrelated WorkSpecs.
+-                    mWorkDatabase.setTransactionSuccessful();
+-                    continue;
++                    return false;
+                 } else if (currentDbWorkSpec.state != WorkInfo.State.ENQUEUED) {
+                     Logger.get().warning(
+                             TAG,
+                             "Skipping scheduling " + workSpec.id
+                                     + " because it is no longer enqueued");
+
+-                    // Marking this transaction as successful, as we don't want this transaction
+-                    // to affect transactions for unrelated WorkSpecs.
+-                    mWorkDatabase.setTransactionSuccessful();
+-                    continue;
++                    return false;
+                 }
+                 WorkGenerationalId generationalId = generationalId(workSpec);
+                 SystemIdInfo info = mWorkDatabase.systemIdInfoDao().getSystemIdInfo(generationalId);
+@@ -173,10 +168,8 @@
+                         scheduleInternal(workSpec, nextJobId);
+                     }
+                 }
+-                mWorkDatabase.setTransactionSuccessful();
+-            } finally {
+-                mWorkDatabase.endTransaction();
+-            }
++                return true;
++            });
+         }
+     }
+
+@@ -306,56 +299,46 @@
+     public static boolean reconcileJobs(
+             @NonNull Context context,
+             @NonNull WorkDatabase workDatabase) {
+-        // reconcile only in the namespaced jobscheduler.
+-        // all the work is explicitly migrated to namespace on API 34+.
+         JobScheduler jobScheduler = getWmJobScheduler(context);
+-        List<JobInfo> jobs = getPendingJobs(context, jobScheduler);
+-        List<String> workManagerWorkSpecs =
+-                workDatabase.systemIdInfoDao().getWorkSpecIds();
+-
+-        int jobSize = jobs != null ? jobs.size() : 0;
+-        Set<String> jobSchedulerWorkSpecs = new HashSet<>(jobSize);
+-        if (jobs != null && !jobs.isEmpty()) {
+-            for (JobInfo jobInfo : jobs) {
+-                WorkGenerationalId id = getWorkGenerationalIdFromJobInfo(jobInfo);
+-                if (id != null) {
+-                    jobSchedulerWorkSpecs.add(id.getWorkSpecId());
+-                } else {
+-                    // Cancels invalid jobs owned by WorkManager.
+-                    // These jobs are invalid (in-actionable on our part) but occupy slots in
+-                    // JobScheduler. This is meant to help mitigate problems like b/134058261,
+-                    // where we have faulty implementations of JobScheduler.
+-                    cancelJobById(jobScheduler, jobInfo.getId());
+-                }
+-            }
+-        }
+-        boolean needsReconciling = false;
+-        for (String workSpecId : workManagerWorkSpecs) {
+-            if (!jobSchedulerWorkSpecs.contains(workSpecId)) {
+-                Logger.get().debug(TAG, "Reconciling jobs");
+-                needsReconciling = true;
+-                break;
+-            }
+-        }
+-
+-        if (needsReconciling) {
+-            workDatabase.beginTransaction();
+-            try {
++        for (int attempt = 0; attempt < RECONCILE_MAX_ATTEMPTS; attempt++) {
++            int result = workDatabase.runInTransaction(() -> {
++                List<JobInfo> jobs = getPendingJobs(context, jobScheduler);
++                if (jobs == null) return -1;
++                List<String> workSpecs = workDatabase.systemIdInfoDao().getWorkSpecIds();
++                Set<WorkGenerationalId> pending = new HashSet<>(jobs.size());
++                for (JobInfo job : jobs) {
++                    WorkGenerationalId id = getWorkGenerationalIdFromJobInfo(job);
++                    if (id != null) {
++                        pending.add(id);
++                    } else {
++                        cancelJobById(jobScheduler, job.getId());
++                    }
++                }
++                boolean needsReconciling = false;
+                 WorkSpecDao workSpecDao = workDatabase.workSpecDao();
+-                for (String workSpecId : workManagerWorkSpecs) {
+-                    // Mark every WorkSpec instance with SCHEDULE_NOT_REQUESTED_AT = -1
+-                    // so that it can be picked up by JobScheduler again. This is required
+-                    // because from WorkManager's perspective this job was actually scheduled
+-                    // (but subsequently dropped). For this job to be picked up by schedulers
+-                    // observing scheduling limits this bit needs to be reset.
+-                    workSpecDao.markWorkSpecScheduled(workSpecId, SCHEDULE_NOT_REQUESTED_YET);
+-                }
+-                workDatabase.setTransactionSuccessful();
+-            } finally {
+-                workDatabase.endTransaction();
+-            }
+-        }
+-        return needsReconciling;
++                for (String id : workSpecs) {
++                    WorkSpec workSpec = workSpecDao.getWorkSpec(id);
++                    if (workSpec != null && !workSpec.state.isFinished()
++                            && !pending.contains(generationalId(workSpec))) {
++                        workSpecDao.markWorkSpecScheduled(id, SCHEDULE_NOT_REQUESTED_YET);
++                        needsReconciling = true;
++                    }
++                }
++                if (needsReconciling) Logger.get().debug(TAG, "Reconciling jobs");
++                return needsReconciling ? 1 : 0;
++            });
++            if (result >= 0) return result == 1;
++            if (attempt < RECONCILE_MAX_ATTEMPTS - 1) {
++                try {
++                    Thread.sleep(RECONCILE_RETRY_DELAY_MS * (attempt + 1));
++                } catch (InterruptedException interrupted) {
++                    Thread.currentThread().interrupt();
++                    return false;
++                }
++            }
++        }
++        Logger.get().warning(TAG, "Could not enumerate jobs; leaving reconciliation pending");
++        return false;
+     }
+
+     static @Nullable List<JobInfo> getPendingJobs(

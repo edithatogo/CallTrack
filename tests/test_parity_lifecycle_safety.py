@@ -278,7 +278,8 @@ class LifecycleSafety(unittest.TestCase):
         self.assertNotEqual(first, DEVICE.boot_id_fingerprint('fixture-b', ORIGINAL_BOOT_UUID))
         self.assertNotEqual(first, DEVICE.boot_id_fingerprint('fixture-a', DEVICE.uuid.UUID(NEXT_BOOT)))
 
-    def fake_adb_reboot(self, original_boot=ORIGINAL_BOOT, original_error=False, unavailable=False):
+    def fake_adb_reboot(self, original_boot=ORIGINAL_BOOT, original_error=False, unavailable=False,
+                        held_exit=None):
         self.avd = 'calltrack-qualification-api37'
         state = {'booted': False, 'running': False, 'held': False, 'terminated': False,
                  'pre_queries': 0, 'post_queries': 0, 'boot_timeout': False, 'id_timeout': False,
@@ -304,8 +305,19 @@ class LifecycleSafety(unittest.TestCase):
 
         class Held:
             returncode = -9
-            def poll(self): return -9 if state['terminated'] else None
+            polls = 0
+
+            def poll(self):
+                self.polls += 1
+                if held_exit == 'early' or (held_exit == 'before-stop' and self.polls >= 2):
+                    self.returncode = 1
+                    state['running'] = False
+                    return 1
+                return -9 if state['terminated'] else None
+
             def communicate(self, timeout):
+                if held_exit:
+                    return ('INSTRUMENTATION_RESULT: shortMsg=Process crashed.\n', None)
                 return ('INSTRUMENTATION_STATUS: expectedEvents=2\n', None)
 
         def popen(*args, **kwargs):
@@ -396,6 +408,25 @@ class LifecycleSafety(unittest.TestCase):
             self.assertEqual(1, self.qualify())
         receipt = json.loads((self.root / '.local/slice-evidence/parity-lifecycle-receipt.json').read_text())
         return receipt, state
+
+    def test_early_held_instrumentation_exit_retains_failed_output_and_cleanup(self):
+        for held_exit in ('early', 'before-stop'):
+            with self.subTest(held_exit=held_exit):
+                self.calls.clear()
+                receipt, state = self.fake_adb_reboot(held_exit=held_exit)
+                self.assertFalse(state['terminated'])
+                self.assertFalse(state['booted'])
+                self.assertEqual('failed', receipt['result'])
+                self.assertEqual('Held insertion exited before host termination', receipt['error'])
+                self.assertNotIn('held_process_termination_verified', receipt)
+                held_steps = [step for step in receipt['steps']
+                              if 'insertAndWaitBeforeReturningProviderId' in ' '.join(step['args'])]
+                self.assertEqual(1, len(held_steps))
+                self.assertFalse(held_steps[0]['expected_process_termination'])
+                self.assertEqual(1, held_steps[0]['exit_code'])
+                self.assertIn('Process crashed', held_steps[0]['output'])
+                self.assertTrue(receipt['fixture_cleanup_verified'])
+                self.assertTrue(receipt['packages_removed'])
 
     def test_fake_adb_reboot_waits_for_stderr_provider_error_without_new_mutation(self):
         receipt, state = self.fake_adb_reboot()
