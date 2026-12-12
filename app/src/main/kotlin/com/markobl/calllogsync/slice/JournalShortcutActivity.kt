@@ -17,7 +17,6 @@ class JournalShortcutActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setIntent(JournalHandoff.sanitizeIncoming(packageName, intent))
         setCallTrackContent {
             CallTrackScaffold(
                 R.string.journal_title,
