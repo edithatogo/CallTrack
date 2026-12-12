@@ -92,3 +92,29 @@ invocations across26/33/36. Production/build inputs still match the earlier
 extended development matrix. Historical statements above retain their dated scope;
 release refreezing is no longer the current blocker. Full M4/M5 production,
 physical/cloud and operational gates remain open.
+
+## CodeQL expiry repair — 12 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the isolated checkout
+`/Users/doughnut/.codex/worktrees/33e2/calltrack` on
+`codex/codeql-expiry-sync-245-20261212`. The scope is the Gradle and diagnostic
+expiry, its tests and this handoff. The branch starts from merge `63a923b6`.
+No device or signing work belongs to this branch.
+
+[PR #245](https://github.com/edithatogo/CallTrack/pull/245) at `821ff574`
+changed the workflow deadline but retained 13 December in Gradle.
+The [diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/48956099795)
+ran before either deadline and observed 155/155 production files. Its successful
+result could not establish agreement after 13 December.
+Both guards and their diagnostics now use the same [inclusive UTC date](../../../gradle/codeql-compatibility-expiry.txt).
+The receipt includes its digest. The managed action allowlist, analysis Kotlin
+2.4.21, production Kotlin 2.5.0 and extraction requirements are unchanged.
+
+The regression failed on the split dates. With a substituted clock in isolated
+copies of the two guards, both accepted 13, 14 and 27 December and rejected
+28 December 2026 UTC. Gradle 9.9.3 read Kotlin 2.5.0 for an ordinary invocation
+and unrecognised action 4.39.7, and 2.4.21 for the diagnostic and managed
+action 4.39.6. The initial offline check lacked cached 2.4.21 plugins. Normal
+dependency verification succeeded when resolving them online. The Conductor
+test fixture now includes the linked date file. The next step is integration
+and hosted diagnosis and managed analysis on the resulting revision.
