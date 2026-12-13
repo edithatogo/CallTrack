@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import zipfile
 
 from scripts import prepare_release_bundle as bundle
@@ -85,12 +86,17 @@ def main():
         parser.error('Installed readback requires a trusted pilot certificate fingerprint')
     tools = Path(os.environ['ANDROID_HOME']) / 'build-tools/37.0.0'
     data = args.apk.read_bytes()
-    check_badging(subprocess.check_output([tools / 'aapt2', 'dump', 'badging', args.apk], text=True))
-    check_payload(data)
-    if args.certificate_sha256:
-        proof = subprocess.check_output([tools / 'apksigner', 'verify', '--verbose',
-                                         '--print-certs', args.apk], text=True)
-        check_signer(proof, args.certificate_sha256)
+    # Use the same bytes for SDK checks, signature verification and payload validation.
+    # Never pass the caller's file name to either external tool.
+    with tempfile.TemporaryDirectory(prefix='calltrack-check-') as private:
+        snapshot = Path(private) / 'pilot.apk'
+        snapshot.write_bytes(data)
+        check_badging(subprocess.check_output([tools / 'aapt2', 'dump', 'badging', snapshot], text=True))
+        check_payload(data)
+        if args.certificate_sha256:
+            proof = subprocess.check_output([tools / 'apksigner', 'verify', '--verbose',
+                                             '--print-certs', snapshot], text=True)
+            check_signer(proof, args.certificate_sha256)
     if data != args.apk.read_bytes():
         raise ValueError('Pilot changed during verification')
     if args.serial:

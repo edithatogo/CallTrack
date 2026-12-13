@@ -145,6 +145,13 @@ dependencies {
     }
     robolectricSdk(libs.robolectric.sdk)
     constraints {
+        // The analysis compiler may differ, but every packaged APK must use the
+        // production standard library audited in the release runtime inventory.
+        if (libs.versions.kotlin.get() == "2.4.21") {
+            runtimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.5.0") {
+                because("Retain the audited runtime when using the CodeQL analysis compiler")
+            }
+        }
         ksp("com.google.guava:guava:33.8.0-jre")
         implementation(libs.androidx.lifecycle.runtime) {
             because("Keep the qualified Lifecycle family for Activity, Compose and WorkManager")

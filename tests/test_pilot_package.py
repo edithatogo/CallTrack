@@ -57,3 +57,34 @@ class PilotReadback(unittest.TestCase):
         check_installed('package:/data/app/test/base.apk', b'fixture', b'fixture')
         with self.assertRaises(ValueError):
             check_installed('package:/data/app/test/base.apk', b'fixture', b'changed')
+
+    def test_tool_inputs_are_a_single_private_copy_of_the_checked_bytes(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from scripts import verify_pilot_apk as verifier
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / 'arbitrary name.apk'
+            source.write_bytes(b'original')
+            paths = []
+
+            def check_command(command, **kwargs):
+                snapshot = Path(command[-1])
+                self.assertNotEqual(snapshot, source)
+                self.assertEqual(snapshot.read_bytes(), b'original')
+                self.assertEqual(snapshot.parent.stat().st_mode & 0o077, 0)
+                paths.append(snapshot)
+                source.write_bytes(b'replacement')
+                return 'stub'
+
+            with (patch('sys.argv', ['check', str(source), '--certificate-sha256', 'a' * 64]),
+                  patch.dict('os.environ', ANDROID_HOME=directory),
+                  patch.object(verifier.subprocess, 'check_output', side_effect=check_command),
+                  patch.object(verifier, 'check_payload') as payload,
+                  patch.object(verifier, 'check_badging'),
+                  patch.object(verifier, 'check_signer'),
+                  self.assertRaisesRegex(ValueError, 'Pilot changed')):
+                verifier.main()
+            payload.assert_called_once_with(b'original')
+            self.assertEqual(len(paths), 2)
+            self.assertEqual(paths[0], paths[1])
+            self.assertFalse(paths[0].exists())
