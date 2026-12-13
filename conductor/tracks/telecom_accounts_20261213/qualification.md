@@ -1,0 +1,238 @@
+# Account-aware Android 17 pilot qualification
+
+Evidence collected on 13 December 2026 in Brisbane. R36 and R39 remain in
+progress. The [source matching table](spec.md#matching-table) sets the
+attribution boundary. [Track 5](../release_20261020/verification.md#active-release-gates)
+retains the existing publication and dependency holds.
+
+## Reproduction
+
+Commit references below identify local checkpoints before the integration squash.
+The planning base is `ffb22d01` on top of `0321ae8d`. The signed scope
+checkpoint is `e04838a2`. Use the selected repo-local Python 3.15.2, JDK
+25.0.5.1 and JDK 21.0.13.1 for static analysis. Gradle ran with strict
+dependency verification. All emulator work used an isolated Android 17 API
+37.2 emulator, `calltrack-android17-pilot`, with synthetic calls and calendars.
+
+A synthetic registration does not demonstrate a physical SIM or app call.
+
+The ordinary provider reads an opaque phone account ID. The unified query
+also reads component and UUID. Older settings decode as route version zero.
+Version one retains source groups, adds exact account tokens and marks
+review separately for each destination. Namespace and row ID still bind
+the durable receipt. Room schema and legacy import sessions are unchanged.
+Pending review stores an opaque fingerprint and row reference. The manual
+preview is disposable on leaving the screen. Resuming it requires a new
+read and approval. Search covers at most 10,000 rows and lists at most 50
+eligible rows per combined preview. Registration and remote sync remain
+independent of local readback.
+
+## Runtime and performance
+
+The strict release inventory contained 117 artifacts for 115 coordinates.
+The [audit delta](../release_20261020/pilot-runtime-audit-20261213.json)
+reconciles the 22 superseded coordinates and 32 additions. Gradle generates
+the runtime table from the resolved modules and the reviewed licence file.
+Packaging compares source, notices, reviewed licences and APK bytes. The
+initial regressions accepted missing, duplicate, extra, wrong-version and
+wrong-licence rows. The corrected release suite passed all 79 tests.
+The two optional Nimbus references are non-transitive compile-only inputs
+for the optimised variants. The backup format still restricts encryption
+to A256GCM. No Tink library was added to the installed runtime.
+
+The pre-change cold-start and scrolling dry run passed four cases with and
+without profiles. The baseline APK SHA-256 was
+`6dd44ee2e317330ef5b94e0f0a9a698f5ce88818b87a07b0dbc64bb5abb4aaed`.
+The runner was `f83a5829d7f49f947791dd977b075dbad4c0216d435407a145d2c061c3e482b7`.
+This rehearsal predates the new memory and 10,000-row measurements.
+Use the [paired protocol](../release_performance_20261213/spec.md#reproduction-and-decisions)
+on a dedicated phone. A dry run supplies no speedup estimate.
+
+## Emulator checks by build
+
+The first debug checkpoint used application SHA-256
+`4e5985235c838bad196496202718745f66f776459ab89bb72e8b2eb16f35d6bb`
+and test APK `42c631b97db080cee0a3ae4f9ad5c47936b248c7a5f097a8d90faa7fffa84f91`.
+The provider fixture confirmed a single writable local calendar across two
+creation requests with no change in selection. It verified exact event
+counts across automatic and review destinations, persisted review,
+dismissal, pause, retry, redaction and edited entries. The account settings,
+routing rules and manual calendar screen checks passed. A WorkManager
+probe woke and rearmed for conventional and unified history. The production
+content-trigger switch remains unchanged.
+
+The second debug checkpoint used application SHA-256
+`9960f0a1077eae3ee9c9fd80f9f7fbbdca67e103fb62944fc28d77f19a526699`
+and test APK `db5f1ca64aeb350598fb2adb0ea8f8702caa47d384685a27e291dfd3e792ddf5`.
+The new combined-history test rejected a changed preview with zero writes.
+Four rows across two synthetic app sources produced four events. Confirming
+the latest again left the count at four. Both settings migration tests and
+the Room ledger 6 and import 2 upgrade passed. The process-death probe
+registered a job, terminated only the fixture process, inserted a synthetic
+call while it was absent, verified a different process and successful work,
+then confirmed cleanup. This does not exercise reboot or radio hardware.
+
+## Source and packaging checks
+
+The first implementation commits are `cbce027a` and `ed1fbe4d`. Git verified their
+signatures, with local key trust shown as unknown. The ordinary pre-commit
+hooks ran. No remote branch, draft, dependency hold or publication changed.
+The following commands use the checkout's selected interpreter and Gradle
+wrapper. Static analysis uses the configured JDK 21 toolchain.
+
+```sh
+.venv/bin/python -m unittest discover -s tests -q
+.venv/bin/python scripts/verify_conductor.py
+./gradlew --dependency-verification strict :app:verifyRuntimeAttribution
+./gradlew --dependency-verification strict :app:verifyRoborazziDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug detekt
+./gradlew --dependency-verification strict :app:assemblePilot :app:assembleBenchmark -PoptimizedBenchmark=true
+.venv/bin/python -m scripts.verify_pilot_apk app/build/outputs/apk/pilot/app-pilot-unsigned.apk --inspect-only
+```
+
+At this checkpoint 427 Python tests and 425 Android JVM tests passed. The latter include
+the screenshot checks with no skips. Initial discovery assertions conflated
+a retained package with an installed one. The fixtures now assert the
+additional installed flag, retaining their identity, order, cursor cleanup
+and observation checks. The settings screen now reports a failed DataStore
+read and withholds optional controls until preferences load. The existing
+JVM restriction on Unsafe remains in force. Native tests cover Proto reads.
+
+The separate APK at `ed1fbe4d`, `org.calltrack.community.dev.pilot`, version 14 is labelled
+CallTrack Pilot. The unsigned APK has SHA-256
+`f8c03adbbc2a440b5ceca684b68faa3c40cb96c70774e6a0346e48d233e36c47`.
+AAPT2 confirmed minimum and target SDK 37. The APK is non-debuggable and
+omits internet, notification-listener, call-log write and audio recording
+permissions. ZIP readback verified the exact notice and licence tree, the
+9,780-byte profile and 1,227-byte metadata. R8 9.5.33 produced mapping and
+resource removal reports. APK signature verification correctly rejected this
+unsigned output. It must not be installed or represented as a signed pilot.
+
+The earlier optimised benchmark rehearsal used the separate synthetic
+`org.calltrack.community.dev.benchmark` APK with SHA-256
+`022a8358151b74871405af7c93f1b2c773e66fe549f3770b709764b5d6048c06`.
+The existing benchmark signing certificate matched before and after upgrade.
+Reading the installed base APK confirmed identical bytes. Cold launch, the
+Room fixture and the 10,000-row preview succeeded. Macrobenchmark dry run
+`historicalPreview[withBaselineProfile=false]` recorded both
+`CallTrack.importHistorySumMs` and `memoryRssAnonMaxKb`. The private Perfetto
+trace matched its device hash
+`0e53173017b16de5df53217a90fa620df7b76bb524e74554e21934f6e76c7a40`.
+No performance improvement or production signing result follows from this run.
+
+## Routing and reliability checks at ed1fbe4d
+
+The debug build at `ed1fbe4d` passed ktfmt, ktlint, detekt and the full
+Roborazzi run. Lint reported zero errors, zero warnings and two hints. The
+JVM test results cover 75 suites. The installed debug APK SHA-256 was
+`6eec3ed44d84434751c3067b02e798dfb58ad47c16e38c0ceb556ab2567955ec`.
+The instrumentation APK SHA-256 was
+`d8a4962a100661ac9168bb5efef6567b11becb353b027c99468a0f2a51f1ddda`.
+Both installed packages matched the build outputs.
+
+The previous adaptive run passed the primary action at compact, medium and
+expanded widths, plus compact keyboard, mouse and predictive back. The
+expanded keyboard check exposed an empty accessibility status element.
+Removing it when empty resolved the finding. This pair passed the
+expanded keyboard and mouse check, cancelled and completed predictive back,
+and accessible list-detail navigation. The original display size was restored.
+The screenshot suite includes the account list in dark mode with large text.
+
+Focused `LifecycleProviderTest` checks used one new synthetic call per step.
+After force-stop and relaunch, after a verified change in boot ID, and with
+no active network, the event count was one, two and three respectively.
+The worker reported completion for each call. Readback found one matching
+marker, a confirmed receipt and the expected event fingerprint. The boot
+case used no forced job. Network restoration and scoped cleanup passed.
+This sequence excludes the full Doze and interrupted-insertion scenarios.
+
+Five `CallRoutingProviderTest` cases passed together on this pair.
+They covered changed previews and overlapping approvals, confirmed local
+creation without preselection, review recreation and pause, per-calendar
+redaction and edited events, and delivery to unaffected destinations when
+a calendar disappeared or was replaced.
+
+The optimised benchmark APK at this checkpoint had SHA-256
+`8d45b91881e100110a431d811cf7b8cf7abd583452b76b5d6b245a88a652568e`.
+Its signing certificate matched the baseline. After an in-place upgrade,
+the installed base matched every byte. Cold launch, Room fixture setup
+and the 10,000-row preview completed successfully. The benchmark package
+uses a separate application ID and test certificate.
+
+On the same debug package, the Quick Settings service bound to System UI.
+After removal of the synthetic calendars, a click request left logging
+paused. The tile displayed “Unavailable • review needed”. The original
+tile list was restored. This tests an invalid destination only.
+
+## Widget recovery and first use at 84be1433
+
+The original widget passed the minimum-size RTL check at double font scale.
+The added native regression failed because a failed run produced no recovery
+indicator. The signed fix changes only the widget and its tests. Device
+SHA-256 readbacks matched the debug APK
+`c23ecf7178841084f8a3b8db9452c85db3db82ed6cdc7eb7160af678fba44346`
+and instrumentation APK
+`1ce78844d3511b1610cab2632b9f13e1f43cf0b9119821ff54f33849ca12203b`.
+Both widget checks passed. The optional summary flags a held review or failed
+run, ignores obsolete execution status and omits the synthetic source and
+worker token. The default label remains unchanged.
+
+After clearing only this emulator's synthetic debug package data, all six
+focused checks passed. The app had no selected calendar or activation.
+Android denied call history, phone state, calendar read and write and
+notifications. Widget discovery showed no periodic refresh. Calendar access
+was blocked. Both absent activation and a stale generation returned paused
+from native WorkManager. The permission panel requested access only on tap.
+Call and calendar providers remained empty. This exercise covers debug
+defaults. The signed pilot needs its own fresh installation checks.
+
+## Latest private build
+
+The Android build uses `84be1433`. The reporting change
+`2543b894` adds a [comparison of retained benchmark runs](../release_performance_20261213/spec.md#comparing-the-retained-runs).
+It rejects an incomplete run, two copies of the same data and a mismatch in
+reported phone model or firmware. The complete host suite passed 428 tests.
+All 425 Android JVM tests passed again, including Roborazzi, with no skips.
+
+The rebuilt unsigned pilot has SHA-256
+`255615fea97efdfa620e687b53faba9970ca4bbf91490feeab9f7bc3e3e8658b`.
+The package, SDK, capabilities, notices and licences passed the inspection
+command above. The profile and metadata measured 9,793 and 1,227 bytes.
+R8 identified itself as 9.5.33. Android signature verification rejected the
+unsigned APK as expected. Do not use this APK for installation.
+
+The final optimised benchmark package has SHA-256
+`5b268cf4c9cbbdf2d90945603d4c38a42dab79e9cefa9e8241be5958625c3e43`.
+Its test signing certificate matched the baseline. The upgrade preserved the
+package ID. Installed bytes were identical. Both Room setup and the 10,000-row
+preview returned success. The first start reused an existing activity.
+A separate launch after verified process exit returned cold start and
+a live process. The dedicated emulator was shut down after fixture cleanup.
+
+The combined build passed both APK assembly tasks, runtime attribution,
+Roborazzi and Android lint (zero errors, zero warnings, two hints). The
+command exited unsuccessfully on a single ktlint blank-line finding.
+Commit `b6cd4f32` inserts that line. The focused strict Gradle `detekt`
+rerun passed ktfmt, ktlint and both detekt checks. A Git comparison
+ignoring blank lines confirmed no other Android source difference from
+`84be1433`. The APK hashes above describe the pre-formatting build.
+
+## Deployment decision
+
+Deployment awaits the dedicated-device comparison and the checks below.
+
+| Scope | Remaining evidence |
+|---|---|
+| Account identity and availability | The model tests use two SIMs, two apps, multiple accounts, identical labels, replacements, missing attribution and revoked access. Verify actual Telecom registration, permission changes and shared history per physical account. A reused opaque handle with unchanged metadata remains indistinguishable. |
+| Accessibility and ambient actions | Exercise TalkBack, a locked device, a configured tile pause and resume, live widget updates and the opt-in review notification action. Verify an interrupted pending review across process death independently of provider-trigger recovery. |
+| Scheduling | Check subscription timing, delayed provider updates, Doze and periodic recovery. Keep the experimental content trigger out of production. |
+| Optimisation | Use the dedicated Android 17 phone for both builds, both compilation modes and eight iterations per measurement. Verify the same hardware, conditions and fixture. No performance claim is supported yet. Exercise optimised scheduler and serialization recovery and a preserving update under the intended signing identity. |
+| Build and installation | Retain the existing protected CI and security checks. After qualification, sign only the separate non-debuggable pilot. Pin the trusted certificate with the pilot verifier’s `--certificate-sha256` argument and add `--serial` for installed byte comparison. Confirm original package integrity, no granted runtime permissions, no selected destination and no active logging on first use. |
+| Physical coverage | On one phone, record each available source, observed row, selected policy, local event and any independent server verification. Keep controlled two-phone cases, enterprise calendar checks and seven-day observation separate. |
+
+[Supplementary evidence](../supplementary_voip_20261213/spec.md) used fictional
+notifications only. The [connectivity comparison](../calendar_connectivity_20261213/spec.md)
+requires no new runtime integration. Neither experiment grants write authority.
+
+## Separate app-only check
+
+The optimised benchmark app launched and previewed 10,000 synthetic rows on Android 17 hardware. The test copy was removed. No sensitive permissions were granted. This single exercise does not establish paired performance or live delivery.

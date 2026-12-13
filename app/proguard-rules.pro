@@ -1,2 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# CallTrack currently adds no application-specific shrinking rules.
+# Protobuf Lite discovers generated fields by name when building its schema.
+-keepclassmembers,allowoptimization class * extends com.google.protobuf.GeneratedMessageLite {
+    <fields>;
+}

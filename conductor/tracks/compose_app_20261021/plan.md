@@ -311,3 +311,9 @@ the selected runtime and complete workflow must pass in hosted CI.
 No acceptance predicate, required check name, branch protection or
 application code changed. Keep this PR stacked and draft until #220 is
 received, then retarget to main and qualify every required context.
+
+## Private pilot acceptance
+
+- [~] Verify the Expressive source and calendar list, keyboard traversal, TalkBack, dark theme, large text, resizing, predictive back and Roborazzi snapshots with fictional identities.
+
+See [pilot qualification](../telecom_accounts_20261213/qualification.md) for tested scope and remaining checks.

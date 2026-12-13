@@ -12,6 +12,10 @@ message CallTrackSettings {
   AutomaticSettings automatic = 3;
   ExecutionStatus execution = 4;
   repeated SavedJournalFilter saved_journal_filters = 5;
+  repeated PendingReview reviews = 6;
+  bool widget_status = 7;
+  bool review_alerts = 8;
+  repeated RouteReceipt route_receipts = 9;
 }
 
 message AutomaticSettings {
@@ -30,6 +34,8 @@ message CalendarRoute {
   repeated string sources = 2;
   string binding = 3;
   RoutingPolicy policy = 4;
+  int32 version = 5;
+  repeated string review_sources = 6;
 }
 
 message RoutingPolicy {
@@ -59,4 +65,23 @@ message SavedJournalFilter {
   bool outgoing = 5;
   bool missed = 6;
   bool other = 7;
+}
+
+// No caller or event text. Activation generation binds rules, account and destination.
+message PendingReview {
+  int32 version = 1;
+  int64 generation = 2;
+  int64 calendar = 3;
+  int64 row_id = 4;
+  string fingerprint = 5;
+  string binding = 6;
+  bool held = 7;
+  int64 start = 8;
+  string source = 9;
+}
+
+message RouteReceipt {
+  int64 generation = 1;
+  int64 calendar = 2;
+  string source = 3;
 }

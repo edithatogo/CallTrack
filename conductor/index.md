@@ -41,7 +41,7 @@
 
 Use the [remaining execution order](product-roadmap-android17.md#remaining-execution-order),
 [Android 17 scope](active-scope.json) and [track registry](tracks.md) to select work.
-Seven tracks are in progress; completed baseline tracks remain in active scope.
+The [account-aware pilot](tracks/telecom_accounts_20261213/index.md) is in development. Completed baseline tracks remain in active scope.
 The [9 December execution matrix](product-roadmap-android17.md#post-release-execution--9-december-2026)
 separates release acceptance, frontier and engineering blockers from #208
 post-release extensions; new draft features are not accepted baseline changes. The selected `c2219dd1` release
@@ -57,7 +57,14 @@ candidate predates later main features; review its actual scope before publicati
 | 29 · Portability and privacy | Android 17 development qualification covers annotation backup, saved filters with local source mapping, callback transfer with explicit reminder reactivation, and reviewed retention and bulk erasure. [Track 29 plan](archive/portable_privacy_20261129/plan.md) |
 | 30 · Callbacks | Emulator reboot, crash-window recovery, and physical notification delivery/tap-through (2026-12-12, signed `c2219dd1`) passed. Verify autonomous timing and release acceptance. [Track 30 plan](tracks/callback_workflow_20261129/plan.md) |
 | 32 · Android 17 opportunities | Development evidence covers notification settings, pending work, the callback contact picker, screen-sharing protection, review shortcuts, the Journal widget and the synthetic WorkManager trigger probe. Finish adaptive qualification, production trigger recovery, wider form-factor checks and the four experiments. [Track 32 plan](tracks/android17_frontier_20261130/plan.md) |
+| 33 · Account-aware call sources | In development under R36. Show SIMs and participating apps together, preview selections and isolate uncertain routes. Implementation is approved. Deploy only after the separate pilot passes qualification. [Track 33 plan](tracks/telecom_accounts_20261213/plan.md) |
 
 The dedicated Mac AVD, protected-main Mac dispatch and hosted Android 17 qualification passed. The local hook and runner evidence is recorded in [#117](https://github.com/edithatogo/CallTrack/issues/117). The [Renovate dashboard](https://github.com/edithatogo/CallTrack/issues/91) records current dependency updates. The [offline scanner](https://github.com/edithatogo/CallTrack/pull/89) uses the [qualified upstream Apple Container profile](https://github.com/edithatogo/repository-standards/pull/191) and a single-use Linux x64 GitHub runner for each verified run attempt.
 
 See [deferred tracks](tracks.md#deferred-no-active-implementation-or-automatic-ci) and the [completed track archive](archive/index.md) for historical work.
+
+[Track 34](tracks/supplementary_voip_20261213/index.md) · Supplementary VoIP discovery (R37)
+
+[Track 35](tracks/calendar_connectivity_20261213/index.md) · Extended calendar connectivity (R38)
+
+[Track 36](tracks/release_performance_20261213/index.md) · Performance and release optimisation (R39)

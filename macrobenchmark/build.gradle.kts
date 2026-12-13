@@ -53,7 +53,7 @@ dependencies {
 val connectedResults = layout.buildDirectory.dir("outputs/androidTest-results/connected/benchmark")
 tasks.register("verifyBenchmark") {
     group = "verification"
-    description = "Run and verify all four benchmark cases on one Android 17 device."
+    description = "Run and verify all six benchmark cases on one Android 17 device."
     dependsOn("connectedBenchmarkAndroidTest")
     inputs.files(connectedResults.map { it.asFileTree.matching { include("TEST-*.xml") } })
     doLast {
@@ -65,7 +65,7 @@ tasks.register("verifyBenchmark") {
             setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "")
         }
         val result = parser.newDocumentBuilder().parse(reports.single()).documentElement
-        val expected = listOf("coldStart", "importHistoryScroll").flatMap { method ->
+        val expected = listOf("coldStart", "importHistoryScroll", "historicalPreview").flatMap { method ->
             listOf(false, true).map { profile -> "$method[withBaselineProfile=$profile]" }
         }.toSet()
         val cases = result.getElementsByTagName("testcase")
@@ -76,9 +76,9 @@ tasks.register("verifyBenchmark") {
         }
         val problems = listOf("failures", "errors", "skipped").associateWith(result::getAttribute)
         check(problems.values.all { it == "0" } && actual.size == expected.size && actual.toSet() == expected) {
-            "Expected four passing benchmark cases. Found ${actual.size}, $problems. " +
+            "Expected six passing benchmark cases. Found ${actual.size}, $problems. " +
                 "Missing: ${expected - actual.toSet()}"
         }
-        logger.lifecycle("Verified four passing Android 17 benchmark cases.")
+        logger.lifecycle("Verified six passing Android 17 benchmark cases.")
     }
 }

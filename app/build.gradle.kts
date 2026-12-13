@@ -55,9 +55,21 @@ android {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        create("pilot") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".pilot"
+            versionNameSuffix = "-pilot"
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            matchingFallbacks += "release"
+        }
         create("benchmark") {
             initWith(getByName("release"))
             applicationIdSuffix = ".benchmark"
+            val optimized = providers.gradleProperty("optimizedBenchmark").orNull == "true"
+            isMinifyEnabled = optimized
+            isShrinkResources = optimized
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
@@ -125,6 +137,12 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    // Nimbus references optional XC20P and shaded Gson annotations. Resolve their ABI for R8.
+    // Local backups allow only A256GCM. Neither library belongs in the installed runtime.
+    for (variant in listOf("pilotCompileOnly", "benchmarkCompileOnly")) {
+        add(variant, "com.google.crypto.tink:tink:1.23.0") { isTransitive = false }
+        add(variant, "com.google.errorprone:error_prone_annotations:2.52.0") { isTransitive = false }
+    }
     robolectricSdk(libs.robolectric.sdk)
     constraints {
         ksp("com.google.guava:guava:33.8.0-jre")
@@ -206,3 +224,44 @@ tasks.withType<JavaCompile>().configureEach {
 ksp {
     arg("room.schemaLocation", file("schemas").absolutePath)
 }
+
+// A new module must have a reviewed licence before its attribution can be generated.
+val releaseModules = providers.provider { configurations.getByName("releaseRuntimeClasspath") }.map { config ->
+    config.incoming.artifactView {
+        componentFilter { it is org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+    }.artifacts.resolvedArtifacts.map { artifacts ->
+        artifacts.map { item ->
+            val id = item.id.componentIdentifier as org.gradle.api.artifacts.component.ModuleComponentIdentifier
+            "${id.group}:${id.module}:${id.version}"
+        }.distinct().sorted()
+    }
+}.flatMap { it }
+val runtimeNotice = layout.projectDirectory.file("src/main/assets/open_source/THIRD_PARTY_NOTICES.md")
+val declarations = rootProject.layout.projectDirectory.file("qualification/release/runtime-licences.tsv")
+fun registerAttribution(name: String, generate: Boolean) = tasks.register(name) {
+    inputs.property("runtime", releaseModules)
+    inputs.file(declarations)
+    if (!generate) inputs.file(runtimeNotice)
+    doLast {
+        val licences = declarations.asFile.readLines().associate {
+            it.substringBefore('\t') to it.substringAfter('\t')
+        }
+        val rows = releaseModules.get().joinToString("\n") { id ->
+            "| $id | ${licences.getValue(id)} |"
+        }
+        check(releaseModules.get().size == licences.size && releaseModules.get().isNotEmpty()) {
+            "Unreviewed or missing runtime attribution"
+        }
+        val original = runtimeNotice.asFile.readText()
+        val header = "| Runtime coordinate | Licence declaration |\n|---|---|\n"
+        val footer = "\n\n## Modified project and assets"
+        check(header in original && footer in original)
+        val rendered = original.substringBefore(header) + header + rows + footer + original.substringAfter(footer)
+        if (generate) runtimeNotice.asFile.writeText(rendered)
+        else check(rendered == original) { "Runtime attribution drift. Inspect releaseRuntimeClasspath and generateRuntimeAttribution." }
+    }
+}
+registerAttribution("generateRuntimeAttribution", true)
+val verifyRuntimeAttribution = registerAttribution("verifyRuntimeAttribution", false)
+tasks.matching { it.name in setOf("preReleaseBuild", "prePilotBuild", "preBenchmarkBuild") }
+    .configureEach { dependsOn(verifyRuntimeAttribution) }

@@ -33,6 +33,17 @@
         android:theme="@style/Theme.CallHistory"
         android:usesCleartextTraffic="false">
 
+        <service android:name=".slice.LoggingTile"
+            android:exported="true"
+            android:label="@string/tile_name"
+            android:icon="@drawable/shortcut_recovery"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
+        </service>
+        <activity android:name=".slice.ReviewCallsActivity" android:exported="false" />
         <receiver android:name=".slice.AutomaticWakeReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.PHONE_STATE" />

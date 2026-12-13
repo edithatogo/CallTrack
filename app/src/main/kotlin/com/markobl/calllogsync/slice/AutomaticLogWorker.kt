@@ -43,7 +43,10 @@ class AutomaticLogWorker(context: Context, parameters: WorkerParameters) :
     }
 
     private fun mayRun(settings: ActivationControl.Settings, generation: Long): Boolean =
-        settings.enabled && settings.generation == generation && !isStopped
+        settings.enabled &&
+            settings.generation == generation &&
+            !isStopped &&
+            WakeRecovery.permitted()
 
     private fun deliver(
         settings: ActivationControl.Settings,
@@ -67,16 +70,24 @@ class AutomaticLogWorker(context: Context, parameters: WorkerParameters) :
                 val source =
                     AndroidCallLogSource(
                         applicationContext,
-                        sources.any { it != CallRecord.PHONE },
+                        sources.any { it != CallRecord.PHONE } ||
+                            settings.reviewSources[calendar].orEmpty().isNotEmpty(),
                     )
-                val runner = AutomaticDelivery(control, source, ledger, delivery)
+                val runner =
+                    AutomaticDelivery(
+                        control,
+                        source,
+                        ledger,
+                        delivery,
+                        RouteReviewStore(applicationContext),
+                    )
                 var settled = false
                 repeat(BATCHES_PER_DESTINATION) {
                     execution.ensureActive()
                     if (!settled) {
                         val batch =
                             runner.runForCalendar(settings, calendar, CALLS_PER_BATCH) {
-                                execution.isActive && !isStopped
+                                execution.isActive && !isStopped && WakeRecovery.permitted()
                             }
                         delivered += batch.delivered
                         review += batch.review
@@ -131,6 +142,7 @@ class AutomaticLogWorker(context: Context, parameters: WorkerParameters) :
                 )
             }
         }
+        refreshAmbient(applicationContext)
         return if (retry) {
             Result.retry()
         } else {

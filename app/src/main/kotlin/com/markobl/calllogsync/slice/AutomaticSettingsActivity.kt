@@ -3,6 +3,7 @@ package com.markobl.calllogsync.slice
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
@@ -16,6 +17,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -29,13 +33,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.markobl.calllogsync.R
 import dagger.hilt.android.AndroidEntryPoint
 
-private val automaticLoggingPermissions =
-    arrayOf(
-        Manifest.permission.READ_CALENDAR,
-        Manifest.permission.WRITE_CALENDAR,
-        Manifest.permission.READ_CALL_LOG,
-        Manifest.permission.READ_PHONE_STATE,
-    )
+private fun ComponentActivity.nextLoggingPermissions(): Array<String> =
+    if (
+        checkSelfPermission(
+            Manifest.permission.READ_CALL_LOG,
+        ) != PackageManager.PERMISSION_GRANTED
+    ) {
+        arrayOf(Manifest.permission.READ_CALL_LOG)
+    } else {
+        arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
+    }
 
 internal data class AutomaticStatusUiState(
     val state: String,
@@ -94,7 +101,7 @@ internal fun ColumnScope.AutomaticSettingsScreen(
 ) {
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            model.permissionsChanged()
+            model.refresh()
         }
     LifecycleResumeEffect(model.uiState) {
         model.setResumed(true)
@@ -114,8 +121,9 @@ internal fun ColumnScope.AutomaticSettingsScreen(
     AutomaticSettingsAccessPanel(
         label = stringResource(R.string.auto_access),
         hasRequiredAccess = form.hasRequiredAccess,
-        onRequestAccess = { permissions.launch(automaticLoggingPermissions) },
+        onRequestAccess = { permissions.launch(activity.nextLoggingPermissions()) },
     )
+    PilotSetup(activity, model::refresh, { model.refresh() })
     AutomaticSettingsNavigationPanel(
         importLabel = stringResource(R.string.import_open),
         recoveryLabel = stringResource(R.string.recovery_open),
@@ -126,9 +134,8 @@ internal fun ColumnScope.AutomaticSettingsScreen(
     AutomaticSettingsForm(
         state = form,
         onSelectSource = model::selectSource,
-        onOpenSystemHistory = {
-            activity.openAndroidHistorySettings(model::systemHistoryUnavailable)
-        },
+        onOpenSystemHistory = rememberOpenHistory(activity, model::systemHistoryUnavailable),
+        onToggleReview = model::toggleReview,
         onToggleDestination = model::toggleDestination,
         onChangeCallTypes = model::setCallTypes,
     )
@@ -178,11 +185,12 @@ private fun ColumnScope.AutomaticSettingsForm(
     state: AutomaticSettingsFormUiState,
     onSelectSource: (String) -> Unit,
     onOpenSystemHistory: () -> Unit,
+    onToggleReview: (String) -> Unit,
     onToggleDestination: (String) -> Unit,
     onChangeCallTypes: (AutomaticCallTypesUiState) -> Unit,
 ) {
     val hasAppSources = state.sources.options.size > 1
-    if (hasAppSources) {
+    Column {
         SectionHeading(stringResource(R.string.auto_source_heading))
         CalendarDestinationPicker(
             state = state.sources,
@@ -213,6 +221,7 @@ private fun ColumnScope.AutomaticSettingsForm(
             onSelect = onToggleDestination,
         )
     }
+    RouteModes(state.modeOptions, state.routeSummary, onToggleReview)
     Column {
         SectionHeading(stringResource(R.string.auto_types_heading))
         AutomaticCallTypesPanel(
@@ -224,4 +233,25 @@ private fun ColumnScope.AutomaticSettingsForm(
             onStateChange = onChangeCallTypes,
         )
     }
+}
+
+@Composable
+private fun rememberOpenHistory(
+    activity: ComponentActivity,
+    onUnavailable: () -> Unit,
+): () -> Unit {
+    var historyWarning by remember { mutableStateOf(false) }
+    if (historyWarning) {
+        ConfirmationDialog(
+            title = stringResource(R.string.auto_system_history),
+            message = stringResource(R.string.purge_warning),
+            actionLabel = stringResource(R.string.open_settings),
+            onConfirm = {
+                historyWarning = false
+                activity.openAndroidHistorySettings(onUnavailable)
+            },
+            onDismiss = { historyWarning = false },
+        )
+    }
+    return { historyWarning = true }
 }

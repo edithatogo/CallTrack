@@ -2,7 +2,7 @@ package com.markobl.calllogsync.slice
 
 import android.content.Context
 import com.markobl.calllogsync.settings.AutomaticSettings
-import com.markobl.calllogsync.settings.CalendarRoute
+import com.markobl.calllogsync.settings.CalendarRoute as StoredRoute
 import com.markobl.calllogsync.settings.RoutingPolicy
 import org.json.JSONException
 import org.json.JSONObject
@@ -32,7 +32,11 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
                 .setMissed(settings.missed)
                 .addAllDestinations(
                     settings.destinations.map { (calendar, sources) ->
-                        CalendarRoute.newBuilder()
+                        StoredRoute.newBuilder()
+                            .setVersion(1)
+                            .addAllReviewSources(
+                                settings.reviewSources[calendar].orEmpty().sorted(),
+                            )
                             .setCalendar(calendar)
                             .addAllSources(sources.sorted())
                             .setBinding(settings.calendarBindings[calendar].orEmpty())
@@ -46,6 +50,11 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
 
         internal fun decode(settings: AutomaticSettings): ActivationControl.Settings {
             val entries = settings.destinationsList
+            require(
+                entries.all {
+                    it.version in 0..1 && (it.version == 1 || it.reviewSourcesCount == 0)
+                },
+            )
             val destinations = entries.associate { it.calendar to it.sourcesList.toSet() }
             require(destinations.size == entries.size) { "Duplicate activation destination" }
             val bindings =
@@ -63,6 +72,7 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
                 entries
                     .filter { it.hasPolicy() }
                     .associate { it.calendar to decodeRules(it.policy) },
+                entries.associate { it.calendar to it.reviewSourcesList.toSet() },
             )
         }
 

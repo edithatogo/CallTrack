@@ -14,6 +14,11 @@ answered-incoming retest remains deferred. Close physical and calendar
 acceptance for the chosen build before starting the
 [seven-day observation](seven-day-observation.md) and publishing.
 
+The [Track 33 pilot](../telecom_accounts_20261213/spec.md#ac5--qualify-the-pilot-separately)
+will record account coverage against its own signed build. Neither the planned
+feature nor its pilot changes the selected release, establishes observation
+time or authorises publication.
+
 ## Phase 1: Discovery and mapping
 
 - [x] Task: Research distribution eligibility, licensing and reproducible release/signing options — findings.md
@@ -221,3 +226,9 @@ intervals and zero accepted days/hours. Final runtime review is not yet performe
 - [ ] Task: Start only after actual installation, baselines and explicit scope are ready; then complete the seven-day operational observation.
 
 This refresh does not complete Track5 or close M4. Emulator/UI/native behavior, production, physical, calendar and operational evidence remain source-bound to their own qualified revisions and acceptance conditions.
+
+## Private pilot acceptance
+
+- [~] Compare bundled licences with the resolved graph, reject drift and verify the isolated signed non-debuggable pilot, installed hash, signature, first-run state and unchanged production data. Retain the dependency hold, observation and publication gates.
+
+See [pilot qualification](../telecom_accounts_20261213/qualification.md) for tested scope and remaining checks.

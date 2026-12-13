@@ -1,5 +1,10 @@
 # Plan: Reviewed routing and privacy rules
 
+[Track 33](../telecom_accounts_20261213/index.md) will apply these rules to
+reviewed account selections. Verify that changing a source invalidates the
+review and that holding one account leaves the other approved routes and
+their disclosure settings intact.
+
 The bounded Android 17 development increment is qualified and merged. Track 31
 remains `in_progress` with `production_adopted: false` until affected
 physical/account routes and release gates are qualified. The technical
@@ -180,3 +185,9 @@ This is an independent sibling of the row-preview child, both dependent only on
 #238's Journal overview and local evidence presentation. Receive the parent to
 main first, then retarget and qualify each child; no merge into an unprotected
 feature branch or scope expansion of the frozen signed release.
+
+## Private pilot acceptance
+
+- [~] Require explicit approval per review candidate. Recheck the call, generation, source, disclosure rules and bound destination. Test overlapping routes, stale and cancelled approval and restart with zero unauthorised writes.
+
+See [pilot qualification](../telecom_accounts_20261213/qualification.md) for tested scope and remaining checks.

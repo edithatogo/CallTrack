@@ -36,3 +36,7 @@ release preparation may proceed before M3. Candidate signing, reproduction, upgr
 and operational acceptance are deferred until their prerequisites exist. This
 refinement does not waive the original objective or permit completion/archive on
 documents alone. See [verification](verification.md) for the current boundary.
+
+## Approved pilot extension
+
+Compare bundled licences with the resolved graph, reject drift and verify the isolated signed non-debuggable pilot, installed hash, signature, first-run state and unchanged production data. Retain the dependency hold, observation and publication gates.
