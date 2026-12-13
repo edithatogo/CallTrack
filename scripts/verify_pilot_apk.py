@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Read-only checks for the separate pilot. Invoke as python -m scripts.verify_pilot_apk."""
+"""Read-only checks for the separate pilot. Use the project's .local/android-sdk.
+
+Invoke as python -m scripts.verify_pilot_apk after local Android qualification setup.
+"""
 import argparse
 import hashlib
 import io
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -84,7 +86,8 @@ def main():
     args = parser.parse_args()
     if args.serial and not args.certificate_sha256:
         parser.error('Installed readback requires a trusted pilot certificate fingerprint')
-    tools = Path(os.environ['ANDROID_HOME']) / 'build-tools/37.0.0'
+    sdk = Path(__file__).resolve().parents[1] / '.local/android-sdk'
+    tools = sdk / 'build-tools/37.0.0'
     data = args.apk.read_bytes()
     # Use the same bytes for SDK checks, signature verification and payload validation.
     # Never pass the caller's file name to either external tool.
@@ -100,7 +103,7 @@ def main():
     if data != args.apk.read_bytes():
         raise ValueError('Pilot changed during verification')
     if args.serial:
-        adb = [Path(os.environ['ANDROID_HOME']) / 'platform-tools/adb', '-s', args.serial]
+        adb = [sdk / 'platform-tools/adb', '-s', args.serial]
         output = subprocess.check_output([*adb, 'shell', 'pm', 'path', PACKAGE], text=True)
         installed = subprocess.check_output([*adb, 'exec-out', 'cat', installed_path(output)])
         check_installed(output, data, installed)

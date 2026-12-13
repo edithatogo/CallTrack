@@ -68,6 +68,8 @@ class PilotReadback(unittest.TestCase):
             paths = []
 
             def check_command(command, **kwargs):
+                self.assertEqual(Path(command[0]).parent, ROOT / '.local/android-sdk/build-tools/37.0.0')
+                self.assertIn(Path(command[0]).name, ('aapt2', 'apksigner'))
                 snapshot = Path(command[-1])
                 self.assertNotEqual(snapshot, source)
                 self.assertEqual(snapshot.read_bytes(), b'original')
