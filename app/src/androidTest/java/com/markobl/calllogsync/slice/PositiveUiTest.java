@@ -359,7 +359,8 @@ public class PositiveUiTest {
                 ui.await(
                         () -> ui.shown(verified, false) != null,
                         "Explicit confirmation did not report verified local delivery");
-                assertEquals("One confirmation must produce one event", 1, fixture.events(calendar));
+                assertEquals(
+                        "One confirmation must produce one event", 1, fixture.events(calendar));
                 assertTrue(
                         ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK));
                 awaitManualSelection(ui);
@@ -700,7 +701,7 @@ public class PositiveUiTest {
                         AccessibilityNodeInfo.CHECKED_STATE_FALSE,
                         ui.find(filter, true).getChecked());
             }
-            assertFalse(ui.find("auto_enable", true).isEnabled());
+            assertApplyDisabled(ui);
             ui.capture("settings-no-filters");
             ui.tapId("auto_incoming");
             ui.tapId("auto_missed");
@@ -741,7 +742,7 @@ public class PositiveUiTest {
                         {"open_recovery", "recovery_refresh_action"},
                     }) {
                 ui.tapId(route[0]);
-                ui.await(() -> ui.find(route[1], true) != null, "Destination route not rendered");
+                ui.await(() -> ui.shown(route[1], true) != null, "Destination route not rendered");
                 assertTrue(
                         ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK));
                 awaitUnconfirmedDraft(ui);
@@ -771,7 +772,8 @@ public class PositiveUiTest {
             scenario.close();
             scenario = ActivityScenario.launch(AutomaticSettingsActivity.class);
             ui.await(
-                    () -> ui.find("auto_outgoing", true) != null, "Reopened settings not rendered");
+                    () -> ui.shown("auto_outgoing", true) != null,
+                    "Reopened settings not rendered");
             assertFalse(active().enabled);
             assertEquals(enabled.generation, active().generation);
             ui.await(
@@ -792,6 +794,15 @@ public class PositiveUiTest {
         } finally {
             if (scenario != null) scenario.close();
         }
+    }
+
+    private void assertApplyDisabled(RenderedUi ui) {
+        ui.await(
+                () -> {
+                    AccessibilityNodeInfo apply = ui.shown("auto_enable", true);
+                    return apply != null && !apply.isEnabled();
+                },
+                "Apply must be visible and disabled");
     }
 
     private void awaitUnconfirmedDraft(RenderedUi ui) {
@@ -818,7 +829,7 @@ public class PositiveUiTest {
                 ActivityScenario.launch(CalendarSliceActivity.class)) {
             ui.await(
                     () ->
-                            ui.find(context().getString(R.string.slice_permission_needed), false)
+                            ui.shown(context().getString(R.string.slice_permission_needed), false)
                                     != null,
                     "Manual launcher did not report revoked calendar access");
             AccessibilityNodeInfo action = ui.shown("slice_log_latest", true);
@@ -830,8 +841,7 @@ public class PositiveUiTest {
         Activity activity = null;
         try {
             activity = open(instrumentation);
-            ui.await(() -> ui.find("auto_enable", true) != null, "Settings missing");
-            assertFalse(ui.find("auto_enable", true).isEnabled());
+            assertApplyDisabled(ui);
             assertFalse(active().enabled);
             ui.capture("settings-calendar-revoked");
             ui.tapId("auto_access_action");
