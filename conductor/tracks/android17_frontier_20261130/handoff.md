@@ -613,3 +613,13 @@ wrap, the full Java format check and all four Android 17 settings
 tests passed, and both packages were removed. The pilot APK before
 signing was byte-identical. Verify CI on the updated draft without
 changing protection or deploying to the phone.
+
+The same lane owns the settings test correction in `PositiveUiTest.java`.
+The extended emulator journey reached the system-bar check with calendar
+access revoked. Verify the access action and absent picker there, retain
+the granted picker check and repeat the affected device journey.
+
+On the isolated Android 17 guest, the system-bar, permission, filter,
+confirmation, pause, reopen and restoration journeys passed in sequence
+with the same initial grants as the settings suite. Both test packages
+were removed. Recheck the full suite and protected draft on this change.

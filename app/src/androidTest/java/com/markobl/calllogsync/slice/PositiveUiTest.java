@@ -419,9 +419,10 @@ public class PositiveUiTest {
             HistoricalImportActivity.class,
             ReceiptRecoveryActivity.class
         };
+        boolean hasCalendarAccess = calendarGranted();
         String[] ids = {
             "auto_access_action",
-            "slice_calendar_picker",
+            hasCalendarAccess ? "slice_calendar_picker" : "slice_calendar_access",
             "import_calendar_picker",
             "recovery_refresh_action"
         };
@@ -434,6 +435,17 @@ public class PositiveUiTest {
             final String id = ids[i];
             try {
                 ui.await(() -> ui.find(id, true) != null, "Screen missing: " + names[i]);
+                if (activity instanceof CalendarSliceActivity && !hasCalendarAccess) {
+                    assertTrue(
+                            "Calendar access action must remain enabled",
+                            ui.shown(id, true).isEnabled());
+                    assertNull(
+                            "Calendar picker must be hidden before access",
+                            ui.find("slice_calendar_picker", true));
+                    assertFalse(
+                            "Manual writes require calendar access",
+                            ui.shown("slice_log_latest", true).isEnabled());
+                }
                 ui.capture("system-bars-" + names[i]);
                 RenderedUi.assertComposeRoot(instrumentation, activity);
                 AccessibilityNodeInfo viewport = ui.find("calltrack_screen", true);
