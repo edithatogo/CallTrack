@@ -657,3 +657,50 @@ each verified removal. The runner confirmed that no benchmark, test
 runner or pilot remained. The test used no personal provider data, original
 app databases, settings changes or sensitive permission grants. Physical
 account coverage, spoken verification and remote delivery remain separate.
+
+## Home and route layout verification on 15 December 2026
+
+Signed source `46db72a9` implements the [approved layouts](../../../docs/mockups/2026-12-14-calltrack-routes.html)
+on the Track 33 branch. The first action precedes the tools and is fully
+inside both tested phone viewports with a minimum 48 dp touch target.
+A saved policy provides the automatic switch label. No label is inferred
+while its state is unknown. Held rows show the saved mode and reason
+separately from local verification. Checking a calendar and stopping
+retries have separate actions. Suppression still requires confirmation.
+
+Four initial presentation assertions failed against the earlier screens.
+A fifth case showed that a held automatic route could look active. The
+first emulator run exposed a missing Android accessibility label on the
+settings link in large-text RTL mode. The shared dashboard link now
+exposes its action label directly. A 20-case rerun passed. The architecture
+test now parses the separate Java 17 Telecom fixture at its compile level.
+It stays in both architecture checks. The app language level and host
+Unsafe restriction are unchanged.
+
+The final offline Gradle run passed detekt, ktlint, ktfmt, Android lint
+(zero errors, zero warnings, two existing read-only composable hints),
+and all 434 JVM tests with no skips, including 11 exact Roborazzi cases.
+Compare the five changed renders, four unchanged references and two new
+states with the earlier source using the repository interpreter.
+
+```sh
+.venv/bin/python -m scripts.review_screens e61fd5b1
+```
+
+The self-contained gallery at `.local/screen-review-e61fd5b1.html`
+uses synthetic inputs. All eleven selectors worked at 375 and 1150 pixels
+without horizontal overflow. The three gallery tests passed. Host renders
+do not qualify persisted settings, provider access or delivery.
+
+A fresh read-only Android 17 guest ran 21 instrumentation cases on
+the final debug pair. They covered manual access and selection, large
+text and RTL touch, independent source sections, recovery callbacks,
+settings, back navigation, journal, callbacks, account persistence and
+annotation editing. All passed. Both package digests matched before
+cleanup and both apps were confirmed absent afterwards. The guest exited.
+Local logs and exact APK fingerprints are in
+`.local/ux-20261215/native-final/` and `.local/ux-20261215/final-checks.log`.
+
+No personal phone, pilot installation or release operation was involved.
+The previous physical measurements predate these screens. Track 36
+performance and Track 33 physical acceptance remain separate.

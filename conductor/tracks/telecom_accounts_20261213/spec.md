@@ -130,3 +130,15 @@ Package discovery alone cannot distinguish accounts. Prefer public Telecom
 handles and permitted subscription metadata over adding a calling service.
 A provider that recycles an indistinguishable handle without any changed
 metadata cannot prove continuity. Confirm changes through a new review.
+
+## Approved visual refinement on 15 December 2026
+
+Put calendar setup before secondary tools. Keep one primary next step,
+a truthful summary of saved automatic logging and the warning about
+provider sync. Leave destinations unselected on first use. Keep journal
+access independent of calendar permission. Align route modes beside
+calendar names where space permits. Keep coverage, delivery and held
+route reasons distinct. Explain the read-only calendar check and
+separate stopping retries from checking, preserving its confirmation.
+Use the existing dynamic Material theme and support narrow windows,
+large text, both themes and keyboard and screen reader navigation.

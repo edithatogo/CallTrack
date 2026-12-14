@@ -73,3 +73,10 @@ spoken verification, protected CI and dedicated Track 36 traces remain open.
 ## Private pilot acceptance
 
 - [~] Offer progressive permissions, no default calendar and independent review mode per source and destination. Retain limited functionality on denial. Verify all phases with Track 36 before device deployment.
+
+## Visual refinement — 15 December 2026
+
+- [x] Apply the [approved layouts](../../../docs/mockups/2026-12-14-calltrack-routes.html)
+  to the home, routing and recovery screens. Preserve behavioural guards,
+  inspect synthetic renders and exercise the affected Android 17 paths.
+  [Local and emulator evidence](qualification.md#home-and-route-layout-verification-on-15-december-2026) for `46db72a9`.

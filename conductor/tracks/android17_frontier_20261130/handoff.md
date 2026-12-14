@@ -553,3 +553,29 @@ No production UI change, pilot deployment, push or publication.
 The Conductor link check passed in the checkout. Its isolated test
 fixture omitted `docs/mockups`, so this lane also includes the mockup
 directory in `tests/test_verify_conductor.py` for the same link checks.
+
+## Home, routing and recovery refinement — 15 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes at `e61fd5b1`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Own Track 33 Compose presentation, UI resources, related test fixtures,
+screenshot references and Conductor evidence. Implement the approved
+[layout review](../../../docs/mockups/2026-12-14-calltrack-routes.html).
+Use the dedicated isolated Android 17 guest only. Leave the phone,
+deployment, distribution and all provider and policy logic unchanged.
+
+This lane also owns `scripts/review_screens.py` and its unit test.
+Build a repeatable offline comparison from synthetic Roborazzi
+references, including previously untested saved and held states.
+
+The full JVM suite found the pre-existing Java 17 Telecom fixture
+cannot be parsed by the architecture test's default parser. Own the
+targeted parser correction in `ComposeArchitectureTest.kt`. Keep the
+fixture in the Material and View checks, with no app language change.
+
+Include the eight original dashboard vectors in `ASSET_PROVENANCE.md`.
+
+Signed source `46db72a9` passed the [home and route checks](../telecom_accounts_20261213/qualification.md#home-and-route-layout-verification-on-15-december-2026).
+The final Android 17 test pair was removed and both isolated guests
+exited. The personal phone was untouched. No device operation is
+active. Tracks 33 and 36 remain open. No deployment, push or release.
