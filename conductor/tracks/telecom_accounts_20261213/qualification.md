@@ -468,3 +468,36 @@ The checks did not inspect either original app's private database.
 This closes the isolated routing and recovery task. Physical SIM and app
 coverage, live call and calendar delivery, spoken accessibility and pilot
 verification remain open. The owner requested no pilot deployment.
+
+## Source change before activation on 14 December 2026
+
+Signed source `f9ecb436` adds an instrumentation check for a source
+changing between preview and confirmation. The synthetic account matched
+one eligible call. Changing only the subscription made both preview
+counts zero. The exact account was absent in the guest's live directory.
+Submitting the earlier selection through `AutomaticScheduling.activate`
+raised `Account changed`. The saved settings snapshot was identical
+before and after that attempt.
+
+The exact selector `com.markobl.calllogsync.slice.AccountPilotNativeTest`
+passed all three methods on the private Android 17 guest. The first
+preflight waited for the guest lock screen to clear before any installation.
+The debug APK matched the earlier `43132f40` digest. The new instrumentation
+APK had SHA-256
+`6bc04cb4c21a4dbaf556f1ce69f1ec0b5299c6e6cefc36e03531d2b866fe88f3`.
+Both packages were removed and absence confirmed before guest shutdown.
+This covers a synthetic subscription change and the actual activation
+guard. A physical SIM swap and live provider coverage remain open.
+
+The [profiled phone checks](../release_performance_20261213/qualification.md#managed-memory-investigation-on-14-december-2026)
+also repeated the isolated draft, pause, restart and receipt assertions
+on both variants. No debug APK or instrumentation runner was installed
+on the phone. Both original installations matched after each test.
+The pilot remains undeployed.
+
+The final host run passed 451 tests with
+`.venv/bin/python -m unittest discover -s tests -q`. Strict offline
+Gradle builds passed runtime attribution for both benchmark variants,
+debug assembly, instrumentation assembly, detekt, ktfmt and ktlint.
+Both debug and benchmark lint reported zero errors, zero warnings and
+two hints. The scoped secret scans were clean.

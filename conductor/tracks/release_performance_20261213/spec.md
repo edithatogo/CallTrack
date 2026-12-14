@@ -102,3 +102,52 @@ hashes and grants. All raw receipts stay under `.local/single-phone/`.
 The personal phone comparison measures the app window and process. The
 trace and peak-memory requirements above remain separate. Keep pilot
 installation and live call or calendar checks outside this command.
+
+## App-only preview profiling
+
+Use the benchmark-only activity with the two private test APKs. The
+profiler records checkpoints alongside the synthetic Room workload and
+uses a separate preview to sample the worker stack. The application and
+pilot source sets contain no profiler. Keep timing trials separate because
+both sampling and counters can affect runtime behaviour.
+
+For a fresh build use the [same two Gradle invocations](#personal-phone-comparison)
+and place their APKs in `.local/single-phone/profiles/build/false/` and
+`.local/single-phone/profiles/build/true/`. With the optimised build last,
+copy `app/build/outputs/mapping/benchmark/mapping.txt` into the true
+directory. Retain the exact R8 mapping. A changed APK or mapping needs a
+matching successful rehearsal. Set `ANDROID_HOME` to the qualified SDK.
+
+```sh
+.venv/bin/python -m scripts.profile_single_phone --rehearse
+.venv/bin/python -m scripts.report_preview_profile "$GUEST_PROFILE_FOLDER"
+```
+
+Close the verified guest before connecting the one unlocked owner phone.
+The same USB, identity, no-replacement and cleanup checks apply. Use the
+folder printed by each capture under `.local/single-phone/profiles/`.
+The optional `--build` argument selects an alternative private directory
+containing the same false and true subdirectories.
+
+```sh
+.venv/bin/python -m scripts.profile_single_phone --phone
+.venv/bin/python -m scripts.report_preview_profile "$PHONE_PROFILE_FOLDER"
+```
+
+Each build uses ART speed-profile compilation. Three phone runs record
+counters. Each starts a fresh process and runs a preview, scroll, two
+more previews in the same process and a 500 ms idle interval. Each preview
+uses 10,000 fictional rows. The first preview records every fifth page.
+No collection is forced. Read the GC count and reclaimed bytes before
+interpreting changes in managed heap usage.
+
+The private HTML and Markdown reports show wall and process CPU time,
+managed allocations and reclamation, GC activity, managed and native heap
+levels, and anonymous RSS. CPU includes all process threads. ART counters
+are approximate. The separate stack run samples up to 64 stacks from the
+preview thread at a nominal five millisecond interval. The report uses
+Android retrace for the optimised build and shows callers and observed
+waits. A source hit does not assign CPU or allocations to that line.
+The counter timelines use relative microseconds and can be viewed locally
+as Chrome trace JSON. They do not contain system trace data, account
+records, package inventories or caller names. Keep all raw files private.

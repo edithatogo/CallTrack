@@ -38,7 +38,8 @@ verification, protected CI and Track 36 hardware measurements remain open.
 
 - [~] Task: Write failing Compose and delivery tests for simultaneous selection, zero destinations, overlapping routes, stale review, pause and permission loss.
   - [x] Share one calendar across SIM A and an app. Route SIM B separately. Replace SIM A, then assert that only its route is held, the app still delivers and its receipt survives retry.
-  - [~] Exercise unchanged labels after replacement, unavailable calendars, duplicate rows, pending writes, process death and a source change between preview and activation.
+  - [~] Exercise unchanged labels after replacement, unavailable calendars, duplicate rows, pending writes and process death.
+  - [x] Check the [source change before activation](qualification.md#source-change-before-activation-on-14-december-2026) using a synthetic subscription replacement and native settings readback in `f9ecb436`.
 - [x] Task: Implement the complete route list and isolate delivery failures.
   - [x] Show each source, selected calendars and separate discovery, observed-history and delivery status. Keep system settings reachable with zero discovered apps and explain deletion risk before navigation.
   - [x] Reuse the [Track 31 review](../routing_rules_20261129/spec.md) and invalidate stale previews. Apply edits to future calls only after confirmation. Preserve direction filters, exclusions, redaction, calendar bindings and pause controls.

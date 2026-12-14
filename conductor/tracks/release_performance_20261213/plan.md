@@ -13,7 +13,8 @@ See [local results for `43132f40`](qualification.md) and the open hardware gate.
 - [x] Verify a test-key update, Room import checkpoint, serialised paused routing state and WorkManager result across process restart.
 - [x] Rehearse the [personal phone comparison](spec.md#personal-phone-comparison) for both verified builds and both ART modes, including process exits, synthetic preview and removal.
 - [x] Collect eight app-only trials per build and ART mode on the owner's phone. Verify the existing packages before and after, then report these measurements separately from the trace comparison. See [phone comparison for `e9300791`](qualification.md#owner-phone-comparison-on-14-december-2026).
-- [ ] Record eight repetitions per case on the same dedicated phone for each build, retain the raw measurements and traces, and compare matched results. Investigate the [higher anonymous memory on the phone](qualification.md#memory-finding-and-next-check) with matched launch, preview and scroll measurements.
+- [x] Investigate the [higher anonymous memory on the phone](qualification.md#managed-memory-investigation-on-14-december-2026) with matched launch, preview, scroll and repeat measurements. Rehearse the benchmark-only profiler and verify the two original installations after cleanup. Signed source `f9ecb436`.
+- [ ] Record eight repetitions per case on the same dedicated phone for each build, retain the raw measurements and traces, and compare matched results. Check peak memory and retained usage across multiple collections separately from post-scroll readings.
 - [ ] Qualify the preserving update under the intended signing identity before pilot deployment.
 
 See [pilot qualification](../telecom_accounts_20261213/qualification.md) for the baseline and packaging checks.

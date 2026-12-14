@@ -203,3 +203,101 @@ The temporary app was removed after each case and the guest shut down.
 The personal phone run completes the app-only task. Keep the dedicated
 trace comparison, peak-memory investigation and preserving update under
 the intended signing identity open. No pilot was installed.
+
+## Managed memory investigation on 14 December 2026
+
+The 61% difference came from measuring the two builds on opposite
+sides of the first garbage collection. We saw this timing in all three
+counter trials and the independent stack trial per build on the owner
+phone. The evidence explains this particular snapshot. It does not
+establish why ART chose different collection times or rule out longer-term
+retention.
+
+### Reversing the build order
+
+Before changing the fixture, we ran the exact [phone comparison](#owner-phone-comparison-on-14-december-2026)
+APKs once each with their packaged profiles, optimised first. Anonymous
+RSS after scrolling was 94.60 MiB optimised and 59.40 MiB baseline.
+Package-scoped `dumpsys meminfo --local -d` recorded these private dirty
+pages in KiB. These categories have different accounting from anonymous RSS.
+
+| Build and heap | After launch | After scroll | Five seconds idle |
+|---|---:|---:|---:|
+| Baseline managed | 3,928 | 4,580 | 4,604 |
+| Optimised managed | 2,848 | 41,192 | 41,224 |
+| Baseline native | 8,304 | 10,712 | 10,504 |
+| Optimised native | 8,312 | 15,356 | 15,372 |
+
+The six app-scoped readbacks and both original installation comparisons
+are covered by `.local/single-phone/profile-2220/summary.json`, SHA-256
+`9333fe4d9ed1c084f98b8eb411d3fe067f4e5fbe553d5211a71f00a788cc324f`.
+The difference persisted with the order reversed. The guest comparison
+above cannot substitute for this phone measurement.
+
+### Profiling the same workload
+
+Signed source `f9ecb436` adds [opt-in profiling](spec.md#app-only-preview-profiling)
+to the benchmark source set. The production and pilot sources are unchanged.
+The profiler uses Android [runtime counters](https://developer.android.com/reference/android/os/Debug#getRuntimeStat(java.lang.String))
+and [process CPU time](https://developer.android.com/reference/android/os/Process#getElapsedCpuTime()).
+The first local static check rejected a forced collection. We removed that
+call and measured two more previews in the same process. A guest preflight
+also stopped on an unconfirmed notification denial and removed its test
+copy. The final rehearsal verified denial on both builds. Normal unsampled
+trials and both profiling modes passed on the private guest.
+
+The median values below come from three counter-only processes per build.
+They exclude the separate stack sampling run. Heap usage is measured in
+MiB. Allocated and reclaimed bytes are approximate, cumulative ART counter
+differences across each stated interval.
+
+| Phone measurement | Baseline | Optimised |
+|---|---:|---:|
+| Managed allocation during the first 10,000-row preview | 35.89 | 35.86 |
+| Anonymous RSS at the end of preview cancellation | 99.83 | 93.82 |
+| Reclaimed from cancellation through scrolling | 42.43 | 0.00 |
+| Managed heap used after scrolling | 6.27 | 47.49 |
+| Anonymous RSS after scrolling | 58.40 | 93.88 |
+| Reclaimed on the second preview | 0.00 | 44.07 |
+| Anonymous RSS after the second preview | 101.03 | 93.21 |
+| Anonymous RSS after the third preview and 500 ms idle | 140.91 | 132.79 |
+
+The optimised build was already below baseline before scrolling and was
+below baseline again after one more preview. The first preview allocated
+almost the same amount in both builds. A late collection changes the
+apparent winner. Both were above their initial levels after three previews.
+A longer test across multiple collections is needed for a retention claim.
+Keep the dedicated peak-memory comparison open. Leave the bounded reader,
+production collection policy and release optimisation unchanged on this evidence.
+
+The separate preview worker stack sample found 29 of 60 optimised samples
+nearest `SqliteImportStore.kt:105`. All 29 showed a wait. Of 54 baseline
+samples, 28 were nearest that line and 26 showed a wait. This is the
+`runBlocking` boundary for the Room transaction. These samples cannot assign
+database CPU or allocated bytes to the waiting line. The private report
+includes sampled identity hashing and binding work. Do not compare
+instrumented timing directly with the original benchmark.
+
+### Profile receipts
+
+Use the [profiling commands](spec.md#app-only-preview-profiling) with
+`--build .local/single-phone/profile-2220/build`. The private
+`.local/single-phone/profiles/` directories retain APKs, mappings,
+counter and stack data, offline HTML and Markdown reports, and trace JSON.
+The host validates the guest hashes before a phone install. The owner
+report has four tables. Its six relative-time traces were checked against
+the recorded RSS values. The reports contain no original app inventory.
+
+| Item | SHA-256 |
+|---|---|
+| Baseline APK | `efae4253743452e10f0716f40a35fb71ab2863c7e6422e4ba9f00df52542c745` |
+| Optimised APK | `c01216c2dc41757fa275ee6a3143643aa2b668b195c0eb32ced88ae8eb056527` |
+| `guest-9raqqn2n/profile.json` | `2e01630ecefbbc26da249bde4a115e678bd65329b3de60d6f6e71d095c3891d3` |
+| `phone-hx6xopwu/profile.json` | `a18a52c99937d26fc012fbf501fd429c156e6164e7de79a42eb9ac516c0366ba` |
+| `phone-hx6xopwu/report.html` | `183f7d1d79ddfd171d17d7971645dcac1b9a8723d5dc344183a14100244c4aff` |
+
+Both profiled builds passed paused route recovery. The original two
+installations matched the earlier snapshot across all four temporary
+phone removals, including the reverse-order diagnostic. The benchmark,
+runner and pilot were absent at final readback. Only app-scoped data was
+collected. No settings, grants or personal providers were changed.

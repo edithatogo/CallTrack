@@ -400,3 +400,26 @@ Guest cleanup and shutdown are complete. This chat has released the phone.
 No device operation is pending. Keep the separate hardware trace and memory
 investigation open alongside the remaining Track 33 and signing checks.
 No pilot deployment, push or publication.
+
+## Memory profiling — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the investigation from
+`87a00192` in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Scope is the isolated benchmark build, host profiler and tests, private
+Android 17 guest and Tracks 33 and 36. Start with the exact rehearsed
+APK pair in reverse order on the owner phone. Collect only test process
+metrics and verify both original installations after removal. Keep personal
+providers, settings, system traces and the pilot outside the phone tests.
+
+The same chat also owns the focused `AccountPilotNativeTest` source
+and its debug instrumentation only on the private guest. Check the
+activation guard after a previously previewed exact source disappears.
+
+At the checkpoint for signed `f9ecb436` the [memory investigation](../release_performance_20261213/qualification.md#managed-memory-investigation-on-14-december-2026)
+and the [activation guard check](../telecom_accounts_20261213/qualification.md#source-change-before-activation-on-14-december-2026)
+passed. Android collected the two builds at different times. Keep peak
+and longer-term retention measurements separate. Both original packages
+matched after each removal. The private guest is stopped. No phone
+operation is pending. The owner phone is released. Keep both tracks
+in progress for outstanding live coverage, spoken review, dedicated
+trace and signing checks. No pilot deployment, push or publication.
