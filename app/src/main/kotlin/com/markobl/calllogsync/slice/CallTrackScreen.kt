@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -193,6 +194,7 @@ private fun CallTrackAppBar(@StringRes title: Int, onNavigateUp: (() -> Unit)?) 
 internal enum class ButtonStyle {
     Filled,
     Tonal,
+    Stop,
     Outlined,
     Text,
 }
@@ -219,8 +221,21 @@ internal fun ActionButton(
 
     when (style) {
         ButtonStyle.Filled -> Button(onClick, target, enabled, content = content)
+
         ButtonStyle.Tonal -> FilledTonalButton(onClick, target, enabled, content = content)
+
         ButtonStyle.Outlined -> OutlinedButton(onClick, target, enabled, content = content)
+
+        ButtonStyle.Stop ->
+            TextButton(
+                onClick,
+                target,
+                enabled,
+                colors =
+                    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                content = content,
+            )
+
         ButtonStyle.Text -> TextButton(onClick, target, enabled, content = content)
     }
 }

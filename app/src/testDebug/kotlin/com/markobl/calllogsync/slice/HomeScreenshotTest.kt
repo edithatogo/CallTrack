@@ -63,6 +63,12 @@ class HomeScreenshotTest {
                 target.bottom - target.top >= 48.dp &&
                 target.right - target.left >= 48.dp,
         )
+        val review = compose.onNodeWithTag("open_reviews").getUnclippedBoundsInRoot()
+        val journal = compose.onNodeWithTag("open_journal").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Setup before review and journal tools",
+            target.bottom <= review.top && review.bottom <= journal.top,
+        )
         compose.onRoot().captureReference(filename)
     }
 }

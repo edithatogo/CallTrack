@@ -1,14 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -20,14 +27,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.markobl.calllogsync.R
 
@@ -61,50 +75,146 @@ internal fun RouteSections(
         key(section.source) {
             var open by rememberSaveable { mutableStateOf(false) }
             StatusCard {
-                SectionHeading(section.label)
-                Text(section.coverage, style = MaterialTheme.typography.bodySmall)
-                val selected = section.rows.filter { it.choice != RouteChoice.OFF }
-                if (selected.isEmpty()) Text(stringResource(R.string.routes_none))
-                if (!open) {
-                    selected.forEach { row ->
-                        Text(
-                            listOfNotNull(
-                                    row.label,
-                                    stringResource(row.choice.label()),
-                                    row.hold,
-                                    row.receipt,
-                                )
-                                .joinToString(" · "),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                }
-                ActionButton(
-                    stringResource(
-                        if (open) R.string.routes_hide else R.string.routes_show,
-                        section.label,
-                    ),
-                    "auto_source_$index",
-                    enabled && section.rows.isNotEmpty(),
-                    { open = !open },
-                    ButtonStyle.Tonal,
+                SourceHeader(section, index, enabled, open) { open = !open }
+                Text(
+                    section.coverage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (open) {
-                    section.rows.forEachIndexed { number, row ->
+                if (section.rows.none { it.choice != RouteChoice.OFF }) {
+                    Text(
+                        stringResource(R.string.routes_none),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                section.rows.forEachIndexed { number, row ->
+                    if (open || row.choice != RouteChoice.OFF) {
+                        val tag = "route_${index}_$number"
                         HorizontalDivider()
-                        Text(row.label, style = MaterialTheme.typography.titleSmall)
-                        row.hold?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        if (row.choice != RouteChoice.OFF) {
-                            Text(row.receipt, style = MaterialTheme.typography.bodySmall)
-                        }
-                        RouteOptions(section.label, row, "route_${index}_$number", enabled) {
-                            onEdit(RouteEdit(section.source, row.token, it))
+                        CalendarRoute(row, tag, open)
+                        if (open) {
+                            RouteOptions(section.label, row, tag, enabled) {
+                                onEdit(RouteEdit(section.source, row.token, it))
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SourceHeader(
+    section: RouteSection,
+    index: Int,
+    enabled: Boolean,
+    open: Boolean,
+    toggle: () -> Unit,
+) {
+    val action =
+        stringResource(if (open) R.string.routes_hide else R.string.routes_show, section.label)
+    val disclosure =
+        stringResource(
+            if (open) R.string.calendar_picker_expanded else R.string.calendar_picker_collapsed,
+        )
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val turn by animateFloatAsState(if (open) 90f * direction else 0f, label = "source disclosure")
+    val active = enabled && section.rows.isNotEmpty()
+    Row(
+        Modifier.fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag("auto_source_$index")
+            .semantics {
+                testTagsAsResourceId = true
+                heading()
+                text = AnnotatedString(action)
+                stateDescription = disclosure
+            }
+            .clickable(enabled = active, role = Role.Button, onClick = toggle),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            painterResource(R.drawable.dashboard_routes),
+            contentDescription = null,
+            modifier =
+                Modifier.size(38.dp)
+                    .background(
+                        MaterialTheme.colorScheme.secondaryContainer,
+                        MaterialTheme.shapes.medium,
+                    )
+                    .padding(8.dp),
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+        Text(
+            section.label,
+            modifier = Modifier.weight(1f).clearAndSetSemantics {},
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (active) {
+            Icon(
+                painterResource(R.drawable.material_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.rotate(turn),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CalendarRoute(row: RouteRow, tag: String, open: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                row.label,
+                modifier = Modifier.align(Alignment.CenterVertically).padding(end = 8.dp),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            if (!open || row.hold != null) RouteMode(row, tag)
+        }
+        row.hold?.let {
+            Text(it, color = colors.error, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (row.choice != RouteChoice.OFF) {
+            Text(
+                row.receipt,
+                modifier = Modifier.testTag("${tag}_receipt"),
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RouteMode(row: RouteRow, tag: String) {
+    val colors = MaterialTheme.colorScheme
+    val mode = stringResource(row.choice.label())
+    val (container, ink) =
+        when {
+            row.hold != null -> colors.errorContainer to colors.onErrorContainer
+
+            row.choice == RouteChoice.AUTOMATIC ->
+                colors.primaryContainer to colors.onPrimaryContainer
+
+            else -> colors.tertiaryContainer to colors.onTertiaryContainer
+        }
+    val label = if (row.hold == null) mode else stringResource(R.string.dashboard_held, mode)
+    Text(
+        label,
+        modifier =
+            Modifier.testTag("${tag}_mode")
+                .background(container, MaterialTheme.shapes.medium)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        color = ink,
+        style = MaterialTheme.typography.labelMedium,
+    )
 }
 
 @Composable
@@ -117,7 +227,8 @@ private fun RouteOptions(
 ) {
     FlowRow(
         modifier = Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         RouteChoice.entries.forEach { choice ->
             val label = stringResource(choice.label())
@@ -131,6 +242,14 @@ private fun RouteOptions(
                             testTagsAsResourceId = true
                             text = AnnotatedString(description)
                         }
+                        .clip(MaterialTheme.shapes.large)
+                        .background(
+                            if (selected) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                        )
                         .selectable(selected, allowed, Role.RadioButton) { onSelect(choice) }
                         .heightIn(min = 48.dp)
                         .padding(horizontal = 6.dp),
@@ -138,7 +257,11 @@ private fun RouteOptions(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 RadioButton(selected, onClick = null, enabled = allowed)
-                Text(label, Modifier.clearAndSetSemantics {})
+                Text(
+                    label,
+                    Modifier.clearAndSetSemantics {},
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
     }

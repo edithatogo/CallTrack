@@ -28,6 +28,7 @@ class CalendarSliceActivity : ComponentActivity() {
 @Composable
 internal fun ManualLoggingScreen(
     activity: ComponentActivity,
+    policyEnabled: Boolean?,
     onOpenAutomatic: () -> Unit,
     onPreview: () -> Unit,
     model: ManualLoggingViewModel = hiltViewModel(),
@@ -48,6 +49,7 @@ internal fun ManualLoggingScreen(
     val state by model.uiState.collectAsStateWithLifecycle()
     ManualLoggingForm(
         state = state,
+        policyEnabled = policyEnabled,
         onRequestAccess = {
             if (activity.hasCalendarAccess()) {
                 model.refresh(calendarAccess = true)
@@ -76,6 +78,7 @@ internal fun ManualLoggingScreen(
 @Composable
 private fun ManualLoggingForm(
     state: ManualLoggingUiState,
+    policyEnabled: Boolean?,
     onRequestAccess: () -> Unit,
     onSelect: (String) -> Unit,
     onLogLatest: () -> Unit,
@@ -103,6 +106,7 @@ private fun ManualLoggingForm(
         onLogLatest = onLogLatest,
         onOpenAutomatic = onOpenAutomatic,
         hasCalendarAccess = access,
+        policyEnabled = policyEnabled,
     )
 }
 

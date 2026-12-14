@@ -46,3 +46,11 @@ current scope.
 The five launcher-resource edits change comments only. No image geometry,
 colours, icon references, app identity or runtime behaviour changes in this
 transition. A new candidate still needs source-bound packaging and acceptance.
+
+## Dashboard controls — 15 December 2026
+
+The eight `app/src/main/res/drawable/dashboard_*.xml` icons are original
+project artwork under Apache-2.0. Their editable geometry uses Android
+vector paths for calendar, routing, review, journal, callback, follow-up,
+notes and transfer. Compose supplies the theme colours. The existing
+Material chevron keeps its separate attribution.

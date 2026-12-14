@@ -16,6 +16,8 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -26,6 +28,7 @@ import com.dropbox.differ.SimpleImageComparator
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.markobl.calllogsync.R
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,6 +104,8 @@ class CoreScreensScreenshotTest {
             }
         }
         compose.onNodeWithTag("auto_source_0").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("route_1_0_mode").assertTextEquals("Automatic")
+        compose.onNodeWithTag("route_1_0_receipt").assertTextEquals("Local delivery unverified")
         compose.onRoot().captureReference("account-routes-dark-large-text.png")
     }
 
@@ -198,6 +203,13 @@ class CoreScreensScreenshotTest {
                 onOpenEvent = {},
             )
         }
+        val check = compose.onNodeWithTag("recovery_check_1").getUnclippedBoundsInRoot()
+        val open = compose.onNodeWithTag("recovery_open_event_1").getUnclippedBoundsInRoot()
+        val stop = compose.onNodeWithTag("recovery_suppress_1").getUnclippedBoundsInRoot()
+        assertTrue(
+            "Check before open, then stop retries",
+            check.bottom <= open.top && open.bottom <= stop.top,
+        )
     }
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -14,7 +14,6 @@ import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -216,33 +215,18 @@ private fun CallbackEntry(annotationId: String?, navigateUp: () -> Unit) {
 @Composable
 private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRoute) -> Unit) {
     CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
-        NavigationItem(stringResource(R.string.annotations_title), "open_annotations") {
-            openSection(CallTrackRoute.Annotations)
-        }
-        NavigationItem(stringResource(R.string.journal_open), "open_journal") {
-            openSection(CallTrackRoute.Journal)
-        }
-        NavigationItem(stringResource(R.string.portable_open), "open_annotation_portability") {
-            openSection(CallTrackRoute.AnnotationPortability)
-        }
-        NavigationItem(stringResource(R.string.callback_title), "open_callbacks") {
-            openSection(CallTrackRoute.Callbacks())
-        }
-        NavigationItem(stringResource(R.string.follow_up_title), "open_follow_up") {
-            openSection(CallTrackRoute.FollowUp)
-        }
-        NavigationItem(stringResource(R.string.review_title), "open_reviews") {
-            openSection(CallTrackRoute.Review)
-        }
-        ManualLoggingScreen(
-            activity,
-            onOpenAutomatic = { openSection(CallTrackRoute.Automatic) },
-            onPreview = { openSection(CallTrackRoute.Review) },
-        )
         HomeStatusScreen(
             onOpenSettings = { openSection(CallTrackRoute.Automatic) },
             onOpenRecovery = { openSection(CallTrackRoute.Recovery) },
-        )
+        ) { policyEnabled ->
+            ManualLoggingScreen(
+                activity,
+                policyEnabled,
+                onOpenAutomatic = { openSection(CallTrackRoute.Automatic) },
+                onPreview = { openSection(CallTrackRoute.Review) },
+            )
+            HomeTools(openSection)
+        }
     }
 }
 

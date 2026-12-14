@@ -97,10 +97,10 @@
         <item quantity="other">%1$s — %2$s. Tatsächliche Dauer %3$d Sekunden.</item>
     </plurals>
     <string name="recovery_item">%1$s\nKalender: %2$s\n%3$s</string>
-    <string name="recovery_check">Nur bestehende Wirkung prüfen</string>
-    <string name="recovery_suppress">Weitere Wiederholungen unterdrücken</string>
+    <string name="recovery_check">Kalender prüfen</string>
+    <string name="recovery_suppress">Wiederholungen stoppen…</string>
     <string name="recovery_suppress_confirm">Wiederholungen für diesen Anruf im gespeicherten Kalender unterdrücken? Ausstehende persönliche Anrufdaten werden entfernt. Terminidentität und Duplikatschutz bleiben erhalten. Kein Termin wird gelöscht. Diese Ansicht kann das Unterdrücken nicht rückgängig machen.</string>
-    <string name="recovery_open_event">Gespeicherten Termin in Kalender-App öffnen</string>
+    <string name="recovery_open_event">Termin im Kalender öffnen</string>
     <string name="recovery_open_failed">Eine Kalender-App konnte diesen Termin nicht öffnen. Er ist möglicherweise nicht verfügbar.</string>
     <string name="recovery_ready">Ausstehend — noch kein Einfügeversuch</string>
     <string name="recovery_inflight">Ergebnis des Einfügens ungewiss</string>
@@ -166,4 +166,11 @@
     <string name="journal_picker_start">Startdatum auswählen (einschließlich)</string>
     <string name="journal_picker_end">Enddatum auswählen (ausschließlich)</string>
     <string name="journal_picker_choose">Ausgewähltes Datum übernehmen</string>
+    <string name="dashboard_choose">Kalender auswählen</string>
+    <string name="dashboard_review">Anruf prüfen</string>
+    <string name="dashboard_on">Automatik an</string>
+    <string name="dashboard_off">Automatik aus</string>
+    <string name="dashboard_tools">Journal und Werkzeuge</string>
+    <string name="recovery_explain_check">Prüft, ob der Termin vorhanden ist, ohne ihn anzulegen oder zu ändern.</string>
+    <string name="dashboard_held">Angehalten · %1$s</string>
 </resources>
