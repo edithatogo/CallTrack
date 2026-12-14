@@ -52,3 +52,53 @@ distinct complete reports and matching model and firmware. These fields
 alone cannot identify a particular phone or verify fixture parity. Check
 those against the private measurement record. No device identifier appears
 in the comparison. A dry run cannot produce the required eight repetitions.
+
+## Personal phone comparison
+
+The owner authorised app-only qualification on a single phone on 14 December
+2026. Use the test-signed benchmark package with fictional history. Leave
+the system trace runner on a dedicated device. It changes the plugged-in
+display setting and requires wider access than the personal phone exercise.
+
+Build the two variants in the same checkout using the qualified local JDK,
+Android SDK and Gradle cache. Keep the resulting files private.
+
+```sh
+set -e
+umask 077
+for mode in false true; do
+  mkdir -p ".local/single-phone/$mode"
+  sh gradlew --offline --dependency-verification=strict --max-workers=2 \
+    :app:verifyRuntimeAttribution :app:assembleBenchmark -PoptimizedBenchmark="$mode"
+  cp app/build/outputs/apk/benchmark/app-benchmark.apk ".local/single-phone/$mode/"
+done
+```
+
+Run `.venv/bin/python -m scripts.qualify_single_phone --rehearse` on the
+private Android 17 guest `calltrack-17-peer-a` at emulator port 5586.
+Retain the receipt and close that guest before using
+`.venv/bin/python -m scripts.qualify_single_phone --phone` with just
+the owner's authorised USB transport. Keep the screen unlocked, power,
+orientation and temperature stable and the phone otherwise idle. Stop
+if the phone is unavailable or the package inventory differs. After a
+disconnect, check the last private receipt and installed bytes before
+any recovery. Never remove an installation of uncertain ownership.
+
+The two builds each use a fresh install with replacement disabled. The
+host checks the test signer, permitted capabilities, protected entry points,
+packaged notices and profiles and the installed bytes. Each build runs
+with ART verification only and again with the installed baseline profile.
+The private receipt records eight trials per case on hardware and one on
+the emulator. Every trial requires a cold start and a fresh in-process
+result. Report medians of Android launch TotalTime, elapsed preview time
+for 10,000 synthetic rows, the individual scroll P95 overruns and anonymous
+RSS sampled after scrolling. Record frame counts and dropped callbacks.
+Window overrun is total duration less the frame deadline. Negative values
+are within budget. A dropped callback means a missing measurement.
+
+The host verifies paused recovery across process exits, removes only its
+own hash-matched installation, then compares the original versions, APK
+hashes and grants. All raw receipts stay under `.local/single-phone/`.
+The personal phone comparison measures the app window and process. The
+trace and peak-memory requirements above remain separate. Keep pilot
+installation and live call or calendar checks outside this command.

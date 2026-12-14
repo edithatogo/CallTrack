@@ -343,3 +343,21 @@ fixture and package cleanup. Neither a dedicated Android 17 phone nor a
 registered benchmark runner was available. Retain both tracks in progress
 for physical and spoken verification, paired hardware measurements and
 protected checks on the reviewed commit. No branch was pushed.
+
+## Single-phone qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` continues in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` from `af2dc0b0`. Scope is the benchmark
+source set, local host runner and tests, and Tracks 33 and 36. Rehearse
+a synthetic, app-only comparison on the private emulator. On the owner's
+phone, limit changes to the temporary benchmark package. No change to
+existing packages, grants, personal providers or device settings. No pilot.
+
+At the checkpoint for signed source `e9300791`, both benchmark variants
+passed the [four emulator cases](../release_performance_20261213/qualification.md#personal-phone-rehearsal-on-14-december-2026)
+and [paused recovery](../telecom_accounts_20261213/qualification.md#single-phone-rehearsal-on-14-december-2026).
+The guest is stopped and both test installations are gone. No physical
+transport was available. There is no in-flight phone operation. Resume
+with the same APK pair and the [owner USB procedure](../release_performance_20261213/spec.md#personal-phone-comparison).
+Tracks 33 and 36 remain in progress. No pilot, push or publication.

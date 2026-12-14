@@ -109,3 +109,41 @@ for each build before comparing cold-start medians, scroll frame overrun
 P95, peak anonymous RSS and the 10,000-row preview. Keep the bounded reader
 pending that evidence. A test-key update cannot establish a preserving update
 under the intended pilot signing identity. The pilot remains uninstalled.
+
+## Personal phone rehearsal on 14 December 2026
+
+Signed source `e930079197145843dfdcdeca9e972356bb029d73` adds an app-only
+path for the owner's single phone. The production and pilot source sets
+are unchanged. See the [protocol](spec.md#personal-phone-comparison) and
+[route recovery checks](../telecom_accounts_20261213/qualification.md#single-phone-rehearsal-on-14-december-2026).
+
+| Benchmark build | SHA-256 | Frames in verify mode | Frames in profile mode |
+|---|---|---:|---:|
+| Baseline | `3017759fd2a5b45545de574f4a858b359341c603189aa3c6c60c6d6d21003a93` | 54 | 58 |
+| Optimised | `3ea1436387281c87edc287966c1921ae5e98b1e4a37271dc0934dee30a2577d7` | 56 | 78 |
+
+Both APKs passed signature, attribution, packaged profile, manifest and
+installed digest checks. The first rehearsal yielded no usable frame
+sample because the rows fitted on screen. A second exercise scrolled but
+produced no valid sample under load. The final build limits the
+viewport to 400 dp, scrolls for 2.5 seconds and requires ten or more
+frames per trial. A one-use trial token identifies the in-memory sample.
+An incomplete result cannot count as a successful run.
+
+On Android 17 (API 37.2) the emulator completed one cold start, one 10,000-row
+preview and one measured scroll per cell. ART reported the requested
+compilation modes. The four samples reported zero dropped callbacks.
+Both temporary installations were removed and their absence verified
+before shutting down the guest. The retained private receipt in
+`.local/single-phone/rehearsal-yfg748l_/receipt.json` has SHA-256
+`82a57e628a362e3faa0829ff94c8783a6aec620b758a329a92810c3f86ce7bf8`.
+
+The host suite passed 442 tests, including 13 single-phone guard tests.
+The final strict offline builds, attribution, detekt, formatting and
+benchmark lint passed. Lint reported zero errors, zero warnings and two
+hints. Both staged source scans were clean.
+
+ADB reported no physical device. Zero of 32 personal phone trials have
+run. Emulator frame counts establish measurement coverage only. No
+performance comparison or deployment decision follows from these samples.
+The dedicated hardware and signing checks above remain open.

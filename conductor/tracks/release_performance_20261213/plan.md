@@ -11,6 +11,8 @@ See [local results for `43132f40`](qualification.md) and the open hardware gate.
 - [x] Verify attribution and packaged licences for both builds, the runner identity and the profiles. Inspect the separate unsigned pilot.
 - [x] Rehearse the baseline and optimised cold start, scroll and synthetic preview with both compilation settings on Android 17.
 - [x] Verify a test-key update, Room import checkpoint, serialised paused routing state and WorkManager result across process restart.
+- [x] Rehearse the [personal phone comparison](spec.md#personal-phone-comparison) for both verified builds and both ART modes, including process exits, synthetic preview and removal.
+- [ ] Collect eight app-only trials per build and ART mode on the owner's phone. Verify the existing packages before and after, then report these measurements separately from the trace comparison.
 - [ ] Record eight repetitions per case on the same dedicated phone for each build, retain the raw measurements and traces, and compare matched results.
 - [ ] Qualify the preserving update under the intended signing identity before pilot deployment.
 

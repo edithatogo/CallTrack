@@ -417,3 +417,25 @@ requires no new runtime integration. Neither experiment grants write authority.
 ## Separate app-only check
 
 The optimised benchmark app launched and previewed 10,000 synthetic rows on Android 17 hardware. The test copy was removed. No sensitive permissions were granted. This single exercise does not establish paired performance or live delivery.
+
+## Single-phone rehearsal on 14 December 2026
+
+The [Track 36 rehearsal](../release_performance_20261213/qualification.md#personal-phone-rehearsal-on-14-december-2026)
+used the benchmark package only. The two builds exercised an initially
+empty route draft, independent review and automatic choices, one held
+app, changed calendar binding rejection and explicit recovery of the held
+route. The benchmark simulated the accounts without querying personal
+providers.
+
+Each build stored a fictional pending review and an existing route receipt
+with paused settings and a Room import. After the first verified process
+exit, the worker reported paused with zero deliveries and zero new reviews.
+After a second process exit the result reopened. At both checks an approval
+attempt while paused returned unresolved. The saved review, receipt,
+bindings and import checkpoint survived. This covers an injected review in
+private storage. The live provider, interactive approval and actual account
+coverage checks remain open.
+
+There was no authorised USB phone at the final readback. Neither existing
+installation could be compared on hardware. No phone settings, grants,
+app data or calendars were touched. Keep the pilot undeployed.
