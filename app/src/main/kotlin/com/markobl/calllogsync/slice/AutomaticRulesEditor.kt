@@ -136,6 +136,7 @@ internal class AutomaticRulesEditor(
                             callTypes.incoming,
                             callTypes.outgoing,
                             callTypes.missed,
+                            AccountDirectory.read(context),
                         )
                     withContext(Dispatchers.Main.immediate) {
                         if (attempt != ticket || !resumed) return@withContext

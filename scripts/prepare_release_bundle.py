@@ -24,6 +24,7 @@ AUDITS = (
     'conductor/tracks/release_20261020/adaptive-runtime-audit-20261125.json',
     'conductor/tracks/release_20261020/material-adaptive-runtime-audit-20261125.json',
     'conductor/tracks/release_20261020/nimbus-runtime-audit-20261130.json',
+    'conductor/tracks/release_20261020/pilot-runtime-audit-20261213.json',
 )
 SOURCES = 'qualification/release/runtime-sources.json'
 
@@ -73,6 +74,33 @@ def validate_inventory(actual, expected):
         return {(r['coordinate'], r['name'], r['sha256']) for r in rows}
     if not actual or keys(actual) != keys(expected):
         raise ValueError('Candidate runtime inventory differs from audited binary set')
+
+
+def validate_attribution(notice, actual, declarations):
+    reviewed = {}
+    for row in declarations.decode('utf-8').splitlines():
+        coordinate, _, licence = row.partition('\t')
+        if not licence.strip() or coordinate in reviewed:
+            raise ValueError('Missing or duplicated runtime attribution declaration')
+        reviewed[coordinate] = licence.strip()
+    rows = notice.decode('utf-8').splitlines()
+    header = '| Runtime coordinate | Licence declaration |'
+    if rows.count(header) != 1:
+        raise ValueError('Runtime attribution table missing or duplicated')
+    keys = []
+    for line in rows:
+        if line.startswith('|') and line not in (header, '|---|---|'):
+            fields = line.split('|')
+            if len(fields) != 4 or not fields[2].strip():
+                raise ValueError('Invalid attribution row')
+            coordinate = fields[1].strip()
+            if reviewed.get(coordinate) != fields[2].strip():
+                raise ValueError('Runtime attribution licence mismatch')
+            keys.append(coordinate)
+    if sorted(keys) != sorted(reviewed):
+        raise ValueError('Runtime attribution differs from reviewed licences')
+    if sorted(keys) != sorted({item['coordinate'] for item in actual}):
+        raise ValueError('Runtime attribution differs from release graph')
 
 
 def validate_source_inventory(sources, audited):
@@ -200,6 +228,8 @@ def run(output, build_receipt, inventory, source_cache):
     }
     if not required.issubset(legal):
         raise ValueError('Required licence/notices payload missing from committed source')
+    validate_attribution(legal['THIRD_PARTY_NOTICES.md'], actual,
+                         files.get('source/qualification/release/runtime-licences.tsv', b''))
     for name, data in legal.items():
         files['licences/' + name] = data
     prefix = 'source/qualification/release/licences/'

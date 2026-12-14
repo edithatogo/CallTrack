@@ -55,6 +55,7 @@ internal data class RoutingPreview(
             incoming: Boolean,
             outgoing: Boolean,
             missed: Boolean,
+            directory: AccountDirectory = AccountDirectory.EMPTY,
         ): RoutingPreview =
             RoutingPreview(
                 snapshot.capturedAt,
@@ -75,8 +76,8 @@ internal data class RoutingPreview(
                         )
                     Destination(
                         calendar,
-                        snapshot.calls.count(selected::includes),
-                        snapshot.calls.count(policy::includes),
+                        reviewRows(snapshot.calls, selected, directory).size,
+                        reviewRows(snapshot.calls, policy, directory).size,
                     )
                 },
             )

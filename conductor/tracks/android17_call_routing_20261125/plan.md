@@ -1,5 +1,10 @@
 # Android 17 call routing plan
 
+[Track 33](../telecom_accounts_20261213/index.md) plans individual SIM and
+app account selection and combined previews. The existing single-source
+import remains the upgrade baseline. Track 23 owns physical call attribution
+and calendar readback for each route actually exercised.
+
 - [x] Map native source and destination APIs and preserve the existing release scope.
 - [x] Exercise source matching, preserved activation, and independent recovery. Implement opt-in routing in the existing automatic settings screen.
 - [x] Run source-matched host and API 37 emulator acceptance, including rendered controls, migration and process recovery. Complete protected hosted checks.
@@ -39,3 +44,9 @@ malformed app-component/carrier-sentinel fix, paired synthetic regression result
 existing routing/recovery checks and exact native reproduction steps. This
 checkpoint does not close named-app automatic delivery, unattended pickup,
 physical-call or independent Outlook cloud readback acceptance.
+
+## Private pilot acceptance
+
+- [~] Offer an unsynced LOCAL calendar after confirmation and disclose Calendar Provider visibility. Verify writable identity and replacement. Record local readback separately from Google, Outlook, Exchange and DAVx5 remote checks.
+
+See [pilot qualification](../telecom_accounts_20261213/qualification.md) for tested scope and remaining checks.

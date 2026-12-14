@@ -47,3 +47,7 @@ committed rules are loaded after process recreation and need a fresh review befo
 reactivation. Opening settings and choosing a time profile do not enable logging.
 Legacy settings without `RoutingPolicy` decode unchanged; unknown policy versions
 and enum names fail closed. No destructive migration or settings reset is added.
+
+## Approved pilot extension
+
+Require explicit approval per review candidate. Recheck the call, generation, source, disclosure rules and bound destination. Test overlapping routes, stale and cancelled approval and restart with zero unauthorised writes.

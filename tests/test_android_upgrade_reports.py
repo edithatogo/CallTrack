@@ -35,10 +35,13 @@ class AndroidBenchmarkReportTest(unittest.TestCase):
         for method, (group, metric, statistic, _) in performance.MEASURES.items():
             for profile in ('true', 'false'):
                 runs = [[1, 2], [3, 4]] if group == 'sampledMetrics' else [1, 2]
+                runs *= 4
+                memory = {'memoryRssAnonMaxKb': {'runs': [1, 2] * 4, 'maximum': 2}}
                 cases.append({'name': f'{method}[withBaselineProfile={profile}]',
                               'params': {'withBaselineProfile': profile},
                               'className': 'org.calltrack.benchmark.CallTrackBenchmark',
-                              'repeatIterations': 2, group: {metric: {statistic: 1.5, 'runs': runs}}})
+                              'repeatIterations': 8, group: {metric: {statistic: 1.5, 'runs': runs}}})
+                cases[-1].setdefault('metrics', {}).update(memory)
         return {'context': {'build': {'model': 'Fixture', 'fingerprint': 'fixture',
                                       'version': {'sdk': 37}}}, 'benchmarks': cases}
 

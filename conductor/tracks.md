@@ -1,4 +1,4 @@
-# Tracks registry — current Android 17 scope (2026-12-08 UTC)
+# Tracks registry — current Android 17 scope (2026-12-13 UTC)
 
 **Authority:** [active-scope.json](active-scope.json) · [native architecture](architecture-android17.md). The [former nine-stage execution order](future-architecture.md) is a historical evidence ordering only. A deferred track is not active merely because an old plan has unchecked items.
 
@@ -342,3 +342,15 @@ operational intervals. See #205–#208 for their current owner records.
 Completed baseline/parity/python research and historical Android 26/33/36 evidence remain in [archive](archive/index.md). Older Android versions are *not supported targets* in active CI; their schema upgrade fixtures still protect existing user data. Python runtime selection comes from `.python-version`, not copied prose.
 
 **Evidence discipline:** link exact immutable historical receipts or Actions run artifact, identify source SHA and test command, and keep one current checkpoint per accepted change. Do not replicate large JSON test logs as a second mutable evidence copy.
+
+## Account-aware pilot and independent research
+
+---
+
+- [~] **Track 33 — Account-aware call sources**. R36 covers independent SIM and app routes, confirmed multi-source previews and review of uncertain accounts. [Track 33 specification and plan](tracks/telecom_accounts_20261213/index.md)
+
+- [x] **Track 34 — Supplementary VoIP discovery**. R37 · [Track 34](tracks/supplementary_voip_20261213/index.md)
+
+- [x] **Track 35 — Extended calendar connectivity**. R38 · [Track 35](tracks/calendar_connectivity_20261213/index.md)
+
+- [~] **Track 36 — Performance and release optimisation**. R39 · [Track 36](tracks/release_performance_20261213/index.md)

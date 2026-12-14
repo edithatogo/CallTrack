@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.compose
 import androidx.test.platform.app.InstrumentationRegistry
 import com.markobl.calllogsync.R
+import com.markobl.calllogsync.settings.CallTrackSettings
+import com.markobl.calllogsync.settings.PendingReview
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.runBlocking
@@ -24,6 +26,45 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class JournalWidgetTest {
+    @Test
+    fun widgetRecoveryUsesOnlyCurrentAggregateStateAfterOptIn() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val settings = ActivationControl.Settings(4, true, 91, "UTC", 0, true, true, true)
+        val model =
+            CallTrackSettings.newBuilder()
+                .setAutomatic(AndroidActivationStore.encode(settings))
+                .addReviews(
+                    PendingReview.newBuilder()
+                        .setGeneration(4)
+                        .setSource("sensitive-source")
+                        .setHeld(true),
+                )
+        val attempt = WorkStatus(4, 12, "private-token", WorkStatus.Code.FAILED, 2, 1, 1)
+        model.setExecution(attempt.toProto())
+        assertEquals(
+            app.getString(R.string.shortcut_journal_short),
+            widgetSummary(app, model.build()),
+        )
+        model.setWidgetStatus(true)
+        val label = widgetSummary(app, model.build())
+        val warning = app.getString(R.string.recovery_title)
+        assertTrue(label.contains(warning))
+        assertTrue(label.contains(app.getString(R.string.tile_active)))
+        assertFalse(label.contains("sensitive-source"))
+        assertFalse(label.contains("private-token"))
+        model.clearExecution()
+        assertTrue(widgetSummary(app, model.build()).contains(warning))
+        model.clearReviews().setExecution(attempt.toProto().toBuilder().setReview(0))
+        assertTrue(widgetSummary(app, model.build()).contains(warning))
+        model.setExecution(attempt.toProto().toBuilder().setGeneration(3))
+        assertFalse(widgetSummary(app, model.build()).contains(warning))
+        model.setExecution(attempt.toProto().toBuilder().setCode("COMPLETE").setReview(0))
+        assertEquals(
+            app.getString(R.string.widget_summary, app.getString(R.string.tile_active), 2, 0),
+            widgetSummary(app, model.build()),
+        )
+    }
+
     @Test
     fun journalWidgetIsDiscoverableAndHasNoPeriodicRefresh() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

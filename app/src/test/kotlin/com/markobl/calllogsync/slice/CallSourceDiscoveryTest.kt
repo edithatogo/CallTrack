@@ -81,7 +81,7 @@ class CallSourceDiscoveryTest {
         assertEquals(
             listOf(
                 AndroidCallSources.App(installed, "Installed candidate", false),
-                AndroidCallSources.App(configured, configured, false),
+                AndroidCallSources.App(configured, configured, false, installed = false),
             ),
             apps,
         )
@@ -133,8 +133,8 @@ class CallSourceDiscoveryTest {
 
         assertEquals(
             listOf(
-                AndroidCallSources.App(configured, configured, false),
-                AndroidCallSources.App(observed, observed, true),
+                AndroidCallSources.App(configured, configured, false, installed = false),
+                AndroidCallSources.App(observed, observed, true, installed = false),
             ),
             AndroidCallSources.apps(context, setOf(configured, CallRecord.PHONE)),
         )
@@ -146,7 +146,7 @@ class CallSourceDiscoveryTest {
         provider.result = { rows("phone", "org..calls", observed) }
 
         assertEquals(
-            listOf(AndroidCallSources.App(observed, observed, true)),
+            listOf(AndroidCallSources.App(observed, observed, true, installed = false)),
             AndroidCallSources.apps(context),
         )
         assertEquals(1, provider.queries)
@@ -177,8 +177,8 @@ class CallSourceDiscoveryTest {
         assertEquals(
             listOf(
                 AndroidCallSources.App(installed, "Installed candidate", false),
-                AndroidCallSources.App(configured, configured, false),
-                AndroidCallSources.App(observed, observed, true),
+                AndroidCallSources.App(configured, configured, false, installed = false),
+                AndroidCallSources.App(observed, observed, true, installed = false),
             ),
             AndroidCallSources.apps(context, setOf(configured)),
         )
@@ -194,8 +194,8 @@ class CallSourceDiscoveryTest {
         assertEquals(
             listOf(
                 AndroidCallSources.App(installed, "Installed candidate", false),
-                AndroidCallSources.App(configured, configured, false),
-                AndroidCallSources.App(observed, observed, true),
+                AndroidCallSources.App(configured, configured, false, installed = false),
+                AndroidCallSources.App(observed, observed, true, installed = false),
             ),
             AndroidCallSources.apps(context, setOf(configured)),
         )
@@ -209,7 +209,7 @@ class CallSourceDiscoveryTest {
 
         provider.result = { null }
         assertEquals(
-            listOf(AndroidCallSources.App(observed, observed, false)),
+            listOf(AndroidCallSources.App(observed, observed, false, installed = false)),
             AndroidCallSources.apps(context, setOf(observed)),
         )
 
@@ -222,7 +222,7 @@ class CallSourceDiscoveryTest {
         assertEquals(
             listOf(
                 AndroidCallSources.App(installed, "Installed candidate", false),
-                AndroidCallSources.App(configured, configured, false),
+                AndroidCallSources.App(configured, configured, false, installed = false),
             ),
             apps,
         )

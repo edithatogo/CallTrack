@@ -11,3 +11,7 @@ Use the shared Calendar Provider for local and account-backed calendars. Existin
 New automatic routes bind to native account and calendar identity columns. CalendarContract asserts the writable identity and inserts the event in one provider batch. A replacement calendar row with a reused numeric ID needs its own approval.
 
 Source references are [Android unified call history](https://developer.android.com/develop/connectivity/telecom/call-log-integration), [Android account attribution](https://source.android.com/docs/core/connect/third-party-call-apps#call-log-entries-from-third-party-calling-apps) and [Android package visibility](https://developer.android.com/training/package-visibility/declaring).
+
+## Approved pilot extension
+
+Offer an unsynced LOCAL calendar after confirmation and disclose Calendar Provider visibility. Verify writable identity and replacement. Record local readback separately from Google, Outlook, Exchange and DAVx5 remote checks.

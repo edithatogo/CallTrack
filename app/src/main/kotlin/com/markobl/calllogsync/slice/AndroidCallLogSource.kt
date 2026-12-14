@@ -56,6 +56,41 @@ private constructor(context: Context?, includeAppCalls: Boolean, app: String?) :
 
     override fun namespace(): String = AndroidSettingsStore(context).namespace()
 
+    internal fun observedAccounts(directory: AccountDirectory): Set<String> {
+        permission()
+        val limit = PagedCalls.MAX_PAGE_SIZE
+        val columns =
+            arrayOf(Calls.UUID, Calls.PHONE_ACCOUNT_COMPONENT_NAME, Calls.PHONE_ACCOUNT_ID)
+        return context.contentResolver
+            .query(
+                uri.buildUpon()
+                    .appendQueryParameter(Calls.LIMIT_PARAM_KEY, limit.toString())
+                    .build(),
+                columns,
+                pageQuery(null, null, false, limit),
+                null,
+            )
+            .use { cursor ->
+                checkNotNull(cursor)
+                buildSet {
+                    var count = 0
+                    while (count++ < limit && cursor.moveToNext()) {
+                        val component = cursor.getString(1)?.let(ComponentName::unflattenFromString)
+                        val group =
+                            if (cursor.isNull(0)) {
+                                CallRecord.PHONE
+                            } else {
+                                component?.packageName ?: continue
+                            }
+                        add(group)
+                        directory
+                            .match(component?.flattenToString(), cursor.getString(2), group)
+                            ?.let(::add)
+                    }
+                }
+            }
+    }
+
     internal fun observedAppPackages(): Set<String> {
         permission()
         val query = pageQuery("${Calls.UUID} IS NOT NULL", null, false, PagedCalls.MAX_PAGE_SIZE)
@@ -228,6 +263,16 @@ private constructor(context: Context?, includeAppCalls: Boolean, app: String?) :
                 if (cursor.isNull(presentation)) null else cursor.getInt(presentation),
                 cursor.getString(cursor.getColumnIndexOrThrow(Calls.PHONE_ACCOUNT_ID)),
                 source,
+                cursor
+                    .getColumnIndex(Calls.PHONE_ACCOUNT_COMPONENT_NAME)
+                    .takeIf { it >= 0 }
+                    ?.let { index ->
+                        cursor
+                            .getString(index)
+                            ?.let(ComponentName::unflattenFromString)
+                            ?.flattenToString()
+                    },
+                appMarker.takeIf { it >= 0 }?.let(cursor::getString),
             )
         }
 
