@@ -17,9 +17,11 @@ and signing material out of Git.
 
 The [14 December evidence for `e6103c3f`](qualification.md#routing-checkpoint-on-14-december-2026)
 covers the following software checkpoints on the dedicated emulator.
-Account changes use injected identities. The remaining phase 3 work is a
-live registration change during approval and spoken TalkBack verification.
-Track 36 and physical acceptance remain open.
+Account changes use injected identities. The [follow-up at `43132f40`](qualification.md#routing-and-accessibility-follow-up-on-14-december-2026)
+exercised an emulator modem call, pending review across process death, a
+secure lock, the tile and widget, phone-state revocation during approval,
+and TalkBack keyboard focus. A live account swap, withheld history, spoken
+verification, protected CI and Track 36 hardware measurements remain open.
 
 ## Phase 2 — Discover sources and preserve existing choices (AC1, AC4)
 

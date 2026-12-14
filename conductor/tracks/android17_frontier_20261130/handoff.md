@@ -325,3 +325,21 @@ cover synthetic routes, recovery and cleanup on an isolated API 37.2 guest.
 This checkout has no active device operation. The next work is the remaining
 accessibility, physical-account and Track 36 qualification. No push, phone
 installation, release, cloud change or trigger promotion took place.
+
+## Track 33 and 36 qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` continues in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` from `58584fb8`. This lane owns
+targeted routing and performance checks, benchmark fixtures, associated
+tests and the two track records. First verify baseline and optimised packages
+on the isolated emulator. No pilot deployment, release or shared settings
+change. Dedicated hardware and hosted checks are separate.
+
+The [routing follow-up](../telecom_accounts_20261213/qualification.md#routing-and-accessibility-follow-up-on-14-december-2026)
+and [benchmark record](../release_performance_20261213/qualification.md)
+cover signed checkpoint `43132f40`. The private emulator is stopped after
+fixture and package cleanup. Neither a dedicated Android 17 phone nor a
+registered benchmark runner was available. Retain both tracks in progress
+for physical and spoken verification, paired hardware measurements and
+protected checks on the reviewed commit. No branch was pushed.

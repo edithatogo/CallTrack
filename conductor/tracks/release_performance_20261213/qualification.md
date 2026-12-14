@@ -1,0 +1,111 @@
+# Track 36 qualification on 14 December 2026
+
+## Tested source
+
+Signed checkpoint `43132f4097c2a44170e9cb0d88ec2bc587d66f2a` follows `58584fb8`. All builds used the same
+checkout, Android SDK 37.1 compilation target and fixture source. The runtime
+was an isolated Android 17 API 37.2 emulator. No physical phone, remote
+provider or release signing identity was used. See the
+[Track 33 device checks](../telecom_accounts_20261213/qualification.md#routing-and-accessibility-follow-up-on-14-december-2026)
+for the separately exercised debug app.
+
+| APK | Bytes | SHA-256 |
+|---|---:|---|
+| Baseline | 36,619,288 | `64464fd2daebd03cc19cb2c6c52f0733aae37234fa32ce9daf7a99e328601c9c` |
+| Optimised | 5,523,927 | `ad3b7a1e73f44ba46378f150f5d8eda87aa54cbcb998f1a40474d86ceb063688` |
+| Common runner | 51,042,049 | `81022d705d217ad5c91e08ba6233b6c15cde281b2a57897b527adf5637540392` |
+| Unsigned pilot | 5,495,267 | `96d776b722ab577ae40211e78584362202fd594b03642c45dcaeaea893e2d333` |
+
+The two benchmark APKs use `org.calltrack.community.dev.benchmark`.
+Both signatures verified against the same test certificate. Neither APK
+is debuggable or requests call-log, phone-state or calendar permissions.
+Both passed the runtime attribution, licence inventory, ZIP and profile
+checks. The baseline contained three DEX files and profile and metadata
+of 11,883 and 684 bytes. The optimised package contained one DEX file and
+9,803 and 1,235 bytes respectively. R8 and resource shrinking reduced
+the benchmark APK size by 84.9%. Timing and memory remain unmeasured on
+the required hardware.
+
+## Reproduction
+
+Use the [project environment](../telecom_accounts_20261213/qualification.md#build-and-identity).
+For each build use `mode=false` then `mode=true`, retaining each APK and
+the runner privately before switching modes. Confirm the dedicated emulator
+is the only connected device before running connected tests.
+
+```sh
+./gradlew --dependency-verification=strict --offline -PoptimizedBenchmark="$mode" :app:verifyRuntimeAttribution :app:assembleBenchmark :macrobenchmark:assembleBenchmark
+./gradlew --dependency-verification=strict --offline -PoptimizedBenchmark="$mode" :macrobenchmark:verifyBenchmark -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.dryRunMode.enable=true
+```
+
+Both final APKs passed all six dry-run cases with zero errors, failures or
+skips. After an earlier baseline rehearsal, the final optimised build ran
+first, then the final baseline. Each run used a fresh installation and
+the same byte-identical runner. Both pairs matched the retained APKs.
+The checks covered cold launch, scrolling and the 10,000-row Room preview
+with both compilation settings. Each case yielded one trace and its expected
+timing and memory fields. The guest had no test packages or synthetic
+provider rows remaining at shutdown.
+
+The private SHA-256 manifests cover each JUnit report, six trace files and
+six metric messages. The baseline manifest digest is
+`68a9fa1039a2e946b7f2676aa2dcd36f47268ff06ed7c76e21ee0543f6cede79`.
+The optimised manifest digest is
+`3256544f49429bcfef8cdea261b32a3b5265b1df416c6764ba82953c487c3075`.
+The dry runs only exercise the harness. No performance comparison or
+speedup follows from these single-iteration emulator results.
+
+## Preserving update
+
+The original benchmark fixture accepted an unknown operation as ordinary
+history setup. A generic success result could therefore conceal a missing
+check. The benchmark-only receiver now acknowledges the requested checkpoint
+explicitly. It remains protected by `android.permission.DUMP`. No fixture
+was added to the pilot.
+
+On a fresh dedicated guest, confirm that the benchmark package is absent.
+Install the baseline and use the following command with `step=seed`.
+Force-stop the benchmark app, install the optimised APK over it with
+`adb install -r`, then use `step=verify` and `step=reopen`, each after
+a force-stop. Verify the installed base APK digest after each installation.
+Require result code -1 and the requested step name as result data.
+
+```sh
+adb -s "$serial" shell am broadcast --include-stopped-packages --es checkpoint "$step" -n org.calltrack.community.dev.benchmark/com.markobl.calllogsync.slice.BenchmarkHistoryFixture
+```
+
+The baseline acknowledged `seed` and stored a fictional Room import
+checkpoint and a paused version 2 route with review and held sources.
+The optimised installation acknowledged `verify`. It recovered the import
+period and phase, the same activation generation, sources, modes and binding.
+WorkManager created and ran the production worker. It returned PAUSED with
+zero deliveries and zero reviews. After another process restart, `reopen`
+verified the stored status and route and import state again. Both installed
+digests matched the table. The test package was removed.
+
+## Checks on the final tree
+
+```sh
+./gradlew --dependency-verification=strict --offline --max-workers=1 -PoptimizedBenchmark=true detekt :app:lintDebug :app:lintBenchmark :app:testDebugUnitTest :app:verifyRoborazziDebug :app:assemblePilot :app:verifyRuntimeAttribution --continue
+.venv/bin/python -m scripts.verify_pilot_apk app/build/outputs/apk/pilot/app-pilot-unsigned.apk --inspect-only
+```
+
+The parallel build failed in benchmark unit-test lint when the pilot KSP
+output `AnnotationDao_Impl.kt` was absent during regeneration. After checking
+the generated source, the serial run passed with the same tasks and strict
+dependency verification. Lint reported zero errors, zero warnings and two
+hints per variant. All 430 JVM tests in 75 suites passed without skips.
+Formatting, detekt, screenshots and attribution passed. Gitleaks and
+TruffleHog reported no secrets in this source change. The pilot passed
+inspection only. Its signature and installed bytes have not been verified.
+
+## Open hardware gate
+
+Use the [paired protocol](spec.md#comparing-the-retained-runs) on one
+dedicated Android 17 phone, with a private record of device identity, build
+digests, fixture, orientation, charging and thermal conditions. Retain both
+raw trace sets. Require eight repetitions per case and compilation mode
+for each build before comparing cold-start medians, scroll frame overrun
+P95, peak anonymous RSS and the 10,000-row preview. Keep the bounded reader
+pending that evidence. A test-key update cannot establish a preserving update
+under the intended pilot signing identity. The pilot remains uninstalled.

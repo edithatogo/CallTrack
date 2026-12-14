@@ -1,5 +1,67 @@
 # Account-aware Android 17 pilot qualification
 
+## Routing and accessibility follow-up on 14 December 2026
+
+The [Track 36 package results](../release_performance_20261213/qualification.md)
+and the following checks share the same local branch. The only production
+change after `e6103c3f` in this follow-up distinguishes an account from a
+group with the same display name. The ordinal depends on the available
+accounts. It never identifies a SIM slot or participates in matching.
+
+### Telecom, review and recovery
+
+An isolated API 37.2 guest named `calltrack-17-peer-a` used the debug
+and instrumentation APKs from [the first checkpoint](#build-and-identity).
+`PeerCallAcceptanceTest` prepared two synthetic local calendars and one
+enabled Telecom account. The emulator modem simulated an incoming call.
+The guest answered and disconnected it, and Android recorded an eight-second
+incoming call. No provider row was inserted by the fixture. The exact account
+matched. This exercises one emulated SIM and provides no physical or VoIP evidence.
+
+The checks used the [instrumentation command](#emulator-results) with the
+same private token, `-e expected 1 -e direction 1` and the following methods.
+
+| Step | Observation |
+|---|---|
+| `prepare`, `pendingAndNotification` | One verified automatic event, zero review events. The review alert was secret, had generic text and an immutable in-app action. |
+| `lockedReviewCannotWrite` | The initial screen-off probe found an unsecured guest. The test stopped at its precondition. With a temporary secure lock on this guest, Android reported the device locked. Approval failed closed and the candidate remained pending. |
+| Force-stop, unlock, `approveAfterRestart`, `verifyCounts` | A new process retained the pending call. Approval verified one event on each calendar. Duplicate approval had no effect. |
+| `widgetOptInRoundTrip` | A bound widget showed the opted-in summary, hid it when opted out and restored it on opt-in. The guest binding grant was revoked. |
+| Quick Settings | The tile changed from enabled to paused, then enabled in a new generation. The original tile list was restored. Counts remained one and one. |
+
+With the activation dialog open after a rules preview, revoking phone-state
+access closed the app. The previous generation remained active. The exact
+account's two routes were held while the general Phone routes remained
+configured. Restoring access and reopening retained both holds and both
+events. This tests access loss during approval. A physical account swap and
+a calling app withholding its history remain unverified.
+
+### Account names and accessibility
+
+Both section controls initially read “Choose calendars for Phone calls”.
+After a preserving debug update to `43132f40`, they read “Choose calendars
+for Phone calls” and “Choose calendars for Phone calls · Account 1”.
+With both sections open, each radio control exposed its own source, calendar
+and action. English and German resources contain the new account label.
+The installed debug APK matched SHA-256
+`b15f399c05ae2acfba7fa8aee2877e270b1b78a80ac392f2966544e286c9b14b`.
+The instrumentation APK was byte-identical to the earlier one.
+All 11 `AccountPilotTest` tests passed, including group and account label
+collisions and reordering. Native counts remained one and one.
+
+The Android CLI layout service initially conflicted with the test runner's
+accessibility connection. Stopping that service allowed the read-only
+count check to pass. TalkBack then bound with touch exploration active.
+Visual inspection confirmed keyboard focus on the launcher, logging screen
+and delivery review. This headless guest had no audio. Spoken accuracy
+and a complete human screen-reader walkthrough remain open.
+
+The guest's temporary lock was removed, accessibility settings restored
+and the CLI layout helper removed. The test's `cleanup` method cleared both
+calendars. After deleting the single matching simulated call, the call,
+calendar and event providers were empty. Both debug packages were removed.
+No phone or cloud account participated.
+
 ## Routing checkpoint on 14 December 2026
 
 Local signed commit `e6103c3fba1e3b2241d5b94ceab8837c9710192e` on

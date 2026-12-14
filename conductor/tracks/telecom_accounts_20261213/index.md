@@ -4,7 +4,7 @@
 
 The owner approved planning on 13 December 2026. Implementation is approved. Deploy only after the separate pilot passes qualification. No existing build has been qualified for R36.
 
-The [14 December checkpoint](qualification.md#routing-checkpoint-on-14-december-2026)
+The [14 December follow-up](qualification.md#routing-and-accessibility-follow-up-on-14-december-2026)
 covers the local Android 17 implementation. Users can expand several SIMs
 and participating apps together, choose a mode for each calendar and
 preview selected calls before writing. Uncertain account bindings remain

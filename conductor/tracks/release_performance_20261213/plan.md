@@ -4,4 +4,14 @@
 - [~] Bind attribution to resolved runtime artifacts. Compare eight paired cold starts and scrolls, memory and import with matching fixtures and hardware. Check minified installs, profiles, resource shrinking, Room, Hilt, serialization, WorkManager, preserving upgrades and recovery. Keep bounded reads unless Paging demonstrates a measurable advantage.
 - [x] Record the tested scope, results and remaining limitations.
 
+## 14 December 2026 checkpoint
+
+See [local results for `43132f40`](qualification.md) and the open hardware gate.
+
+- [x] Verify attribution and packaged licences for both builds, the runner identity and the profiles. Inspect the separate unsigned pilot.
+- [x] Rehearse the baseline and optimised cold start, scroll and synthetic preview with both compilation settings on Android 17.
+- [x] Verify a test-key update, Room import checkpoint, serialised paused routing state and WorkManager result across process restart.
+- [ ] Record eight repetitions per case on the same dedicated phone for each build, retain the raw measurements and traces, and compare matched results.
+- [ ] Qualify the preserving update under the intended signing identity before pilot deployment.
+
 See [pilot qualification](../telecom_accounts_20261213/qualification.md) for the baseline and packaging checks.
