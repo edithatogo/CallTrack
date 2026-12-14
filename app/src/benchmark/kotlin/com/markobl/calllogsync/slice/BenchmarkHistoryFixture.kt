@@ -12,6 +12,8 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.markobl.calllogsync.settings.PendingReview
+import com.markobl.calllogsync.settings.RouteReceipt
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -23,6 +25,11 @@ import kotlinx.coroutines.withTimeout
 /** Populate only the benchmark APK's private import history before measuring a scroll. */
 class BenchmarkHistoryFixture : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.getBooleanExtra("sample", false)) {
+            resultData = latestSample
+            resultCode = Activity.RESULT_OK
+            return
+        }
         val result = goAsync()
         thread(name = "benchmark-history") {
             try {
@@ -91,6 +98,7 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
                 restored.phase == session.phase,
         )
         check(paused.same(settings.get()))
+        checkPendingReview(context, paused, step)
         if (step == "seed") return
         val statuses = AndroidWorkStatusStore(context)
         if (step == "verify") {
@@ -102,6 +110,42 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
         val status = checkNotNull(statuses.read(paused.generation))
         check(status.code == WorkStatus.Code.PAUSED && status.delivered == 0 && status.review == 0)
         check(paused.same(settings.get()))
+    }
+
+    private fun checkPendingReview(
+        context: Context,
+        paused: ActivationControl.Settings,
+        step: String,
+    ) {
+        val store = AndroidSettingsStore(context)
+        val call = CallRecord("benchmark", "1", 1L, 10L, 1, null, null, 1, null)
+        val review =
+            PendingReview.newBuilder()
+                .setVersion(1)
+                .setGeneration(paused.generation)
+                .setCalendar(1L)
+                .setBinding(paused.calendarBindings.getValue(1L))
+                .setRowId(1L)
+                .setStart(call.start)
+                .setFingerprint(reviewFingerprint(call))
+                .setSource(CallRecord.PHONE)
+                .build()
+        val receipt =
+            RouteReceipt.newBuilder()
+                .setGeneration(paused.generation)
+                .setCalendar(1L)
+                .setSource("org.calltrack.fictional")
+                .build()
+        if (step == "seed") {
+            store.update { state ->
+                check(state.reviewsCount == 0 && state.routeReceiptsCount == 0)
+                state.toBuilder().addReviews(review).addRouteReceipts(receipt).build()
+            }
+        } else {
+            check(RouteReviewStore(context).approve(review) == DeliveryEvidence.UNRESOLVED)
+        }
+        val saved = store.read()
+        check(saved.reviewsList.single() == review && saved.routeReceiptsList.single() == receipt)
     }
 
     private fun verifyWorker(context: Context, generation: Long) = runBlocking {
@@ -121,30 +165,6 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
             info?.state == WorkInfo.State.SUCCEEDED &&
                 info.outputData.getString("status") == "PAUSED",
         )
-    }
-
-    private fun measurePreview(store: SqliteImportStore) {
-        val source =
-            object : PagedCalls.Source {
-                override fun namespace() = "benchmark"
-
-                override fun upper() = at(ROWS)
-
-                override fun at(id: Long) =
-                    CallRecord(namespace(), id.toString(), id, 10L, 1, null, null, 1, null)
-
-                override fun page(afterExclusive: Long, upperInclusive: Long, limit: Int) =
-                    (maxOf(1L, afterExclusive + 1)..minOf(
-                                upperInclusive,
-                                maxOf(1L, afterExclusive + 1) + limit - 1,
-                            ))
-                        .map(::at)
-            }
-        val importer = HistoricalImport(store, source, null, null)
-        var session = importer.start(1L, "UTC", 0, ROWS + 1, true, true, true)
-        repeat((ROWS / PAGE_SIZE).toInt()) { session = importer.preview(session.id, PAGE_SIZE) }
-        check(session.count == ROWS && session.phase == HistoricalImport.Phase.PREVIEW)
-        importer.cancel(session.id)
     }
 
     private fun fictionalSession(index: Int): HistoricalImport.Session {
@@ -169,10 +189,36 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
         )
     }
 
-    private companion object {
-        const val WORK_TIMEOUT_MS = 7000L
-        const val PAGE_SIZE = 500
-        const val ROWS = 10000L
-        const val SESSION_COUNT = 12
+    companion object {
+        @Volatile internal var latestSample: String? = null
+
+        internal fun measurePreview(store: SqliteImportStore) {
+            val source =
+                object : PagedCalls.Source {
+                    override fun namespace() = "benchmark"
+
+                    override fun upper() = at(ROWS)
+
+                    override fun at(id: Long) =
+                        CallRecord(namespace(), id.toString(), id, 10L, 1, null, null, 1, null)
+
+                    override fun page(afterExclusive: Long, upperInclusive: Long, limit: Int) =
+                        (maxOf(1L, afterExclusive + 1)..minOf(
+                                    upperInclusive,
+                                    maxOf(1L, afterExclusive + 1) + limit - 1,
+                                ))
+                            .map(::at)
+                }
+            val importer = HistoricalImport(store, source, null, null)
+            var session = importer.start(1L, "UTC", 0, ROWS + 1, true, true, true)
+            repeat((ROWS / PAGE_SIZE).toInt()) { session = importer.preview(session.id, PAGE_SIZE) }
+            check(session.count == ROWS && session.phase == HistoricalImport.Phase.PREVIEW)
+            importer.cancel(session.id)
+        }
+
+        private const val WORK_TIMEOUT_MS = 7000L
+        private const val PAGE_SIZE = 500
+        private const val ROWS = 10000L
+        private const val SESSION_COUNT = 12
     }
 }

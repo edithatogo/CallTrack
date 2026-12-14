@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: Apache-2.0
+import unittest
+from unittest.mock import Mock
+
+from scripts import qualify_single_phone as phone
+
+
+class SinglePhoneTest(unittest.TestCase):
+    def test_manifest_rejects_permission_creep_and_wrong_packages(self):
+        good = (
+            f"package: name='{phone.APP}' versionCode='14'\nsdkVersion:'37'\n"
+            "targetSdkVersion:'37'\nuses-permission: name='android.permission.WAKE_LOCK'\n"
+        )
+        phone.validate_badging(good)
+        for damaged in [
+            good.replace(phone.APP, name) for name in (*phone.EXISTING, phone.PILOT)
+        ] + [
+            good + "application-debuggable\n",
+            good.replace("targetSdkVersion:'37'", "targetSdkVersion:'36'"),
+            good + "uses-permission: name='android.permission.INTERNET'\n",
+            good + "uses-permission-sdk-23: name='android.permission.READ_CALL_LOG'\n",
+            good + "uses-permission: name='android.permission.WRITE_CALENDAR'\n",
+        ]:
+            with self.assertRaises(ValueError):
+                phone.validate_badging(damaged)
+
+    def test_only_one_live_usb_device_for_phone(self):
+        row = "unit device usb:2-1 product:unit model:unit transport_id:4"
+        self.assertEqual("4", phone.transport(row, False))
+        for inventory in (
+            "",
+            row + "\n" + row,
+            row.replace("device", "unauthorized"),
+            row.replace("unit device", "emulator-5586 device"),
+            row.replace("usb:2-1 ", ""),
+        ):
+            with self.assertRaises(ValueError):
+                phone.transport(inventory, False)
+
+    def test_only_a_verified_owned_install_can_be_removed(self):
+        for dirty in (None, "changed"):
+            device = Mock()
+            device.present.return_value = True
+            device.digest.return_value = dirty
+            with self.assertRaises(ValueError):
+                phone.remove_owned(device, "approved")
+            device.remove.assert_not_called()
+
+    def test_no_replacement_or_cleanup_of_existing_package(self):
+        device = Mock()
+        device.present.return_value = True
+        with self.assertRaises(ValueError):
+            phone.install_new(device, "apk", "approved")
+        device.install.assert_not_called()
+        device.remove.assert_not_called()
+
+    def test_uncertain_install_does_not_trigger_automatic_uninstall(self):
+        device = Mock()
+        device.present.return_value = False
+        device.install.side_effect = TimeoutError()
+        with self.assertRaises(TimeoutError):
+            phone.install_new(device, "apk", "approved")
+        device.remove.assert_not_called()
+        device.install.assert_called_once()
+
+    def test_results_must_belong_to_this_iteration(self):
+        token = "0" * 32
+        row = f'Broadcast completed: result=-1, data="{token}:12,18,0,0.5,18400"'
+        self.assertEqual(18, phone.parse_sample(row, token)["frames"])
+        for bad in (
+            row.replace(token, "x"),
+            row.replace("-1", "0"),
+            row.replace("18,0", "0,0"),
+            row.replace("0.5", "nan"),
+            row.replace("18400", "0"),
+            row.replace("12,", "0,"),
+        ):
+            with self.assertRaises(ValueError):
+                phone.parse_sample(bad, token)
+
+    def test_rehearsal_or_incomplete_run_cannot_become_phone_evidence(self):
+        sample = {
+            "cold_ms": 120,
+            "preview_ms": 41,
+            "frames": 18,
+            "dropped": 0,
+            "p95_ms": 1,
+            "rss_kb": 12100,
+        }
+        data = {name: [sample.copy() for _ in range(8)] for name in phone.CASES}
+        self.assertEqual(4, len(phone.summary(data, 8)))
+        data[phone.CASES[0]].pop()
+        with self.assertRaises(ValueError):
+            phone.summary(data, 8)
+
+    def test_phone_refuses_different_or_partial_rehearsal(self):
+        hashes = {"baseline": "a", "optimised": "b"}
+        proof = {
+            "kind": "emulator-rehearsal",
+            "completed": True,
+            "clean": True,
+            "baseline_paused_restart": True,
+            "optimised_paused_restart": True,
+            "apks": hashes,
+            "samples": {case: [1] for case in phone.CASES},
+        }
+        self.assertTrue(phone.rehearsed(proof, hashes))
+        for changes in (
+            {"kind": "usb-app-only"},
+            {"completed": False},
+            {"clean": False},
+            {"optimised_paused_restart": False},
+            {"apks": {}},
+            {"samples": {}},
+        ):
+            self.assertFalse(phone.rehearsed(proof | changes, hashes))
+
+    def test_cleanup_on_measurement_failure_is_scoped_to_verified_app(self):
+        import hashlib
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        device = Mock(rehearse=True)
+        device.fixture.return_value = "Broadcast completed: result=-1"
+        device.present.side_effect = [False, True, True, False]
+        device.snapshot.return_value = {"original": "unchanged"}
+        device.trial.side_effect = ValueError("No result")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "test.apk"
+            path.write_bytes(b"apk")
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            device.digest.return_value = digest
+            proof = path.with_suffix(".json")
+            with self.assertRaisesRegex(ValueError, "No result"):
+                phone.qualify(device, {"baseline": path}, {"baseline": digest}, proof)
+            device.remove.assert_called_once_with()
+            self.assertEqual(2, device.snapshot.call_count)
+            self.assertFalse(json.loads(proof.read_text())["completed"])
+
+    def test_changed_installation_stops_the_next_build(self):
+        import hashlib
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        device = Mock(rehearse=True)
+        device.fixture.return_value = "Broadcast completed: result=-1"
+        device.present.side_effect = [False, True, True, False]
+        device.snapshot.side_effect = [{"original": "before"}, {"original": "changed"}]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "test.apk"
+            path.write_bytes(b"apk")
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            device.digest.return_value = digest
+            device.trial.return_value = {}
+            with self.assertRaisesRegex(ValueError, "Existing installation changed"):
+                phone.qualify(
+                    device,
+                    {"baseline": path, "optimised": path},
+                    {"baseline": digest},
+                    path.with_suffix(".json"),
+                )
+            device.install.assert_called_once_with(path)
+
+    def test_commands_are_restricted_to_a_fresh_owner_only_install(self):
+        from unittest.mock import patch
+
+        device = object.__new__(phone.Device)
+        device.adb = ("adb", "-t", "1")
+        with (
+            patch.object(device, "ready"),
+            patch.object(phone, "run", return_value="Success") as run,
+        ):
+            device.install("fresh.apk")
+            run.assert_called_once_with(
+                "adb", "-t", "1", "install", "-R", "--user", "0", "fresh.apk"
+            )
+            run.reset_mock()
+            device.remove()
+            run.assert_called_once_with("adb", "-t", "1", "uninstall", "--user", "0", phone.APP)
+
+    def test_owner_snapshot_checks_both_original_packages_and_every_split(self):
+        device = object.__new__(phone.Device)
+        device.rehearse = False
+        device.present = Mock(side_effect=lambda name=phone.APP: name in phone.EXISTING)
+        dump = "versionCode=14 minSdk=37\nversionName=synthetic\nandroid.permission.READ_CALENDAR: granted=false"
+        paths = "package:/data/app/fake/base.apk\npackage:/data/app/fake/split.apk"
+        replies = [dump, paths, "a" * 64, "b" * 64]
+        device.shell = Mock(side_effect=replies * 2)
+        before = device.snapshot()
+        self.assertEqual(set(phone.EXISTING), set(before))
+        for package in phone.EXISTING:
+            self.assertEqual(["a" * 64, "b" * 64], before[package]["sha256"])
+            self.assertEqual(
+                [("android.permission.READ_CALENDAR", "false")], before[package]["grants"]
+            )
+        device.present = Mock(return_value=True)
+        with self.assertRaisesRegex(ValueError, "already present"):
+            device.snapshot()
+        device.present = Mock(return_value=False)
+        with self.assertRaisesRegex(ValueError, "installation missing"):
+            device.snapshot()
+
+    def test_no_progress_with_granted_or_unconfirmed_notification_permission(self):
+        device = object.__new__(phone.Device)
+        for output in ("", "android.permission.POST_NOTIFICATIONS: granted=true"):
+            device.shell = Mock(return_value=output)
+            with self.assertRaisesRegex(ValueError, "permission must remain denied"):
+                device.check_permissions()
