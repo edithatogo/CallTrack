@@ -579,3 +579,16 @@ Signed source `46db72a9` passed the [home and route checks](../telecom_accounts_
 The final Android 17 test pair was removed and both isolated guests
 exited. The personal phone was untouched. No device operation is
 active. Tracks 33 and 36 remain open. No deployment, push or release.
+
+## 15 December 2026 — Gradle and redesigned pilot qualification
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` and the isolated wrapper repair at
+`/Users/doughnut/.codex/worktrees/calltrack-gradle-994-20261215/calltrack`
+on `codex/calltrack-gradle-994-20261215`. Scope covers the Gradle
+pin and current setup notes, affected checks, Tracks 33 and 36,
+isolated Android 17 guests and the temporary synthetic benchmark on
+the personal phone. Verify the distribution before integration.
+Leave both Renovate branches, the original app and retained data intact.
+No phone settings, pilot deployment, publication or protected merge.
