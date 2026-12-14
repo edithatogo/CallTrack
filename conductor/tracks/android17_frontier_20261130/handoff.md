@@ -361,3 +361,22 @@ The guest is stopped and both test installations are gone. No physical
 transport was available. There is no in-flight phone operation. Resume
 with the same APK pair and the [owner USB procedure](../release_performance_20261213/spec.md#personal-phone-comparison).
 Tracks 33 and 36 remain in progress. No pilot, push or publication.
+
+## Owner USB check — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumed at `37067e94` in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+The owner has connected one Android 17 phone. This chat owns the
+temporary benchmark package for the app-only run and the qualification
+records for Tracks 33 and 36. Verify the original package inventory and
+the rehearsed APK pair before proceeding. Leave the pilot absent.
+
+At 22:11 AEST, the APK digests, test signatures, manifests, packaged
+profiles and attribution matched the successful rehearsal. The authorised
+USB owner session stayed locked through 120 checks. The preflight stopped
+before reading the two original installations or installing any package.
+A final package check confirmed that the benchmark, runner and pilot were
+absent. No phone settings, grants or user records changed. There is no
+background installer or pending device operation. The owner needs to unlock
+the phone for the [single-phone run](../release_performance_20261213/spec.md#personal-phone-comparison).
+All 32 trials and the Track 33 hardware recovery check remain open.
