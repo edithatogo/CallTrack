@@ -22,7 +22,7 @@ sh gradlew --no-daemon --console=plain -p prototypes/multiplatform-ui \
 ```
 
 The prototype uses Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 and
-the repository's Gradle 9.9.3 wrapper. Its dependency verification policy
+the repository's Gradle 9.9.4 wrapper. Its dependency verification policy
 covers plugin, application and test artifacts and their metadata. The dated
 dependency decision is captured in the Track 17 findings.
 
