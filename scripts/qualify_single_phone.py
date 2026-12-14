@@ -328,6 +328,11 @@ class Device:
 
     def capture_trial(self, profile=None):
         require(profile in (None, "counters", "stacks"), "Unknown profiling mode")
+        elapsed = self.cold_launch()
+        token, sample = self.capture_preview(profile)
+        return token, {"cold_ms": elapsed, **sample}
+
+    def cold_launch(self):
         self.ready()
         self.stop()
         args = ("am", "start", "-W", "--user", "0", "-n")
@@ -341,6 +346,12 @@ class Device:
             and int(elapsed[1]) > 0,
             "Missing cold startup measurement",
         )
+        return int(elapsed[1])
+
+    def capture_preview(self, profile, *, replace=False):
+        require(profile in (None, "counters", "stacks"), "Unknown profiling mode")
+        flags = ("--activity-clear-top",) if replace else ()
+        args = ("am", "start", "-W", "--user", "0", *flags, "-n")
         token = secrets.token_hex(16)
         extra = ("--es", "profile", profile) if profile else ()
         result = self.shell(
@@ -355,7 +366,7 @@ class Device:
         while time.monotonic() < deadline:
             result = self.fixture("--ez", "sample", "true")
             if token in result:
-                return token, dict(cold_ms=int(elapsed[1]), **parse_sample(result, token))
+                return token, parse_sample(result, token)
             time.sleep(0.5)
         raise ValueError("App did not return a current trial")
 

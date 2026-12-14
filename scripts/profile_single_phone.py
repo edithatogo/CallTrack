@@ -93,7 +93,23 @@ def profile(device, mode):
 
 
 def profile_builds(device, folder, hashes):
-    receipt = folder / "profile.json"
+    run_builds(device, folder, hashes, folder / "profile.json", collect_profile)
+
+
+def collect_profile(device, name, result, receipt):
+    if device.rehearse:
+        # The same binary must still support the ordinary, unsampled trial.
+        device.trial()
+    trials = result[name] = []
+    for mode in ["counters"] * (1 if device.rehearse else 3) + ["stacks"]:
+        trial = profile(device, mode)
+        trials.append(trial)
+        result["stage"] = f"{name} {mode} {len(trials)}"
+        save(receipt, result)
+        print(result["stage"], "collection observed", collection_observed(trial), flush=True)
+
+
+def run_builds(device, folder, hashes, receipt, collect):
     before = device.snapshot()
     result = {"apks": hashes, "guest": device.rehearse, "before": before, "complete": False}
     for name in BUILDS:
@@ -107,18 +123,7 @@ def profile_builds(device, folder, hashes):
             device.check_permissions()
             device.fixture()
             device.compile("speed-profile")
-            if device.rehearse:
-                # The same binary must still support the ordinary, unsampled trial.
-                device.trial()
-            trials = result[name] = []
-            for mode in ["counters"] * (1 if device.rehearse else 3) + ["stacks"]:
-                trial = profile(device, mode)
-                trials.append(trial)
-                result["stage"] = f"{name} {mode} {len(trials)}"
-                save(receipt, result)
-                print(
-                    result["stage"], "collection observed", collection_observed(trial), flush=True
-                )
+            collect(device, name, result, receipt)
             device.check_paused()
             result[name + "_recovery"] = True
         finally:

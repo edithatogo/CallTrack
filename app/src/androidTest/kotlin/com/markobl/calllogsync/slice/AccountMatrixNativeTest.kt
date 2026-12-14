@@ -3,6 +3,7 @@ package com.markobl.calllogsync.slice
 
 import android.os.Build
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -49,25 +50,85 @@ class AccountMatrixNativeTest {
             val missing = row(fixture.account(), 5, first.copy(opaqueId = ""))
             assertNull(directory.match(missing))
             assertEquals(DeliveryMode.HELD, settings.policy(shared).mode(missing, directory))
-            val replacement =
-                AccountDirectory("0", listOf(first.copy(subscription = 3), second, chat, other))
-            assertEquals(DeliveryMode.HELD, settings.policy(shared).mode(rows.first(), replacement))
+            verifySameLabel(settings, shared, rows.first())
             val held = settings.withUnavailableRoutes(bindings, setOf(first.token))
             SqliteLedger(context).use { ledger ->
                 val writer =
                     DurableDelivery(ledger.outbox(), AndroidCalendarSink(context, bindings))
                 repeat(2) {
-                    deliver(held, rows + missing, writer)
+                    deliver(held, rows + rows + missing, writer)
                     assertEquals(1, fixture.events(shared))
                     assertEquals(2, fixture.events(separate))
                     assertEquals(0, fixture.events(untouched))
                 }
                 assertEquals(0, sink.find(shared, CallEvent.from(rows.first(), "UTC").marker).size)
                 assertEquals(1, sink.find(shared, CallEvent.from(rows[2], "UTC").marker).size)
+                verifyReplacementCalendar(fixture, ledger, held, rows, untouched)
             }
         } finally {
             fixture.cleanupFixture()
         }
+    }
+
+    private fun verifySameLabel(
+        settings: ActivationControl.Settings,
+        shared: Long,
+        row: CallRecord,
+    ) {
+        val changed = first.copy(subscription = 3)
+        val replacementAccounts = listOf(changed, second, chat, other)
+        val replacement =
+            AccountDirectory(
+                "0",
+                replacementAccounts,
+                replacementAccounts.associate { it.token to "Work" },
+            )
+        assertEquals(
+            directory.labels.getValue(first.token),
+            replacement.labels.getValue(changed.token),
+        )
+        assertNotEquals(first.token, changed.token)
+        assertEquals(DeliveryMode.HELD, settings.policy(shared).mode(row, replacement))
+    }
+
+    private fun verifyReplacementCalendar(
+        fixture: ParityProviderTest,
+        ledger: SqliteLedger,
+        held: ActivationControl.Settings,
+        rows: List<CallRecord>,
+        untouched: Long,
+    ) {
+        val shared = held.destinations.entries.single { first.token in it.value }.key
+        val separate = held.destinations.entries.single { second.token in it.value }.key
+        val sink = AndroidCalendarSink(fixture.context())
+        val writer =
+            DurableDelivery(
+                ledger.outbox(),
+                AndroidCalendarSink(fixture.context(), held.calendarBindings),
+            )
+        val eventId = checkNotNull(ledger.outbox().get(rows[2].key(), shared)).eventId
+        fixture.removeCalendar(separate)
+        val newCalendar = fixture.insertCalendar("Separate")
+        assertNotEquals(separate, newCalendar)
+        assertNull(sink.writableBinding(separate))
+        val current =
+            listOf(shared, newCalendar).associateWith {
+                checkNotNull(sink.writableBinding(it))
+            }
+        val unavailable = held.withUnavailableRoutes(current, emptySet())
+        assertEquals(
+            held.destinations.getValue(separate),
+            unavailable.heldSources[separate],
+        )
+        assertEquals(setOf(first.token), unavailable.heldSources[shared])
+        deliver(unavailable, rows + rows, writer)
+        assertEquals(1, fixture.events(shared))
+        assertEquals(0, fixture.events(newCalendar))
+        assertEquals(0, fixture.events(untouched))
+        assertEquals(
+            eventId,
+            checkNotNull(ledger.outbox().get(rows[2].key(), shared)).eventId,
+        )
     }
 
     private fun deliver(
