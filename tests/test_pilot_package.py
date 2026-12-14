@@ -26,6 +26,15 @@ class PilotPackage(unittest.TestCase):
         self.assertEqual(['android.permission.BIND_QUICK_SETTINGS_TILE'],
                          [s.get(NS+'permission') for s in services])
 
+    def test_pilot_advances_independently_of_release_and_benchmark(self):
+        gradle = (ROOT / 'app/build.gradle.kts').read_text()
+        pilot = gradle.split('onVariants(selector().withBuildType("pilot"))', 1)
+        self.assertEqual(len(pilot), 2)
+        override = pilot[1].split('onVariants(', 1)[0]
+        self.assertIn('output.versionCode.set(15)', override)
+        self.assertIn('output.versionName.set("0.1.0-pilot.15")', override)
+        self.assertNotIn('applicationId.set(', override)
+
     def test_memory_and_import_fixture(self):
         source = next((ROOT / 'macrobenchmark/src').rglob('CallTrackBenchmark.kt')).read_text()
         self.assertIn('MemoryUsageMetric(', source)
