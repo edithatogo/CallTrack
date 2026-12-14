@@ -330,14 +330,9 @@ Do not stack either unresolved experiment under the product increment.
 The existing frozen signed release remains selected, with zero accepted
 operational intervals. See #205–#208 for their current owner records.
 
-## Deferred: no active implementation or automatic CI
+## Deferred (closed and archived 2026-12-12)
 
-- [ ] **Track 15 — Kotlin Multiplatform shared core**: [Deferral](tracks/shared_core_20261021/deferral.md)
-- [ ] **Track 16 — macOS companion**: [Deferral](tracks/macos_companion_20261021/deferral.md)
-- [ ] **Track 17 — Compose Multiplatform shared UI**: [Deferral](tracks/shared_ui_20261021/deferral.md)
-- [x] **Track 18 — Rust component evaluation**: [Track](tracks/rust_component_20261021/index.md) — production Rust previously deferred.
-- [ ] **Track 19 — Consolidated cross-platform qualification**: [Deferral](tracks/cross_platform_20261021/deferral.md)
-- [ ] **Track 20 — iOS companion**: [Deferral](tracks/ios_companion_20261021/deferral.md)
+Tracks 15–20 (KMP shared core, macOS companion, Compose Multiplatform UI, Rust evaluation, cross-platform qualification, and iOS companion) were formally retired and moved to [archive](archive/index.md#retired-multiplatform-and-companion-tracks-2026-12-12) under the Android 17-only native architecture in [active scope](active-scope.json).
 
 Completed baseline/parity/python research and historical Android 26/33/36 evidence remain in [archive](archive/index.md). Older Android versions are *not supported targets* in active CI; their schema upgrade fixtures still protect existing user data. Python runtime selection comes from `.python-version`, not copied prose.
 
