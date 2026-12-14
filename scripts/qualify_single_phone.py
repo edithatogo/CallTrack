@@ -20,6 +20,8 @@ from scripts.verify_pilot_apk import check_payload, check_signer
 ROOT = Path(__file__).resolve().parents[1]
 APP = "org.calltrack.community.dev.benchmark"
 EXISTING = ("org.calltrack.community.dev", "io.github.edithatogo.calltrack")
+# Signed c2219dd1, verified in release_20261020/verification.md.
+QUALIFIED_RELEASE = "2ff002382429a1d83be8babfc3f1c46eaa5c62a4d094a1b7bda53ca0934d063c"
 COMPONENT = APP + "/com.markobl.calllogsync.slice."
 CERT = "1fb724b184374c597a0289eacf573bb6c2fdf32e8a303067040783885107cd8c"
 CASES = ("baseline-verify", "baseline-profile", "optimised-verify", "optimised-profile")
@@ -258,6 +260,25 @@ class Device:
         require(len(values) == 1, "Unexpected split APK")
         return values[0]
 
+    def retained_development_data(self, dump):
+        """Recognise only the retired build's data record. Never open its files."""
+        old = EXISTING[0]
+        owner = re.findall(
+            r"(?m)^\s*User 0: ceDataInode=([1-9]\d*) deDataInode=([1-9]\d*) [^\n]*?installed=false\b",
+            dump,
+        )
+        require(
+            len(owner) == 1
+            and re.findall(r"\bversionCode=(\d+)", dump) == ["14"]
+            and not re.search(r"\binstalled=true\b", dump)
+            and self.shell("pm", "list", "packages", "--user", "all", old) == ""
+            and self.shell("pm", "list", "packages", "-u", "--user", "0", "--show-versioncode", old)
+            == f"package:{old} versionCode:14",
+            "Cannot confirm retired development data",
+        )
+        marker = hashlib.sha256("/".join(owner[0]).encode()).hexdigest()
+        return {"state": "retained", "code": "14", "directory_marker": marker}
+
     def snapshot(self):
         require(
             not self.present(PILOT)
@@ -271,6 +292,13 @@ class Device:
                 continue
             require(self.present(package), "Expected installation missing")
             dump = self.shell("dumpsys", "package", package)
+            if (
+                not self.rehearse
+                and package == EXISTING[0]
+                and re.search(r"(?m)^\s*pkg=null\s*$", dump)
+            ):
+                snapshot[package] = self.retained_development_data(dump)
+                continue
             code = re.search(r"\bversionCode=(\d+)", dump)
             name = re.search(r"\bversionName=(\S+)", dump)
             grants = sorted(re.findall(r"([\w.]+): granted=(true|false)", dump))
@@ -281,6 +309,14 @@ class Device:
                 "name": name[1],
                 "grants": grants,
             }
+        if snapshot.get(EXISTING[0], {}).get("state") == "retained":
+            signed = snapshot[EXISTING[1]]
+            require(
+                signed["sha256"] == [QUALIFIED_RELEASE]
+                and signed["code"] == "1"
+                and signed["name"] == "0.1.0",
+                "Expected qualified release after development app retirement",
+            )
         return snapshot
 
     def check_permissions(self):

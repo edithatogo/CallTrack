@@ -40,6 +40,7 @@ class VerificationFailures(unittest.TestCase):
         self.root = Path(self.directory.name)
         shutil.copytree(MODULE.parent.parent / 'conductor', self.root / 'conductor')
         shutil.copytree(MODULE.parent.parent / '.github', self.root / '.github')
+        shutil.copytree(MODULE.parent.parent / 'docs/mockups', self.root / 'docs/mockups')
         expiry = Path('gradle/codeql-compatibility-expiry.txt')
         (self.root / expiry.parent).mkdir()
         shutil.copy2(MODULE.parent.parent / expiry, self.root / expiry)

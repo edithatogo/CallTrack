@@ -509,3 +509,47 @@ and [paused recovery](../telecom_accounts_20261213/qualification.md#phone-recove
 passed. Both temporary installs were removed and both original
 installations matched. The owner phone is released. No device operation
 remains. Both tracks stay open. No pilot, push or publication.
+
+## Installed versions and design review — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes from `5c1fe959`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Own the requested retirement of the older CallTrack development app,
+the qualification guard for the new baseline, a synthetic comparison
+under `docs/mockups` and this handoff. Check the exact installed APKs
+and preserve app data. Keep the signed candidate unchanged. No pilot,
+personal records, settings changes, publication or push.
+
+The owner confirmed both profiles. Extend the local UI review to
+`HomeScreenshotTest.kt` and its two synthetic first-run references.
+Use the current launcher without scrolling before capture. Leave
+production code and all seven existing references unchanged.
+
+Both profiles now list only [the signed December candidate](../release_20261020/verification.md#partial-physical-android-17-session--2026-12-12).
+The development APK was checked and retained privately for recovery.
+Android removed only development build 14 using the keep-data option
+for each profile. The original owner data directory identifiers remain
+unchanged. No personal data was opened or migrated. The signed APK,
+version and grants matched the prior receipt. No benchmark, pilot or
+fixture remains installed. Two independent readbacks agreed. The phone
+is released. Private receipts are under `.local/single-phone/ux-2344/`.
+
+The host guard recognises the retained development record only with
+the matching signed release and no installed development copy. It
+compares the retained directory marker across the run. All 23 focused
+single-phone tests passed. No physical benchmark was rerun.
+
+[Three layout proposals](../../../docs/mockups/2026-12-14-calltrack-routes.html)
+were rendered at 375 and 820 pixels. All nine Roborazzi cases passed
+with exact comparison, including the two new full launcher views.
+The permission action must fit without scrolling and provide at least
+a 48 dp square touch target. The initial host check for policy state
+timed out because JDK 25 blocks Lite Proto access to Unsafe. The
+restriction remains. The new tests cover the first permission controls.
+`CallJournalNavigationTest` covers policy state on Android and was
+not rerun. Detekt, ktlint and ktfmt passed. Both tracks remain open.
+No production UI change, pilot deployment, push or publication.
+
+The Conductor link check passed in the checkout. Its isolated test
+fixture omitted `docs/mockups`, so this lane also includes the mockup
+directory in `tests/test_verify_conductor.py` for the same link checks.

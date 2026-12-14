@@ -201,6 +201,61 @@ class SinglePhoneTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "installation missing"):
             device.snapshot()
 
+    def test_retired_development_data_requires_the_qualified_release(self):
+        device = object.__new__(phone.Device)
+        device.rehearse = False
+        old, signed = phone.EXISTING
+        device.present = Mock(side_effect=lambda name=phone.APP: name in phone.EXISTING)
+        retained = (
+            "pkg=null\nversionCode=14 targetSdk=37\n"
+            "User 0: ceDataInode=111 deDataInode=222 installed=false\n"
+            "User 10: ceDataInode=0 deDataInode=0 installed=false"
+        )
+        candidate = (
+            "versionCode=1\nversionName=0.1.0\nandroid.permission.READ_CALENDAR: granted=true"
+        )
+        replies = {
+            ("dumpsys", "package", old): retained,
+            ("dumpsys", "package", signed): candidate,
+            ("pm", "list", "packages", "--user", "all", old): "",
+            (
+                "pm",
+                "list",
+                "packages",
+                "-u",
+                "--user",
+                "0",
+                "--show-versioncode",
+                old,
+            ): f"package:{old} versionCode:14",
+        }
+        device.shell = Mock(side_effect=lambda *args: replies[args])
+        device.hashes = Mock(return_value=[phone.QUALIFIED_RELEASE])
+        before = device.snapshot()
+        self.assertEqual("retained", before[old]["state"])
+        self.assertEqual([phone.QUALIFIED_RELEASE], before[signed]["sha256"])
+        device.hashes.assert_called_once_with(signed)
+        replies["dumpsys", "package", old] = retained.replace("111", "112")
+        self.assertNotEqual(before, device.snapshot())
+        replies["dumpsys", "package", old] = retained
+        for key, bad in [
+            (("dumpsys", "package", old), retained.replace("111", "0")),
+            (("dumpsys", "package", old), retained.replace("14", "15")),
+            (("dumpsys", "package", old), retained.replace("installed=false", "installed=true")),
+            (("dumpsys", "package", old), retained.split("User 0")[0]),
+            (("pm", "list", "packages", "--user", "all", old), f"package:{old}"),
+            (("pm", "list", "packages", "-u", "--user", "0", "--show-versioncode", old), ""),
+            (("dumpsys", "package", signed), candidate.replace("0.1.0", "0.2.0")),
+        ]:
+            original = replies[key]
+            replies[key] = bad
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                device.snapshot()
+            replies[key] = original
+        device.hashes.return_value = ["b" * 64]
+        with self.assertRaisesRegex(ValueError, "release"):
+            device.snapshot()
+
     def test_no_progress_with_granted_or_unconfirmed_notification_permission(self):
         device = object.__new__(phone.Device)
         for output in ("", "android.permission.POST_NOTIFICATIONS: granted=true"):
