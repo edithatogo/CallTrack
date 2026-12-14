@@ -174,18 +174,33 @@ private class WindowSample : Window.OnFrameMetricsAvailableListener {
 
     fun result(sample: HistorySample): String {
         val p95 = overrun.sorted()[ceil(overrun.size * P95).toInt() - 1]
-        val rss = anonymousRssKb()
-        return listOf(sample.previewNs / NS_PER_MS, overrun.size, dropped, p95 / NS_PER_MS, rss)
+        val memory = processMemoryKb()
+        return listOf(
+                sample.previewNs / NS_PER_MS,
+                overrun.size,
+                dropped,
+                p95 / NS_PER_MS,
+                memory.getValue("RssAnon"),
+                memory.getValue("VmRSS"),
+                memory.getValue("VmHWM"),
+            )
             .joinToString(",")
     }
 }
 
-internal fun anonymousRssKb() =
+// Kernel high water covers all resident pages from process launch to this read.
+internal fun processMemoryKb(): Map<String, Long> =
     File("/proc/self/status").useLines { lines ->
         lines
-            .first { it.startsWith("RssAnon:") }
-            .substringAfter(':')
-            .trim()
-            .substringBefore(' ')
-            .toLong()
+            .mapNotNull { line ->
+                val field = line.substringBefore(':')
+                if (field == "RssAnon" || field == "VmRSS" || field == "VmHWM") {
+                    field to line.substringAfter(':').trim().removeSuffix(" kB").toLong()
+                } else {
+                    null
+                }
+            }
+            .toMap()
     }
+
+internal fun anonymousRssKb() = processMemoryKb().getValue("RssAnon")

@@ -123,7 +123,7 @@ def remove_owned(device, digest):
 def parse_sample(text, token):
     match = re.search(
         r'(?m)^Broadcast completed: result=-1, data="([a-f0-9]{32}):'
-        r'([0-9.eE+-]+),(\d+),(\d+),([0-9.eE+-]+),(\d+)"$',
+        r'([0-9.eE+-]+),(\d+),(\d+),([0-9.eE+-]+),(\d+)(?:,(\d+),(\d+))?"$',
         text,
     )
     require(match and match[1] == token, "Missing or stale app sample")
@@ -142,7 +142,13 @@ def parse_sample(text, token):
         and rss > 0,
         "Incomplete in-app measurement",
     )
+    memory = {}
+    if match[7] is not None:
+        total, peak = int(match[7]), int(match[8])
+        require(rss <= total <= peak, "Invalid resident memory counters")
+        memory = {"total_rss_kb": total, "peak_rss_kb": peak}
     return {
+        **memory,
         "preview_ms": preview,
         "frames": frames,
         "dropped": dropped,
@@ -156,12 +162,20 @@ def summary(data, count):
         set(data) == set(CASES) and all(len(rows) == count for rows in data.values()),
         "Incomplete case matrix",
     )
+    metrics = ("cold_ms", "preview_ms", "p95_ms", "rss_kb")
+    # Keep existing five-field receipts readable. Never aggregate mixed formats.
+    rows = [row for trials in data.values() for row in trials]
+    if any("peak_rss_kb" in r or "total_rss_kb" in r for r in rows):
+        require(
+            all(
+                0 < r["rss_kb"] <= r.get("total_rss_kb", 0) <= r.get("peak_rss_kb", 0) for r in rows
+            ),
+            "Incomplete peak memory matrix",
+        )
+        metrics += ("total_rss_kb", "peak_rss_kb")
     return {
         case: {
-            **{
-                key: median(row[key] for row in rows)
-                for key in ("cold_ms", "preview_ms", "p95_ms", "rss_kb")
-            },
+            **{key: median(row[key] for row in rows) for key in metrics},
             "frames": sum(row["frames"] for row in rows),
             "dropped_callbacks": sum(row["dropped"] for row in rows),
         }
@@ -439,15 +453,20 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--rehearse", action="store_true")
     mode.add_argument("--phone", action="store_true")
+    parser.add_argument(
+        "--build", type=Path, help="Private directory containing false/ and true/ APKs"
+    )
     args = parser.parse_args()
     os.umask(0o077)
     root = ROOT / ".local/single-phone"
+    build_root = (args.build or root).resolve()
+    require(build_root.is_relative_to(root.resolve()), "Use private benchmark builds")
     device = Device(args.rehearse)
     folder = Path(tempfile.mkdtemp(dir=root, prefix="rehearsal-" if args.rehearse else "usb-"))
     files = {}
     for build, flag in [("baseline", "false"), ("optimised", "true")]:
         files[build] = folder / (build + ".apk")
-        files[build].write_bytes((root / flag / "app-benchmark.apk").read_bytes())
+        files[build].write_bytes((build_root / flag / "app-benchmark.apk").read_bytes())
     hashes = {build: inspect_apk(file) for build, file in files.items()}
     require(len(set(hashes.values())) == 2, "Expected distinct builds")
     if args.phone:

@@ -207,3 +207,23 @@ class SinglePhoneTest(unittest.TestCase):
             device.shell = Mock(return_value=output)
             with self.assertRaisesRegex(ValueError, "permission must remain denied"):
                 device.check_permissions()
+
+    def test_process_high_water_and_anonymous_memory_are_distinct(self):
+        token = "c" * 32
+        row = f'Broadcast completed: result=-1, data="{token}:12,18,0,0.5,18400,33000,45000"'
+        parsed = phone.parse_sample(row, token)
+        self.assertEqual(
+            (18400, 33000, 45000),
+            tuple(parsed[k] for k in ("rss_kb", "total_rss_kb", "peak_rss_kb")),
+        )
+        for bad in ("0,45000", "10000,45000", "31000,12000", "33000,0", "33000"):
+            with self.assertRaises(ValueError):
+                phone.parse_sample(row.replace("33000,45000", bad), token)
+        sample = parsed | {"cold_ms": 120}
+        results = {case: [sample, sample | {"peak_rss_kb": 51000}] for case in phone.CASES}
+        metrics = phone.summary(results, 2)[phone.CASES[0]]
+        self.assertEqual(48000, metrics["peak_rss_kb"])
+        self.assertEqual(33000, metrics["total_rss_kb"])
+        del results[phone.CASES[0]][-1]["peak_rss_kb"]
+        with self.assertRaises(ValueError):
+            phone.summary(results, 2)
