@@ -4,9 +4,11 @@
 
 The owner approved planning on 13 December 2026. Implementation is approved. Deploy only after the separate pilot passes qualification. No existing build has been qualified for R36.
 
-The user can review all SIMs and participating apps in one proposed view,
-choose calendars independently and preview selected calls before writing.
-An uncertain account must not divert a call or block unrelated routes.
+The [14 December checkpoint](qualification.md#routing-checkpoint-on-14-december-2026)
+covers the local Android 17 implementation. Users can expand several SIMs
+and participating apps together, choose a mode for each calendar and
+preview selected calls before writing. Uncertain account bindings remain
+on hold while unaffected routes continue. Physical acceptance is open.
 
 ## Ownership and evidence
 

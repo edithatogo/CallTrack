@@ -15,41 +15,47 @@ and signing material out of Git.
   - [x] Define the matching table for exact accounts, explicitly chosen groups, observed app-only history, missing data, conflicting identities and stale saved choices. Separate stable account identity from call identity.
 - [x] Task: Phase verification and checkpoint. Manually trace each case to a permitted API, an explicit hold or a documented coverage limit using the [workflow](../../workflow.md#phase-checkpoint).
 
+The [14 December evidence for `e6103c3f`](qualification.md#routing-checkpoint-on-14-december-2026)
+covers the following software checkpoints on the dedicated emulator.
+Account changes use injected identities. The remaining phase 3 work is a
+live registration change during approval and spoken TalkBack verification.
+Track 36 and physical acceptance remain open.
+
 ## Phase 2 — Discover sources and preserve existing choices (AC1, AC4)
 
-- [~] Task: Write failing discovery, matching and upgrade tests.
-  - [~] Cover two SIMs, swapped slots, the same ID in different components or profiles, identical labels, two accounts in one app and an integrated app absent from the managed list.
-  - [~] Cover denied and revoked permissions, hidden metadata, malformed attribution, empty or incomplete pages, removed apps and account ID reuse. An unknown row cannot satisfy a specific route.
-  - [~] Freeze legacy Phone and package groups, active and paused settings, single-source imports, saved filters, pending work and edited-event receipts as upgrade fixtures.
-- [~] Task: Implement and refactor the shared source model and readers.
-  - [~] Combine enabled handles from `getCallCapablePhoneAccounts()`, permitted subscription information, saved selections, callback candidates and attributed rows from `CONTENT_URI_WITH_VOIP_CALLS`. Keep discovery read-only.
-  - [~] Carry account evidence through every path. Version settings and preserve existing scopes. Require preserving migration and recovery tests before changing any Room schema or stored import session.
-- [ ] Task: Phase verification and checkpoint. Compare fixtures before and after upgrade, restart and failed migration. Inspect redacted diagnostics and verify no automatic activation or calendar writes using the [workflow](../../workflow.md#phase-checkpoint).
+- [x] Task: Write failing discovery, matching and upgrade tests.
+  - [x] Cover two SIMs, swapped slots, the same ID in different components or profiles, identical labels, two accounts in one app and an integrated app absent from the managed list.
+  - [x] Cover denied and revoked permissions, hidden metadata, malformed attribution, empty or incomplete pages, removed apps and account ID reuse. An unknown row cannot satisfy a specific route.
+  - [x] Freeze legacy Phone and package groups, active and paused settings, single-source imports, saved filters, pending work and edited-event receipts as upgrade fixtures.
+- [x] Task: Implement and refactor the shared source model and readers.
+  - [x] Combine enabled handles from `getCallCapablePhoneAccounts()`, permitted subscription information, saved selections, callback candidates and attributed rows from `CONTENT_URI_WITH_VOIP_CALLS`. Keep discovery read-only.
+  - [x] Carry account evidence through every path. Version settings and preserve existing scopes. Require preserving migration and recovery tests before changing any Room schema or stored import session.
+- [x] Task: Phase verification and checkpoint. Compare fixtures before and after upgrade, restart and failed migration. Inspect redacted diagnostics and verify no automatic activation or calendar writes using the [workflow](../../workflow.md#phase-checkpoint).
 
 ## Phase 3 — Review and run independent routes (AC2, AC4)
 
 - [~] Task: Write failing Compose and delivery tests for simultaneous selection, zero destinations, overlapping routes, stale review, pause and permission loss.
-  - [~] Share one calendar across SIM A and an app. Route SIM B separately. Replace SIM A, then assert that only its route is held, the app still delivers and its receipt survives retry.
+  - [x] Share one calendar across SIM A and an app. Route SIM B separately. Replace SIM A, then assert that only its route is held, the app still delivers and its receipt survives retry.
   - [~] Exercise unchanged labels after replacement, unavailable calendars, duplicate rows, pending writes, process death and a source change between preview and activation.
-- [~] Task: Implement the complete route list and isolate delivery failures.
-  - [~] Show each source, selected calendars and separate discovery, observed-history and delivery status. Keep system settings reachable with zero discovered apps and explain deletion risk before navigation.
-  - [~] Reuse the [Track 31 review](../routing_rules_20261129/spec.md) and invalidate stale previews. Apply edits to future calls only after confirmation. Preserve direction filters, exclusions, redaction, calendar bindings and pause controls.
-  - [~] Define how held rows remain reviewable while other sources advance on the same calendar. Reuse the durable writer, existing receipts and periodic recovery. Never broaden, skip silently or replay a held route on reconnection.
-- [ ] Task: Phase verification and checkpoint. Manually review accessibility, cancellation, the full mapping and exact event counts after retry on Android 17 using the [workflow](../../workflow.md#phase-checkpoint).
+- [x] Task: Implement the complete route list and isolate delivery failures.
+  - [x] Show each source, selected calendars and separate discovery, observed-history and delivery status. Keep system settings reachable with zero discovered apps and explain deletion risk before navigation.
+  - [x] Reuse the [Track 31 review](../routing_rules_20261129/spec.md) and invalidate stale previews. Apply edits to future calls only after confirmation. Preserve direction filters, exclusions, redaction, calendar bindings and pause controls.
+  - [x] Define how held rows remain reviewable while other sources advance on the same calendar. Reuse the durable writer, existing receipts and periodic recovery. Never broaden, skip silently or replay a held route on reconnection.
+- [~] Task: Phase verification and checkpoint. Manually review accessibility, cancellation, the full mapping and exact event counts after retry on Android 17 using the [workflow](../../workflow.md#phase-checkpoint).
 
 ## Phase 4 — Preview the latest call and combined history (AC3, AC4)
 
-- [~] Task: Write failing tests for a newer unselected call, a match beyond page one, equal timestamps, page limits, overlapping groups, changed rows and interrupted imports.
-  - [~] Assert zero writes for empty selection, preview, cancellation, lost access and stale approval. Exercise an automatic write racing with manual confirmation and import resume.
-- [~] Task: Implement shared multi-selection and explicit confirmation.
-  - [~] Find the newest eligible call in deterministic order. Display coverage limits when a bounded search cannot decide. Merge and deduplicate historical results before preview.
-  - [~] Freeze the reviewed selection, call references and calendar binding. Revalidate before writing and after restart. Retain the scope of legacy sessions and require renewed review on changed inputs.
-- [ ] Task: Phase verification and checkpoint. Compare preview with native calendar readback. Prove one event per eligible call per approved destination across all three paths, preserving user edits, using the [workflow](../../workflow.md#phase-checkpoint).
+- [x] Task: Write failing tests for a newer unselected call, a match beyond page one, equal timestamps, page limits, overlapping groups, changed rows and interrupted imports.
+  - [x] Assert zero writes for empty selection, preview, cancellation, lost access and stale approval. Exercise an automatic write racing with manual confirmation and import resume.
+- [x] Task: Implement shared multi-selection and explicit confirmation.
+  - [x] Find the newest eligible call in deterministic order. Display coverage limits when a bounded search cannot decide. Merge and deduplicate historical results before preview.
+  - [x] Freeze the reviewed selection, call references and calendar binding. Revalidate before writing and after restart. Retain the scope of legacy sessions and require renewed review on changed inputs.
+- [x] Task: Phase verification and checkpoint. Compare preview with native calendar readback. Prove one event per eligible call per approved destination across all three paths, preserving user edits, using the [workflow](../../workflow.md#phase-checkpoint).
 
 ## Phase 5 — Qualify the account-aware pilot (AC1–AC5)
 
 - [~] Task: Verify the exact build on the dedicated Android 17 emulator before hosted qualification.
-  - [~] Run focused regressions, migration and recovery tests, then applicable full build, lint, security and provider checks. Use two synthetic SIM identities and two integrated apps. Distinguish injected rows from calls actually recorded by Telecom.
+  - [x] Run focused regressions, migration and recovery tests, then applicable full build, lint, security and provider checks. Use two synthetic SIM identities and two integrated apps. Distinguish injected rows from calls actually recorded by Telecom.
   - [~] Check keyboard, screen reader, large text, recreation, offline recovery and withheld history. Verify unapproved destinations receive zero events. Remove only test-owned fixtures.
 - [ ] Task: Record pilot coverage without extending the release claim.
   - [ ] When authorised, verify the separate non-debuggable package and signature, installed digest, unchanged original app, initial pause and permissions on one phone. Do not change system integration switches for testing.

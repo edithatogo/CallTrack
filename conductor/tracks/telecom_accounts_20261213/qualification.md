@@ -1,5 +1,124 @@
 # Account-aware Android 17 pilot qualification
 
+## Routing checkpoint on 14 December 2026
+
+Local signed commit `e6103c3fba1e3b2241d5b94ceab8837c9710192e` on
+`5d9d5013` implements the [R36 routing decisions](spec.md#user-decisions-and-acceptance-criteria).
+The initial native regression failed because Phone had no independent
+section. Multiple sections now stay open. Collapsed sections retain coverage,
+selected modes, hold reasons and local verification status. First use has
+no selected calendar, including after a manual destination was saved.
+
+### Build and identity
+
+Run from the checkout root with the selected Python 3.15.2 environment,
+JDK 25.0.5.1 and JDK 21.0.13.1 for analysis.
+
+```sh
+.venv/bin/python scripts/verify_python_runtime.py
+.venv/bin/python -m unittest discover -s tests -q
+sh gradlew --console=plain --dependency-verification=strict --max-workers=4 --offline detekt lintDebug testDebugUnitTest verifyRoborazziDebug assembleDebug :app:assemblePilot --continue
+.venv/bin/python -m scripts.verify_pilot_apk app/build/outputs/apk/pilot/app-pilot-unsigned.apk --inspect-only
+```
+
+All 429 host tests and 429 JVM tests in 75 suites passed. No JVM test was
+skipped. Formatting, detekt, Roborazzi and both application builds passed.
+Lint reported zero errors, zero warnings and two hints. Gitleaks scanned
+the staged patch and TruffleHog scanned the 33 staged app files locally
+with verification disabled. Neither found a secret. No change to the
+manifest, dependency set or Room schema was needed.
+
+| APK | SHA-256 | Verification |
+|---|---|---|
+| Debug | `baddd1e9e5ca83b8a88d5464954a39dfc25ec8467e9d501da7308800789d1e53` | Installed bytes matched before and after tests |
+| Debug instrumentation | `f9fffeb78a93eb19b95c3339e3a50c7784c0005abc2ef4b8f568f88a0e8be51d` | Installed bytes matched before and after tests |
+| Pilot | `5eb44f4ff61dd55b8cb1677dbe4ffcdae25c7f5760ba77a38048a2518bc2e225` | Inspection only, unsigned and uninstalled |
+
+### Emulator results
+
+The isolated `calltrack-android17-local` guest ran API 37.2. The test harness
+injected accounts and shared-history rows. Android provided the local calendar
+and receipt readback. These results establish no real app's call coverage.
+
+Use the debug instrumentation package built with `:app:assembleDebugAndroidTest`.
+Run each fixture with a fresh token, retaining it across steps of that fixture.
+Select the classes or methods below with the following command on an empty
+dedicated guest. The selected permission and lifecycle sequences also require
+the host steps described below.
+
+```sh
+adb -s "$serial" shell am instrument -w -e fixtureToken "$token" -e class "$selector" org.calltrack.community.dev.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+- **AC1 and AC4** — `AccountPilotTest` covered distinct profiles and components,
+  repeated labels, reordered SIM identities, multiple accounts in one app,
+  absent metadata, subscription changes and lost access. Slot and label are
+  never matching keys. `SettingsMigrationTest`, `Room3MigrationTest` and
+  `AccountPilotNativeTest` preserved settings, paused review, ledger and
+  import state, including recovery from interrupted migration. Stored routes
+  with holds use version 2. Versions 0 and 1 remain readable. Unknown versions
+  and downgraded hold records failed closed.
+- **AC2 and AC4** — Eleven checks passed across the three migration and
+  settings classes above, `AccountMatrixNativeTest`, `AutomaticDestinationPanelTest`,
+  `RouteEditorNativeTest` and `RoutingRulesUiTest`. Two synthetic SIMs and two
+  apps exercised missing attribution and a replacement SIM. Two delivery passes
+  left one event on the shared calendar, two on the separate calendar and zero
+  on the unapproved calendar. A held account stayed out of preview on return.
+  Reusing a calendar ID retained the old binding across recreation. Cancellation
+  preserved the active policy and confirmation started a new period.
+- **AC3 and AC4** — All six `CallRoutingProviderTest` cases passed. Preview
+  and stale confirmation wrote zero events. Combined confirmation created
+  four and approving the overlapping latest call left four. After loss or
+  replacement of other calendars, retries left two events on the combined
+  calendar, one on the app-only calendar and zero on the replacement. The
+  single-source import retained its selection and wrote one reviewed event.
+  Model checks covered a match after 500 unselected rows and timestamp ties.
+  The search limit remains 10,000 rows with at most 50 reviewed together.
+- **Durable delivery** — With call-log access initially revoked, four
+  `ParityProviderTest` methods passed. `overlappingDeliveryPathsCommitOneCalendarEvent`
+  reconciled the automatic, manual and import paths to one event.
+  `historicalImportPreviewResumeRepeatAndCancelMatchRealEffects` retained 12
+  after resume and repeat. `durableDeliveryPreservesRealEditsDeletionAndUnavailableDestination`
+  and `durableCommitFailuresRecoverRealEffectsWithoutReinsertion` preserved
+  provider edits and prevented duplicate inserts.
+- **Access and first use** — The three `AutomaticSettingsTest` methods
+  beginning with `opening` passed on a fresh installation without access.
+  `PositiveUiTest` passed the keyboard, labels and touch targets check, calendar
+  setup without call access, rendered permission and pause flow, calendar
+  revocation and visible restore, and fixture cleanup. Review included the
+  dark, large-text image at `app/src/test/screenshots/account-routes-dark-large-text.png`.
+  TalkBack speech still needs human verification.
+
+### Recovery and cleanup
+
+Focused `LifecycleProviderTest` runs followed the corresponding steps in
+the lifecycle harness at `scripts/qualify_parity_lifecycle.py`.
+Start each sequence with an empty debug package and only calendar access.
+After `prepareReopenFixtureWithoutScheduledWork`, grant call-log access,
+force-stop and reopen. Check `verifyExpectedDeliveryAndReceipt` after delivery.
+
+1. Reopen, launcher recovery without the system receiver, and a subsequent
+   wake without an active network yielded one, two and three verified events.
+   The guest network matched its original snapshot after restoration.
+2. In a fresh fixture, force-stop during `insertAndWaitBeforeReturningProviderId`
+   after the second event appeared but before the provider ID was returned.
+   Reopening reconciled two events and two receipts. A third delayed request
+   stayed deferred for 40 seconds of deep idle. Power restoration matched the
+   snapshot and delivery then reached three verified events.
+
+Both sequences passed `cleanupFixture`. Final call, calendar and event queries
+returned no rows. Both debug packages were removed and the guest was stopped.
+
+### Remaining acceptance
+
+The local checkpoint leaves live account replacement during review, withheld
+history, spoken accessibility, physical calls, independent remote readback,
+protected CI and [Track 36 performance](../release_performance_20261213/plan.md)
+open. The [deployment decision](#deployment-decision) remains in force.
+No installation, update or release action occurred on a physical phone.
+
+## Earlier evidence from 13 December 2026
+
 Evidence collected on 13 December 2026 in Brisbane. R36 and R39 remain in
 progress. The [source matching table](spec.md#matching-table) sets the
 attribution boundary. [Track 5](../release_20261020/verification.md#active-release-gates)
@@ -185,7 +304,7 @@ from native WorkManager. The permission panel requested access only on tap.
 Call and calendar providers remained empty. This exercise covers debug
 defaults. The signed pilot needs its own fresh installation checks.
 
-## Latest private build
+## Private build on 13 December 2026
 
 The Android build uses `84be1433`. The reporting change
 `2543b894` adds a [comparison of retained benchmark runs](../release_performance_20261213/spec.md#comparing-the-retained-runs).

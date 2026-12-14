@@ -312,3 +312,16 @@ hosted source qualification passed, while the hosted CodeQL findings and JDK
 selection fix require a fresh protected run. The original interrupted
 emulator's cleanup and two upstream Wi-Fi assumption-skipped cases remain open;
 production content triggers remain disabled.
+
+## Track 33 routing and preservation — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` from `5d9d5013`. Scope covers the
+Android routing editor, route persistence, delivery checks and their tests,
+plus [Track 33 evidence](../telecom_accounts_20261213/qualification.md).
+Local implementation `e6103c3f` is signed. The [14 December results](../telecom_accounts_20261213/qualification.md#routing-checkpoint-on-14-december-2026)
+cover synthetic routes, recovery and cleanup on an isolated API 37.2 guest.
+This checkout has no active device operation. The next work is the remaining
+accessibility, physical-account and Track 36 qualification. No push, phone
+installation, release, cloud change or trigger promotion took place.
