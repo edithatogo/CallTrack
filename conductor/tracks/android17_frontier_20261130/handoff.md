@@ -598,3 +598,18 @@ The same lane owns draft #252 at `e015c3ea`, draft #253 at
 and PR events. Keep the central scanner policy unchanged. Resolve
 the nine Python CodeQL findings in the qualification helpers and
 their tests before using the helpers on a phone.
+
+On 15 December the scoped CodeQL repair `34cfe8e4` passed all
+42 focused host tests and GitHub Python CodeQL reported zero findings.
+Both offline checks passed on that revision. The isolated guest
+verified the three-call exclusion, cleanup and the app-only rehearsal
+with the pinned SDK. The signed pilot was removed and TalkBack
+restored. The private speech capture awaits human review. No USB
+device was present at the post-rehearsal checks.
+
+This lane owns the final Java formatter correction in
+`AutomaticSettingsTest.java` for draft #253. After the single line
+wrap, the full Java format check and all four Android 17 settings
+tests passed, and both packages were removed. The pilot APK before
+signing was byte-identical. Verify CI on the updated draft without
+changing protection or deploying to the phone.

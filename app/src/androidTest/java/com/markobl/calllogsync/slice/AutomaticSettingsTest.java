@@ -89,7 +89,8 @@ public class AutomaticSettingsTest {
                     "Phone controls did not load");
             AccessibilityNodeInfo picker = rendered.shown("auto_source_0", true);
             assertEquals(
-                    context.getString(R.string.routes_show, context.getString(R.string.auto_source_phone)),
+                    context.getString(
+                            R.string.routes_show, context.getString(R.string.auto_source_phone)),
                     String.valueOf(picker.getText()));
             assertFalse(picker.isEnabled());
             assertEquals(
