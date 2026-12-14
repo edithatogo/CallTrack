@@ -493,3 +493,19 @@ focus. All temporary packages are absent, both original installations
 matched and the guest is stopped. No device operation remains active.
 Resume the phone comparison with the owner present and the test app able
 to receive focus. Track 33 evidence is unchanged. No deployment or push.
+
+## Home screen retry — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes from `8cb38567`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Own the Track 36 phone comparison, related Track 33 recovery evidence
+and this handoff. The owner reports the phone unlocked on the home screen.
+Use the rehearsed focus check with the two verified benchmark APKs only.
+Verify original packages before and after. No pilot, settings changes,
+personal provider access, system trace or publication.
+
+The [32 phone trials](../release_performance_20261213/qualification.md#phone-high-water-results-on-14-december-2026)
+and [paused recovery](../telecom_accounts_20261213/qualification.md#phone-recovery-during-high-water-trials-on-14-december-2026)
+passed. Both temporary installs were removed and both original
+installations matched. The owner phone is released. No device operation
+remains. Both tracks stay open. No pilot, push or publication.

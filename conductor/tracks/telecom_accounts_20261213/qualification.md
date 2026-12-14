@@ -639,3 +639,21 @@ build. No raw UUID or account token is in the receipt.
 | Instrumentation | `c9f29183191760a7c1a6d0b60c00e47a0dcff49ecd63451005fb79968fd73ecc` |
 | Emulator peer | `d94de080420a648e039842f3e1b5c94026d72b4318e09ec09147f21165663332` |
 | Private `.local/exclusion-tibu80ks/receipt.json` | `3d1caa1c97384cf70c1043972d0aa4a1ec68199f2a56b5c7c7691a314a95416d` |
+
+## Phone recovery during high-water trials on 14 December 2026
+
+The [32 phone trials](../release_performance_20261213/qualification.md#phone-high-water-results-on-14-december-2026)
+used the same two test-signed APKs as the focus rehearsal. Each trial
+checked the initial off state, independent automatic and review choices,
+an isolated hold and rejection of a changed calendar binding. Both builds
+also passed the seed, verify and reopen sequence across process exits.
+The fictional import checkpoint, paused settings, pending review and
+receipt survived. Attempted approval while paused stayed unresolved.
+WorkManager returned paused with zero deliveries and zero new reviews.
+
+The original versions, base and split APK hashes and recorded permission
+grants matched the previous retention snapshot before testing and after
+each verified removal. The runner confirmed that no benchmark, test
+runner or pilot remained. The test used no personal provider data, original
+app databases, settings changes or sensitive permission grants. Physical
+account coverage, spoken verification and remote delivery remain separate.

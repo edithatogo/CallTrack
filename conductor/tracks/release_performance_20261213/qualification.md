@@ -467,3 +467,59 @@ diagnostic has a separate log.
 | `usb-uuuej786/receipt.json` | `dcd2e3e0da26535c1d68560ff2e5b9a6f689395dc1bc5bb0efc3941bb396baf5` |
 | `rehearsal-ev7jihzr/receipt.json` | `5590464648cbcdc823ce1fe3878bd52b5b23e8a5e83936c5c1c190d41e1ae3db` |
 | `rehearsal-itzfc0wx/receipt.json` | `cdcd8c634d696a24327f5fc9d0af9aa4ba772691ee73e4ffad0726df89106bf0` |
+
+## Phone high-water results on 14 December 2026
+
+From 23:39:00 to 23:41:45 AEST the owner phone completed all 32
+trials. The owner started from the unlocked home screen. The runner
+at `f6019925` verified the [rehearsed APKs from `d2c81e1f`](#emulator-rehearsal)
+and used the [focus preflight](spec.md#window-focus-before-sampling).
+Both untimed launches acquired focus and exited before seeding and
+compilation. The earlier [incomplete attempts](#unlocked-phone-and-window-focus-on-14-december-2026)
+contributed no samples.
+
+```sh
+.venv/bin/python -u -m scripts.qualify_single_phone --phone --wait-for-focus --build .local/single-phone/peak-2311/v3
+```
+
+Each case comprised eight cold starts, each with one 10,000-row fictional
+preview and a completed scroll. The table reports medians in milliseconds
+and MiB. Scroll is the median of the per-trial frame-overrun P95 values.
+Anonymous and total RSS are readings after scrolling. High water is the
+process's approximate maximum total RSS from launch to that reading.
+
+| Build | ART mode | Cold ms | Preview ms | Scroll ms | Anonymous | Total | High water | High-water range |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | Verify | 168.0 | 354.14 | −10.99 | 54.26 | 166.96 | 212.39 | 211.81–219.05 |
+| Optimised | Verify | 132.5 | 280.77 | −11.39 | 51.87 | 145.16 | 189.47 | 188.73–196.09 |
+| Baseline | Packaged profile | 142.5 | 365.40 | −12.00 | 58.30 | 179.53 | 224.37 | 223.39–224.91 |
+| Optimised | Packaged profile | 112.0 | 315.56 | −12.15 | 52.56 | 148.20 | 193.16 | 192.66–193.81 |
+
+The optimised median high-water mark was 10.8% lower under verification
+and 13.9% lower with the packaged profile. In both modes every optimised
+high-water reading was below every baseline reading. With the profile,
+cold launch took 21.4% less time and preview took 13.6% less time. Every
+trial's P95 was within budget. The runner measured 2,392 frames per case,
+9,568 overall, and recorded no dropped callbacks.
+
+The [earlier 60.8% increase](#owner-phone-comparison-on-14-december-2026)
+concerned anonymous memory at a single point. That increase did not recur
+here. The profiled optimised reading was 9.8% lower at that point. Preserve
+the earlier result and [collection timing evidence](#managed-memory-investigation-on-14-december-2026).
+This run used different benchmark binaries and did not isolate garbage
+collection timing. The baseline ran first. Thermal conditions and competing
+workloads were uncontrolled. Keep the optimisation for further testing.
+Dedicated phase traces and the intended signing identity update remain open.
+
+Both [route and recovery checks](../telecom_accounts_20261213/qualification.md#phone-recovery-during-high-water-trials-on-14-december-2026)
+passed. Private files are under `.local/single-phone/usb-h7jee_xx/`.
+The offline report contains the aggregate results and every measured trial.
+The package inventory stays in the private receipt.
+
+| Item | SHA-256 |
+|---|---|
+| `receipt.json` | `5ed454c887896a37ca96933f28f85769ac8d1f387229d52579a1c5b8b4e48ec6` |
+| `report.html` | `cb6f46ad557ca2bd2d76ba99a4782f8071e95e34ccc2ee71f2428ac7ed6d75cf` |
+| `report.md` | `3e2d4e4606686643bbdfac8b65e7e969a2f694f90d903a7fef135625d84e6912` |
+| `memory.svg` | `dde13c007d8d1d2dbf7442121952c5c1e3648387ee263f19d32aca65e18357fc` |
+| `memory.png` | `bd8d73b7ffa3edd865948f5247b8a4b829d4a65b6c415c7545f89a7d3ab22074` |
