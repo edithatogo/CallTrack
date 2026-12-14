@@ -18,6 +18,9 @@ from scripts.verify_pilot_apk import PACKAGE as PILOT
 from scripts.verify_pilot_apk import check_payload, check_signer
 
 ROOT = Path(__file__).resolve().parents[1]
+SDK = ROOT / ".local/android-sdk"
+ADB = SDK / "platform-tools/adb"
+BUILD_TOOLS = SDK / "build-tools/37.0.0"
 APP = "org.calltrack.community.dev.benchmark"
 EXISTING = ("org.calltrack.community.dev", "io.github.edithatogo.calltrack")
 # Signed c2219dd1, verified in release_20261020/verification.md.
@@ -66,7 +69,7 @@ def validate_badging(text):
 
 
 def inspect_apk(file):
-    tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/37.0.0"
+    tools = BUILD_TOOLS
     data = file.read_bytes()
     check_payload(data)
     check_signer(run(tools / "apksigner", "verify", "--verbose", "--print-certs", file), CERT)
@@ -201,7 +204,7 @@ def focused_launcher(dump):
 class Device:
     def __init__(self, rehearse):
         self.rehearse = rehearse
-        self.adb = ("adb", "-t", transport(run("adb", "devices", "-l"), rehearse))
+        self.adb = (ADB, "-t", transport(run(ADB, "devices", "-l"), rehearse))
         require(self.shell("getprop", "ro.build.version.sdk") == "37", "Android 17 required")
         virtual = self.shell("getprop", "ro.boot.qemu")
         if rehearse:

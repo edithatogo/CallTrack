@@ -20,6 +20,7 @@ from scripts.profile_single_phone import (
     FIELDS,
     STAGES,
     parse_report,
+    private_run,
     run_builds,
     save,
     verified_guest,
@@ -320,8 +321,8 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     parent = ROOT if args.report else DIRECTORY
-    require(args.source.resolve().parent == parent.resolve(), "Use a private profile folder")
-    folder = args.source if args.report else run(Device(args.rehearse), args.source)
+    source = private_run(parent, args.source)
+    folder = source if args.report else run(Device(args.rehearse), source)
     render(folder)
 
 

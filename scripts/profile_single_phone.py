@@ -39,6 +39,22 @@ BUILDS = {"optimised": "true", "baseline": "false"}
 DIRECTORY = ROOT / ".local/single-phone/profiles"
 
 
+def private_run(parent, requested):
+    """Select a generated run by exact path, never using the CLI path for I/O."""
+    require(parent.resolve(strict=True) == parent, "Unexpected private directory link")
+    for candidate in parent.iterdir():
+        if candidate != requested.absolute() or not candidate.name.startswith(("guest-", "phone-")):
+            continue
+        require(not candidate.is_symlink() and candidate.is_dir(), "Invalid run directory")
+        for entry in candidate.iterdir():
+            require(
+                not entry.is_symlink() and entry.is_file() and entry.stat().st_nlink == 1,
+                "Unexpected link or non-file in run directory",
+            )
+        return candidate
+    raise ValueError("Select an existing private profile or retention run")
+
+
 def parse_report(raw, token, mode):
     match = re.search(
         r'(?m)^Broadcast completed: result=-1, data="([a-f0-9]{32}):([a-zA-Z0-9_=-]+)"$', raw

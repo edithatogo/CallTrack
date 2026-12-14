@@ -116,7 +116,9 @@ and place their APKs in `.local/single-phone/profiles/build/false/` and
 `.local/single-phone/profiles/build/true/`. With the optimised build last,
 copy `app/build/outputs/mapping/benchmark/mapping.txt` into the true
 directory. Retain the exact R8 mapping. A changed APK or mapping needs a
-matching successful rehearsal. Set `ANDROID_HOME` to the qualified SDK.
+matching successful rehearsal. Use the qualified SDK at `.local/android-sdk`. The helpers select ADB,
+Build Tools 37.0.0 and Retrace there. Only direct private run folders
+without linked files are accepted for report generation.
 
 ```sh
 .venv/bin/python -m scripts.profile_single_phone --rehearse

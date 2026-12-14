@@ -592,3 +592,9 @@ isolated Android 17 guests and the temporary synthetic benchmark on
 the personal phone. Verify the distribution before integration.
 Leave both Renovate branches, the original app and retained data intact.
 No phone settings, pilot deployment, publication or protected merge.
+
+The same lane owns draft #252 at `e015c3ea`, draft #253 at
+`a3031f29`, and the exact offline scan receipts for their push
+and PR events. Keep the central scanner policy unchanged. Resolve
+the nine Python CodeQL findings in the qualification helpers and
+their tests before using the helpers on a phone.

@@ -12,8 +12,8 @@ from html import escape
 from pathlib import Path
 from statistics import median
 
-from scripts.profile_single_phone import BUILDS, DIRECTORY, FIELDS, STAGES, save
-from scripts.qualify_single_phone import ROOT, require
+from scripts.profile_single_phone import BUILDS, DIRECTORY, FIELDS, STAGES, private_run, save
+from scripts.qualify_single_phone import ROOT, SDK, require
 
 MIB = 1024 * 1024
 APP_LINE = re.compile(r"com\.markobl\.calllogsync\..*?\(([\w$]+\.(?:kt|java):[1-9]\d*)\)")
@@ -46,7 +46,7 @@ def locations(stacks, *, nearest=False):
 
 
 def retrace(stacks, mapping):
-    executable = Path(os.environ["ANDROID_HOME"]) / "cmdline-tools/latest/bin/retrace"
+    executable = SDK / "cmdline-tools/latest/bin/retrace"
     # Delimit samples because one inlined stack element can expand to several lines.
     text = "".join("CT_SAMPLE\n" + "".join(f"    at {f}\n" for f in stack) for stack in stacks)
     result = subprocess.run(
@@ -258,9 +258,7 @@ def main():
     parser.add_argument("folder", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
-    folder = args.folder.resolve()
-    require(folder.parent == DIRECTORY.resolve(), "Use a private profile folder")
-    render(folder)
+    render(private_run(DIRECTORY, args.folder))
     print("Saved report.html, report.md and per-trial trace files")
 
 

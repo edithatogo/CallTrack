@@ -10,19 +10,18 @@ import secrets
 import tempfile
 from pathlib import Path
 
-from scripts.qualify_single_phone import CERT, EXISTING, ROOT, Device, require, run
+from scripts.qualify_single_phone import BUILD_TOOLS, CERT, EXISTING, ROOT, Device, require, run
 from scripts.verify_pilot_apk import check_signer
 
 PEER = "org.calltrack.qualification.voip"
 TARGET = EXISTING[0]
 RUNNER = TARGET + ".test"
 SELECTOR = "com.markobl.calllogsync.slice.TelecomExclusionNativeTest#"
-TOOLS = "build-tools/37.0.0"
 LABELS = ("first", "excluded", "last")
 
 
 def inspect(package, apk):
-    tools = Path(os.environ["ANDROID_HOME"]) / TOOLS
+    tools = BUILD_TOOLS
     before = hashlib.sha256(apk.read_bytes()).hexdigest()
     check_signer(run(tools / "apksigner", "verify", "--verbose", "--print-certs", apk), CERT)
     text = run(tools / "aapt", "dump", "badging", apk)

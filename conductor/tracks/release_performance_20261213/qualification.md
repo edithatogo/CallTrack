@@ -523,3 +523,47 @@ The package inventory stays in the private receipt.
 | `report.md` | `3e2d4e4606686643bbdfac8b65e7e969a2f694f90d903a7fef135625d84e6912` |
 | `memory.svg` | `dde13c007d8d1d2dbf7442121952c5c1e3648387ee263f19d32aca65e18357fc` |
 | `memory.png` | `bd8d73b7ffa3edd865948f5247b8a4b829d4a65b6c415c7545f89a7d3ab22074` |
+
+## Signed pilot update on 15 December 2026
+
+Signed source `a3031f29` integrates the redesigned app with main
+`5d9d5013` and the Gradle 9.9.4 repair `e015c3ea`. Strict assembly,
+runtime attribution, formatting, detekt, lint and all 434 JVM tests
+passed. Eleven of those cases checked screenshots. All 21 selected
+instrumentation tests passed on the isolated Android 17 guest and
+the two test packages were removed. The main-based Gradle repair
+passed 425 JVM and 18 selected device tests separately.
+
+The two optimised, non-debuggable APKs use `org.calltrack.community.dev.pilot`.
+Both passed profile, notice, capability, signing and alignment checks.
+The local pilot certificate matched the retained pilot certificate from
+13 December. That earlier draft used a different package name. The
+update below starts with the same-package build from the main-based
+repair. It cannot migrate the different package.
+
+| Pilot version | Source | Signed APK SHA-256 |
+|---|---|---|
+| 14 | `e015c3ea` | `dd01dfe54182598dd8bb43808ea6309e759aaf27a775aabb5b36c3fac87ee454` |
+| 15 | `a3031f29` | `d1bd3f37d7c2fe57601ee7e4583f7fc84b0b5d891c5bc41c795b01a929f95f1d` |
+
+On the guest, version 14 started with the optional widget count off.
+Turning it on persisted through process termination. An in-place update
+to 15 retained this choice on a cold start. Review notifications stayed
+off and automatic logging stayed inactive. A separate fresh version 15
+install showed no selected calendar, both preferences off and automatic
+logging off. Each installed APK matched the signed bytes and version,
+with no sensitive permission granted. This exercises a real preference
+update. Separate benchmark evidence covers Room and worker recovery.
+No personal data, live account migration or release installation was used.
+
+### Redesigned benchmark rehearsal
+
+The baseline and optimised benchmark variants built at `64ec76f5`
+precede the pilot-only version override. SHA-256 values were
+`8550c4ace1cb3bb186ff6f6a804a11d78a1a3710f0e3ec791db59ae525dcf791`
+and `4ff5942b54d32aa66c7569e94dc329a054a6d8f4c33be52a2479c708b3948eb1`.
+Each passed one cold trial per ART mode, paused restart, profiling
+and two sustained retention rounds on the guest. The guest verified
+removal after both builds. The owner's protected inventory matched
+before rehearsal. The USB transport was absent afterwards. These
+runs provide no redesigned phone timings or dedicated hardware traces.

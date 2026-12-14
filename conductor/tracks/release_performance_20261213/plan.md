@@ -18,6 +18,6 @@ See [local results for `43132f40`](qualification.md) and the open hardware gate.
 - [x] Add benchmark-only [process high-water measurements](qualification.md#process-high-water-measurement-on-14-december-2026) and rehearse both builds in both modes on the isolated guest. Signed source `d2c81e1f`.
 - [x] Collect eight high-water readings per case on the unlocked owner phone. All 32 [phone trials](qualification.md#phone-high-water-results-on-14-december-2026) passed with the rehearsed focus preflight at `f6019925` and benchmark builds from `d2c81e1f`.
 - [ ] Record eight repetitions per case on the same dedicated phone for each build, retain the raw measurements and traces, and compare matched results. Check peak memory separately from post-scroll and retention readings.
-- [ ] Qualify the preserving update under the intended signing identity before pilot deployment.
+- [x] Qualify the [preserving update under the intended pilot signing identity](qualification.md#signed-pilot-update-on-15-december-2026) on the isolated Android 17 emulator. Keep phone deployment separate.
 
 See [pilot qualification](../telecom_accounts_20261213/qualification.md) for the baseline and packaging checks.

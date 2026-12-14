@@ -704,3 +704,21 @@ Local logs and exact APK fingerprints are in
 No personal phone, pilot installation or release operation was involved.
 The previous physical measurements predate these screens. Track 36
 performance and Track 33 physical acceptance remain separate.
+
+## R36 review on 15 December 2026
+
+The [signed pilot update](../release_performance_20261213/qualification.md#signed-pilot-update-on-15-december-2026)
+covers upgrade and first launch at `a3031f29`. The updated Android 17
+suite exercised two simultaneous expanded routes to the same calendar,
+the large-text and RTL manual action, denial, account loss and recovery.
+Both independent route modes survived the synthetic round trip.
+
+- AC1 and AC2 have synthetic identity, route and replacement evidence.
+  Account discovery does not establish real call coverage.
+- AC3 and AC4 retain the recorded preview, cancellation, retry and
+  provider-count checks. No live calendar was used in this review.
+- AC5 remains open for human spoken review, current protected CI,
+  physical route and calendar coverage, and separate performance gates.
+  TalkBack bound to the signed pilot on the guest with touch exploration.
+  A labelled widget checkbox was heard in the captured Android speech.
+  This observation does not complete the human walkthrough.
