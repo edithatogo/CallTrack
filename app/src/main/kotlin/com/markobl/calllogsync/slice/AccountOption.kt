@@ -69,12 +69,13 @@ internal fun sourceOptions(context: Context, configured: Set<String>): List<Acco
             context.getString(R.string.auto_source_phone),
             coverage(CallRecord.PHONE, SourceCoverage.DISCOVERED),
         )
-    val named = directory.available.sorted().groupBy { directory.labels.getValue(it) }
-    for ((name, tokens) in named) {
-        tokens.forEachIndexed { index, id ->
-            val label = if (tokens.size == 1) name else "$name · ${index + 1}"
-            options += AccountOption(id, label, coverage(id, SourceCoverage.REGISTERED))
-        }
+    directory.available.sorted().forEach { id ->
+        options +=
+            AccountOption(
+                id,
+                directory.labels.getValue(id),
+                coverage(id, SourceCoverage.REGISTERED),
+            )
     }
     for (app in apps) {
         val label =
@@ -108,5 +109,29 @@ internal fun sourceOptions(context: Context, configured: Set<String>): List<Acco
                 setOf(if (denied) SourceCoverage.ACCESS_REQUIRED else SourceCoverage.UNAVAILABLE),
             )
     }
-    return options
+    return labelAccounts(options) { label, number ->
+        context.getString(R.string.source_named_account, label, number)
+    }
+}
+
+// Account names can also match a group. The ordinal is for display only, never for routing.
+internal fun labelAccounts(
+    options: List<AccountOption>,
+    numbered: (String, Int) -> String,
+): List<AccountOption> {
+    val ordinals =
+        options
+            .groupBy { it.name }
+            .values
+            .filter { it.size > 1 }
+            .flatMap { sameName ->
+                sameName
+                    .filter { isAccount(it.token) }
+                    .sortedBy { it.token }
+                    .mapIndexed { index, account -> account.token to index + 1 }
+            }
+            .toMap()
+    return options.map { option ->
+        ordinals[option.token]?.let { option.copy(name = numbered(option.name, it)) } ?: option
+    }
 }

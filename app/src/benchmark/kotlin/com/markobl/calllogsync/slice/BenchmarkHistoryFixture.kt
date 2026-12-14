@@ -8,10 +8,17 @@ import android.content.Intent
 import android.database.sqlite.SQLiteException
 import android.os.Trace
 import android.util.Log
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlin.concurrent.thread
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 
 /** Populate only the benchmark APK's private import history before measuring a scroll. */
 class BenchmarkHistoryFixture : BroadcastReceiver() {
@@ -20,7 +27,12 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
         thread(name = "benchmark-history") {
             try {
                 SqliteImportStore(context).use { store ->
-                    if (intent.getBooleanExtra("preview", false)) {
+                    val checkpoint = intent.getStringExtra("checkpoint")
+                    if (checkpoint != null) {
+                        // An explicit acknowledgement distinguishes older APKs that ignore extras.
+                        checkUpgrade(context, store, checkpoint)
+                        result.resultData = checkpoint
+                    } else if (intent.getBooleanExtra("preview", false)) {
                         Trace.beginSection("CallTrack.importHistory")
                         try {
                             measurePreview(store)
@@ -35,6 +47,9 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
                     }
                 }
                 result.resultCode = Activity.RESULT_OK
+            } catch (error: IllegalStateException) {
+                Log.e("BenchmarkHistory", "Benchmark checkpoint failed", error)
+                result.resultCode = Activity.RESULT_CANCELED
             } catch (error: SQLiteException) {
                 Log.e("BenchmarkHistory", "Could not create fictional import history", error)
                 result.resultCode = Activity.RESULT_CANCELED
@@ -42,6 +57,70 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
                 result.finish()
             }
         }
+    }
+
+    // DUMP-protected and benchmark-only. Never enable logging or access a provider.
+    private fun checkUpgrade(context: Context, store: SqliteImportStore, step: String) {
+        val phone = CallRecord.PHONE
+        val app = "org.calltrack.fictional"
+        val paused =
+            ActivationControl.Settings(
+                generation = 1,
+                enabled = false,
+                destinations = mapOf(1L to setOf(phone, app)),
+                timezone = "UTC",
+                start = 0,
+                incoming = true,
+                outgoing = false,
+                missed = false,
+                bindings = mapOf(1L to "a".repeat(64)),
+                reviewSources = mapOf(1L to setOf(phone)),
+                heldSources = mapOf(1L to setOf(app)),
+            )
+        val settings = AndroidActivationStore(context)
+        val session = fictionalSession(SESSION_COUNT)
+        if (step == "seed") {
+            check(settings.get() == null && store.get(session.id) == null)
+            store.create(session)
+            settings.put(paused)
+        }
+        val restored = checkNotNull(store.get(session.id))
+        check(
+            restored.from == session.from &&
+                restored.to == session.to &&
+                restored.phase == session.phase,
+        )
+        check(paused.same(settings.get()))
+        if (step == "seed") return
+        val statuses = AndroidWorkStatusStore(context)
+        if (step == "verify") {
+            check(statuses.read(paused.generation) == null)
+            verifyWorker(context, paused.generation)
+        } else {
+            check(step == "reopen")
+        }
+        val status = checkNotNull(statuses.read(paused.generation))
+        check(status.code == WorkStatus.Code.PAUSED && status.delivered == 0 && status.review == 0)
+        check(paused.same(settings.get()))
+    }
+
+    private fun verifyWorker(context: Context, generation: Long) = runBlocking {
+        val work =
+            OneTimeWorkRequest.Builder(AutomaticLogWorker::class.java)
+                .setInputData(
+                    Data.Builder().putLong(AutomaticLogWorker.GENERATION, generation).build(),
+                )
+                .build()
+        val manager = WorkManager.getInstance(context)
+        manager.enqueue(work)
+        val info =
+            withTimeout(WORK_TIMEOUT_MS) {
+                manager.getWorkInfoByIdFlow(work.id).first { it?.state?.isFinished == true }
+            }
+        check(
+            info?.state == WorkInfo.State.SUCCEEDED &&
+                info.outputData.getString("status") == "PAUSED",
+        )
     }
 
     private fun measurePreview(store: SqliteImportStore) {
@@ -91,6 +170,7 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
     }
 
     private companion object {
+        const val WORK_TIMEOUT_MS = 7000L
         const val PAGE_SIZE = 500
         const val ROWS = 10000L
         const val SESSION_COUNT = 12

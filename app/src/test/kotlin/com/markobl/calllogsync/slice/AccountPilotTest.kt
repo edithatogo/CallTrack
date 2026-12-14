@@ -10,6 +10,27 @@ import org.junit.Test
 
 class AccountPilotTest {
     @Test
+    fun accountControlsDifferFromTheGroupEvenWhenAndroidUsesTheSameName() {
+        val group = AccountOption(CallRecord.PHONE, "Phone calls", setOf(SourceCoverage.DISCOVERED))
+        val phone = AccountOption(a.token, group.name, setOf(SourceCoverage.REGISTERED))
+        val chat = AccountOption(app.group, "Chat", setOf(SourceCoverage.OBSERVED))
+        val individual = AccountOption(app.token, chat.name, setOf(SourceCoverage.REGISTERED))
+        val second = phone.copy(token = b.token)
+        fun labels(options: List<AccountOption>) =
+            labelAccounts(options) { name, n -> "$name · Account $n" }.associateBy { it.token }
+
+        val single = labels(listOf(group, phone, chat, individual))
+        assertEquals(group, single[group.token])
+        assertEquals(chat, single[chat.token])
+        assertEquals("Phone calls · Account 1", single[phone.token]?.name)
+        assertEquals("Chat · Account 1", single[individual.token]?.name)
+        assertEquals(phone, labels(listOf(phone))[phone.token])
+        val both = listOf(group, phone, second)
+        assertEquals(3, labels(both).values.map { it.name }.distinct().size)
+        assertEquals(labels(both), labels(both.reversed()))
+    }
+
+    @Test
     fun aReturningAccountStaysHeldWhileAnotherRouteSharesItsCalendar() {
         val settings =
             ActivationControl.Settings(

@@ -6,6 +6,7 @@
     <string name="source_unavailable">Unavailable • review needed</string>
     <string name="source_access_needed">Access needed</string>
     <string name="source_discovered">Group</string>
+    <string name="source_named_account">%1$s · Account %2$d</string>
     <string name="source_saved">Saved account %1$d</string>
     <string name="mode_auto">Automatic</string>
     <string name="mode_review">Review first</string>

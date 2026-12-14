@@ -6,6 +6,7 @@
     <string name="source_unavailable">Nicht verfügbar • Prüfung erforderlich</string>
     <string name="source_access_needed">Zugriff erforderlich</string>
     <string name="source_discovered">Gruppe</string>
+    <string name="source_named_account">%1$s · Konto %2$d</string>
     <string name="source_saved">Gespeichertes Konto %1$d</string>
     <string name="mode_auto">Automatisch</string>
     <string name="mode_review">Zuerst prüfen</string>
