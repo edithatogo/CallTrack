@@ -439,3 +439,32 @@ coverage checks remain open.
 There was no authorised USB phone at the final readback. Neither existing
 installation could be compared on hardware. No phone settings, grants,
 app data or calendars were touched. Keep the pilot undeployed.
+
+## Owner phone qualification on 14 December 2026
+
+On one authorised Android 17 USB phone, the two benchmark APKs from
+`e9300791` passed [the app-only comparison](../release_performance_20261213/qualification.md#owner-phone-comparison-on-14-december-2026).
+That record identifies the exact builds, trial counts and private evidence.
+Both APKs used the test signer and the same fictional inputs as the rehearsal.
+The phone had neither the pilot nor a test package at entry.
+
+Each of the 32 trials started with no route selected. It exercised separate
+review and automatic choices, held only the unavailable app route, rejected
+a changed calendar binding and cleared the hold on explicit reselection.
+After each build's trials, the test wrote a fictional pending review,
+receipt, paused settings and import checkpoint to its own storage.
+Across two verified process exits per build the saved values survived.
+Approval while paused returned unresolved. WorkManager reported paused
+with zero deliveries and zero new reviews. The status persisted on reopening.
+
+The temporary package had no phone, call history, contacts, calendar or
+internet permissions. Notification permission remained denied at setup.
+The runner compared both original installations before testing and after
+each removal. Every base and split APK digest, version code, version name
+and recorded permission grant matched. Both removals were verified and
+the runner and pilot packages remained absent. No device settings changed.
+The checks did not inspect either original app's private database.
+
+This closes the isolated routing and recovery task. Physical SIM and app
+coverage, live call and calendar delivery, spoken accessibility and pilot
+verification remain open. The owner requested no pilot deployment.

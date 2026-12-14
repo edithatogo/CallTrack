@@ -59,9 +59,9 @@ verification, protected CI and Track 36 hardware measurements remain open.
 - [~] Task: Verify the exact build on the dedicated Android 17 emulator before hosted qualification.
   - [x] Run focused regressions, migration and recovery tests, then applicable full build, lint, security and provider checks. Use two synthetic SIM identities and two integrated apps. Distinguish injected rows from calls actually recorded by Telecom.
   - [~] Check keyboard, screen reader, large text, recreation, offline recovery and withheld history. Verify unapproved destinations receive zero events. Remove only test-owned fixtures.
-- [~] Task: Qualify isolated routing and recovery before deploying the pilot. See [single-phone rehearsal](qualification.md#single-phone-rehearsal-on-14-december-2026).
+- [x] Task: Qualify isolated routing and recovery before deploying the pilot. See [single-phone rehearsal](qualification.md#single-phone-rehearsal-on-14-december-2026).
   - [x] On the emulator, check both benchmark variants with fictional routes. Verify independent review and automatic choices, a held source, pending review and receipt preservation, paused worker recovery and cleanup.
-  - [ ] On the owner's phone, run the same verified APKs with no sensitive grants. Compare original versions, APK digests and grants before and after each build. Retain the private receipt.
+  - [x] On the owner's phone, run the same verified APKs with no sensitive grants. Compare original versions, APK digests and grants before and after each build. Retain the private receipt. See [phone results for `e9300791`](qualification.md#owner-phone-qualification-on-14-december-2026).
 - [ ] Task: Record pilot coverage without extending the release claim.
   - [ ] When authorised, verify the separate non-debuggable package and signature, installed digest, unchanged original app, initial pause and permissions on one phone. Do not change system integration switches for testing.
   - [ ] With [Track 23](../android17_call_routing_20261125/plan.md), record each available SIM or app, controlled call, observed row, rule outcome, local event count and independent remote readback separately. Leave unavailable accounts and calls needing a second endpoint unverified.

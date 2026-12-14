@@ -147,3 +147,59 @@ ADB reported no physical device. Zero of 32 personal phone trials have
 run. Emulator frame counts establish measurement coverage only. No
 performance comparison or deployment decision follows from these samples.
 The dedicated hardware and signing checks above remain open.
+
+## Owner phone comparison on 14 December 2026
+
+The [app-only procedure](spec.md#personal-phone-comparison) completed all
+32 trials on one Android 17 USB phone between 22:13 and 22:16 AEST. The
+command was `.venv/bin/python -m scripts.qualify_single_phone --phone`.
+Both APKs matched the [rehearsal digests](#personal-phone-rehearsal-on-14-december-2026)
+for signed source `e9300791`. The private receipt at
+`.local/single-phone/usb-4647ik_z/receipt.json` has SHA-256
+`98be25ec7a2ca2f10661acf6d6dd7e561da1d176766655f21ffeaf894e6a9cfd`.
+[Track 33](../telecom_accounts_20261213/qualification.md#owner-phone-qualification-on-14-december-2026)
+records the successful process recovery and existing installation checks.
+
+Each row shows the median of eight trials. Start time is cold launch
+TotalTime. Preview uses 10,000 fictional rows. Scroll is the median of the
+individual window frame-overrun P95 values. Negative values are within the
+frame budget. Memory is anonymous resident memory sampled after the scroll.
+
+| Build | ART mode | Cold start (ms) | Preview (ms) | Scroll (ms) | Memory (MiB) |
+|---|---|---:|---:|---:|---:|
+| Baseline | Verify | 171 | 344.6 | −10.73 | 54.2 |
+| Optimised | Verify | 137 | 289.3 | −11.32 | 93.4 |
+| Baseline | Packaged profile | 140 | 349.0 | −11.88 | 58.3 |
+| Optimised | Packaged profile | 109 | 283.6 | −12.14 | 93.7 |
+
+Every trial's scroll P95 was within budget. The four cases each recorded
+2,392 frames, with zero dropped callbacks across 9,568 frames. With the
+packaged profile, median cold start improved by 31 ms (22.1%) and median
+preview time improved by 65.3 ms (18.7%). Median anonymous memory increased
+by 35.4 MiB (60.8%). Verify mode showed a 39.2 MiB increase. All 16
+optimised readings were above all 16 baseline readings, ranging from
+93.18 to 94.48 MiB versus 54.10 to 58.42 MiB.
+
+### Memory finding and next check
+
+The phone ran baseline first and optimised second. The test did not
+control or independently log thermal state. Each trial started a new
+process. A single sample per process cannot establish peak memory,
+retained growth or cause. Keep this finding open for a matched trace
+comparison before recommending the optimised build for deployment.
+
+The earlier emulator profile rehearsal measured 74.86 MiB baseline and
+67.61 MiB optimised. A separate diagnostic on the same private API 37.2
+guest reversed the order with the exact APKs and speed-profile compilation.
+It measured 67.91 MiB optimised and 74.73 MiB baseline. One sample per
+build in each order provides a diagnostic only. The guest did not reproduce
+the phone's increase. The reverse check also used package-scoped
+`dumpsys meminfo --local -d` at launch, after scrolling and after five
+seconds idle. Its private summary and six file digests are in
+`.local/single-phone/diagnostic-2216/summary.json` with SHA-256
+`9ea7da1c011403e5900f36b70d8a9f273f4c8bda3cea32908c7280985e892568`.
+The temporary app was removed after each case and the guest shut down.
+
+The personal phone run completes the app-only task. Keep the dedicated
+trace comparison, peak-memory investigation and preserving update under
+the intended signing identity open. No pilot was installed.

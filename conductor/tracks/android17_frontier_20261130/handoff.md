@@ -380,3 +380,23 @@ absent. No phone settings, grants or user records changed. There is no
 background installer or pending device operation. The owner needs to unlock
 the phone for the [single-phone run](../release_performance_20261213/spec.md#personal-phone-comparison).
 All 32 trials and the Track 33 hardware recovery check remain open.
+
+## Owner USB qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumed at `2328a936` in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+The owner session is now unlocked. Both expected installations were present
+and the benchmark, runner and pilot were absent. This chat owns only the
+temporary benchmark app and the qualification records for Tracks 33 and 36.
+Run the rehearsed APKs with fictional inputs, verify removal and compare
+the original installations. Keep the pilot undeployed.
+
+At 22:16 AEST both benchmark variants completed the [32 phone trials](../release_performance_20261213/qualification.md#owner-phone-comparison-on-14-december-2026)
+and [paused route recovery](../telecom_accounts_20261213/qualification.md#owner-phone-qualification-on-14-december-2026).
+The verified temporary APKs were removed. Both original installations
+matched at each comparison. The pilot and benchmark runner remained absent.
+The private emulator follow-up did not reproduce the phone memory increase.
+Guest cleanup and shutdown are complete. This chat has released the phone.
+No device operation is pending. Keep the separate hardware trace and memory
+investigation open alongside the remaining Track 33 and signing checks.
+No pilot deployment, push or publication.
