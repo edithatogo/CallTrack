@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,6 +45,40 @@ class AccountPilotNativeTest {
                     is IllegalArgumentException,
             )
         }
+    }
+
+    @Test
+    fun aPreviewedAccountThatDisappearsCannotPublishOrReplaceSettings() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val saved = AndroidSettingsStore(context).read()
+        val call =
+            CallRecord("fixture", "1", 10L, 15L, 1, null, null, 1, a.opaqueId, a.group, a.component)
+        val snapshot = JournalSnapshot(listOf(call), 1234, "UTC", false)
+        val selected = mapOf(5L to setOf(a.token))
+        val directory = AccountDirectory("0", listOf(a))
+        val preview =
+            RoutingPreview.evaluate(snapshot, selected, emptyMap(), true, true, true, directory)
+        assertEquals(listOf(RoutingPreview.Destination(5, 1, 1)), preview.destinations)
+        val swapped = AccountDirectory("0", listOf(a.copy(subscription = 6)))
+        val changed =
+            RoutingPreview.evaluate(snapshot, selected, emptyMap(), true, true, true, swapped)
+        assertEquals(listOf(RoutingPreview.Destination(5, 0, 0)), changed.destinations)
+        assertFalse(a.token in AccountDirectory.read(context).available)
+        val error = runCatching {
+            AutomaticScheduling.activate(
+                context,
+                selected,
+                "UTC",
+                true,
+                true,
+                true,
+                mapOf(5L to "a".repeat(64)),
+            )
+        }
+            .exceptionOrNull()
+        assertTrue(error is IllegalStateException)
+        assertEquals("Account changed", error?.message)
+        assertEquals(saved, AndroidSettingsStore(context).read())
     }
 
     @Test

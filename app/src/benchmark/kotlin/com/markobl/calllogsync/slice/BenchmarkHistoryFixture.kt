@@ -25,6 +25,11 @@ import kotlinx.coroutines.withTimeout
 /** Populate only the benchmark APK's private import history before measuring a scroll. */
 class BenchmarkHistoryFixture : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.getBooleanExtra("report", false)) {
+            resultData = PreviewProfile.latest
+            resultCode = Activity.RESULT_OK
+            return
+        }
         if (intent.getBooleanExtra("sample", false)) {
             resultData = latestSample
             resultCode = Activity.RESULT_OK
@@ -192,7 +197,7 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
     companion object {
         @Volatile internal var latestSample: String? = null
 
-        internal fun measurePreview(store: SqliteImportStore) {
+        internal fun measurePreview(store: SqliteImportStore, profile: PreviewProfile? = null) {
             val source =
                 object : PagedCalls.Source {
                     override fun namespace() = "benchmark"
@@ -211,7 +216,10 @@ class BenchmarkHistoryFixture : BroadcastReceiver() {
                 }
             val importer = HistoricalImport(store, source, null, null)
             var session = importer.start(1L, "UTC", 0, ROWS + 1, true, true, true)
-            repeat((ROWS / PAGE_SIZE).toInt()) { session = importer.preview(session.id, PAGE_SIZE) }
+            repeat((ROWS / PAGE_SIZE).toInt()) { index ->
+                session = importer.preview(session.id, PAGE_SIZE)
+                profile?.page(index + 1)
+            }
             check(session.count == ROWS && session.phase == HistoricalImport.Phase.PREVIEW)
             importer.cancel(session.id)
         }

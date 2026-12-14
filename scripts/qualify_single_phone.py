@@ -324,6 +324,10 @@ class Device:
         require(f"[status={mode}]" in art, "Unexpected compilation mode")
 
     def trial(self):
+        return self.capture_trial()[1]
+
+    def capture_trial(self, profile=None):
+        require(profile in (None, "counters", "stacks"), "Unknown profiling mode")
         self.ready()
         self.stop()
         args = ("am", "start", "-W", "--user", "0", "-n")
@@ -338,7 +342,10 @@ class Device:
             "Missing cold startup measurement",
         )
         token = secrets.token_hex(16)
-        result = self.shell(*args, COMPONENT + "SinglePhoneActivity", "--es", "trial", token)
+        extra = ("--es", "profile", profile) if profile else ()
+        result = self.shell(
+            *args, COMPONENT + "SinglePhoneActivity", "--es", "trial", token, *extra
+        )
         require(
             "Status: ok" in result and COMPONENT + "SinglePhoneActivity" in result,
             "Synthetic history activity failed",
@@ -348,7 +355,7 @@ class Device:
         while time.monotonic() < deadline:
             result = self.fixture("--ez", "sample", "true")
             if token in result:
-                return dict(cold_ms=int(elapsed[1]), **parse_sample(result, token))
+                return token, dict(cold_ms=int(elapsed[1]), **parse_sample(result, token))
             time.sleep(0.5)
         raise ValueError("App did not return a current trial")
 

@@ -42,8 +42,13 @@ class SinglePhoneActivity : ComponentActivity() {
             finish()
             return
         }
+        val profile = PreviewProfile.create(intent.getStringExtra("profile"))
         lifecycleScope.launch {
-            val sample = withContext(Dispatchers.IO) { prepareSample() }
+            val sample =
+                withContext(Dispatchers.IO) {
+                    profile?.mark("entry")
+                    prepareSample(profile)
+                }
             setCallTrackContent {
                 val scroll = rememberScrollState()
                 Column(
@@ -75,7 +80,12 @@ class SinglePhoneActivity : ComponentActivity() {
                     }
                     BenchmarkHistoryFixture.latestSample =
                         if (scroll.value == end && hasWindowFocus() && frames.valid()) {
-                            val values = withContext(Dispatchers.IO) { frames.result(sample) }
+                            val values =
+                                withContext(Dispatchers.IO) {
+                                    val result = frames.result(sample)
+                                    profile?.finish(token, applicationContext)
+                                    result
+                                }
                             "$token:$values"
                         } else {
                             "$token:incomplete"
@@ -85,7 +95,7 @@ class SinglePhoneActivity : ComponentActivity() {
         }
     }
 
-    private fun prepareSample(): HistorySample =
+    private fun prepareSample(profile: PreviewProfile?): HistorySample =
         SqliteImportStore(applicationContext).use { store ->
             verifyRoutes()
             val items =
@@ -97,8 +107,14 @@ class SinglePhoneActivity : ComponentActivity() {
                     )
                 }
             check(items.size == HISTORY_ROWS)
+            profile?.mark("ready")
             val start = SystemClock.elapsedRealtimeNanos()
-            BenchmarkHistoryFixture.measurePreview(store)
+            if (profile == null) {
+                BenchmarkHistoryFixture.measurePreview(store)
+            } else {
+                profile.preview(store)
+            }
+            profile?.mark("cancel")
             HistorySample(
                 HistoricalImportHistoryUiState(items),
                 SystemClock.elapsedRealtimeNanos() - start,
@@ -158,16 +174,18 @@ private class WindowSample : Window.OnFrameMetricsAvailableListener {
 
     fun result(sample: HistorySample): String {
         val p95 = overrun.sorted()[ceil(overrun.size * P95).toInt() - 1]
-        val rss =
-            File("/proc/self/status").useLines { lines ->
-                lines
-                    .first { it.startsWith("RssAnon:") }
-                    .substringAfter(':')
-                    .trim()
-                    .substringBefore(' ')
-                    .toLong()
-            }
+        val rss = anonymousRssKb()
         return listOf(sample.previewNs / NS_PER_MS, overrun.size, dropped, p95 / NS_PER_MS, rss)
             .joinToString(",")
     }
 }
+
+internal fun anonymousRssKb() =
+    File("/proc/self/status").useLines { lines ->
+        lines
+            .first { it.startsWith("RssAnon:") }
+            .substringAfter(':')
+            .trim()
+            .substringBefore(' ')
+            .toLong()
+    }
