@@ -423,3 +423,31 @@ matched after each removal. The private guest is stopped. No phone
 operation is pending. The owner phone is released. Keep both tracks
 in progress for outstanding live coverage, spoken review, dedicated
 trace and signing checks. No pilot deployment, push or publication.
+
+## Sustained preview qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns this run from
+`e6a2c42b` in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Scope is the host retention runner and tests, Track 33 emulator-only
+qualification, the owner's temporary benchmark package and Tracks 33
+and 36 records. Rehearse on the private guest, reuse the verified
+profiler binaries, and check both original installations after each
+removal. Leave personal providers, device settings and the pilot alone.
+
+The emulator-only Track 33 scope includes `AccountMatrixNativeTest`,
+two synthetic calendars plus excluded and replacement destinations, and
+the existing interrupted-write and read-only recovery fixtures. No
+debug or instrumentation APK goes on the owner's phone.
+
+The same guest scope covers `CallRoutingProviderTest` with synthetic
+shared history that disappears between preview and confirmation. Use
+a separate control row and verify fixture removal without changing
+system integration settings.
+
+Signed source `de13bac0` passed the [sustained preview comparison](../release_performance_20261213/qualification.md#sustained-preview-memory-on-14-december-2026)
+and [native route checks](../telecom_accounts_20261213/qualification.md#route-retries-and-disappearing-history-on-14-december-2026).
+The personal phone is released. Both original packages matched and no
+test package or pilot remained. The private guest is clean and stopped.
+No device operation is pending. Both tracks remain in progress for
+live coverage, spoken accessibility, protected CI, dedicated traces
+and signing qualification. No pilot deployment, push or publication.

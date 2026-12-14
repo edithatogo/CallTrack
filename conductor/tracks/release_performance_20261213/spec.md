@@ -151,3 +151,48 @@ waits. A source hit does not assign CPU or allocations to that line.
 The counter timelines use relative microseconds and can be viewed locally
 as Chrome trace JSON. They do not contain system trace data, account
 records, package inventories or caller names. Keep all raw files private.
+
+## Sustained preview retention
+
+Reuse the two APKs from a completed [app-only profile](#app-only-preview-profiling).
+Set `PROFILE` to the private folder containing `profile.json` and both
+APKs. With the dedicated guest running, rehearse the exact pair first.
+
+```sh
+.venv/bin/python -m scripts.qualify_preview_retention --rehearse --source "$PROFILE"
+```
+
+Verify guest cleanup and stop the guest before an authorised personal
+phone run. Use one unlocked Android 17 USB device and the same profile
+folder. All [personal phone safeguards](#personal-phone-comparison) apply.
+
+```sh
+.venv/bin/python -m scripts.qualify_preview_retention --phone --source "$PROFILE"
+```
+
+The guest runs two rounds per build. The phone runs twelve. Each build
+starts one cold process using its packaged profile. Each round runs a
+10,000-row preview, scroll, two further previews and a 500 ms wait.
+The next round replaces the activity and retains the process. The runner
+checks the PID before and after each round and checks the monotonic clock
+and cumulative process counters across all checkpoints. It rejects missing
+rounds, fewer than two natural collections or any four-round phone block
+with no observed collection. No collection is forced. The runner verifies
+paused recovery and compares both original package snapshots after each
+removal. It never installs the pilot.
+
+Read the report in the printed private folder under
+`.local/single-phone/profiles/retention/`. To regenerate it without a
+device, set `RUN` to the folder containing `retention.json` and the two
+retained APKs.
+
+```sh
+.venv/bin/python -m scripts.qualify_preview_retention --report --source "$RUN"
+```
+
+The HTML chart aligns checkpoint order across builds. The two local
+trace JSON files preserve each process's relative clock. Compare readings
+after natural collections across equal blocks and check when the collection
+counter changed. A checkpoint can include allocations since the collection.
+Sampled maxima cannot establish true peaks. Keep trace-based qualification
+on dedicated hardware.

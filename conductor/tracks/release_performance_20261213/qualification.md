@@ -301,3 +301,69 @@ installations matched the earlier snapshot across all four temporary
 phone removals, including the reverse-order diagnostic. The benchmark,
 runner and pilot were absent at final readback. Only app-scoped data was
 collected. No settings, grants or personal providers were changed.
+
+## Sustained preview memory on 14 December 2026
+
+Signed host source `de13bac0` reused the exact [profiler builds](#profile-receipts)
+from `f9ecb436` with ART speed-profile compilation. The [retention runner](spec.md#sustained-preview-retention)
+used `.local/single-phone/profiles/phone-hx6xopwu` as its source. Both
+APKs first completed a two-round guest rehearsal. The phone run took
+place between 22:51 and 22:54 AEST with the optimised build first.
+
+Each build ran for about a minute in one continuous process, with 12
+rounds of three cancelled 10,000-row previews. Each produced 132
+checkpoints, nine natural collections and about 1,310 MiB of managed
+allocations across 360,000 fictional rows. No collection was forced.
+These are cumulative allocation figures. The highest sampled anonymous
+RSS was 262.61 MiB optimised and 275.34 MiB baseline.
+
+### Does the initial 61% difference persist?
+
+The first post-scroll sample again showed the difference. Baseline had
+collected during scrolling and measured 59.36 MiB. Optimised had yet to
+collect and measured 94.62 MiB. On round two both collected during
+scrolling and measured 61.68 and 55.44 MiB respectively. Across twelve
+rounds the post-scroll medians were 110.88 and 106.25 MiB. This same-process
+workload differs from the [cold trials](#owner-phone-comparison-on-14-december-2026).
+
+Each block contains four rounds. Take the first checkpoint after each
+increase in the collection counter, including across rounds. The table
+shows the minimum observed for each metric independently in MiB.
+
+| Build | Previews | Samples | Managed heap | Native heap | Anonymous RSS |
+|---|---|---:|---:|---:|---:|
+| Optimised | 1–12 | 3 | 8.22 | 12.99 | 55.44 |
+| Optimised | 13–24 | 3 | 9.87 | 13.41 | 60.11 |
+| Optimised | 25–36 | 3 | 9.98 | 13.37 | 60.12 |
+| Baseline | 1–12 | 4 | 6.36 | 12.58 | 59.36 |
+| Baseline | 13–24 | 2 | 10.54 | 13.48 | 66.20 |
+| Baseline | 25–36 | 3 | 10.43 | 13.46 | 66.27 |
+
+Both builds rose initially. Between the last two blocks the optimised
+RSS minimum rose 8 KiB and baseline rose 76 KiB. The optimised build
+showed no sustained 61% excess in this test. Its first post-scroll
+reading is sensitive to collection timing. Keep the production reader,
+collection policy and build settings unchanged. One run per build cannot
+exclude slower growth or measure the exact live heap. Dedicated traces
+for both compilation modes, peak memory and the intended signing
+identity update remain open.
+
+### Retention receipts
+
+Both builds passed paused recovery. Each removal left both existing
+installations with the same version codes, names, APK hashes and
+permission grants as before this test and the earlier profiler run.
+The benchmark, runner and pilot were absent. The checks used no personal
+history, private app databases, settings changes or system tracing.
+
+Private paths below are relative to `.local/single-phone/profiles/retention/`.
+The HTML chart and both app-only trace files were checked against the
+recorded checkpoints. The traces omit the original installation inventory.
+
+| Item | SHA-256 |
+|---|---|
+| `guest-qpao1iub/retention.json` | `fd271f5f5514850b5a88416ffe0174be97061d357d67bac49283cb36938b3e5f` |
+| `phone-uiq5hnig/retention.json` | `3da6bb0ad15ba4e52b68a8e2c8a8a53f4f870a089a7d8d339b67c481021a5bd7` |
+| `phone-uiq5hnig/report.html` | `916923a60dff7ece0bba6a7a76d41e1632c6117a8c8f2e0f97c035cf6664aa21` |
+| `phone-uiq5hnig/baseline.trace.json` | `a55f777783041c8efabcec5e7ca7b75f122b31500eb81c7def24e6ab059d68f6` |
+| `phone-uiq5hnig/optimised.trace.json` | `a6486e673aaff985011e28c5a68a3015cb4b45c7a644492066d04edd0be15bc1` |

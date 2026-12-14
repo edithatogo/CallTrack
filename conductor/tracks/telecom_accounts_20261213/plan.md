@@ -20,8 +20,8 @@ covers the following software checkpoints on the dedicated emulator.
 Account changes use injected identities. The [follow-up at `43132f40`](qualification.md#routing-and-accessibility-follow-up-on-14-december-2026)
 exercised an emulator modem call, pending review across process death, a
 secure lock, the tile and widget, phone-state revocation during approval,
-and TalkBack keyboard focus. A live account swap, withheld history, spoken
-verification, protected CI and Track 36 hardware measurements remain open.
+and TalkBack keyboard focus. A live account swap, app-withheld history,
+spoken verification, protected CI and dedicated Track 36 traces remain open.
 
 ## Phase 2 — Discover sources and preserve existing choices (AC1, AC4)
 
@@ -36,9 +36,9 @@ verification, protected CI and Track 36 hardware measurements remain open.
 
 ## Phase 3 — Review and run independent routes (AC2, AC4)
 
-- [~] Task: Write failing Compose and delivery tests for simultaneous selection, zero destinations, overlapping routes, stale review, pause and permission loss.
+- [x] Task: Write failing Compose and delivery tests for simultaneous selection, zero destinations, overlapping routes, stale review, pause and permission loss.
   - [x] Share one calendar across SIM A and an app. Route SIM B separately. Replace SIM A, then assert that only its route is held, the app still delivers and its receipt survives retry.
-  - [~] Exercise unchanged labels after replacement, unavailable calendars, duplicate rows, pending writes and process death.
+  - [x] Exercise unchanged labels after replacement, unavailable calendars, duplicate rows, pending writes and process death. See [native route retries](qualification.md#route-retries-and-disappearing-history-on-14-december-2026) at `de13bac0`.
   - [x] Check the [source change before activation](qualification.md#source-change-before-activation-on-14-december-2026) using a synthetic subscription replacement and native settings readback in `f9ecb436`.
 - [x] Task: Implement the complete route list and isolate delivery failures.
   - [x] Show each source, selected calendars and separate discovery, observed-history and delivery status. Keep system settings reachable with zero discovered apps and explain deletion risk before navigation.
@@ -59,7 +59,8 @@ verification, protected CI and Track 36 hardware measurements remain open.
 
 - [~] Task: Verify the exact build on the dedicated Android 17 emulator before hosted qualification.
   - [x] Run focused regressions, migration and recovery tests, then applicable full build, lint, security and provider checks. Use two synthetic SIM identities and two integrated apps. Distinguish injected rows from calls actually recorded by Telecom.
-  - [~] Check keyboard, screen reader, large text, recreation, offline recovery and withheld history. Verify unapproved destinations receive zero events. Remove only test-owned fixtures.
+  - [x] Check keyboard, TalkBack focus, large text, recreation, offline recovery and [disappearing synthetic history](qualification.md#previously-visible-app-history). Verify unapproved destinations receive zero events. Remove only test-owned fixtures.
+  - [ ] Verify spoken screen-reader behaviour and a controlled calling app withholding history. Keep the physical checks separate.
 - [x] Task: Qualify isolated routing and recovery before deploying the pilot. See [single-phone rehearsal](qualification.md#single-phone-rehearsal-on-14-december-2026).
   - [x] On the emulator, check both benchmark variants with fictional routes. Verify independent review and automatic choices, a held source, pending review and receipt preservation, paused worker recovery and cleanup.
   - [x] On the owner's phone, run the same verified APKs with no sensitive grants. Compare original versions, APK digests and grants before and after each build. Retain the private receipt. See [phone results for `e9300791`](qualification.md#owner-phone-qualification-on-14-december-2026).

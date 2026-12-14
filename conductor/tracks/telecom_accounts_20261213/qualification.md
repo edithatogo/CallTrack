@@ -501,3 +501,66 @@ Gradle builds passed runtime attribution for both benchmark variants,
 debug assembly, instrumentation assembly, detekt, ktfmt and ktlint.
 Both debug and benchmark lint reported zero errors, zero warnings and
 two hints. The scoped secret scans were clean.
+
+## Route retries and disappearing history on 14 December 2026
+
+Signed source `de13bac0` changes instrumentation and host checks only.
+The [debug APK](#account-names-and-accessibility) was byte-identical to
+`43132f40`. Both instrumentation builds used its test signer. Each matrix
+below used the [instrumentation command](#emulator-results) on the private
+Android 17 guest `calltrack-17-peer-a`. The runner checked that the packages
+were absent before installation, verified each installed APK by digest and
+removed only matching test packages. Use an empty guest, a fresh fixture
+token per sequence and the same token across interruption and recovery.
+
+### Replacement, retries and interrupted writes
+
+The instrumentation APK for these cases had SHA-256
+`2514cad9dcc3d68e0e56aadb25549228a83ebc9b45fedbc8b56e45f8e853b064`.
+Grant only calendar read and write access on the guest.
+
+- `AccountMatrixNativeTest` passed. Changing a synthetic subscription kept
+  the display label and changed the account token. The old route stayed
+  held. With duplicate input rows in both passes, delivery left one app
+  event on the shared calendar, two events on the separate calendar and
+  none on the excluded calendar. After removing the separate calendar and
+  creating one with the same name, its old routes stayed held. Retrying
+  preserved the shared event ID and count. Both the replacement and
+  excluded calendars remained empty.
+- `ParityProviderTest#prepareInterruptedEffectForReadOnlyRecovery`
+  interrupted receipt persistence after the event was inserted. The stored
+  intent remained in flight with one event. After a force-stop, confirmed
+  process exit and revocation of calendar write access,
+  `readOnlyRecoveryVerifiesExistingEffectWithoutWritePermission` reconciled
+  that event to a confirmed receipt with an event ID and cleared payload.
+  The count stayed at one. Restoring guest write access allowed
+  `cleanupFixture` to verify removal of the calendar and its events.
+
+### Previously visible app history
+
+The subsequent instrumentation APK had SHA-256
+`46840de83423453e432022385d67e5230adb8caf874443cd1faedfe32bbc0b66`.
+With calendar and call-log read access and calendar write access, run
+`CallRoutingProviderTest#installedSourceWithoutHistoryCannotReuseStaleReviewOrAnotherAppsCall`.
+The installed test target acted as a configured candidate. The fixture
+inserted attributed synthetic history and then removed its own first batch.
+The installed candidate changed from observed to “no shared calls seen”.
+The app-specific reader returned no latest row, stale confirmation failed
+and the calendar remained empty. A fresh combined preview contained only
+the other app's control row. Approval created exactly one event.
+
+The fixture verified removal of both batches from unified history.
+The final call, calendar and event checks were empty. The test packages
+were absent and the guest stopped. This exercises the consumer when
+history disappears. A third-party app choosing to withhold a call,
+live account replacement, spoken review, physical call coverage, remote
+readback and protected CI remain unverified.
+
+Both builds passed strict offline Gradle `detekt :app:assembleDebug
+:app:assembleDebugAndroidTest :app:lintDebug -PoptimizedBenchmark=true`,
+including ktfmt and ktlint. The first draft of the matrix exceeded
+the method length rule. Extracting the replacement checks resolved it.
+Debug lint reported zero errors, zero warnings and two hints. All 458
+host tests passed with repo-local Python 3.15.2. The [sustained phone run](../release_performance_20261213/qualification.md#sustained-preview-memory-on-14-december-2026)
+repeated the route checks using only the isolated benchmark app. The
+pilot remains undeployed.

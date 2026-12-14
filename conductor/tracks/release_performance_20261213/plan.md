@@ -14,7 +14,8 @@ See [local results for `43132f40`](qualification.md) and the open hardware gate.
 - [x] Rehearse the [personal phone comparison](spec.md#personal-phone-comparison) for both verified builds and both ART modes, including process exits, synthetic preview and removal.
 - [x] Collect eight app-only trials per build and ART mode on the owner's phone. Verify the existing packages before and after, then report these measurements separately from the trace comparison. See [phone comparison for `e9300791`](qualification.md#owner-phone-comparison-on-14-december-2026).
 - [x] Investigate the [higher anonymous memory on the phone](qualification.md#managed-memory-investigation-on-14-december-2026) with matched launch, preview, scroll and repeat measurements. Rehearse the benchmark-only profiler and verify the two original installations after cleanup. Signed source `f9ecb436`.
-- [ ] Record eight repetitions per case on the same dedicated phone for each build, retain the raw measurements and traces, and compare matched results. Check peak memory and retained usage across multiple collections separately from post-scroll readings.
+- [x] Measure [sustained preview memory](qualification.md#sustained-preview-memory-on-14-december-2026) across multiple natural collections in one continuous process per build. Verify both original installations after cleanup. Signed host source `de13bac0`.
+- [ ] Record eight repetitions per case on the same dedicated phone for each build, retain the raw measurements and traces, and compare matched results. Check peak memory separately from post-scroll and retention readings.
 - [ ] Qualify the preserving update under the intended signing identity before pilot deployment.
 
 See [pilot qualification](../telecom_accounts_20261213/qualification.md) for the baseline and packaging checks.
