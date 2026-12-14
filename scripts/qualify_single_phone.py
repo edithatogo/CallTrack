@@ -183,6 +183,19 @@ def summary(data, count):
     }
 
 
+def focused_launcher(dump):
+    """Only accept focus reported by the resumed synthetic launcher itself."""
+    target = COMPONENT + "CalendarSliceActivity"
+    for activity in re.split(r"(?m)^[ \t]*ACTIVITY[ \t]+", dump)[1:]:
+        if (
+            activity.split(maxsplit=1)[:1] == [target]
+            and re.search(r"\bmResumed=true\b", activity)
+            and re.search(r"\bmHasWindowFocus=true\b", activity)
+        ):
+            return True
+    return False
+
+
 class Device:
     def __init__(self, rehearse):
         self.rehearse = rehearse
@@ -346,6 +359,24 @@ class Device:
         token, sample = self.capture_preview(profile)
         return token, {"cold_ms": elapsed, **sample}
 
+    def wait_for_focus(self):
+        # This optional preflight precedes seeding and compilation. Never send input
+        # or discard the in-app focus checks around the measured scroll.
+        self.ready()
+        launcher = COMPONENT + "CalendarSliceActivity"
+        info = self.shell("am", "start", "-W", "--user", "0", "-n", launcher)
+        require("Status: ok" in info and launcher in info, "Benchmark preflight failed")
+        print("Waiting for benchmark window focus before compilation", flush=True)
+        deadline = time.monotonic() + 150
+        while time.monotonic() < deadline:
+            if focused_launcher(self.shell("dumpsys", "activity", APP)):
+                self.ready()
+                self.check_permissions()
+                self.stop()
+                return
+            time.sleep(2)
+        raise ValueError("Benchmark window did not receive focus before sampling")
+
     def cold_launch(self):
         self.ready()
         self.stop()
@@ -385,7 +416,7 @@ class Device:
         raise ValueError("App did not return a current trial")
 
 
-def qualify(device, files, hashes, receipt):
+def qualify(device, files, hashes, receipt, *, wait_for_focus=False):
     count = 1 if device.rehearse else 8
     data = {}
     record = {
@@ -394,6 +425,7 @@ def qualify(device, files, hashes, receipt):
         "samples": data,
         "clean": False,
         "completed": False,
+        "focus_preflight": wait_for_focus,
     }
     before = record["before"] = device.snapshot()
 
@@ -413,6 +445,10 @@ def qualify(device, files, hashes, receipt):
         try:
             device.check_permissions()
             save(build + " installed and verified")
+            if wait_for_focus:
+                save(build + " waiting for focus")
+                device.wait_for_focus()
+                save(build + " preflight stopped")
             require(device.fixture().endswith("result=-1"), "Unexpected history seed result")
             for suffix, mode in [("verify", "verify"), ("profile", "speed-profile")]:
                 case = f"{build}-{suffix}"
@@ -456,6 +492,11 @@ def main():
     parser.add_argument(
         "--build", type=Path, help="Private directory containing false/ and true/ APKs"
     )
+    parser.add_argument(
+        "--wait-for-focus",
+        action="store_true",
+        help="Wait for the test app to receive focus before seeding each build",
+    )
     args = parser.parse_args()
     os.umask(0o077)
     root = ROOT / ".local/single-phone"
@@ -478,7 +519,7 @@ def main():
             "Rehearse these exact APKs with successful cleanup first",
         )
     print("Private receipt directory", folder.name)
-    qualify(device, files, hashes, folder / "receipt.json")
+    qualify(device, files, hashes, folder / "receipt.json", wait_for_focus=args.wait_for_focus)
 
 
 if __name__ == "__main__":

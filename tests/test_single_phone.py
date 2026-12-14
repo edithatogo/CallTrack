@@ -227,3 +227,84 @@ class SinglePhoneTest(unittest.TestCase):
         del results[phone.CASES[0]][-1]["peak_rss_kb"]
         with self.assertRaises(ValueError):
             phone.summary(results, 2)
+
+    def test_focus_requires_the_same_resumed_benchmark_window(self):
+        header = "  ACTIVITY " + phone.COMPONENT + "CalendarSliceActivity 318 pid=120"
+        ready = header + "\n    mResumed=true mStopped=false\n    mHasWindowFocus=true"
+        self.assertTrue(phone.focused_launcher(ready))
+        for invalid in (
+            ready.replace("mResumed=true", "mResumed=false"),
+            ready.replace("mHasWindowFocus=true", "mHasWindowFocus=false"),
+            ready.replace("CalendarSliceActivity", "SinglePhoneActivity"),
+            ready.replace(phone.APP, phone.EXISTING[0]),
+            ready.replace("mHasWindowFocus", "\n  ACTIVITY other/.Window mHasWindowFocus"),
+            "",
+        ):
+            with self.subTest(dump=invalid):
+                self.assertFalse(phone.focused_launcher(invalid))
+
+    def test_focus_preflight_runs_only_in_the_temporary_app_and_stops_before_sampling(self):
+        from unittest.mock import patch
+
+        device = object.__new__(phone.Device)
+        component = phone.COMPONENT + "CalendarSliceActivity"
+        device.ready = Mock()
+        device.check_permissions = Mock()
+        device.stop = Mock()
+        header = "ACTIVITY " + component + " 318 pid=120\n mResumed=true mHasWindowFocus="
+        device.shell = Mock(
+            side_effect=[
+                "Status: ok\nActivity: " + component,
+                header + "false",
+                header + "true",
+            ]
+        )
+        with patch.object(phone.time, "sleep") as wait:
+            device.wait_for_focus()
+        wait.assert_called_once()
+        self.assertEqual(device.shell.call_args_list[1].args, ("dumpsys", "activity", phone.APP))
+        device.check_permissions.assert_called_once()
+        device.stop.assert_called_once()
+
+    def test_focus_timeout_prevents_starting_the_workload(self):
+        from unittest.mock import patch
+
+        device = object.__new__(phone.Device)
+        device.ready = Mock()
+        device.shell = Mock(
+            return_value="Status: ok\nActivity: " + phone.COMPONENT + "CalendarSliceActivity"
+        )
+        with (
+            patch.object(phone.time, "monotonic", side_effect=[0, 200]),
+            self.assertRaisesRegex(ValueError, "focus"),
+        ):
+            device.wait_for_focus()
+        device.shell.assert_called_once()
+
+    def test_focus_timeout_removes_only_the_test_package_without_seeding(self):
+        import hashlib
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        device = Mock(rehearse=True)
+        device.present.side_effect = [False, True, True, False]
+        device.snapshot.return_value = {"original": "unchanged"}
+        device.wait_for_focus.side_effect = ValueError("No focus")
+        with TemporaryDirectory() as directory:
+            apk = Path(directory) / "test.apk"
+            apk.write_bytes(b"apk")
+            digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+            device.digest.return_value = digest
+            proof = apk.with_suffix(".json")
+            with self.assertRaisesRegex(ValueError, "No focus"):
+                phone.qualify(
+                    device, {"baseline": apk}, {"baseline": digest}, proof, wait_for_focus=True
+                )
+            device.fixture.assert_not_called()
+            device.trial.assert_not_called()
+            device.remove.assert_called_once_with()
+            receipt = json.loads(proof.read_text())
+            self.assertTrue(receipt["focus_preflight"])
+            self.assertFalse(receipt["completed"])
+            self.assertEqual(receipt["baseline_after"], receipt["before"])
