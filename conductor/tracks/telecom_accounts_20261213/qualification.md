@@ -722,3 +722,49 @@ Both independent route modes survived the synthetic round trip.
   TalkBack bound to the signed pilot on the guest with touch exploration.
   A labelled widget checkbox was heard in the captured Android speech.
   This observation does not complete the human walkthrough.
+
+## Lagoon appearance on 15 December 2026
+
+This change builds on `fe2b8389`. Lagoon is the default in light and
+dark modes. The home screen switch changes only field 10 of the local
+settings message. The optional system palette follows Android. Neither
+choice requires call log or calendar access.
+
+The three icon layers, both adaptive wrappers and the palette source
+matched the approved Lagoon files byte for byte. The first-run light,
+saved-calendar light and dark, and large held-route renders also matched
+the preview exactly. Four earlier screenshot tests now use the app theme
+instead of the generic Material default. Recreate the offline comparison
+of all 13 synthetic screens, including the enlarged German switch, with
+`.venv/bin/python scripts/review_screens.py fe2b8389`.
+
+A calculation on 25 opaque role pairs per palette gave minimum contrast
+ratios of 5.96 to 1 in light mode and 5.51 to 1 in dark mode. It covered
+the named Material foreground pairs, primary, secondary and text on the surface,
+low container and primary container, error on the low container and both
+inverse foregrounds. This check excludes arbitrary Android palettes,
+translucent states and spoken accessibility.
+
+Offline Gradle with strict dependency verification passed static analysis,
+formatting, debug lint, both debug builds and all 440 JVM tests without
+skips. Lint reported zero errors, zero warnings and two existing hints
+in HomeReadinessPanel and HomeSetupGuidance. All 13 reference images
+verified exactly. The repository interpreter passed 475 host tests.
+
+The isolated API 37 emulator passed 13 instrumentation cases, including
+activity recreation, settings migration and a simulated interrupted save.
+The failed write left the previous preference, calendar, routes, pending
+review and receipt intact. In a separate cold-start check, the initial
+screen used Lagoon. Android colours survived one forced restart, then
+Lagoon survived the next. The first UI dump returned only the filename.
+Reading the temporary guest XML directly verified the switch after each
+launch on the same APK. The test packages and temporary XML were removed.
+
+| Local debug build | SHA-256 |
+| --- | --- |
+| App | `59654b0cd0785616b53d6ba96179b359992535e6edede101b108e0bf2337de86` |
+| Instrumentation | `ba495e1e319f154b57717130f7f2a7e5bf33e67a6b561fb3b5b52815c1330720` |
+
+The previous phone measurements and signed pilot version 15 predate
+Lagoon. This local verification leaves hosted checks, phone performance
+and signed upgrade evidence for the changed build outstanding.

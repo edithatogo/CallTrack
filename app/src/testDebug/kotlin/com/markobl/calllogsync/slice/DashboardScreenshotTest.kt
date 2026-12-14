@@ -9,6 +9,7 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -37,7 +38,14 @@ class DashboardScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun savedCalendarKeepsReviewSeparateFromAutomaticStatus() {
+    fun savedCalendarKeepsReviewSeparateFromAutomaticStatus() =
+        checkSaved("home-saved-calendar.png")
+
+    @Test
+    @Config(qualifiers = "en-rUS-w360dp-h800dp-night-mdpi")
+    fun savedCalendarKeepsReviewSeparateAtNight() = checkSaved("home-saved-dark.png")
+
+    private fun checkSaved(filename: String) {
         compose.setContent {
             CallTrackTheme {
                 CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
@@ -69,7 +77,7 @@ class DashboardScreenshotTest {
         compose.onNodeWithTag("home_automatic_summary").assertTextEquals("Automatic off")
         compose.onNodeWithTag("slice_log_latest").assertIsDisplayed().assertIsEnabled()
         compose.onNodeWithTag("slice_calendar_picker").assertTextEquals("Field notes")
-        compose.onRoot().captureReference("home-saved-calendar.png")
+        compose.onRoot().captureReference(filename)
     }
 
     @Test
@@ -92,6 +100,22 @@ class DashboardScreenshotTest {
         compose.onNodeWithTag("route_1_0_mode").assertTextEquals("Automatic")
         compose.onNodeWithTag("route_0_0_receipt").assertTextEquals("Delivery unverified")
         compose.onRoot().captureReference("account-routes-held-large.png")
+    }
+
+    @Test
+    @Config(qualifiers = "de-rDE-w320dp-h640dp-notnight-mdpi")
+    fun largeTextAppearanceOptionRemainsReadable() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(LARGE_TEXT)) {
+                CallTrackTheme { ColourSwitch(false, true) { error("Unexpected colour change") } }
+            }
+        }
+        compose
+            .onNodeWithTag("appearance_android")
+            .assertIsDisplayed()
+            .assertIsOff()
+            .assertIsEnabled()
+        compose.onRoot().captureReference("appearance-large-german.png")
     }
 
     private fun heldSections() =

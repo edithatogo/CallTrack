@@ -623,3 +623,20 @@ On the isolated Android 17 guest, the system-bar, permission, filter,
 confirmation, pause, reopen and restoration journeys passed in sequence
 with the same initial grants as the settings suite. Both test packages
 were removed. Recheck the full suite and protected draft on this change.
+
+## 15 December 2026 — Lagoon appearance
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the approved Lagoon
+change in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214`. This lane covers the adaptive icon,
+Compose theme, dashboard preference, local settings field, strings, tests,
+screenshots and Track 33 evidence. Qualify with synthetic fixtures on
+the isolated Android 17 guest. Leave the physical phone, pilot, release
+and existing signed packages untouched.
+
+[Local verification](../telecom_accounts_20261213/qualification.md#lagoon-appearance-on-15-december-2026)
+passed on the isolated guest. Both palettes survived process restarts.
+The packages were removed and the emulator shut down. The next
+integration step is to qualify the signed change on the protected draft.
+Phone measurements and signed pilot verification still refer to the
+earlier design. No deployment was made.

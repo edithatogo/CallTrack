@@ -16,6 +16,8 @@ message CallTrackSettings {
   bool widget_status = 7;
   bool review_alerts = 8;
   repeated RouteReceipt route_receipts = 9;
+  // Local appearance only. Existing settings default to Lagoon.
+  bool use_android_colours = 10;
 }
 
 message AutomaticSettings {

@@ -5,8 +5,6 @@ import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -212,10 +210,9 @@ class CoreScreensScreenshotTest {
         )
     }
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     private fun capture(filename: String, content: @Composable () -> Unit) {
         compose.setContent {
-            MaterialExpressiveTheme { Surface { Box(Modifier.width(360.dp)) { content() } } }
+            CallTrackTheme { Surface { Box(Modifier.width(360.dp)) { content() } } }
         }
         compose.onRoot().captureReference(filename)
     }

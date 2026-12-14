@@ -57,6 +57,13 @@ identities stay hidden. Displayed durations use localized hours, minutes and
 seconds; exported durations retain exact recorded seconds. A journal export is a
 document, not a backup of notes or a calendar-delivery receipt.
 
+### Choose the app colours
+
+CallTrack uses Lagoon by default. To match the phone’s palette, scroll to
+**Appearance** at the bottom of the home screen and turn on **Use Android
+colours**. Turn it off to return to Lagoon. Both palettes follow the
+device’s light and dark modes. This preference stays on this device.
+
 ### Log calls to calendars
 
 Choose a writable calendar exposed by Android for manual logging or a confirmed

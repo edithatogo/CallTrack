@@ -12,7 +12,9 @@ SCENES = Path("app/src/test/screenshots")
 TITLES = {
     "home-first-run-light.png": "First run · light",
     "home-first-run-compact-dark.png": "Compact phone · dark",
-    "home-saved-calendar.png": "Saved calendar",
+    "home-saved-calendar.png": "Saved calendar · light",
+    "home-saved-dark.png": "Saved calendar · dark",
+    "appearance-large-german.png": "Appearance · German, large text",
     "account-routes-dark-large-text.png": "Routing · large text",
     "account-routes-held-large.png": "Held and active routes",
     "recovery-receipt.png": "Event recovery",

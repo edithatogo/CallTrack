@@ -75,12 +75,16 @@ private fun MutableList<NavKey>.openFrom(expected: CallTrackRoute, next: CallTra
 }
 
 internal fun ComponentActivity.setCallTrackNavigation(root: CallTrackRoute) {
-    setCallTrackContent { CallTrackNavigation(this, root) }
+    setCallTrackContent { mode -> CallTrackNavigation(this, root, mode) }
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRoute) {
+private fun CallTrackNavigation(
+    activity: ComponentActivity,
+    root: CallTrackRoute,
+    mode: ColourMode,
+) {
     val stack = rememberNavBackStack(root)
     val popEntry: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     val navigateUp: () -> Unit = {
@@ -102,7 +106,7 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
         entryProvider =
             entryProvider {
                 entry<CallTrackRoute.Manual> {
-                    ManualEntry(activity) { section ->
+                    ManualEntry(activity, mode) { section ->
                         stack.openFrom(CallTrackRoute.Manual, section)
                     }
                 }
@@ -213,7 +217,11 @@ private fun CallbackEntry(annotationId: String?, navigateUp: () -> Unit) {
 }
 
 @Composable
-private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRoute) -> Unit) {
+private fun ManualEntry(
+    activity: ComponentActivity,
+    mode: ColourMode,
+    openSection: (CallTrackRoute) -> Unit,
+) {
     CallTrackScaffold(R.string.calltrack_title, onNavigateUp = null) {
         HomeStatusScreen(
             onOpenSettings = { openSection(CallTrackRoute.Automatic) },
@@ -227,6 +235,7 @@ private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRout
             )
             HomeTools(openSection)
         }
+        AppearanceSettings(activity, mode)
     }
 }
 

@@ -140,5 +140,8 @@ access independent of calendar permission. Align route modes beside
 calendar names where space permits. Keep coverage, delivery and held
 route reasons distinct. Explain the read-only calendar check and
 separate stopping retries from checking, preserving its confirmation.
-Use the existing dynamic Material theme and support narrow windows,
-large text, both themes and keyboard and screen reader navigation.
+Use Lagoon by default and offer the Android system palette under
+**Appearance** on the home screen. Keep the choice on this device,
+independent of calendar and calling permissions. Both palettes follow
+light and dark mode. Support narrow windows, large text, keyboard and
+screen reader navigation.
