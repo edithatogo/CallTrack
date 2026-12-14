@@ -14,6 +14,39 @@ class AccountPilotNativeTest {
     private val app = CallSourceIdentity("0", "chat.one/chat.one.Calls", "a", "chat.one", null)
 
     @Test
+    fun holdRoundTripPreservesModesAndRejectsUnknownOrDowngradedVersions() {
+        val settings =
+            ActivationControl.Settings(
+                7,
+                true,
+                mapOf(10L to setOf(a.token, app.group)),
+                "UTC",
+                0,
+                true,
+                false,
+                true,
+                mapOf(10L to "b".repeat(64)),
+                reviewSources = mapOf(10L to setOf(a.token)),
+                heldSources = mapOf(10L to setOf(a.token)),
+            )
+        val written = AndroidActivationStore.encode(settings)
+        val route = written.destinationsList.single()
+        assertEquals(2, route.version)
+        assertTrue(settings.same(AndroidActivationStore.decode(written)))
+        for (version in listOf(0, 1, 3)) {
+            val invalid =
+                written
+                    .toBuilder()
+                    .setDestinations(0, route.toBuilder().setVersion(version))
+                    .build()
+            assertTrue(
+                runCatching { AndroidActivationStore.decode(invalid) }.exceptionOrNull()
+                    is IllegalArgumentException,
+            )
+        }
+    }
+
+    @Test
     fun reviewSurvivesPauseAndProtoRoundTrip() {
         val settings =
             ActivationControl.Settings(

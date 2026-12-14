@@ -11,7 +11,15 @@ internal data class AccountOption(
     val name: String,
     val coverage: Set<SourceCoverage>,
 ) {
-    fun option(context: Context): CalendarDestinationOption {
+    val available: Boolean
+        get() =
+            SourceCoverage.UNAVAILABLE !in coverage &&
+                (!isAccount(token) || SourceCoverage.REGISTERED in coverage)
+
+    fun option(context: Context) =
+        CalendarDestinationOption(token, "$name · ${coverageLabel(context)}")
+
+    fun coverageLabel(context: Context): String {
         val status = coverage.map {
             context.getString(
                 when (it) {
@@ -23,7 +31,17 @@ internal data class AccountOption(
                 },
             )
         }
-        return CalendarDestinationOption(token, (listOf(name) + status).joinToString(" · "))
+        val limited =
+            if (
+                available &&
+                    SourceCoverage.OBSERVED !in coverage &&
+                    SourceCoverage.ACCESS_REQUIRED !in coverage
+            ) {
+                listOf(context.getString(R.string.routes_not_seen))
+            } else {
+                emptyList()
+            }
+        return (status + limited).joinToString(" · ")
     }
 }
 
@@ -67,11 +85,17 @@ internal fun sourceOptions(context: Context, configured: Set<String>): List<Acco
             }
         val status =
             when {
+                app.installed -> SourceCoverage.DISCOVERED
                 app.observed -> SourceCoverage.OBSERVED
-                !app.installed -> SourceCoverage.UNAVAILABLE
-                else -> SourceCoverage.DISCOVERED
+                else -> SourceCoverage.UNAVAILABLE
             }
-        options += AccountOption(app.packageName, label, coverage(app.packageName, status))
+        val evidence = coverage(app.packageName, status)
+        options +=
+            AccountOption(
+                app.packageName,
+                label,
+                if (app.observed) evidence + SourceCoverage.OBSERVED else evidence,
+            )
     }
     val denied =
         context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) !=

@@ -693,8 +693,15 @@ public class PositiveUiTest {
             }
             ui.await(this::allGranted, "Permission grants did not persist after restoration");
             assertNull("Permission grant must not enable logging", active());
-            ui.tapId("auto_calendar_picker");
-            ui.tapText(fixture.calendarDisplayName());
+            ui.revealStableTouchTarget("auto_source_0");
+            ui.tapIdWithinViewport("auto_source_0", "calltrack_screen");
+            ui.revealStableTouchTarget("route_0_0_automatic");
+            assertTrue(
+                    ui.shown("route_0_0_automatic", true)
+                            .getText()
+                            .toString()
+                            .contains(fixture.calendarDisplayName()));
+            ui.tapIdWithinViewport("route_0_0_automatic", "calltrack_screen");
             for (String filter : new String[] {"auto_incoming", "auto_outgoing", "auto_missed"}) {
                 ui.tapId(filter);
                 assertEquals(

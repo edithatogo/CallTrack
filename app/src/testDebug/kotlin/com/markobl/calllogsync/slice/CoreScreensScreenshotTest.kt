@@ -11,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import com.dropbox.differ.SimpleImageComparator
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -55,24 +57,50 @@ class CoreScreensScreenshotTest {
                         DeviceConfigurationOverride.FontScale(PILOT_FONT_SCALE),
                     ) {
                         Column(Modifier.width(360.dp)) {
-                            RouteModes(
-                                CalendarDestinationUiState(
-                                    options =
-                                        listOf(
-                                            CalendarDestinationOption("a", "Local"),
-                                            CalendarDestinationOption("b", "Team calendar"),
+                            RouteSections(
+                                RoutingSections(
+                                    listOf(
+                                        RouteSection(
+                                            "first",
+                                            "SIM 1",
+                                            "Registered · Shared calls seen",
+                                            listOf(
+                                                RouteRow(
+                                                    "a",
+                                                    "Local",
+                                                    RouteChoice.REVIEW,
+                                                    true,
+                                                    null,
+                                                    "Verified locally",
+                                                ),
+                                            ),
                                         ),
-                                    checkedTokens = setOf("a"),
-                                    enabled = true,
+                                        RouteSection(
+                                            "second",
+                                            "Chat",
+                                            "Shared calls seen",
+                                            listOf(
+                                                RouteRow(
+                                                    "b",
+                                                    "Team calendar",
+                                                    RouteChoice.AUTOMATIC,
+                                                    true,
+                                                    null,
+                                                    "Local delivery unverified",
+                                                ),
+                                            ),
+                                        ),
+                                    ),
                                 ),
-                                "Local · SIM 1 · Review first\nTeam calendar · Calls · Automatic",
-                                {},
+                                enabled = true,
+                                onEdit = {},
                             )
                         }
                     }
                 }
             }
         }
+        compose.onNodeWithTag("auto_source_0").performSemanticsAction(SemanticsActions.OnClick)
         compose.onRoot().captureReference("account-routes-dark-large-text.png")
     }
 

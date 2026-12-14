@@ -36,6 +36,8 @@ message CalendarRoute {
   RoutingPolicy policy = 4;
   int32 version = 5;
   repeated string review_sources = 6;
+  // Version 2 prevents a reader that predates holds from activating these routes.
+  repeated string held_sources = 7;
 }
 
 message RoutingPolicy {

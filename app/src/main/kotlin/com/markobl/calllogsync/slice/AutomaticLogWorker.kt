@@ -28,7 +28,8 @@ class AutomaticLogWorker(context: Context, parameters: WorkerParameters) :
         val generation = inputData.getLong(GENERATION, -1)
         return try {
             val control = ActivationControl(AndroidActivationStore(applicationContext))
-            val settings = control.current()
+            val settings =
+                AndroidActivationStore(applicationContext).checkedSettings(applicationContext)
             if (settings == null || !mayRun(settings, generation)) {
                 report(generation, "PAUSED", 0, 0, false)
             } else {
@@ -61,18 +62,14 @@ class AutomaticLogWorker(context: Context, parameters: WorkerParameters) :
         var backlog = false
         SqliteLedger(applicationContext).use { ledger ->
             ledger.expirePayloads(RECEIPT_RETENTION_BATCH_SIZE)
-            val delivery =
-                DurableDelivery(
-                    ledger.outbox(),
-                    AndroidCalendarSink(applicationContext, settings.calendarBindings),
-                )
+            val sink = AndroidCalendarSink(applicationContext, settings.calendarBindings)
+            val delivery = DurableDelivery(ledger.outbox(), sink)
             for ((calendar, sources) in settings.destinations) {
-                val source =
-                    AndroidCallLogSource(
-                        applicationContext,
-                        sources.any { it != CallRecord.PHONE } ||
-                            settings.reviewSources[calendar].orEmpty().isNotEmpty(),
-                    )
+                if (unavailable(settings, calendar, sink)) {
+                    stopped = stopped ?: DurableDelivery.Result.DESTINATION_UNAVAILABLE
+                    continue
+                }
+                val source = callSource(sources, settings, calendar)
                 val runner =
                     AutomaticDelivery(
                         control,
@@ -87,7 +84,7 @@ class AutomaticLogWorker(context: Context, parameters: WorkerParameters) :
                     if (!settled) {
                         val batch =
                             runner.runForCalendar(settings, calendar, CALLS_PER_BATCH) {
-                                execution.isActive && !isStopped && WakeRecovery.permitted()
+                                running(execution)
                             }
                         delivered += batch.delivered
                         review += batch.review
@@ -106,6 +103,28 @@ class AutomaticLogWorker(context: Context, parameters: WorkerParameters) :
         val status = stopped?.name ?: if (backlog) "BACKLOG" else "COMPLETE"
         return report(generation, status, delivered, review, retry || backlog)
     }
+
+    private fun running(execution: Job) =
+        execution.isActive && !isStopped && WakeRecovery.permitted()
+
+    private fun unavailable(
+        settings: ActivationControl.Settings,
+        calendar: Long,
+        sink: AndroidCalendarSink,
+    ) =
+        settings.heldSources[calendar] == settings.destinations[calendar] &&
+            !sink.writable(calendar)
+
+    private fun callSource(
+        sources: Set<String>,
+        settings: ActivationControl.Settings,
+        calendar: Long,
+    ) =
+        AndroidCallLogSource(
+            applicationContext,
+            sources.any { it != CallRecord.PHONE } ||
+                settings.reviewSources[calendar].orEmpty().isNotEmpty(),
+        )
 
     private fun report(
         generation: Long,

@@ -336,6 +336,7 @@ class CallRoutingProviderTest {
                 assertEquals(2, fixture.events(combined))
                 assertEquals(1, fixture.events(appOnly))
                 assertEquals(0, fixture.events(replacement))
+                assertHolds(settings, checkNotNull(store.get()), setOf(unavailable, oldCalendar))
                 val marker = CallEvent.from(shared, "UTC").marker
                 assertEquals(1, sink.find(combined, marker).size)
                 assertEquals(1, sink.find(appOnly, marker).size)
@@ -388,7 +389,8 @@ class CallRoutingProviderTest {
                     "Reopened preview did not display its saved source",
                 )
                 ui.capture("import-shared-call-preview")
-                ui.tapId("import_confirm")
+                ui.revealStableTouchTarget("import_confirm")
+                ui.tapIdWithinViewport("import_confirm", "calltrack_screen")
                 ui.tapDialogPositive()
                 ui.await(
                     { lastImport(context)?.phase == HistoricalImport.Phase.COMPLETE },
@@ -406,6 +408,17 @@ class CallRoutingProviderTest {
             clearSharedHistory(context, account)
             fixture.removeCalendar(calendar)
         }
+    }
+
+    private fun assertHolds(
+        settings: ActivationControl.Settings,
+        retained: ActivationControl.Settings,
+        held: Set<Long>,
+    ) {
+        assertEquals(settings.destinations, retained.destinations)
+        assertEquals(settings.calendarBindings, retained.calendarBindings)
+        assertEquals(held, retained.heldSources.keys)
+        assertEquals(settings.generation, retained.generation)
     }
 
     private fun assertSharedHistoryScope(context: Context, appRow: Long, app: String) {

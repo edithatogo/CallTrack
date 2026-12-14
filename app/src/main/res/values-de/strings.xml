@@ -8,10 +8,7 @@
     <string name="auto_title">Automatische Protokollierung</string>
     <string name="auto_intro">Wähle Kalender für jede Anrufquelle. Kalenderanbieter können gespeicherte Termine synchronisieren. Der Zugriff auf den Telefonstatus ermöglicht Prüfungen nach Telefonanrufen. Geteilte App-Anrufe werden regelmäßig geprüft.</string>
     <string name="auto_access">Zugriff auf Anrufe und Kalender erlauben</string>
-    <string name="auto_source_heading">Anrufquelle</string>
-    <string name="auto_calendars_heading">Kalender für diese Quelle</string>
-    <string name="auto_phone_calendars_heading">Kalender für Telefonanrufe</string>
-    <string name="auto_choose_calendars">Kalender auswählen</string>
+    <string name="auto_source_heading">Anrufquellen</string>
     <string name="auto_types_heading">Anrufarten für alle Kalender</string>
     <plurals name="calendar_selection_count">
         <item quantity="one">%1$d Kalender ausgewählt</item>
