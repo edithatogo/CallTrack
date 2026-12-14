@@ -564,3 +564,78 @@ Debug lint reported zero errors, zero warnings and two hints. All 458
 host tests passed with repo-local Python 3.15.2. The [sustained phone run](../release_performance_20261213/qualification.md#sustained-preview-memory-on-14-december-2026)
 repeated the route checks using only the isolated benchmark app. The
 pilot remains undeployed.
+
+## Per-call history exclusion on 14 December 2026
+
+Signed source `d2c81e1f` tests the Android 17 [per-call exclusion contract](https://developer.android.com/develop/connectivity/telecom/call-log-integration)
+using a separate, test-only APK. No production code, permissions or
+pilot packages changed. The peer requests only `MANAGE_OWN_CALLS` and
+advertises an inert callback activity. It has no network, microphone,
+call-log or calendar access. It runs only on the emulator. No call
+was placed to another endpoint and no integration preference changed.
+
+On the isolated `calltrack-17-peer-a` emulator the installed callback
+candidate initially had no observed calls. A temporary transactional
+account then simulated three incoming calls to a fictional SIP address.
+The fixture answered and disconnected each locally. Only the middle
+call set [setLogExcluded(true)](https://developer.android.com/reference/android/telecom/CallAttributes.Builder#setLogExcluded(boolean)).
+The peer unregistered its account and verified its removal. The fixture
+did not insert any history rows.
+
+CallTrack's unified history reader returned exactly two rows attributed
+to the peer. Per-run digests of their Telecom UUIDs matched the first
+and third calls in order. The excluded UUID was absent. Neither row
+appeared in the conventional reader. Discovery now showed observed
+history and the app-specific reader selected the third call as latest.
+The combined review showed both rows newest first. The local calendar
+contained zero events before approval, two afterwards and two after
+a repeat confirmation. Cleanup removed only the identified fixture
+rows and calendar. Unified and conventional history, calendars and
+events were empty. All three test APKs were absent after cleanup.
+
+This verifies controlled exclusion by a participating Android app on
+this guest. It does not establish coverage for a particular third-party
+app, physical SIM replacement, spoken accessibility or remote sync.
+
+### Reproducing the controlled peer
+
+Use the qualified JDK, Android SDK and test keystore. Assemble the debug
+app and test package with `:app:assembleDebug :app:assembleDebugAndroidTest`.
+Use a private directory for the peer and the ordinary local debug identity.
+The runner checks the known test certificate and restricts installation
+to the empty `calltrack-17-peer-a` guest at port 5586. Run from the
+repository root. The signing command prompts for the test key password.
+
+```sh
+set -e
+umask 077
+BT="$ANDROID_HOME/build-tools/37.0.0"
+SDKJ="$ANDROID_HOME/platforms/android-37.1/android.jar"
+V=qualification/telecom-fixture
+mkdir -p .local
+dest=$(mktemp -d "$PWD/.local/peer.XXXXXXXX")
+mkdir "$dest/classes"
+javac --release 17 -cp "$SDKJ" -d "$dest/classes" "$V/Fixture.java"
+"$BT/d8" --lib "$SDKJ" --min-api 37 --output "$dest"   "$dest"/classes/org/calltrack/qualification/voip/*.class
+"$BT/aapt2" link -I "$SDKJ" --manifest "$V/AndroidManifest.xml" -o "$dest/unsigned.apk"
+(cd "$dest" && zip -q unsigned.apk classes.dex)
+"$BT/zipalign" -f 4 "$dest/unsigned.apk" "$dest/peer.apk"
+"$BT/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey "$dest/peer.apk"
+.venv/bin/python -m scripts.qualify_telecom_exclusion "$dest/peer.apk"
+```
+
+The first installation returned unexpected output although the test peer
+had installed. Its exact digest was verified before removal and the empty
+guest was confirmed. The runner now forces streaming and registers verified
+ownership before checking the response. A regression test covers cleanup
+in that situation. The first simulated answer used the wrong constant.
+Using [CallAttributes.AUDIO_CALL](https://developer.android.com/reference/android/telecom/CallControl#answer(int,java.util.concurrent.Executor,android.os.OutcomeReceiver))
+resolved the error. The complete sequence above passed on the corrected
+build. No raw UUID or account token is in the receipt.
+
+| Item | SHA-256 |
+|---|---|
+| Debug APK | `b15f399c05ae2acfba7fa8aee2877e270b1b78a80ac392f2966544e286c9b14b` |
+| Instrumentation | `c9f29183191760a7c1a6d0b60c00e47a0dcff49ecd63451005fb79968fd73ecc` |
+| Emulator peer | `d94de080420a648e039842f3e1b5c94026d72b4318e09ec09147f21165663332` |
+| Private `.local/exclusion-tibu80ks/receipt.json` | `3d1caa1c97384cf70c1043972d0aa4a1ec68199f2a56b5c7c7691a314a95416d` |

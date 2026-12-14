@@ -20,7 +20,7 @@ covers the following software checkpoints on the dedicated emulator.
 Account changes use injected identities. The [follow-up at `43132f40`](qualification.md#routing-and-accessibility-follow-up-on-14-december-2026)
 exercised an emulator modem call, pending review across process death, a
 secure lock, the tile and widget, phone-state revocation during approval,
-and TalkBack keyboard focus. A live account swap, app-withheld history,
+and TalkBack keyboard focus. A live account swap, third-party app coverage,
 spoken verification, protected CI and dedicated Track 36 traces remain open.
 
 ## Phase 2 — Discover sources and preserve existing choices (AC1, AC4)
@@ -60,7 +60,8 @@ spoken verification, protected CI and dedicated Track 36 traces remain open.
 - [~] Task: Verify the exact build on the dedicated Android 17 emulator before hosted qualification.
   - [x] Run focused regressions, migration and recovery tests, then applicable full build, lint, security and provider checks. Use two synthetic SIM identities and two integrated apps. Distinguish injected rows from calls actually recorded by Telecom.
   - [x] Check keyboard, TalkBack focus, large text, recreation, offline recovery and [disappearing synthetic history](qualification.md#previously-visible-app-history). Verify unapproved destinations receive zero events. Remove only test-owned fixtures.
-  - [ ] Verify spoken screen-reader behaviour and a controlled calling app withholding history. Keep the physical checks separate.
+  - [x] Verify [a controlled calling app withholding one call](qualification.md#per-call-history-exclusion-on-14-december-2026) between two included calls with the Android 17 Telecom framework, signed source `d2c81e1f`.
+  - [ ] Verify spoken screen-reader behaviour with a human listener. Keep the physical checks separate.
 - [x] Task: Qualify isolated routing and recovery before deploying the pilot. See [single-phone rehearsal](qualification.md#single-phone-rehearsal-on-14-december-2026).
   - [x] On the emulator, check both benchmark variants with fictional routes. Verify independent review and automatic choices, a held source, pending review and receipt preservation, paused worker recovery and cleanup.
   - [x] On the owner's phone, run the same verified APKs with no sensitive grants. Compare original versions, APK digests and grants before and after each build. Retain the private receipt. See [phone results for `e9300791`](qualification.md#owner-phone-qualification-on-14-december-2026).

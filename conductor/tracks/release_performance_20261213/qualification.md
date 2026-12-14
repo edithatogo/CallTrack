@@ -367,3 +367,56 @@ recorded checkpoints. The traces omit the original installation inventory.
 | `phone-uiq5hnig/report.html` | `916923a60dff7ece0bba6a7a76d41e1632c6117a8c8f2e0f97c035cf6664aa21` |
 | `phone-uiq5hnig/baseline.trace.json` | `a55f777783041c8efabcec5e7ca7b75f122b31500eb81c7def24e6ab059d68f6` |
 | `phone-uiq5hnig/optimised.trace.json` | `a6486e673aaff985011e28c5a68a3015cb4b45c7a644492066d04edd0be15bc1` |
+
+## Process high-water measurement on 14 December 2026
+
+Signed source `d2c81e1f` adds two benchmark-only measurements. The
+synthetic activity reads its own `/proc/self/status` once after scrolling.
+It returns anonymous RSS, current total RSS and the kernel high-water
+mark for total RSS from process launch through the read. The last two
+include file-backed and shared pages. [Linux documents these process counters](https://man7.org/linux/man-pages/man5/proc_pid_status.5.html)
+as approximate. The high-water mark cannot locate the maximum within
+launch, preview or scrolling, or establish the maximum anonymous RSS.
+The dedicated phase traces remain open.
+
+The runner checks that the three measurements are positive and ordered.
+It rejects mixed old and new measurements in the same matrix. Earlier
+five-field receipts remain readable. All new measurements are confined
+to the synthetic build. No system tracing or extra permissions are needed.
+
+### Emulator rehearsal
+
+The final two test-signed APKs are retained privately in
+`.local/single-phone/peak-2311/v3/{false,true}/app-benchmark.apk`.
+Both passed `:app:verifyRuntimeAttribution :app:assembleBenchmark`
+with strict offline dependency verification. A formatting failure and
+an Android lint synthetic accessor error were fixed before the final
+rehearsals. The final `detekt`, ktfmt, ktlint, debug and benchmark lint
+checks passed. Both lint reports recorded zero errors, zero warnings and
+two hints. All 463 host tests passed under repo-local Python 3.15.2.
+
+All four cases produced the new counters and passed paused recovery.
+The first full rehearsal recorded one dropped frame callback in the
+optimised verify case during concurrent analysis. The same binaries
+then completed a separate rehearsal after analysis with zero dropped
+callbacks. Both receipts and all measurements were retained. Each
+emulator case has one trial per rehearsal. Use the results only to
+verify collection and cleanup.
+
+| Item under `.local/single-phone/` | SHA-256 |
+|---|---|
+| Baseline APK | `ca4f91363a3056ceaceeaf8c63a8f2feba35697158c7a2108cb1656c18be02b3` |
+| Optimised APK | `e96178037a5ab5ff3ab8a45020724690396f6795aeb5433bc9f4db8d1ad34a9d` |
+| `rehearsal-uc0qyfrz/receipt.json` | `14a2cc2915853f0f6e1b4ff33b8511524e272b8288b84069720a80f66567730e` |
+| `rehearsal-_1dyz_nx/receipt.json` | `0205f5b5358a46af0d7a104d384df4f75724c9ef07ecb4c003abfba7c82231fa` |
+
+### Phone preflight
+
+One authorised USB phone was connected. The initial preflight confirmed
+that both original installations matched the previous retention receipt,
+and that the benchmark, runner and pilot were absent. The phone locked
+before installation. The follow-up preflight after the final rehearsal
+also reported a locked device through the end of the bounded wait.
+No APK was installed on the phone. No new hardware peak result is available.
+Leave the [earlier sustained comparison](#sustained-preview-memory-on-14-december-2026)
+intact. Its sampling points cannot supply the missing high-water values.

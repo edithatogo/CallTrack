@@ -451,3 +451,24 @@ test package or pilot remained. The private guest is clean and stopped.
 No device operation is pending. Both tracks remain in progress for
 live coverage, spoken accessibility, protected CI, dedicated traces
 and signing qualification. No pilot deployment, push or publication.
+
+## Phone peak measurement and emulator history exclusion — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes at `8ac7753f`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Scope includes the isolated benchmark activity, host qualification
+runner and tests, an emulator-only Telecom fixture and consumer tests,
+and Tracks 33 and 36 evidence. Read the benchmark process's own total
+resident high-water mark in each cold trial. Use the verified private
+guest before the owner's phone and preserve both original installations.
+Exercise local simulation of per-call exclusion and a positive control
+on the guest only, with no network transport, dialling or changes to
+system call integration preferences. No pilot, system tracing on the
+owner phone, signing for release or publication.
+
+Signed source `d2c81e1f` passed [Telecom exclusion](../telecom_accounts_20261213/qualification.md#per-call-history-exclusion-on-14-december-2026)
+and [high-water mark rehearsal](../release_performance_20261213/qualification.md#process-high-water-measurement-on-14-december-2026).
+The guest is empty of test apps and fixtures and stopped. The connected
+phone locked before installation. No phone changes or outstanding device
+operations. Resume only the app-only comparison after the owner unlocks
+the phone. Keep both tracks open. No pilot, push or publication.

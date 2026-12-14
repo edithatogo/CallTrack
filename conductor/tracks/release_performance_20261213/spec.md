@@ -196,3 +196,30 @@ after natural collections across equal blocks and check when the collection
 counter changed. A checkpoint can include allocations since the collection.
 Sampled maxima cannot establish true peaks. Keep trace-based qualification
 on dedicated hardware.
+
+## App-only process high-water marks
+
+Use the [personal phone comparison](#personal-phone-comparison) with the
+benchmark activity from `d2c81e1f`. Record the resident high-water mark
+from process start through the end of scrolling separately from the
+point-in-time total and anonymous RSS. Report the median of eight process
+high-water readings for each build and compilation mode. Retain all
+individual results, including dropped frame callbacks. Do not substitute
+these numbers for the dedicated phase-by-phase trace comparison.
+
+The optional `--build` directory under `.local/single-phone/` contains
+the two private `false/` and `true/` subdirectories. For the
+[verified pair](qualification.md#process-high-water-measurement-on-14-december-2026),
+the following commands are separate stages. Reuse an existing matching
+rehearsal. Confirm guest cleanup and shutdown and the unchanged original
+phone snapshots before the USB run. An owner-unlocked phone must remain
+idle and connected for the full run.
+
+```sh
+pair=.local/single-phone/peak-2311/v3
+.venv/bin/python -m scripts.qualify_single_phone --rehearse --build "$pair"
+```
+
+```sh
+.venv/bin/python -m scripts.qualify_single_phone --phone --build "$pair"
+```
