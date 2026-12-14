@@ -420,3 +420,50 @@ also reported a locked device through the end of the bounded wait.
 No APK was installed on the phone. No new hardware peak result is available.
 Leave the [earlier sustained comparison](#sustained-preview-memory-on-14-december-2026)
 intact. Its sampling points cannot supply the missing high-water values.
+
+## Unlocked phone and window focus on 14 December 2026
+
+The owner unlocked the phone. At 23:28 AEST the prior original package
+snapshots matched and all temporary packages and the pilot were absent.
+The first baseline preview timed out. A diagnostic run found that the
+test process survived the timeout with the owner session still unlocked.
+An app-only window check found the preview resumed and visible on display
+zero, with `mHasWindowFocus=false` throughout the observed interval.
+The graphics service reported just five frames. The activity requires
+focus to start its scroll and at least ten valid frame callbacks for a
+sample. A separate 150-second wait on the test launcher never found
+focus, including after requesting the existing test activity come forward.
+The checks did not establish what held focus.
+
+No valid hardware trial was recorded. The optimised APK was never
+installed on the phone during this attempt. Every temporary baseline
+installation was removed by verified digest, including the app-window
+diagnostic. Both original installations still matched the earlier
+[retention receipt](#retention-receipts) by APK and split hashes,
+versions and recorded grants. A final independent inventory confirmed
+the same state and absence of the benchmark, runner and pilot.
+No personal app database or provider was opened. No settings changed.
+
+Signed host source `f6019925` adds the optional
+[focus preflight](spec.md#window-focus-before-sampling) without changing
+either APK or any timing threshold. On the private Android 17 guest
+an initial run after boot stopped at the notification denial check
+and verified cleanup. A subsequent run verified explicit denial, waited
+for the launcher to gain focus, stopped it before compilation and
+completed all four cases with 474 frames and zero dropped callbacks.
+Both builds passed paused recovery and were removed. The guest was
+stopped. Ruff checks and all 467 host tests passed. The 32 hardware
+trials remain open. Preserve the earlier measurements independently.
+
+Private evidence is under `.local/single-phone/`. Partial receipts describe
+verified removal with the overall run incomplete. The app-only window
+diagnostic has a separate log.
+
+| Evidence | SHA-256 |
+|---|---|
+| `usb-ruxw56nm/receipt.json` | `1525474fa6a36bd42e1118482db1dbbbebeda3045608050e8a67c5bfd1f0d6a5` |
+| `usb-u6ct0nbu/receipt.json` | `85a91cbb18f527470bc896b784ad4d7eca7fc85a022fb5250fcc592ececeeb38` |
+| `peak-2311/v3/focus.log` | `a6160b7eb788a2e06c0ba542bbd67dcf93d8140866626aeecac55f4aa5ee080e` |
+| `usb-uuuej786/receipt.json` | `dcd2e3e0da26535c1d68560ff2e5b9a6f689395dc1bc5bb0efc3941bb396baf5` |
+| `rehearsal-ev7jihzr/receipt.json` | `5590464648cbcdc823ce1fe3878bd52b5b23e8a5e83936c5c1c190d41e1ae3db` |
+| `rehearsal-itzfc0wx/receipt.json` | `cdcd8c634d696a24327f5fc9d0af9aa4ba772691ee73e4ffad0726df89106bf0` |

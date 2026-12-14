@@ -223,3 +223,24 @@ pair=.local/single-phone/peak-2311/v3
 ```sh
 .venv/bin/python -m scripts.qualify_single_phone --phone --build "$pair"
 ```
+
+### Window focus before sampling
+
+If the unlocked phone reports a resumed window without focus, add
+`--wait-for-focus` to both stages above. The runner opens only the
+temporary benchmark launcher and waits up to 150 seconds for that
+same activity to be resumed and focused. It checks the owner session
+and notification denial again, then stops the untimed launch. Seeding,
+compilation, cold starts and measurements follow as before. The test
+uses no simulated taps, system settings changes or permission grants.
+The in-app checks for scroll completion, focus and frames remain in force.
+A timeout triggers the usual verified removal and original package checks.
+
+For the [rehearsed pair and focus check](qualification.md#unlocked-phone-and-window-focus-on-14-december-2026)
+confirm the original package snapshots still match and use one unlocked
+USB phone with the home screen visible, no open shade or dialog and the
+screen on. Do not approve new access. Keep the phone idle once measuring.
+
+```sh
+.venv/bin/python -m scripts.qualify_single_phone --phone --wait-for-focus --build .local/single-phone/peak-2311/v3
+```

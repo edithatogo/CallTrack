@@ -472,3 +472,24 @@ The guest is empty of test apps and fixtures and stopped. The connected
 phone locked before installation. No phone changes or outstanding device
 operations. Resume only the app-only comparison after the owner unlocks
 the phone. Keep both tracks open. No pilot, push or publication.
+
+## Resumed single-phone comparison — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes at `2ead1334`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+The owner has unlocked the phone. Use only the two rehearsed benchmark
+APKs from `d2c81e1f` for the 32 synthetic trials, paused recovery and
+original package checks. Own the Track 33 and 36 evidence and this
+handoff. No personal provider access, settings changes or pilot install.
+
+After a visible, resumed benchmark window received no focus, the same
+chat owns the optional focus preflight in `scripts/qualify_single_phone.py`
+and `tests/test_single_phone.py`. Rehearse it with unchanged APKs only on
+the empty private guest. All temporary phone installs have been removed.
+
+Signed host change `f6019925` passed [the focus rehearsal](../release_performance_20261213/qualification.md#unlocked-phone-and-window-focus-on-14-december-2026).
+No physical trial completed. The unlocked phone's test window lacked
+focus. All temporary packages are absent, both original installations
+matched and the guest is stopped. No device operation remains active.
+Resume the phone comparison with the owner present and the test app able
+to receive focus. Track 33 evidence is unchanged. No deployment or push.
