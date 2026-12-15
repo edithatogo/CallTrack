@@ -49,6 +49,8 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
     private var pendingExport: ByteArray? = null
     private var pendingBackup: EncryptedAnnotationBackup? = null
     private var writing = false
+    private var awaitingCleanup = false
+    private var cancelledStatus: Int? = null
 
     @MainThread
     fun loadForExport() {
@@ -63,7 +65,13 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
                 }
             state.value =
                 state.value.copy(
-                    review = PortableArchiveReview(PortableReviewMode.EXPORT, rows, saved.size),
+                    review =
+                        PortableArchiveReview(
+                            PortableReviewMode.EXPORT,
+                            rows,
+                            saved.size,
+                            archive.maxRecords,
+                        ),
                     status = R.string.portable_review_export,
                 )
         }
@@ -145,7 +153,13 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
         }
         state.value =
             state.value.copy(
-                review = PortableArchiveReview(PortableReviewMode.RESTORE, rows, rows.size),
+                review =
+                    PortableArchiveReview(
+                        PortableReviewMode.RESTORE,
+                        rows,
+                        rows.size,
+                        archive.maxRecords,
+                    ),
                 status = R.string.portable_review_restore,
             )
     }
@@ -205,7 +219,11 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
             passphrase.fill('\u0000')
             return
         }
-        runWork(R.string.portable_unlock_failed, cleanup = { passphrase.fill('\u0000') }) {
+        runWork(
+            R.string.portable_unlock_failed,
+            awaitCleanup = true,
+            cleanup = { passphrase.fill('\u0000') },
+        ) {
             val bundle =
                 withContext(Dispatchers.Default) {
                     val plaintext = backup.decrypt(passphrase)
@@ -230,7 +248,11 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
             } else {
                 archive.encryptedFormat
             }
-        runWork(R.string.portable_export_failed, cleanup = { passphrase?.fill('\u0000') }) {
+        runWork(
+            R.string.portable_export_failed,
+            awaitCleanup = passphrase != null,
+            cleanup = { passphrase?.fill('\u0000') },
+        ) {
             var bytes: ByteArray? = null
             try {
                 bytes =
@@ -295,7 +317,11 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
             return
         }
         writing = true
-        runWork(R.string.portable_export_partial, cleanup = { bytes.fill(0) }) {
+        runWork(
+            R.string.portable_export_partial,
+            awaitCleanup = true,
+            cleanup = { bytes.fill(0) },
+        ) {
             documents.write(destination, bytes, format)
             currentCoroutineContext().ensureActive()
             state.value = state.value.copy(status = R.string.portable_export_saved)
@@ -319,16 +345,23 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
 
     @MainThread
     fun cancel() {
-        val partial = writing
-        generation++
-        operation?.cancel()
+        val finishedStatus =
+            if (writing) R.string.portable_export_partial else R.string.portable_cancelled
+        val active = operation?.takeUnless { it.isCompleted }
         discardPending()
-        writing = false
-        state.value =
-            PortableArchiveState(
-                status =
-                    if (partial) R.string.portable_export_partial else R.string.portable_cancelled,
-            )
+        if (active == null || (!writing && !awaitingCleanup)) {
+            generation++
+            writing = false
+            awaitingCleanup = false
+            cancelledStatus = null
+            active?.cancel()
+            state.value = PortableArchiveState(status = finishedStatus)
+        } else {
+            // Keep new operations blocked until blocking writes close and secrets are zeroed.
+            cancelledStatus = cancelledStatus ?: finishedStatus
+            state.value = PortableArchiveState(busy = true, status = R.string.portable_working)
+            active.cancel()
+        }
     }
 
     @MainThread
@@ -353,13 +386,16 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
 
     private fun runWork(
         @StringRes failure: Int,
+        awaitCleanup: Boolean = false,
         cleanup: () -> Unit = {},
         work: suspend () -> Unit,
     ) {
         val ticket = ++generation
+        awaitingCleanup = awaitCleanup
+        cancelledStatus = null
         state.value =
             state.value.copy(busy = true, restored = null, status = R.string.portable_working)
-        operation = viewModelScope.launch {
+        val job = viewModelScope.launch {
             try {
                 work()
             } catch (cancelled: CancellationException) {
@@ -373,17 +409,26 @@ internal abstract class AuthoredPortabilityViewModel<T : PortableAuthoredRecord>
             } catch (_: JSONException) {
                 currentCoroutineContext().ensureActive()
                 fail(failure)
-            } finally {
-                // Completion is observable only after transient buffers are cleared.
-                cleanup()
-                if (generation == ticket) {
-                    writing = false
-                    state.value = state.value.copy(busy = false)
-                }
             }
         }
-        // A cancelled launch might never enter its own finally block.
-        operation?.invokeOnCompletion { if (it is CancellationException) cleanup() }
+        operation = job
+        // Completion is observable only after transient buffers are cleared, including when
+        // cancellation happens before the coroutine body starts.
+        job.invokeOnCompletion {
+            cleanup()
+            if (generation == ticket) {
+                writing = false
+                awaitingCleanup = false
+                val status = cancelledStatus
+                cancelledStatus = null
+                state.value =
+                    if (status != null) {
+                        PortableArchiveState(status = status)
+                    } else {
+                        state.value.copy(busy = false)
+                    }
+            }
+        }
     }
 
     private fun fail(@StringRes message: Int) {

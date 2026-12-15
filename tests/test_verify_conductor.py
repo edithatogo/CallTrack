@@ -40,6 +40,9 @@ class VerificationFailures(unittest.TestCase):
         self.root = Path(self.directory.name)
         shutil.copytree(MODULE.parent.parent / 'conductor', self.root / 'conductor')
         shutil.copytree(MODULE.parent.parent / '.github', self.root / '.github')
+        expiry = Path('gradle/codeql-compatibility-expiry.txt')
+        (self.root / expiry.parent).mkdir()
+        shutil.copy2(MODULE.parent.parent / expiry, self.root / expiry)
         if (MODULE.parent.parent / 'qualification').exists():
             shutil.copytree(MODULE.parent.parent / 'qualification', self.root / 'qualification')
         vector = Path('app/src/test/resources/synthetic-jwe-v1.json')

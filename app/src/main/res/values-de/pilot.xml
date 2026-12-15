@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="source_registered">Registriert</string>
+    <string name="source_observed">Geteilte Anrufe gefunden</string>
+    <string name="source_unavailable">Nicht verfügbar • Prüfung erforderlich</string>
+    <string name="source_access_needed">Zugriff erforderlich</string>
+    <string name="source_discovered">Gruppe</string>
+    <string name="source_saved">Gespeichertes Konto %1$d</string>
+    <string name="mode_auto">Automatisch</string>
+    <string name="mode_review">Zuerst prüfen</string>
+    <string name="local_verified">Lokal bestätigt</string>
+    <string name="local_unknown">Lokale Speicherung unbestätigt</string>
+    <string name="purge_warning">Wenn Sie die Integration deaktivieren, kann Android die Anrufe dieser App aus dem Verlauf entfernen.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="mode_title">Vor dem Speichern prüfen</string>
+    <string name="mode_choose">Diese Kalender vor dem Speichern prüfen</string>
+    <string name="mode_explanation">Andere ausgewählte Kalender werden automatisch aktualisiert. Bei Überschneidungen hat die Prüfung Vorrang.</string>
+    <string name="mapping">Vorgeschlagene Zuordnungen</string>
+    <string name="history_limit">Der aktuelle Verlauf kann unvollständig sein. Registrierte Konten teilen nicht unbedingt Anrufe. Eine lokale Bestätigung belegt keine Synchronisierung.</string>
+    <string name="local_create">Lokalen Kalender erstellen</string>
+    <string name="local_name">CallTrack • Auf diesem Gerät</string>
+    <string name="local_disclosure">Dieser Kalender bleibt auf diesem Gerät. Andere Apps mit Kalenderzugriff können ihn lesen. Wählen Sie ihn nach dem Erstellen ausdrücklich als Ziel aus.</string>
+    <string name="read_accounts">SIM-Karten und Anrufkonten erkennen</string>
+    <string name="review_title">Anrufe prüfen</string>
+    <string name="review_choose">Eine oder mehrere Quellen auswählen</string>
+    <string name="review_latest">Letzten passenden Anruf prüfen</string>
+    <string name="review_history">Bis zu 50 aktuelle Anrufe prüfen</string>
+    <string name="review_confirm">Kalendereinträge bestätigen</string>
+    <string name="review_cancel">Verwerfen</string>
+    <string name="review_partial">Unvollständiger Verlauf. Nur die aufgeführten Anrufe werden gespeichert.</string>
+    <string name="review_empty">Keine passenden Anrufe im geprüften Verlauf.</string>
+    <string name="review_limited">Verlaufsgrenze erreicht. Der letzte passende Anruf ist unbekannt.</string>
+    <string name="review_scope">%1$d Anrufe für %2$s. %3$d weitere Einträge lagen außerhalb der Auswahl oder wurden ausgeschlossen. Für Anruferdaten gelten die Kalenderregeln.</string>
+    <string name="review_result">Lokal bestätigt %1$d von %2$d. Prüfen Sie vor einem erneuten Versuch die Wiederherstellung.</string>
+    <string name="review_failed">Prüfung abgelaufen oder nicht verfügbar. Prüfen Sie Berechtigungen, Konten und Kalender und öffnen Sie die Vorschau erneut.</string>
+    <string name="review_pending">Zur Prüfung</string>
+    <string name="review_held">Angehalten. Prüfen Sie das Konto oder den Kalender in den automatischen Einstellungen.</string>
+    <string name="review_approve">Diesen Anruf bestätigen</string>
+    <string name="tile_name">Anrufprotokollierung</string>
+    <string name="tile_paused">Pausiert</string>
+    <string name="tile_active">Aktiviert</string>
+    <string name="widget_option">Status und Anzahl im Widget anzeigen</string>
+    <string name="widget_summary">%1$s · %2$d bestätigt · %3$d zu prüfen</string>
+    <string name="alerts_option">Über zu prüfende Anrufe benachrichtigen</string>
+    <string name="review_alert">Öffnen Sie CallTrack, um ausstehende Anrufe zu prüfen.</string>
+    <string name="review_policy">Anruferdaten • %1$s</string>
+    <string name="journal_pending_counts">%1$d zu prüfen · %2$d angehalten</string>
+</resources>

@@ -21,7 +21,16 @@ set -eu
 printf '%s|%s|%s\\n' "$CALLTRACK_EXPECTED_COMPILER" "${CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE:-}" "$*" >> calls
 count=$(wc -l < calls)
 if [ "$count" -eq 1 ]; then
+    central="Could not HEAD 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization/2.5.0/kotlin-serialization-2.5.0.pom'."
+    rate_limit='Received status code 429 from server: Too Many Requests'
+    forbidden='Received status code 403 from server: Forbidden'
     case "$FIXTURE_FAILURE" in
+      head) printf '%s\\n' "    > $central" "        > $rate_limit"; exit 1;;
+      forbidden) printf '%s\\n' "$central" "$forbidden"; exit 1;;
+      mixed) printf '%s\\n' "$central" "$rate_limit" "$central" "$forbidden"; exit 1;;
+      checksum) printf '%s\\n' "$central" "$rate_limit" 'Checksum mismatch'; exit 1;;
+      other_host) printf '%s\\n' "$central" "Could not HEAD 'https://example.invalid/other.pom'." "$rate_limit"; exit 1;;
+      unpaired) printf '%s\\n' "$central" "Connection failed" "$rate_limit"; exit 1;;
       rate) printf '%s\\n' "Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-serialization/2.5.0/kotlin-serialization-2.5.0.pom'." 'Received status code 429 from server: Too Many Requests'; exit 1;;
       other) printf '%s\\n' 'Dependency verification failed'; exit 1;;
       unrelated) printf '%s\\n' "Could not GET 'https://example.invalid/test.pom'." 'Received status code 429 from server: Too Many Requests'; exit 1;;
@@ -58,8 +67,19 @@ printf '%s\\n' "Verified Kotlin catalog compiler: $CALLTRACK_EXPECTED_COMPILER"
         self.assertTrue(calls[0].startswith('2.4.21|2.27.6|'))
         self.assertIn('Verified Kotlin catalog compiler: 2.4.21', logs['analysis-catalog.log'])
 
+    def test_central_head_rate_limit_retries_only_catalog_once(self):
+        code, calls, logs = self.run_case('production', 'head')
+        self.assertEqual(0, code)
+        self.assertEqual(2, len(calls))
+        self.assertEqual(calls[0], calls[1])
+        self.assertTrue(calls[0].endswith(' help'))
+        self.assertIn('Could not HEAD', logs['production-catalog-attempt-1.log'])
+        self.assertIn('429', logs['production-catalog-attempt-1.log'])
+        self.assertIn('Verified Kotlin catalog compiler: 2.5.0', logs['production-catalog-attempt-2.log'])
+
     def test_other_failures_do_not_retry(self):
-        for failure in ('other', 'unrelated'):
+        for failure in ('other', 'unrelated', 'forbidden', 'mixed', 'checksum',
+                        'other_host', 'unpaired'):
             with self.subTest(failure=failure):
                 code, calls, logs = self.run_case('production', failure)
                 self.assertNotEqual(0, code)

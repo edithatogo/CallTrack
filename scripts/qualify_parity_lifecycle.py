@@ -355,6 +355,13 @@ def qualify(serial):
             installed.append(package)
             if 'Success' not in command('install', str(apk)):
                 raise RuntimeError('Installation not confirmed')
+        if receipt['sdk'] == '37':
+            # Match the UI suite's ART preparation before starting any fixture.
+            # Repeated instrumentation processes then share precompiled code.
+            for package in (PACKAGE, TEST_PACKAGE):
+                if command('shell', 'cmd', 'package', 'compile', '-m', 'speed', package,
+                           timeout=180) != 'Success':
+                    raise RuntimeError('Package dex compilation not confirmed: ' + package)
         for permission in ('READ_CALENDAR', 'WRITE_CALENDAR'):
             command('shell', 'pm', 'grant', PACKAGE, 'android.permission.' + permission)
         fixture_possible = True

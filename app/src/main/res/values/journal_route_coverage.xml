@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_route_heading">Current saved route comparison</string>
+    <string name="journal_route_scope">Saved automatic routes in local identifier order. Rule matching includes the current activation start and filters. This does not establish past eligibility, provider identity, writability or remote synchronization. Local evidence is historical.</string>
+    <string name="journal_route_counts">Saved routes: %1$d; rule matches: %2$d; exclusions: %3$d; paused: %4$d</string>
+    <string name="journal_route_row">Saved route %1$d: %2$s. Local evidence: %3$s</string>
+    <string name="journal_route_match">Current rules match</string>
+    <string name="journal_route_excluded">Excluded by current rules</string>
+    <string name="journal_route_paused">Automatic delivery paused</string>
+    <string name="journal_route_no_evidence">No matched local receipt in the reviewed records</string>
+    <string name="journal_route_outside">Matched local records outside the current saved routes: %1$d</string>
+    <string name="journal_route_incomplete">Some local evidence was excluded or the read was truncated. Do not infer absence of delivery.</string>
+    <string name="journal_route_unavailable">Current saved route comparison unavailable or changed during review.</string>
+</resources>

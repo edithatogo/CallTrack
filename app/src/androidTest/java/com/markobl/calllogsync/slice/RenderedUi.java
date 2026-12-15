@@ -1099,35 +1099,30 @@ final class RenderedUi {
         while (SystemClock.elapsedRealtime() < deadline) {
             String before = permissionMessage();
             if (before != null) {
-                boolean changed = false;
-                for (int attempt = 0; attempt < 3 && !changed; attempt++) {
-                    capture("permission-" + (denyFirst ? "deny" : "allow") + "-" + handled);
-                    if (!denyFirst && permissionMessage() == null && complete.getAsBoolean()) {
-                        capture("permission-restored-without-dialog");
-                        return false;
-                    }
-                    if (denyFirst && handled == 0) {
-                        String selected =
-                                tapAnyId(
-                                        "permission_deny_button",
-                                        "permission_deny_and_dont_ask_again_button");
-                        requiresSettingsGrant = selected.contains("and_dont_ask_again");
-                    } else {
-                        tapPermissionId("permission_allow_button");
-                    }
-                    long transition = SystemClock.elapsedRealtime() + 3000;
-                    do {
-                        if (!java.util.Objects.equals(before, permissionMessage())) {
-                            changed = true;
-                            break;
-                        }
-                        SystemClock.sleep(100);
-                    } while (SystemClock.elapsedRealtime() < transition);
+                capture("permission-" + (denyFirst ? "deny" : "allow") + "-" + handled);
+                if (!denyFirst && permissionMessage() == null && complete.getAsBoolean()) {
+                    capture("permission-restored-without-dialog");
+                    return false;
                 }
-                assertTrue(
+                if (denyFirst && handled == 0) {
+                    String selected =
+                            tapAnyId(
+                                    "permission_deny_button",
+                                    "permission_deny_and_dont_ask_again_button");
+                    requiresSettingsGrant = selected.contains("and_dont_ask_again");
+                } else {
+                    tapPermissionId("permission_allow_button");
+                }
+                // A slow permission controller can still expose the old window after a touch.
+                // Observe that transition once, without tapping a second time on a stale dialog.
+                while (SystemClock.elapsedRealtime() < deadline
+                        && java.util.Objects.equals(before, permissionMessage())) {
+                    SystemClock.sleep(100);
+                }
+                assertFalse(
                         "Permission choice did not advance the actual dialog; "
                                 + dialogActionSummary(),
-                        changed);
+                        java.util.Objects.equals(before, permissionMessage()));
                 handled++;
             } else if (handled > 0 || !denyFirst && complete.getAsBoolean()) {
                 settle();

@@ -42,6 +42,7 @@ internal class PortableArchiveReview<T : PortableAuthoredRecord>(
     val mode: PortableReviewMode,
     rows: List<PortableArchiveRow<T>>,
     val available: Int,
+    val limit: Int = AnnotationBundleCodec.MAX_RECORDS,
 ) {
     val rows: List<PortableArchiveRow<T>> = Collections.unmodifiableList(ArrayList(rows))
 }

@@ -11,6 +11,39 @@ physical-call, account-calendar and seven-day observation protocols. Review the
 remaining privacy, platform support and accessibility criteria before closing the
 track.
 
+## Partial physical Android 17 session — 2026-12-12
+
+The frozen signed `c2219dd1` (`v0.1.0`) APK
+(`2ff002382429a1d83be8babfc3f1c46eaa5c62a4d094a1b7bda53ca0934d063c`, owner
+signer `8afa1f6256d889f24e63233c8e982980c152cc690ba49fc873df63d46839c669`) was
+updated in place on a physical Android 17 (SDK 37.2, `arm64-v8a`) handset,
+preserving existing call-log, phone-state, and calendar permissions as well as
+the selected dedicated Google test calendar and paused automatic logging state.
+
+- **Passed:**
+  - **Track 30** physical callback notification delivery, tap-through navigation,
+    notification dismissal, and confirmation cleanup (1s after due time, no
+    number or annotation link).
+  - **PC03** missed incoming carrier call (`0s`, 1-minute visual marker,
+    `Private`/`Free`, zero attendees) verified locally and remotely in the
+    dedicated Google test calendar.
+  - **PC07** remote description edit preserved after CallTrack reconciliation
+    (`Existing calendar content verified; no event was created.`), zero
+    duplicates.
+  - **PC08** remote event deletion preserved after CallTrack reconciliation
+    (`Existing calendar content verified; no event was created.`), no automatic
+    recreation.
+  - **PC09** reopen and refresh duplicate protection (`Review count in that
+    attempt: 0`), edited event retained once and deleted event stayed absent.
+- **Partial:** **PC02** (`0s` unanswered outgoing call delivered locally and
+  remotely; `>0s` completed outgoing call remains open).
+- **Still open:** **PC01** (answered incoming `>0s` call), **PC02** (`>0s`
+  completed outgoing call), **PC04–PC06**, third-party app calls, Outlook/DAVx5
+  remote readback, and the seven-day observation window (`0/7` intervals).
+
+Automatic logging was paused at the end of the session; private receipts are
+retained under `.local/release-evidence/physical-session-20261212/`.
+
 ## Draft candidate reconciliation — 2026-12-08 UTC
 
 The unpublished GitHub draft for `v0.1.0` now targets the selected source commit

@@ -21,6 +21,7 @@ internal fun JournalDeliveryReview.presentation(): JournalDeliveryUiState =
         states = if (problem == null) records.map { it.state } else emptyList(),
         excluded = excluded,
         truncated = truncated,
+        routeCoverage = routeCoverage.takeIf { problem == null },
         status =
             when (problem) {
                 JournalDeliveryProblem.UNKNOWN_SOURCE -> R.string.journal_delivery_unknown
@@ -56,6 +57,19 @@ internal fun JournalDeliveryPanel(state: JournalDeliveryUiState, onCheck: () -> 
                 liveRegion = LiveRegionMode.Polite
             },
         )
+        if (state.states.isNotEmpty()) {
+            val confirmed = state.states.count { it.evidence() == DeliveryEvidence.LOCAL_READBACK }
+            Text(
+                stringResource(
+                    R.string.journal_local_delivery_coverage,
+                    state.states.size,
+                    confirmed,
+                    state.states.size - confirmed,
+                ),
+                Modifier.testTag("journal_local_delivery_coverage"),
+            )
+        }
+        JournalRouteCoveragePanel(state)
         state.states.forEachIndexed { index, delivery ->
             Text(
                 stringResource(
@@ -82,7 +96,7 @@ internal fun JournalDeliveryPanel(state: JournalDeliveryUiState, onCheck: () -> 
 }
 
 @StringRes
-private fun DurableDelivery.State.journalLabel(): Int =
+internal fun DurableDelivery.State.journalLabel(): Int =
     when (this) {
         DurableDelivery.State.READY -> R.string.journal_delivery_pending
         DurableDelivery.State.IN_FLIGHT -> R.string.journal_delivery_inflight

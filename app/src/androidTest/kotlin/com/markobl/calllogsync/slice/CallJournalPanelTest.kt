@@ -55,6 +55,47 @@ class CallJournalPanelTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
+    fun followUpOverviewLoadsOnlyOnRequestAndDoesNotInferMissingCounts() {
+        var reads = 0
+        val opened = mutableListOf<CallTrackRoute>()
+        var state by mutableStateOf(FollowUpOverviewState())
+        compose.enableAccessibilityChecks()
+        compose.setContent {
+            CallTrackTheme {
+                CallTrackScaffold(R.string.follow_up_title, null) {
+                    FollowUpOverviewForm(
+                        state,
+                        {
+                            reads++
+                            state =
+                                FollowUpOverviewState(
+                                    loaded = true,
+                                    notes = 1,
+                                    callbacks = FollowUpCallbackCounts(2, 1),
+                                )
+                        },
+                        { opened.add(it) },
+                    )
+                }
+            }
+        }
+        compose.runOnIdle {
+            assertEquals(0, reads)
+            assertTrue(opened.isEmpty())
+        }
+        compose.onNodeWithTag("follow_up_notes").assertDoesNotExist()
+        compose.onNodeWithTag("follow_up_load").performScrollTo().performClick()
+        compose.onNodeWithTag("follow_up_notes").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("follow_up_missed").assertDoesNotExist()
+        compose.onNodeWithTag("follow_up_callbacks").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("follow_up_journal").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(1, reads)
+            assertEquals(listOf(CallTrackRoute.Journal), opened)
+        }
+    }
+
+    @Test
     fun journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls() {
         var reads = 0
         compose.setContent {

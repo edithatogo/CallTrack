@@ -17,8 +17,56 @@ class SettingsMigrationTest {
     fun movesRoutesNamespaceAndWorkerStatusTogether() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "settings-migration-" + UUID.randomUUID()
-        val old = context.getSharedPreferences(name, Context.MODE_PRIVATE)
         val binding = "a".repeat(64)
+        val old = seedLegacyPreferences(context, name, binding)
+        SettingsTestFixture(context, name).use { fixture ->
+            val settings = checkNotNull(fixture.activation().get())
+            assertMigratedRoutes(settings, binding)
+            assertEquals("migration/source", fixture.namespace())
+            assertEquals(7L, fixture.disk().selectedCalendar)
+            assertEquals(2, checkNotNull(fixture.status().read(3)).delivered)
+            assertEquals(1L, checkNotNull(fixture.status().read(3)).failures)
+            assertTrue(old.all.isEmpty())
+            assertPresetPersistence(fixture)
+        }
+    }
+
+    @Test
+    fun interruptedInitialMigrationPreservesLegacyPreferencesAndRecoversOnRetry() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val binding = "b".repeat(64)
+        for (mode in SettingsTestFixture.Failure.entries) {
+            val name = "settings-migration-interrupted-" + UUID.randomUUID()
+            val old = seedLegacyPreferences(context, name, binding)
+            val file =
+                java.io.File.createTempFile("calltrack-settings-retry-", ".pb", context.cacheDir)
+            try {
+                val broken = SettingsTestFixture(context, name, file, mode, deleteOnClose = false)
+                broken.use { assertTrue(runCatching { it.activation().get() }.isFailure) }
+                assertFalse(old.all.isEmpty())
+                assertEquals("migration/source", old.getString("sourceNamespace", null))
+                val recovered = SettingsTestFixture(context, name, file, deleteOnClose = false)
+                recovered.use { fixture ->
+                    val settings = checkNotNull(fixture.activation().get())
+                    assertMigratedRoutes(settings, binding)
+                    assertEquals("migration/source", fixture.namespace())
+                    assertEquals(7L, fixture.disk().selectedCalendar)
+                    assertEquals(2, checkNotNull(fixture.status().read(3)).delivered)
+                    assertTrue(old.all.isEmpty())
+                }
+            } finally {
+                file.delete()
+                context.deleteSharedPreferences(name)
+            }
+        }
+    }
+
+    private fun seedLegacyPreferences(
+        context: Context,
+        name: String,
+        binding: String,
+    ): android.content.SharedPreferences {
+        val old = context.getSharedPreferences(name, Context.MODE_PRIVATE)
         val routes =
             JSONArray()
                 .put(
@@ -57,16 +105,7 @@ class SettingsMigrationTest {
                 .putLong("automaticStatusFailures", 1)
                 .commit(),
         )
-        SettingsTestFixture(context, name).use { fixture ->
-            val settings = checkNotNull(fixture.activation().get())
-            assertMigratedRoutes(settings, binding)
-            assertEquals("migration/source", fixture.namespace())
-            assertEquals(7L, fixture.disk().selectedCalendar)
-            assertEquals(2, checkNotNull(fixture.status().read(3)).delivered)
-            assertEquals(1L, checkNotNull(fixture.status().read(3)).failures)
-            assertTrue(old.all.isEmpty())
-            assertPresetPersistence(fixture)
-        }
+        return old
     }
 
     private fun assertMigratedRoutes(settings: ActivationControl.Settings, binding: String) {

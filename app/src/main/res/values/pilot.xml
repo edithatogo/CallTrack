@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="source_registered">Registered</string>
+    <string name="source_observed">Shared calls seen</string>
+    <string name="source_unavailable">Unavailable • review needed</string>
+    <string name="source_access_needed">Access needed</string>
+    <string name="source_discovered">Group</string>
+    <string name="source_saved">Saved account %1$d</string>
+    <string name="mode_auto">Automatic</string>
+    <string name="mode_review">Review first</string>
+    <string name="local_verified">Verified locally</string>
+    <string name="local_unknown">Local delivery unverified</string>
+    <string name="purge_warning">Turning off integration can remove that app’s calls from Android history.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="mode_title">Review before writing</string>
+    <string name="mode_choose">Require review for these destinations</string>
+    <string name="mode_explanation">Other selected destinations log automatically. Review takes priority when sources overlap.</string>
+    <string name="mapping">Proposed routes</string>
+    <string name="history_limit">Recent history can be incomplete. Registration does not guarantee shared calls. Local readback cannot confirm remote sync.</string>
+    <string name="local_create">Create local calendar</string>
+    <string name="local_name">CallTrack • On this device</string>
+    <string name="local_disclosure">This calendar stays on this device. Other apps with Android calendar access can see it. After creation, select it explicitly to log calls.</string>
+    <string name="read_accounts">Identify SIMs and calling accounts</string>
+    <string name="review_title">Review calls</string>
+    <string name="review_choose">Choose one or more sources</string>
+    <string name="review_latest">Preview latest eligible call</string>
+    <string name="review_history">Preview up to 50 recent calls</string>
+    <string name="review_confirm">Confirm calendar entries</string>
+    <string name="review_cancel">Dismiss</string>
+    <string name="review_partial">Partial history. Only the listed calls will be written.</string>
+    <string name="review_empty">No eligible calls in the checked history.</string>
+    <string name="review_limited">History limit reached. Cannot establish the latest eligible call.</string>
+    <string name="review_scope">Calendar • %2$s. Selected • %1$d. Outside selection or excluded • %3$d. Caller details follow the destination rules.</string>
+    <string name="review_result">Verified locally %1$d of %2$d. Check recovery before retrying unresolved calls.</string>
+    <string name="review_failed">Review expired or unavailable. Check permissions, accounts and calendars, then preview again.</string>
+    <string name="review_pending">Waiting for review</string>
+    <string name="review_held">On hold. Review the account or calendar in automatic settings.</string>
+    <string name="review_approve">Approve this call</string>
+    <string name="tile_name">Call logging</string>
+    <string name="tile_paused">Paused</string>
+    <string name="tile_active">Enabled</string>
+    <string name="widget_option">Show status and counts on widget</string>
+    <string name="widget_summary">%1$s · Verified last run %2$d · To review %3$d</string>
+    <string name="alerts_option">Notify me when calls need review</string>
+    <string name="review_alert">Open CallTrack to review pending calls.</string>
+    <string name="review_policy">Caller details • %1$s</string>
+    <string name="journal_pending_counts">Review required · %1$d. On hold · %2$d.</string>
+</resources>

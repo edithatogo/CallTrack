@@ -28,6 +28,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal sealed interface CallTrackRoute : NavKey {
+    @Serializable data object Review : CallTrackRoute
+
     @Serializable data object Manual : CallTrackRoute
 
     @Serializable data object Automatic : CallTrackRoute
@@ -37,6 +39,8 @@ internal sealed interface CallTrackRoute : NavKey {
     @Serializable data object Recovery : CallTrackRoute
 
     @Serializable data object Journal : CallTrackRoute
+
+    @Serializable data object FollowUp : CallTrackRoute
 
     @Serializable data object Annotations : CallTrackRoute
 
@@ -106,11 +110,15 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 entry<CallTrackRoute.Automatic>(metadata = ListDetailSceneStrategy.listPane()) {
                     SettingsEntry(activity, stack.last(), navigateUp, stack::selectSettingsSection)
                 }
+                entry<CallTrackRoute.Review> {
+                    CallTrackScaffold(R.string.review_title, navigateUp) { ReviewCallsScreen() }
+                }
                 entry<CallTrackRoute.Journal> {
                     JournalEntry(navigateUp) {
                         stack.openFrom(CallTrackRoute.Journal, CallTrackRoute.Annotations)
                     }
                 }
+                followUpEntry(stack, navigateUp)
                 entry<CallTrackRoute.Annotations> {
                     AnnotationEntry(navigateUp) { section ->
                         stack.openFrom(CallTrackRoute.Annotations, section)
@@ -132,6 +140,19 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 }
             },
     )
+}
+
+private fun EntryProviderScope<NavKey>.followUpEntry(
+    stack: MutableList<NavKey>,
+    navigateUp: () -> Unit,
+) {
+    entry<CallTrackRoute.FollowUp> {
+        CallTrackScaffold(R.string.follow_up_title, navigateUp) {
+            FollowUpOverviewScreen(
+                onOpenSection = { section -> stack.openFrom(CallTrackRoute.FollowUp, section) },
+            )
+        }
+    }
 }
 
 private fun EntryProviderScope<NavKey>.portabilityEntries(
@@ -207,7 +228,17 @@ private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRout
         NavigationItem(stringResource(R.string.callback_title), "open_callbacks") {
             openSection(CallTrackRoute.Callbacks())
         }
-        ManualLoggingScreen(activity, onOpenAutomatic = { openSection(CallTrackRoute.Automatic) })
+        NavigationItem(stringResource(R.string.follow_up_title), "open_follow_up") {
+            openSection(CallTrackRoute.FollowUp)
+        }
+        NavigationItem(stringResource(R.string.review_title), "open_reviews") {
+            openSection(CallTrackRoute.Review)
+        }
+        ManualLoggingScreen(
+            activity,
+            onOpenAutomatic = { openSection(CallTrackRoute.Automatic) },
+            onPreview = { openSection(CallTrackRoute.Review) },
+        )
         HomeStatusScreen(
             onOpenSettings = { openSection(CallTrackRoute.Automatic) },
             onOpenRecovery = { openSection(CallTrackRoute.Recovery) },

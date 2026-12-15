@@ -297,6 +297,90 @@ class AnnotationPortabilityViewModelTest {
         }
     }
 
+    @Test
+    fun cancellingAnActiveWriteKeepsBusyUntilTheWriterClosesAndClearsBytes() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val finish = CompletableDeferred<Unit>()
+        val repository = Repository(listOf(first))
+        val documents =
+            Documents().apply {
+                writeAction = {
+                    started.complete(Unit)
+                    withContext(NonCancellable) { finish.await() }
+                }
+            }
+        withModel(repository, documents) { model ->
+            try {
+                load(model)
+                model.changeSelection(setOf(first.id), true)
+                prepare(model)
+                model.saveExport(DESTINATION)
+                started.await()
+                val received = checkNotNull(documents.received)
+                model.cancel()
+                assertTrue(model.uiState.value.busy)
+                assertFalse(model.uiState.value.enabled)
+                val readsBefore = repository.reads
+                model.loadForExport()
+                runCurrent()
+                assertEquals(readsBefore, repository.reads)
+                val clearedAtIdle =
+                    async(UnconfinedTestDispatcher(testScheduler)) {
+                        model.uiState.first { !it.busy }
+                        received.all { it == 0.toByte() }
+                    }
+                finish.complete(Unit)
+                assertTrue(clearedAtIdle.await())
+                assertEquals(R.string.portable_export_partial, model.uiState.value.status)
+            } finally {
+                finish.complete(Unit)
+                runCurrent()
+            }
+        }
+    }
+
+    @Test
+    fun cancellingAnActiveUnlockKeepsBusyAndClearsThePassphraseBeforeIdle() = runTest {
+        val fixture =
+            checkNotNull(javaClass.getResourceAsStream("/synthetic-jwe-v1.json"))
+                .bufferedReader()
+                .use { JSONObject(it.readText()) }
+        val started = CompletableDeferred<Unit>()
+        val finish = CompletableDeferred<Unit>()
+        val documents = Documents().apply { input = fixture.getString("compact_jwe").toByteArray() }
+        val repository =
+            Repository().apply {
+                snapshotAction = {
+                    started.complete(Unit)
+                    withContext(NonCancellable) { finish.await() }
+                }
+            }
+        val secret = fixture.getString("password").toCharArray()
+        withModel(repository, documents) { model ->
+            try {
+                model.chooseImport(AnnotationDocumentFormat.ENCRYPTED) {}
+                model.readImport(DESTINATION)
+                idle(model)
+                model.submitPassphrase(secret) { error("Restore cannot open a write picker") }
+                started.await()
+                model.cancel()
+                assertTrue(model.uiState.value.busy)
+                val clearedAtIdle =
+                    async(UnconfinedTestDispatcher(testScheduler)) {
+                        model.uiState.first { !it.busy }
+                        secret.all { it == '\u0000' }
+                    }
+                finish.complete(Unit)
+                assertTrue(clearedAtIdle.await())
+                assertNull(model.uiState.value.review)
+                assertEquals(R.string.portable_cancelled, model.uiState.value.status)
+            } finally {
+                finish.complete(Unit)
+                runCurrent()
+            }
+        }
+    }
+
     private suspend fun load(model: AnnotationPortabilityViewModel) {
         model.loadForExport()
         idle(model)
@@ -348,6 +432,7 @@ class AnnotationPortabilityViewModelTest {
         var writes = 0
         var failWrite = false
         var readAction: suspend () -> Unit = {}
+        var writeAction: suspend () -> Unit = {}
         var readFormat: AnnotationDocumentFormat? = null
         var readBuffer: ByteArray? = null
         var received: ByteArray? = null
@@ -367,6 +452,7 @@ class AnnotationPortabilityViewModelTest {
         ) {
             writes++
             received = bytes
+            writeAction()
             if (failWrite) throw IOException("Synthetic write failure")
             saved.add(bytes.copyOf())
         }
@@ -377,9 +463,11 @@ class AnnotationPortabilityViewModelTest {
         var reads = 0
         var restores = 0
         var failRestore = false
+        var snapshotAction: suspend () -> Unit = {}
 
         override suspend fun snapshot(): List<AnnotationRecord> {
             reads++
+            snapshotAction()
             return saved.values.toList()
         }
 

@@ -955,17 +955,19 @@ class UiSafety(unittest.TestCase):
     def test_launcher_shortcuts_run_on_fresh_install_before_provider_grants(self):
         self.assertEqual(0, self.run_fixture())
         selectors = (
-            'packagedShortcutOpensWithoutAccessOrAutomaticWorkAndSurvivesRecreation',
-            'repeatedShortcutResumesTheSameJournalTaskWithoutOtherWorkflowEntryPoints',
+            'LauncherShortcutNavigationTest#packagedShortcutOpensWithoutAccessOrAutomaticWorkAndSurvivesRecreation',
+            'LauncherShortcutNavigationTest#repeatedShortcutResumesTheSameJournalTaskWithoutOtherWorkflowEntryPoints',
+            'JournalHandoffTest#handoffDefaultsOffEmitsEmptyPayloadWhenEnabledAndStripsInjectedIntents',
         )
         indexes = []
         for selector in selectors:
             selected = [index for index, call in enumerate(self.calls)
                         if call[:3] == ['shell', 'am', 'instrument']
-                        and any('LauncherShortcutNavigationTest#' + selector in arg for arg in call)]
+                        and any(arg.endswith('.' + selector) for arg in call)]
             self.assertEqual(1, len(selected))
             indexes.append(selected[0])
-        self.assertLess(*indexes)
+        self.assertLess(indexes[0], indexes[1])
+        self.assertLess(indexes[1], indexes[2])
         for index in indexes:
             before = self.calls[:index]
             self.assertFalse(any(call[:3] == ['shell', 'pm', 'grant'] for call in before))
@@ -975,6 +977,20 @@ class UiSafety(unittest.TestCase):
                        and call[3] == device.PACKAGE}
             for permission in ('READ_CALL_LOG', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS'):
                 self.assertEqual('revoke', actions['android.permission.' + permission])
+
+    def test_shortcut_suite_is_distinct_and_never_grants_provider_permissions(self):
+        self.assertEqual(0, self.run_fixture('shortcuts'))
+        evidence = self.root / '.local/slice-evidence'
+        self.assertFalse((evidence / 'parity-ui-receipt.json').exists())
+        receipt = json.loads((evidence / 'parity-ui-shortcuts-receipt.json').read_text())
+        self.assertEqual('shortcuts', receipt['suite'])
+        self.assertTrue(receipt['ui_files'])
+        self.assertTrue(receipt['packages_removed'])
+        self.assertFalse(any(call[:3] == ['shell', 'pm', 'grant'] for call in self.calls))
+        selectors = [call[call.index('class') + 1].split('#')[0].split('.')[-1]
+                     for call in self.calls if call[:3] == ['shell', 'am', 'instrument']]
+        self.assertEqual(['ManualCalendarScreenTest', 'LauncherShortcutNavigationTest',
+                          'LauncherShortcutNavigationTest', 'JournalHandoffTest'], selectors)
 
     def test_callback_process_recovery_uses_separate_driver_without_permissions(self):
         self.assertEqual(0, self.run_fixture())

@@ -45,4 +45,23 @@
     <string name="annotations_add_to_call">Notiz verfassen</string>
     <string name="annotations_portability">Export, Wiederherstellung und Datenschutz</string>
     <string name="annotations_callbacks">Rückrufe und Erinnerungen</string>
+    <string name="note_summary_heading">Optionale lokale Zusammenfassungsvorschau</string>
+    <string name="note_summary_scope">Rein lokale experimentelle Vorschau für eine ausgewählte nicht-klinische Notiz. Standardmäßig deaktiviert; gespeicherte Notizen und Anrufaudio werden nicht verändert.</string>
+    <string name="note_summary_enable">Lokale Zusammenfassungsvorschau aktivieren</string>
+    <string name="note_summary_check">Verfügbarkeit prüfen</string>
+    <string name="note_summary_download">Modell herunterladen</string>
+    <string name="note_summary_run">Zusammenfassung anzeigen</string>
+    <string name="note_summary_dismiss">Vorschau schließen</string>
+    <string name="note_summary_preview_notice">Nur generierte Vorschau. Ihre gespeicherte Notiz bleibt unverändert.</string>
+    <string name="note_summary_status_unchecked">Die Modellverfügbarkeit wurde noch nicht geprüft.</string>
+    <string name="note_summary_status_unavailable">Lokale Zusammenfassung ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="note_summary_status_downloadable">Vor der Vorschau ist ein lokaler Modell-Download erforderlich.</string>
+    <string name="note_summary_status_downloading">Lokales Modell wird heruntergeladen…</string>
+    <string name="note_summary_status_available">Lokale Zusammenfassung ist bereit.</string>
+    <string name="note_summary_error_disabled">Aktivieren Sie zuerst die lokale Zusammenfassungsvorschau.</string>
+    <string name="note_summary_error_download_required">Laden Sie zuerst das lokale Modell herunter.</string>
+    <string name="note_summary_error_invalid_input">Wählen Sie eine gültige Notiz innerhalb der unterstützten Längengrenzen.</string>
+    <string name="note_summary_error_language">Diese Sprache wird für die lokale Vorschau nicht unterstützt.</string>
+    <string name="note_summary_error_quota">Lokales Kontingent erreicht. Ihre gespeicherte Notiz bleibt unverändert.</string>
+    <string name="note_summary_error_failed">Die Vorschau konnte nicht erstellt werden. Ihre gespeicherte Notiz bleibt unverändert.</string>
 </resources>

@@ -92,3 +92,46 @@ invocations across26/33/36. Production/build inputs still match the earlier
 extended development matrix. Historical statements above retain their dated scope;
 release refreezing is no longer the current blocker. Full M4/M5 production,
 physical/cloud and operational gates remain open.
+
+## CodeQL expiry repair — 12 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the isolated checkout
+`/Users/doughnut/.codex/worktrees/33e2/calltrack` on
+`codex/codeql-expiry-sync-245-20261212`. The scope is the Gradle and diagnostic
+expiry, its tests and this handoff. The branch starts from merge `63a923b6`.
+No device or signing work belongs to this branch.
+
+[PR #245](https://github.com/edithatogo/CallTrack/pull/245) at `821ff574`
+changed the workflow deadline but retained 13 December in Gradle.
+The [diagnostic](https://github.com/edithatogo/CallTrack/actions/runs/48956099795)
+ran before either deadline and observed 155/155 production files. Its successful
+result could not establish agreement after 13 December.
+Both guards and their diagnostics now use the same [inclusive UTC date](../../../gradle/codeql-compatibility-expiry.txt).
+The receipt includes its digest. The managed action allowlist, analysis Kotlin
+2.4.21, production Kotlin 2.5.0 and extraction requirements are unchanged.
+
+The regression failed on the split dates. With a substituted clock in isolated
+copies of the two guards, both accepted 13, 14 and 27 December and rejected
+28 December 2026 UTC. Gradle 9.9.3 read Kotlin 2.5.0 for an ordinary invocation
+and unrecognised action 4.39.7, and 2.4.21 for the diagnostic and managed
+action 4.39.6. The initial offline check lacked cached 2.4.21 plugins. Normal
+dependency verification succeeded when resolving them online. The Conductor
+test fixture now includes the linked date file. All 413 host tests passed at
+`d903da73` using repo-local CPython 3.15.2.
+
+### Maven Central catalog checks
+
+The same checkout covers the catalog helper and its tests. On PR #244 at
+`7584afc5`, the [first diagnostic attempt](https://github.com/edithatogo/CallTrack/actions/runs/48962654861/attempts/1)
+received HTTP 403. The [second attempt](https://github.com/edithatogo/CallTrack/actions/runs/48962654861/attempts/2)
+received HTTP 429 on two Maven Central HEAD requests. Both failed before
+extraction. The earlier GET-only helper missed the second case.
+
+The catalog helper now pairs the 429 with its preceding Maven Central HEAD
+or GET. It retains the one 15-second retry for catalog configuration only.
+Replaying the saved failure logs against a simulated Gradle process stopped
+on the first 403 and tried the 429 once more. Both persistent failures kept
+the original nonzero exit. A denial, mixed status, unrelated host or checksum
+failure stops immediately. The HEAD regression failed before the change and
+all 16 CodeQL host tests then passed. Extraction, coverage, SARIF and managed
+analysis still require a successful hosted run on the integrated revision.

@@ -8,6 +8,18 @@ WORKFLOW = Path(__file__).resolve().parents[1] / '.github/workflows/strict-compo
 
 
 class RecoveryGateRuntimeTest(unittest.TestCase):
+    def test_lifecycle_guests_use_the_qualified_ui_memory_budget(self):
+        for workflow in (WORKFLOW, WORKFLOW.with_name('lifecycle-qualification.yml'),
+                         WORKFLOW.with_name('shared-android-build-canary.yml')):
+            with self.subTest(workflow=workflow.name):
+                text = workflow.read_text()
+                launch = text.index('emulator" -avd calltrack-qualification-api37 ')
+                verify = text.index('scripts/qualify_parity_lifecycle.py', launch)
+                boot = text[launch:verify]
+                self.assertRegex(boot.split(' > ', 1)[0], r'\s-memory 6144\s')
+                self.assertIn('free -m', boot)
+                self.assertIn('shell cat /proc/meminfo', boot)
+
     def test_required_aggregate_uses_qualified_local_python(self):
         job = WORKFLOW.read_text().split('  slice:\n', 1)[1]
         job = re.split(r'^  [\w-]+:\s*$', job, maxsplit=1, flags=re.MULTILINE)[0]

@@ -3,6 +3,7 @@ package com.markobl.calllogsync.slice
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import java.util.concurrent.Executors
@@ -29,7 +30,16 @@ class AutomaticWakeReceiver : BroadcastReceiver() {
         val executor = Executors.newSingleThreadExecutor()
         executor.execute {
             try {
-                AutomaticScheduling.reconcileCommitted(context, deadline)
+                val hint =
+                    if (callEnded) {
+                        intent.getIntExtra(
+                            SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX,
+                            SubscriptionManager.INVALID_SUBSCRIPTION_ID,
+                        )
+                    } else {
+                        null
+                    }
+                AutomaticScheduling.reconcileCommitted(context, deadline, hint)
             } catch (interrupted: InterruptedException) {
                 Thread.currentThread().interrupt()
                 Log.w("CallTrackScheduling", "WAKE_ENQUEUE_UNCONFIRMED")

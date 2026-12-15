@@ -160,7 +160,7 @@ versions. Preserve the working installation and a recovery route until acceptanc
 Do not recommend blind APK downgrade or uninstall/reinstall as rollback. Prefer a
 forward fix retaining the ledger. Any supported rollback must prove schema and
 signing compatibility on a synthetic copied fixture. Current source supports bounded
-[encrypted authored-annotation backup](conductor/tracks/portable_privacy_20261129/formats.md#encrypted-annotation-backup),
+[encrypted authored-annotation backup](conductor/archive/portable_privacy_20261129/formats.md#encrypted-annotation-backup),
 added after the `a2c7a8a2` signed draft. It restores selected notes, tags and outcomes
 as unlinked records; it does not restore settings, callbacks, delivery receipts,
 installation namespaces or calendar-write authority. Cross-device delivery identity

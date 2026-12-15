@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_route_heading">Vergleich mit aktuell gespeicherten Routen</string>
+    <string name="journal_route_scope">Gespeicherte automatische Routen in der Reihenfolge lokaler Kennungen. Der Regelvergleich berücksichtigt den aktuellen Aktivierungsbeginn und die Filter. Er belegt weder frühere Eignung noch Anbieteridentität, Schreibzugriff oder entfernte Synchronisierung. Lokale Nachweise sind historisch.</string>
+    <string name="journal_route_counts">Gespeicherte Routen: %1$d; Regelübereinstimmungen: %2$d; Ausschlüsse: %3$d; pausiert: %4$d</string>
+    <string name="journal_route_row">Gespeicherte Route %1$d: %2$s. Lokaler Nachweis: %3$s</string>
+    <string name="journal_route_match">Aktuelle Regeln stimmen überein</string>
+    <string name="journal_route_excluded">Durch aktuelle Regeln ausgeschlossen</string>
+    <string name="journal_route_paused">Automatische Übertragung pausiert</string>
+    <string name="journal_route_no_evidence">Kein zugeordneter lokaler Beleg in den geprüften Datensätzen</string>
+    <string name="journal_route_outside">Zugeordnete lokale Datensätze außerhalb der aktuell gespeicherten Routen: %1$d</string>
+    <string name="journal_route_incomplete">Einige lokale Nachweise wurden ausgeschlossen oder die Abfrage wurde begrenzt. Daraus lässt sich keine fehlende Übertragung ableiten.</string>
+    <string name="journal_route_unavailable">Vergleich der aktuell gespeicherten Routen nicht verfügbar oder während der Prüfung geändert.</string>
+</resources>

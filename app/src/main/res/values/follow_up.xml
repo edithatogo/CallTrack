@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="follow_up_title">Follow-up overview</string>
+    <string name="follow_up_scope">Read separate local counts on request. Missed calls are source records, not inferred tasks. Counts can overlap and are not a total workload. No call, calendar write or reminder is started here.</string>
+    <string name="follow_up_load">Load or refresh overview</string>
+    <string name="follow_up_loading">Reading local counts</string>
+    <string name="follow_up_unavailable">Unavailable; not counted as zero.</string>
+    <plurals name="follow_up_missed">
+        <item quantity="one">Missed calls: %1$d of %2$d loaded record</item>
+        <item quantity="other">Missed calls: %1$d of %2$d loaded records</item>
+    </plurals>
+    <string name="follow_up_capture">Snapshot: %1$s; zone: %2$s</string>
+    <string name="follow_up_notes">Notes explicitly marked for follow-up: %1$d</string>
+    <string name="follow_up_callbacks">Pending callbacks: %1$d; due by read time: %2$d</string>
+    <string name="follow_up_delivery_scope">Check delivery for a selected call in Journal details. Local receipt state does not prove remote synchronization.</string>
+    <string name="journal_recorded_intervals">Recorded intervals counted once: %1$s; excess from overlapping records: %2$s (whole seconds).</string>
+    <string name="journal_recorded_intervals_scope">Whole durations for selected call starts, including intervals beyond the date boundary. This is not work time, billable time or fatigue.</string>
+    <string name="journal_local_delivery_coverage">Matched local records: %1$d; locally confirmed: %2$d; other states: %3$d. Remote synchronization not checked.</string>
+</resources>

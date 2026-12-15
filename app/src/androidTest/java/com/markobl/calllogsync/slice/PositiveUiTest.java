@@ -194,16 +194,19 @@ public class PositiveUiTest {
         return new ActivationControl(new AndroidActivationStore(context())).current();
     }
 
+    private boolean granted(String permission) {
+        return context().checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean calendarGranted() {
+        return granted(Manifest.permission.READ_CALENDAR)
+                && granted(Manifest.permission.WRITE_CALENDAR);
+    }
+
     private boolean allGranted() {
-        for (String p :
-                new String[] {
-                    Manifest.permission.READ_CALENDAR,
-                    Manifest.permission.WRITE_CALENDAR,
-                    Manifest.permission.READ_CALL_LOG,
-                    Manifest.permission.READ_PHONE_STATE
-                })
-            if (context().checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
-        return true;
+        return calendarGranted()
+                && granted(Manifest.permission.READ_CALL_LOG)
+                && granted(Manifest.permission.READ_PHONE_STATE);
     }
 
     private Activity open(Instrumentation instrumentation) {
@@ -334,11 +337,33 @@ public class PositiveUiTest {
                         0,
                         fixture.events(calendar));
                 ui.tapId("slice_log_latest");
+                ui.tapId("combined_sources_picker");
+                ui.tapId("combined_sources_option_0");
+                ui.tapId("combined_sources_picker");
                 ui.await(
-                        () -> ui.find(context.getString(R.string.slice_saved), false) != null,
-                        "Explicit manual delivery did not report success");
-                assertEquals("One tap must produce one event", 1, fixture.events(calendar));
-
+                        () -> ui.shown(fixture.calendarDisplayName(), false) != null,
+                        "Review must retain the explicitly selected destination");
+                ui.tapId("preview_latest");
+                ui.await(
+                        () -> ui.find("calltrack_dialog_confirm", true) != null,
+                        "Latest call preview did not request confirmation");
+                assertEquals("A preview must not write", 0, fixture.events(calendar));
+                ui.tapId("calltrack_dialog_cancel");
+                ui.await(
+                        () -> ui.find("preview_latest", true) != null,
+                        "Cancelling the preview must return to the selection");
+                assertEquals("Cancellation must not write", 0, fixture.events(calendar));
+                ui.tapId("preview_latest");
+                ui.tapDialogPositive();
+                String verified = context.getString(R.string.review_result, 1, 1);
+                ui.await(
+                        () -> ui.shown(verified, false) != null,
+                        "Explicit confirmation did not report verified local delivery");
+                assertEquals(
+                        "One confirmation must produce one event", 1, fixture.events(calendar));
+                assertTrue(
+                        ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK));
+                awaitManualSelection(ui);
                 scenario.recreate();
                 awaitManualSelection(ui);
                 assertEquals(calendar, SettingsTestFixture.calendar(context));
@@ -652,6 +677,18 @@ public class PositiveUiTest {
                 scenario.recreate();
             } else {
                 ui.tapId("auto_access_action");
+                ui.permissionDialogs(false, () -> granted(Manifest.permission.READ_CALL_LOG));
+                ui.await(() -> granted(Manifest.permission.READ_CALL_LOG), "Call access missing");
+                assertFalse(granted(Manifest.permission.READ_CALENDAR));
+                assertFalse(granted(Manifest.permission.WRITE_CALENDAR));
+                assertFalse(granted(Manifest.permission.READ_PHONE_STATE));
+                assertNull(active());
+                ui.tapId("auto_access_action");
+                ui.permissionDialogs(false, this::calendarGranted);
+                ui.await(this::calendarGranted, "Calendar access missing");
+                assertFalse(granted(Manifest.permission.READ_PHONE_STATE));
+                assertNull(active());
+                ui.tapId("account_access");
                 ui.permissionDialogs(false, this::allGranted);
             }
             ui.await(this::allGranted, "Permission grants did not persist after restoration");
@@ -664,7 +701,7 @@ public class PositiveUiTest {
                         AccessibilityNodeInfo.CHECKED_STATE_FALSE,
                         ui.find(filter, true).getChecked());
             }
-            assertFalse(ui.find("auto_enable", true).isEnabled());
+            assertApplyDisabled(ui);
             ui.capture("settings-no-filters");
             ui.tapId("auto_incoming");
             ui.tapId("auto_missed");
@@ -705,7 +742,7 @@ public class PositiveUiTest {
                         {"open_recovery", "recovery_refresh_action"},
                     }) {
                 ui.tapId(route[0]);
-                ui.await(() -> ui.find(route[1], true) != null, "Destination route not rendered");
+                ui.await(() -> ui.shown(route[1], true) != null, "Destination route not rendered");
                 assertTrue(
                         ui.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK));
                 awaitUnconfirmedDraft(ui);
@@ -735,7 +772,8 @@ public class PositiveUiTest {
             scenario.close();
             scenario = ActivityScenario.launch(AutomaticSettingsActivity.class);
             ui.await(
-                    () -> ui.find("auto_outgoing", true) != null, "Reopened settings not rendered");
+                    () -> ui.shown("auto_outgoing", true) != null,
+                    "Reopened settings not rendered");
             assertFalse(active().enabled);
             assertEquals(enabled.generation, active().generation);
             ui.await(
@@ -756,6 +794,15 @@ public class PositiveUiTest {
         } finally {
             if (scenario != null) scenario.close();
         }
+    }
+
+    private void assertApplyDisabled(RenderedUi ui) {
+        ui.await(
+                () -> {
+                    AccessibilityNodeInfo apply = ui.shown("auto_enable", true);
+                    return apply != null && !apply.isEnabled();
+                },
+                "Apply must be visible and disabled");
     }
 
     private void awaitUnconfirmedDraft(RenderedUi ui) {
@@ -782,7 +829,7 @@ public class PositiveUiTest {
                 ActivityScenario.launch(CalendarSliceActivity.class)) {
             ui.await(
                     () ->
-                            ui.find(context().getString(R.string.slice_permission_needed), false)
+                            ui.shown(context().getString(R.string.slice_permission_needed), false)
                                     != null,
                     "Manual launcher did not report revoked calendar access");
             AccessibilityNodeInfo action = ui.shown("slice_log_latest", true);
@@ -794,8 +841,7 @@ public class PositiveUiTest {
         Activity activity = null;
         try {
             activity = open(instrumentation);
-            ui.await(() -> ui.find("auto_enable", true) != null, "Settings missing");
-            assertFalse(ui.find("auto_enable", true).isEnabled());
+            assertApplyDisabled(ui);
             assertFalse(active().enabled);
             ui.capture("settings-calendar-revoked");
             ui.tapId("auto_access_action");

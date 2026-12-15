@@ -59,6 +59,8 @@ internal abstract class AnnotationRoomDatabase : RoomDatabase() {
     abstract fun annotationDao(): AnnotationDao
 
     abstract fun callbackDao(): CallbackDao
+
+    abstract fun followUpDao(): FollowUpDao
 }
 
 /** Independent authored-data owner. All future upgrades require preserving migrations. */

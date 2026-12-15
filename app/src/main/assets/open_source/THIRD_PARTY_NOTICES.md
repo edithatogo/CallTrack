@@ -24,6 +24,11 @@ The Back and chevron drawables use Google Material Symbols Outlined under
 Apache-2.0. Compose applies the theme tint to their original paths.
 [Material Symbols source](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/android)
 
+The AndroidX WorkManager 2.12.0 runtime is locally patched under Apache-2.0.
+See workmanager-fork/provenance.json, source.patch and the matching workmanager-source
+module. The table lists external Maven artifacts separately from this project build.
+Glance and DataStore bundle relocated Protobuf under the accompanying BSD licence.
+
 The Dagger lint bundle uses the official release commit archive for corresponding
 source. The published JSR-330 source headers record the Apache-2.0 licence of
 `javax.inject`.
@@ -47,30 +52,31 @@ original copyright headers and are included in the source bundle.
 | androidx.autofill:autofill:1.0.0 | Apache-2.0 |
 | androidx.collection:collection-jvm:1.6.0 | Apache-2.0 |
 | androidx.collection:collection-ktx:1.6.0 | Apache-2.0 |
-| androidx.compose.animation:animation-android:1.13.0 | Apache-2.0 |
-| androidx.compose.animation:animation-core-android:1.13.0 | Apache-2.0 |
-| androidx.compose.foundation:foundation-android:1.13.0 | Apache-2.0 |
-| androidx.compose.foundation:foundation-layout-android:1.13.0 | Apache-2.0 |
+| androidx.compose.animation:animation-android:1.13.1 | Apache-2.0 |
+| androidx.compose.animation:animation-core-android:1.13.1 | Apache-2.0 |
+| androidx.compose.foundation:foundation-android:1.13.1 | Apache-2.0 |
+| androidx.compose.foundation:foundation-layout-android:1.13.1 | Apache-2.0 |
 | androidx.compose.material3.adaptive:adaptive-android:1.3.0 | Apache-2.0 |
 | androidx.compose.material3.adaptive:adaptive-layout-android:1.3.0 | Apache-2.0 |
 | androidx.compose.material3.adaptive:adaptive-navigation-android:1.3.0 | Apache-2.0 |
 | androidx.compose.material3.adaptive:adaptive-navigation3-android:1.3.0 | Apache-2.0 |
 | androidx.compose.material3:material3-android:1.5.0 | Apache-2.0 |
 | androidx.compose.material3:material3-ripple-android:1.5.0 | Apache-2.0 |
-| androidx.compose.material:material-ripple-android:1.13.0 | Apache-2.0 |
-| androidx.compose.runtime:runtime-android:1.13.0 | Apache-2.0 |
-| androidx.compose.runtime:runtime-annotation-android:1.13.0 | Apache-2.0 |
-| androidx.compose.runtime:runtime-retain-android:1.13.0 | Apache-2.0 |
-| androidx.compose.runtime:runtime-saveable-android:1.13.0 | Apache-2.0 |
-| androidx.compose.ui:ui-android:1.13.0 | Apache-2.0 |
-| androidx.compose.ui:ui-geometry-android:1.13.0 | Apache-2.0 |
-| androidx.compose.ui:ui-graphics-android:1.13.0 | Apache-2.0 |
-| androidx.compose.ui:ui-text-android:1.13.0 | Apache-2.0 |
-| androidx.compose.ui:ui-unit-android:1.13.0 | Apache-2.0 |
-| androidx.compose.ui:ui-util-android:1.13.0 | Apache-2.0 |
+| androidx.compose.material:material-ripple-android:1.13.1 | Apache-2.0 |
+| androidx.compose.runtime:runtime-android:1.13.1 | Apache-2.0 |
+| androidx.compose.runtime:runtime-annotation-android:1.13.1 | Apache-2.0 |
+| androidx.compose.runtime:runtime-retain-android:1.13.1 | Apache-2.0 |
+| androidx.compose.runtime:runtime-saveable-android:1.13.1 | Apache-2.0 |
+| androidx.compose.ui:ui-android:1.13.1 | Apache-2.0 |
+| androidx.compose.ui:ui-geometry-android:1.13.1 | Apache-2.0 |
+| androidx.compose.ui:ui-graphics-android:1.13.1 | Apache-2.0 |
+| androidx.compose.ui:ui-text-android:1.13.1 | Apache-2.0 |
+| androidx.compose.ui:ui-unit-android:1.13.1 | Apache-2.0 |
+| androidx.compose.ui:ui-util-android:1.13.1 | Apache-2.0 |
 | androidx.concurrent:concurrent-futures-ktx:1.1.0 | Apache-2.0 |
 | androidx.concurrent:concurrent-futures:1.1.0 | Apache-2.0 |
 | androidx.core:core-ktx:1.19.0 | Apache-2.0 |
+| androidx.core:core-remoteviews:1.1.0 | Apache-2.0 |
 | androidx.core:core-viewtree:1.0.0 | Apache-2.0 |
 | androidx.core:core:1.19.0 | Apache-2.0 |
 | androidx.customview:customview-poolingcontainer:1.0.0 | Apache-2.0 |
@@ -78,8 +84,16 @@ original copyright headers and are included in the source bundle.
 | androidx.datastore:datastore-android:1.3.0 | Apache-2.0 |
 | androidx.datastore:datastore-core-android:1.3.0 | Apache-2.0 |
 | androidx.datastore:datastore-core-okio-jvm:1.3.0 | Apache-2.0 |
+| androidx.datastore:datastore-preferences-android:1.3.0 | Apache-2.0 |
+| androidx.datastore:datastore-preferences-core-android:1.3.0 | Apache-2.0 |
+| androidx.datastore:datastore-preferences-external-protobuf:1.3.0 | BSD-3-Clause |
+| androidx.datastore:datastore-preferences-proto:1.3.0 | Apache-2.0 |
 | androidx.emoji2:emoji2:1.7.0 | Apache-2.0 |
-| androidx.fragment:fragment:1.5.1 | Apache-2.0 |
+| androidx.fragment:fragment:1.5.4 | Apache-2.0 |
+| androidx.glance:glance-appwidget-external-protobuf:1.2.0 | BSD-3-Clause |
+| androidx.glance:glance-appwidget-proto:1.2.0 | Apache-2.0 |
+| androidx.glance:glance-appwidget:1.2.0 | Apache-2.0 |
+| androidx.glance:glance:1.2.0 | Apache-2.0 |
 | androidx.graphics:graphics-path:1.1.0 | Apache-2.0 |
 | androidx.graphics:graphics-shapes-android:1.0.1 | Apache-2.0 |
 | androidx.hilt:hilt-lifecycle-viewmodel-compose:1.4.0 | Apache-2.0 |
@@ -124,19 +138,20 @@ original copyright headers and are included in the source bundle.
 | androidx.viewpager:viewpager:1.0.0 | Apache-2.0 |
 | androidx.window:window-core-android:1.5.1 | Apache-2.0 |
 | androidx.window:window:1.5.1 | Apache-2.0 |
-| androidx.work:work-runtime:2.12.0 | Apache-2.0 |
+| androidx.work:work-runtime-ktx:2.12.0 | Apache-2.0 |
 | com.google.code.findbugs:jsr305:3.0.2 | Apache-2.0 |
-| com.google.dagger:dagger-lint-aar:2.60.1 | Apache-2.0 |
-| com.google.dagger:dagger:2.60.1 | Apache-2.0 |
-| com.google.dagger:hilt-android:2.60.1 | Apache-2.0 |
-| com.google.dagger:hilt-core:2.60.1 | Apache-2.0 |
+| com.google.dagger:dagger-lint-aar:2.61 | Apache-2.0 |
+| com.google.dagger:dagger:2.61 | Apache-2.0 |
+| com.google.dagger:hilt-android:2.61 | Apache-2.0 |
+| com.google.dagger:hilt-core:2.61 | Apache-2.0 |
 | com.google.guava:listenablefuture:1.0 | Apache-2.0 (parent POM and source header) |
 | com.google.protobuf:protobuf-javalite:4.37.0 | BSD-3-Clause |
 | com.nimbusds:nimbus-jose-jwt:10.11.1 | Apache-2.0 |
 | com.squareup.okio:okio-jvm:3.17.0 | Apache-2.0 |
 | jakarta.inject:jakarta.inject-api:2.0.1 | Apache-2.0 |
 | javax.inject:javax.inject:1 | Apache-2.0 |
-| org.jetbrains.kotlin:kotlin-stdlib:2.4.21 | Apache-2.0 |
+| org.jetbrains.kotlin:kotlin-stdlib:2.5.0 | Apache-2.0 |
+| org.jetbrains.kotlinx:atomicfu-jvm:0.28.0 | Apache-2.0 |
 | org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0 | Apache-2.0 |
 | org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0 | Apache-2.0 |
 | org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.7.3 | Apache-2.0 |

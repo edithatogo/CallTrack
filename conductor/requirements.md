@@ -8,14 +8,20 @@ On 30 November the owner also requested a plan for the practical and experimenta
 
 | ID | Requirement | Owner | Acceptance |
 |---|---|---|---|
-| R28 | Read-only call journal with date, source, direction and text search | [Track 25](tracks/journal_search_20261129/index.md) | Bounded stable snapshot and visible paging/coverage; denied/revoked permission and transient-state clearing; no calendar/delivery side effects |
-| R29 | Counts and actual-duration summaries for the reviewed selection | [Track 26](tracks/call_analytics_20261129/index.md) | Same filter/window as journal/export; zero-duration semantics, invalid/large duration and timezone cases; no completeness or billing inference |
-| R30 | Previewed CSV, versioned JSON and ICS document export | [Track 27](tracks/call_exports_20261129/index.md) | Identifiers excluded by default, format/escaping/injection tests, deliberate document destination, cancellation/readback; export grants no restore or delivery authority |
-| R31 | Durable user-authored notes, tags and outcomes | [Track 28](tracks/call_annotations_20261129/index.md) | Identity reuse/disappearance, preserving Room migration, edit/recovery and independent retention; no calendar-note overwrite |
-| R32 | Controlled portability, selected restore and privacy controls | [Track 29](tracks/portable_privacy_20261129/index.md) | Versioned preview, duplicates/ambiguity/size limits, round trip and transaction rollback; no implicit replay or forensic-erasure claim |
+| R28 | Read-only call journal with date, source, direction and text search | [Track 25](archive/journal_search_20261129/index.md) | Bounded stable snapshot and visible paging/coverage; denied/revoked permission and transient-state clearing; no calendar/delivery side effects |
+| R29 | Counts and actual-duration summaries for the reviewed selection | [Track 26](archive/call_analytics_20261129/index.md) | Same filter/window as journal/export; zero-duration semantics, invalid/large duration and timezone cases; no completeness or billing inference |
+| R30 | Previewed CSV, versioned JSON and ICS document export | [Track 27](archive/call_exports_20261129/index.md) | Identifiers excluded by default, format/escaping/injection tests, deliberate document destination, cancellation/readback; export grants no restore or delivery authority |
+| R31 | Durable user-authored notes, tags and outcomes | [Track 28](archive/call_annotations_20261129/index.md) | Identity reuse/disappearance, preserving Room migration, edit/recovery and independent retention; no calendar-note overwrite |
+| R32 | Controlled portability, selected restore and privacy controls | [Track 29](archive/portable_privacy_20261129/index.md) | Versioned preview, duplicates/ambiguity/size limits, round trip and transaction rollback; no implicit replay or forensic-erasure claim |
 | R33 | User-managed callback queue and opt-in reminders | [Track 30](tracks/callback_workflow_20261129/index.md) | Permission/reboot/timezone/cancellation behavior; explicit dialer action, no automatic call/message or exact-timing promise |
 | R34 | Deterministic reviewed routing/exclusion/privacy rules | [Track 31](tracks/routing_rules_20261129/index.md) | Dry-run precedence/disclosure preview; explicit activation; existing identity, receipts, edit/deletion and per-destination recovery preserved |
 | R35 | Android 17 reliability, privacy, adaptive interaction and emerging APIs | [Track 32](tracks/android17_frontier_20261130/index.md) | Source-bound qualification for each increment, including provider wake/recovery, permission-limited contact selection, accessible UI and privacy; documented device, model and preview limitations |
+
+## Account-aware call sources — 13 December 2026
+
+| ID | Requirement | Owner | Acceptance |
+|---|---|---|---|
+| R36 | Select SIM and app sources together for automatic routing, manual logging and historical import | [Track 33](tracks/telecom_accounts_20261213/index.md) | [AC1–AC5](tracks/telecom_accounts_20261213/spec.md#user-decisions-and-acceptance-criteria) cover trustworthy attribution, visible coverage, explicit confirmation, isolated holds, preserving upgrades and per-route evidence. |
 
 ## Original requirement inventory and evidence
 
@@ -179,3 +185,15 @@ invocations plus one expected termination) and private-state replacement. Origin
 release/operational acceptance remains pending. R13/R27 now have [current unsigned candidate evidence](tracks/release_20261020/unsigned-kotlin-evidence-20261021.json),
 not a production release. Future capabilities remain implementation successors
 in the approved iOS-last sequence, with no invented prerequisite deferrals.
+
+## R37 — Supplementary VoIP discovery
+
+Measure supplementary call evidence on synthetic data only. Count false positives, missed calls, attribution errors, timing, exposed fields and enterprise restrictions. No notification listener, audio capture or write authority. [Track 34](tracks/supplementary_voip_20261213/index.md)
+
+## R38 — Extended calendar connectivity
+
+Compare Graph and CalDAV against observed provider gaps. Assess consent, secrets, retry identity, reconciliation, offline recovery and maintenance. Retain the offline core. Any connector needs a separate decision and authorisation. [Track 35](tracks/calendar_connectivity_20261213/index.md)
+
+## R39 — Performance and release optimisation
+
+Measure and optimise the separate pilot. Bind attribution to resolved runtime artifacts. Compare eight paired cold starts and scrolls, memory and import with matching fixtures and hardware. Check minified installs, profiles, resource shrinking, Room, Hilt, serialization, WorkManager, preserving upgrades and recovery. Keep bounded reads unless Paging demonstrates a measurable advantage. [Track 36](tracks/release_performance_20261213/index.md)

@@ -19,6 +19,7 @@ internal data class JournalDeliveryReview(
     val excluded: Int = 0,
     val truncated: Boolean = false,
     val problem: JournalDeliveryProblem? = null,
+    val routeCoverage: JournalRouteCoverage? = null,
 )
 
 internal enum class JournalDeliveryProblem {

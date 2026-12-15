@@ -3,10 +3,13 @@ package com.markobl.calllogsync.slice
 import java.util.function.BooleanSupplier
 
 /** One bounded step; durable receipts precede progress so replay cannot duplicate inserts. */
-class ScanDelivery(
+class ScanDelivery
+@JvmOverloads
+constructor(
     private val source: PagedCalls.Source?,
     private val progress: Progress?,
     private val delivery: DurableDelivery?,
+    private val reviews: RouteReviewStore? = null,
 ) {
     interface Progress {
         fun get(operation: DurableDelivery.Operation?): PagedCalls.Checkpoint?
@@ -24,6 +27,7 @@ class ScanDelivery(
         private val sources: Set<String> = setOf(CallRecord.PHONE),
         private val rules: RouteRules = RouteRules.DEFAULT,
         private val timezone: String = "UTC",
+        private val reviewSources: Set<String> = emptySet(),
     ) {
         init {
             require(activationStart >= 0) { "Invalid activation boundary" }
@@ -32,10 +36,32 @@ class ScanDelivery(
         private val selection = CallSelection(incoming, outgoing, missed)
 
         fun includes(call: CallRecord?): Boolean =
-            call!!.start >= activationStart &&
-                call.source in sources &&
-                selection.accepts(call) &&
-                rules.includes(call, timezone)
+            mode(checkNotNull(call), AccountDirectory.EMPTY) == DeliveryMode.AUTOMATIC
+
+        private val exact = sources.any(::isAccount)
+
+        internal fun matched(call: CallRecord, directory: AccountDirectory): Set<String> =
+            listOfNotNull(call.source, if (exact) directory.match(call) else null).filterTo(
+                mutableSetOf(),
+            ) {
+                it in sources
+            }
+
+        internal fun mode(call: CallRecord, directory: AccountDirectory): DeliveryMode? {
+            if (
+                call.start < activationStart ||
+                    !selection.accepts(call) ||
+                    !rules.includes(call, timezone)
+            ) {
+                return null
+            }
+            val matches = matched(call, directory)
+            if (matches.any { it in reviewSources }) return DeliveryMode.REVIEW_REQUIRED
+            if (exact && directory.affected(call, sources) && directory.match(call) !in matches) {
+                return DeliveryMode.HELD
+            }
+            return if (matches.isEmpty()) null else DeliveryMode.AUTOMATIC
+        }
 
         val callerDetails: CallerDetails
             get() = rules.callerDetails
@@ -77,26 +103,15 @@ class ScanDelivery(
                     storage.get(operation)
                         ?: PagedCalls.capture(source).also { storage.put(operation, it) }
                 val rows = PagedCalls.read(source, checkpoint, limit)
+                val directory = reviews?.directory() ?: AccountDirectory.EMPTY
+                val page = Page(operation, policy, calendar, timezone, allowed)
                 for (call in rows) {
                     if (!allowed.asBoolean) {
                         return@synchronized counts.batch(stopped = DurableDelivery.Result.PAUSED)
                     }
                     verifySource(call)
-                    if (policy.includes(call)) {
-                        val stopped =
-                            deliver(
-                                call,
-                                calendar,
-                                timezone,
-                                operation,
-                                allowed,
-                                counts,
-                                policy.callerDetails,
-                            )
-                        if (stopped != null) return@synchronized counts.batch(stopped = stopped)
-                    } else {
-                        counts.excluded++
-                    }
+                    val stopped = page.handle(call, directory, counts)
+                    if (stopped != null) return@synchronized counts.batch(stopped = stopped)
                     checkpoint = checkpoint.advance(call)
                     storage.put(operation, checkpoint)
                     counts.handled++
@@ -112,6 +127,80 @@ class ScanDelivery(
         }
     }
 
+    private inner class Page(
+        private val operation: DurableDelivery.Operation,
+        private val policy: Policy,
+        private val calendar: Long,
+        private val timezone: String?,
+        private val allowed: BooleanSupplier,
+    ) {
+        fun handle(
+            call: CallRecord,
+            directory: AccountDirectory,
+            counts: Counts,
+        ): DurableDelivery.Result? {
+            val mode = policy.mode(call, directory)
+            if (mode == DeliveryMode.HELD || mode == DeliveryMode.REVIEW_REQUIRED) {
+                checkNotNull(reviews).hold(call, calendar, operation.generation, mode, directory)
+                counts.review++
+            } else if (mode == DeliveryMode.AUTOMATIC) {
+                val stopped =
+                    deliver(
+                        call,
+                        calendar,
+                        timezone,
+                        operation,
+                        BooleanSupplier {
+                            allowed.asBoolean && (reviews == null || eligible(call, policy))
+                        },
+                        counts,
+                        policy.callerDetails,
+                    )
+                if (stopped != null) return stopped
+                if (reviews != null && delivery!!.previouslyConfirmed(call.key(), calendar)) {
+                    reviews.verified(
+                        calendar,
+                        operation.generation,
+                        policy.matched(call, directory),
+                    )
+                }
+            } else {
+                counts.excluded++
+            }
+            return null
+        }
+
+        private fun eligible(call: CallRecord, policy: Policy): Boolean {
+            val current = source!!.at(PagedCalls.id(call)) ?: return false
+            return reviewFingerprint(call) == reviewFingerprint(current) &&
+                policy.mode(current, checkNotNull(reviews).directory()) == DeliveryMode.AUTOMATIC
+        }
+
+        private fun deliver(
+            call: CallRecord,
+            calendar: Long,
+            timezone: String?,
+            operation: DurableDelivery.Operation,
+            allowed: BooleanSupplier,
+            counts: Counts,
+            details: CallerDetails,
+        ): DurableDelivery.Result? {
+            val wasConfirmed = delivery!!.previouslyConfirmed(call.key(), calendar)
+            val result = delivery.deliver(call, calendar, timezone, operation, allowed, details)
+            when (result) {
+                DurableDelivery.Result.SAVED,
+                DurableDelivery.Result.RECOVERED,
+                DurableDelivery.Result.ALREADY_LOGGED -> if (!wasConfirmed) counts.delivered++
+
+                DurableDelivery.Result.REVIEW_REQUIRED,
+                DurableDelivery.Result.SOURCE_CHANGED -> counts.review++
+
+                else -> return result
+            }
+            return null
+        }
+    }
+
     private fun verifySource(call: CallRecord) {
         val current = source!!.at(PagedCalls.id(call)) ?: throw PagedCalls.SourceChanged()
         if (
@@ -121,30 +210,6 @@ class ScanDelivery(
         ) {
             throw PagedCalls.SourceChanged()
         }
-    }
-
-    private fun deliver(
-        call: CallRecord,
-        calendar: Long,
-        timezone: String?,
-        operation: DurableDelivery.Operation,
-        allowed: BooleanSupplier,
-        counts: Counts,
-        details: CallerDetails,
-    ): DurableDelivery.Result? {
-        val wasConfirmed = delivery!!.previouslyConfirmed(call.key(), calendar)
-        val result = delivery.deliver(call, calendar, timezone, operation, allowed, details)
-        when (result) {
-            DurableDelivery.Result.SAVED,
-            DurableDelivery.Result.RECOVERED,
-            DurableDelivery.Result.ALREADY_LOGGED -> if (!wasConfirmed) counts.delivered++
-
-            DurableDelivery.Result.REVIEW_REQUIRED,
-            DurableDelivery.Result.SOURCE_CHANGED -> counts.review++
-
-            else -> return result
-        }
-        return null
     }
 
     private class Counts {

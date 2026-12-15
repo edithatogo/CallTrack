@@ -1,11 +1,25 @@
 # Development data lifecycle
 
-Source implementation reconciled on 2026-11-29; this is not a published store privacy
-policy or a claim that all planned retention controls exist. See the
+This development note includes pilot changes as of 13 December 2026.
+Publication and retention checks remain open. See the
 [release readiness track](conductor/tracks/release_20261020/index.md).
 
-With permission, the manual action reads the latest phone call. Explicitly enabled
-automatic logging and confirmed historical imports read bounded call metadata.
+The account-aware pilot reads bounded unified history on request. The manual
+review shows the latest eligible call or up to 50 selected calls. Review is
+required before writing. With optional phone access, account discovery uses
+enabled Telecom handles and permitted subscription metadata. Matching uses
+profile, component and account ID. Only fingerprints of these account identifiers
+are saved as route tokens. Treat fingerprints as sensitive.
+
+An explicitly created local calendar is unsynced. Other applications with
+Android calendar access may read it. The pause tile, optional widget counts and
+review alerts omit names, numbers and calendar labels. Review notifications
+open the app and have no direct write action. Pending reviews retain the local
+row ID, call time, route, generation, calendar binding and call fingerprint.
+Dismissal or verified approval removes that candidate. A changed activation
+blocks approval of older candidates. The user can still dismiss them.
+
+Explicitly enabled automatic logging and confirmed historical imports read bounded call metadata.
 Fields include row ID, time, duration, type, cached name, number, number presentation
 and phone-account ID. App routes also use the system's shared call history and
 record the calling app's package in its calendar entry. The source picker uses
@@ -19,6 +33,7 @@ members. Private/free event flags do not encrypt content or revoke calendar acce
 |---|---|---|
 | Android call-log provider | Source call metadata | Owned by the system; this app does not delete source rows |
 | Proto DataStore `calltrack_settings.pb` | Random source namespace, selected calendar ID and versioned automatic activation settings (generation, enabled state, selected source and calendar pairs, calendar identity hashes, timezone, start and type flags) | Preserving migration from private `slice` preferences; retained across restart; no in-app reset workflow |
+| Pending reviews in Proto DataStore | Row ID, time, hashed binding, source token or group, calendar ID and policy generation. No caller text. | Retained across restart for approval or dismissal. Uncertain sources and stale approvals require a new review. Per-route readback records contain source, calendar and generation only. |
 | Reviewed per-calendar rules in the same DataStore | Optional time profile, minimum duration, hidden-presentation exclusion, caller-detail policy and explicitly entered excluded phone numbers | Saved only on explicit activation and retained while logging is paused. Changing rules applies to a new activation period; clearing an exclusion does not erase old settings pages or provider copies |
 | Private `calltrack-ledger.db`, schema7 | Source/destination keys, event IDs, fingerprints, outbox state, operation owner/generation and source instant/actual duration/raw type/presentation | Room 3 owns preserving migrations and transactions; retained for duplicate prevention and recovery; no age-based expiry |
 | Outbox personal payload | Frozen event title/description/time data for interrupted delivery | DurableDelivery clears payload on confirmed/review/suppressed transitions; remaining payload expires seven days after storage, checked on access and in bounded maintenance batches; migration gives existing payloads of unknown age seven days from migration |

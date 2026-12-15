@@ -68,6 +68,7 @@ internal data class JournalDeliveryUiState(
     val excluded: Int = 0,
     val truncated: Boolean = false,
     @get:StringRes val status: Int = R.string.journal_delivery_ready,
+    val routeCoverage: JournalRouteCoverage? = null,
 )
 
 @Immutable

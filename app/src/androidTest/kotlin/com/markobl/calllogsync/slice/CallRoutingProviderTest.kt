@@ -24,6 +24,155 @@ import org.junit.Test
 
 class CallRoutingProviderTest {
     @Test
+    fun combinedReviewRejectsStaleRowsAndDeduplicatesOverlappingConfirmations() {
+        check(Build.HARDWARE == "ranchu")
+        val fixture = ParityProviderTest()
+        val context = fixture.context()
+        val account = fixture.account()
+        val calendar = fixture.insertCalendar("Combined")
+        val binding = checkNotNull(AndroidCalendarSink(context).writableBinding(calendar))
+        val writer = ReviewedCallWriter(context)
+        val first = "org.calltrack.chat"
+        val second = "org.calltrack.other"
+        val sources = setOf(first, second)
+        val now = System.currentTimeMillis()
+        try {
+            kotlinx.coroutines.runBlocking {
+                val id = insertSharedHistory(context, account, now, first, second)
+                val latest = writer.preview(setOf(first), calendar, binding, true)
+                assertEquals(id, latest.rows.single().id)
+                val stale = writer.preview(sources, calendar, binding, false)
+                assertEquals(2, stale.rows.size)
+                assertEquals(0, fixture.events(calendar))
+                insertSharedHistory(context, account, now + 1, first, second)
+                val failure = runCatching { writer.confirm(stale) }.exceptionOrNull()
+                assertTrue(failure is IllegalStateException)
+                assertEquals(0, fixture.events(calendar))
+                val combined = writer.preview(sources, calendar, binding, false)
+                assertEquals(4, combined.rows.size)
+                assertEquals(4, writer.confirm(combined))
+                assertEquals(4, fixture.events(calendar))
+                val newest = writer.preview(sources, calendar, binding, true)
+                assertEquals(1, writer.confirm(newest))
+                assertEquals(4, fixture.events(calendar))
+            }
+        } finally {
+            clearSharedHistory(context, account)
+            fixture.cleanupFixture()
+        }
+    }
+
+    @Test
+    fun reviewedRoutesSurviveRecreationAndNeverWriteAfterCancellationOrPause() {
+        check(Build.HARDWARE == "ranchu")
+        val fixture = ParityProviderTest()
+        val context = fixture.context()
+        val account = fixture.account()
+        val shared = fixture.insertCalendar("Shared")
+        val automatic = fixture.insertCalendar("Independent")
+        val control = ActivationControl(AndroidActivationStore(context))
+        val store = AndroidSettingsStore(context)
+        val manager = WorkManager.getInstance(context)
+        val sink = AndroidCalendarSink(context)
+        val now = System.currentTimeMillis()
+        val app = "org.calltrack.chat"
+        try {
+            val binding =
+                listOf(shared, automatic).associateWith { checkNotNull(sink.writableBinding(it)) }
+            val settings =
+                control.activate(
+                    mapOf(shared to setOf(CallRecord.PHONE, app), automatic to setOf(app)),
+                    "UTC",
+                    now,
+                    true,
+                    true,
+                    true,
+                    binding,
+                    reviewSources = mapOf(shared to setOf(app)),
+                )
+            insertSharedHistory(context, account, now, app, "org.calltrack.second")
+            repeat(2) { assertEquals("COMPLETE", runWorker(manager, settings)) }
+            assertEquals(1, fixture.events(shared))
+            assertEquals(1, fixture.events(automatic))
+            val first = store.read().reviewsList.single { it.generation == settings.generation }
+            approveOnlyOnce(context, first)
+            assertEquals(2, fixture.events(shared))
+            insertSharedHistory(context, account, now + 1, app, "org.calltrack.second")
+            assertEquals("COMPLETE", runWorker(manager, settings))
+            val second = store.read().reviewsList.single { it.generation == settings.generation }
+            RouteReviewStore(context).dismiss(second)
+            assertEquals(DeliveryEvidence.UNRESOLVED, RouteReviewStore(context).approve(second))
+            assertEquals(3, fixture.events(shared))
+            insertSharedHistory(context, account, now + 2, app, "org.calltrack.second")
+            assertEquals("COMPLETE", runWorker(manager, settings))
+            val stale = store.read().reviewsList.single { it.generation == settings.generation }
+            control.pause()
+            assertEquals(DeliveryEvidence.UNRESOLVED, RouteReviewStore(context).approve(stale))
+            assertEquals(4, fixture.events(shared))
+            assertEquals(3, fixture.events(automatic))
+        } finally {
+            control.pause()
+            manager.cancelAllWorkByTag(AutomaticScheduling.TAG).result.get(15, TimeUnit.SECONDS)
+            store
+                .read()
+                .reviewsList
+                .filter { it.calendar == shared }
+                .forEach { RouteReviewStore(context).dismiss(it) }
+            clearSharedHistory(context, account)
+            fixture.cleanupFixture()
+        }
+    }
+
+    private fun approveOnlyOnce(context: Context, first: ReviewCandidate) {
+        val restored = com.markobl.calllogsync.settings.PendingReview.parseFrom(first.toByteArray())
+        val reviews = RouteReviewStore(context)
+        assertEquals(DeliveryEvidence.LOCAL_READBACK, reviews.approve(restored))
+        assertEquals(DeliveryEvidence.UNRESOLVED, reviews.approve(first))
+    }
+
+    @Test
+    fun confirmedLocalCalendarIsWritableIdempotentAndNeverPreselected() {
+        check(Build.HARDWARE == "ranchu")
+        val context = ParityProviderTest().context()
+        val storage = AndroidSettingsStore(context)
+        val before = storage.selectedCalendar()
+        val calendars = android.provider.CalendarContract.Calendars.CONTENT_URI
+        val resolver = context.contentResolver
+        val existing =
+            resolver
+                .query(
+                    calendars,
+                    arrayOf("_id"),
+                    "account_name=?",
+                    arrayOf(context.packageName),
+                    null,
+                )
+                .use { checkNotNull(it).count }
+        check(existing == 0)
+        val id = createLocalCalendar(context)
+        try {
+            assertEquals(id, createLocalCalendar(context))
+            assertTrue(AndroidCalendarSink(context).writable(id))
+            assertEquals(before, storage.selectedCalendar())
+        } finally {
+            val owned =
+                ContentUris.withAppendedId(calendars, id)
+                    .buildUpon()
+                    .appendQueryParameter(
+                        android.provider.CalendarContract.CALLER_IS_SYNCADAPTER,
+                        "true",
+                    )
+                    .appendQueryParameter("account_name", context.packageName)
+                    .appendQueryParameter(
+                        "account_type",
+                        android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL,
+                    )
+                    .build()
+            assertEquals(1, resolver.delete(owned, null, null))
+        }
+    }
+
+    @Test
     fun nativeRulesFilterEachCalendarAndPreserveRedactedEventsOnRetry() {
         check(Build.HARDWARE == "ranchu") { "Call provider fixture requires an emulator" }
         val fixture = ParityProviderTest()
