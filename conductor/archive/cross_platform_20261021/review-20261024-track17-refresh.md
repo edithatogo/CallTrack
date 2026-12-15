@@ -1,6 +1,6 @@
 # Review: Track 19 Track 17 evidence refresh
 
-Date: 2026-10-24  
+Date: 2026-10-24
 Scope: update the Track 19 cross-platform evidence matrix after Track 17's
 Android KMP/host compile and packaging slice.
 
