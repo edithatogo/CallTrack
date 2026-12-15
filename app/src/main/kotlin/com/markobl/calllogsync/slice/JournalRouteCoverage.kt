@@ -3,6 +3,8 @@ package com.markobl.calllogsync.slice
 
 internal enum class CurrentRouteMatch {
     RULE_MATCH,
+    REVIEW_REQUIRED,
+    HELD,
     RULE_EXCLUDED,
     PAUSED,
 }
@@ -25,6 +27,7 @@ internal fun currentJournalRouteCoverage(
     settings: ActivationControl.Settings?,
     call: CallRecord,
     review: JournalDeliveryReview,
+    directory: AccountDirectory = AccountDirectory.EMPTY,
 ): JournalRouteCoverage? {
     if (settings == null || review.problem != null) return null
     val routes = settings.destinations.keys.sorted()
@@ -33,10 +36,15 @@ internal fun currentJournalRouteCoverage(
     if (retained.size != review.records.size) return null
     val rows = routes.mapIndexed { index, calendar ->
         val match =
-            when {
-                !settings.enabled -> CurrentRouteMatch.PAUSED
-                settings.policy(calendar).includes(call) -> CurrentRouteMatch.RULE_MATCH
-                else -> CurrentRouteMatch.RULE_EXCLUDED
+            if (!settings.enabled) {
+                CurrentRouteMatch.PAUSED
+            } else {
+                when (settings.policy(calendar).mode(call, directory)) {
+                    DeliveryMode.AUTOMATIC -> CurrentRouteMatch.RULE_MATCH
+                    DeliveryMode.REVIEW_REQUIRED -> CurrentRouteMatch.REVIEW_REQUIRED
+                    DeliveryMode.HELD -> CurrentRouteMatch.HELD
+                    null -> CurrentRouteMatch.RULE_EXCLUDED
+                }
             }
         JournalRouteCoverageRow(index + 1, match, retained[calendar])
     }

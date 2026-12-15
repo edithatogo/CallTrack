@@ -61,8 +61,15 @@ class AutomaticScheduling private constructor() {
             missed: Boolean,
             calendarBindings: Map<Long, String>,
             routingRules: Map<Long, RouteRules> = emptyMap(),
+            reviewSources: Map<Long, Set<String>> = emptyMap(),
         ): ActivationControl.Settings {
             require(calendarBindings.keys == destinations.keys) { "Calendar bindings required" }
+            val exact = destinations.values.flatten().filter(::isAccount)
+            if (exact.isNotEmpty()) {
+                check(AccountDirectory.read(checkNotNull(context)).available.containsAll(exact)) {
+                    "Account changed"
+                }
+            }
             val sink = AndroidCalendarSink(context, calendarBindings)
             check(destinations.keys.all(sink::writable)) { "Destination changed or unavailable" }
             return control(context)
@@ -75,12 +82,13 @@ class AutomaticScheduling private constructor() {
                     missed,
                     calendarBindings,
                     routingRules,
+                    reviewSources,
                 )
         }
 
         @JvmStatic
         fun pause(context: Context?) {
-            control(context).pause()
+            WakeRecovery.pausing { control(context).pause() }
         }
 
         internal fun control(context: Context?): AutomaticScheduleControl =
@@ -97,7 +105,12 @@ class AutomaticScheduling private constructor() {
 
         @JvmStatic
         @Throws(ExecutionException::class, InterruptedException::class, TimeoutException::class)
-        fun reconcileCommitted(context: Context?, deadlineNanos: Long) {
+        @JvmOverloads
+        fun reconcileCommitted(
+            context: Context?,
+            deadlineNanos: Long,
+            subscriptionHint: Int? = null,
+        ) {
             remainingBudget(deadlineNanos)
             val admitted =
                 WakeAdmission.executor.submit(
@@ -109,6 +122,9 @@ class AutomaticScheduling private constructor() {
                             },
                             deadlineNanos,
                         )
+                        if (context != null && subscriptionHint != null) {
+                            WakeRecovery.enqueue(context, subscriptionHint, deadlineNanos)
+                        }
                         null
                     },
                 )
@@ -157,11 +173,15 @@ class AutomaticScheduling private constructor() {
             Data.Builder().putLong(AutomaticLogWorker.GENERATION, settings!!.generation).build()
 
         @JvmStatic
-        fun prompt(settings: ActivationControl.Settings?): OneTimeWorkRequest =
+        @JvmOverloads
+        fun prompt(
+            settings: ActivationControl.Settings?,
+            seconds: Long = 2,
+        ): OneTimeWorkRequest =
             OneTimeWorkRequest.Builder(AutomaticLogWorker::class.java)
                 .setInputData(input(settings))
                 .addTag(TAG)
-                .setInitialDelay(2, TimeUnit.SECONDS)
+                .setInitialDelay(seconds, TimeUnit.SECONDS)
                 .setBackoffCriteria(BackoffPolicy.LINEAR, RETRY_BACKOFF_SECONDS, TimeUnit.SECONDS)
                 .build()
 

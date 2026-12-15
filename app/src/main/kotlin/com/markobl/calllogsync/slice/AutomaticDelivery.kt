@@ -3,11 +3,14 @@ package com.markobl.calllogsync.slice
 import java.util.function.BooleanSupplier
 
 /** One-page activation-bound runner; stale workers fail closed. */
-class AutomaticDelivery(
+class AutomaticDelivery
+@JvmOverloads
+constructor(
     private val activation: ActivationControl?,
     private val source: PagedCalls.Source?,
     private val progress: Progress?,
     private val delivery: DurableDelivery?,
+    private val reviews: RouteReviewStore? = null,
 ) {
     interface Progress : ScanDelivery.Progress {
         fun pending(
@@ -23,7 +26,7 @@ class AutomaticDelivery(
         )
     }
 
-    private val scan = ScanDelivery(source, progress, delivery)
+    private val scan = ScanDelivery(source, progress, delivery, reviews)
 
     fun run(worker: ActivationControl.Settings?, limit: Int): ScanDelivery.Batch =
         run(worker, limit, BooleanSupplier { true })
@@ -57,7 +60,12 @@ class AutomaticDelivery(
                     "Invalid pending batch"
                 }
                 if (pending.isNotEmpty()) {
-                    return@synchronized resumePending(pending, calendar, operation) {
+                    return@synchronized resumePending(
+                        pending,
+                        calendar,
+                        operation,
+                        settings.policy(calendar),
+                    ) {
                         permitted(worker, running)
                     }
                 }
@@ -92,6 +100,7 @@ class AutomaticDelivery(
         pending: List<String?>,
         calendar: Long,
         operation: DurableDelivery.Operation,
+        policy: ScanDelivery.Policy,
         allowed: BooleanSupplier,
     ): ScanDelivery.Batch {
         var handled = 0
@@ -99,7 +108,20 @@ class AutomaticDelivery(
         var review = 0
         for (key in pending) {
             check(!key.isNullOrEmpty()) { "Invalid pending key" }
-            val result = delivery!!.resume(key, calendar, operation, allowed)
+            val result =
+                if (reviews == null) {
+                    delivery!!.resume(key, calendar, operation, allowed)
+                } else {
+                    delivery!!.resumeChecked(key, calendar, operation, allowed) { intent ->
+                        val id = key.substringAfterLast(':').toLongOrNull()
+                        val row = id?.let { source!!.at(it) }
+                        row != null &&
+                            row.key() == key &&
+                            intent.sourceSignature == CallIdentity.signature(row) &&
+                            intent.facts?.agrees(row) != false &&
+                            policy.mode(row, reviews.directory()) == DeliveryMode.AUTOMATIC
+                    }
+                }
             when (result) {
                 DurableDelivery.Result.SAVED,
                 DurableDelivery.Result.RECOVERED,

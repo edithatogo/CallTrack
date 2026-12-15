@@ -220,3 +220,9 @@ remain open. No product Handoff receiver, authorized AppFunction, supported
 AICore inference or physical form-factor qualification has been established.
 The [post-release execution matrix](../../product-roadmap-android17.md#post-release-execution--9-december-2026)
 keeps these gates explicit and separates them from the first-release freeze.
+
+## Private pilot acceptance
+
+- [~] Test pause races, guarded resumption, locked surfaces, opt-in Glance status and private review notifications. Compare Remote Compose. Qualify subscription signals, content changes, delayed rows and periodic recovery independently.
+
+See [pilot qualification](../telecom_accounts_20261213/qualification.md) for tested scope and remaining checks.

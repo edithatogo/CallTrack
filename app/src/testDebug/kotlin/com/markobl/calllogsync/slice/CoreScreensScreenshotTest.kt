@@ -39,7 +39,42 @@ import org.robolectric.annotation.GraphicsMode
 )
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoreScreensScreenshotTest {
+    private companion object {
+        const val PILOT_FONT_SCALE = 1.4f
+    }
+
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    @Config(qualifiers = "en-rUS-w360dp-h800dp-night-mdpi")
+    fun reviewRoutesDarkLargeText() {
+        compose.setContent {
+            CallTrackTheme {
+                Surface {
+                    DeviceConfigurationOverride(
+                        DeviceConfigurationOverride.FontScale(PILOT_FONT_SCALE),
+                    ) {
+                        Column(Modifier.width(360.dp)) {
+                            RouteModes(
+                                CalendarDestinationUiState(
+                                    options =
+                                        listOf(
+                                            CalendarDestinationOption("a", "Local"),
+                                            CalendarDestinationOption("b", "Team calendar"),
+                                        ),
+                                    checkedTokens = setOf("a"),
+                                    enabled = true,
+                                ),
+                                "Local · SIM 1 · Review first\nTeam calendar · Calls · Automatic",
+                                {},
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        compose.onRoot().captureReference("account-routes-dark-large-text.png")
+    }
 
     @Test
     fun manualCalendarBeforeAccess() {

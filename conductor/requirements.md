@@ -17,6 +17,12 @@ On 30 November the owner also requested a plan for the practical and experimenta
 | R34 | Deterministic reviewed routing/exclusion/privacy rules | [Track 31](tracks/routing_rules_20261129/index.md) | Dry-run precedence/disclosure preview; explicit activation; existing identity, receipts, edit/deletion and per-destination recovery preserved |
 | R35 | Android 17 reliability, privacy, adaptive interaction and emerging APIs | [Track 32](tracks/android17_frontier_20261130/index.md) | Source-bound qualification for each increment, including provider wake/recovery, permission-limited contact selection, accessible UI and privacy; documented device, model and preview limitations |
 
+## Account-aware call sources — 13 December 2026
+
+| ID | Requirement | Owner | Acceptance |
+|---|---|---|---|
+| R36 | Select SIM and app sources together for automatic routing, manual logging and historical import | [Track 33](tracks/telecom_accounts_20261213/index.md) | [AC1–AC5](tracks/telecom_accounts_20261213/spec.md#user-decisions-and-acceptance-criteria) cover trustworthy attribution, visible coverage, explicit confirmation, isolated holds, preserving upgrades and per-route evidence. |
+
 ## Original requirement inventory and evidence
 
 Source vocabulary: CT = supplied CallTrack static evidence; ACS = AndroidCallLogSync source; CLC = Call-Log-to-Cal source; NEW = proposed quality/product requirement, not legacy functionality. See [audit](research/baseline-audit.md).
@@ -179,3 +185,15 @@ invocations plus one expected termination) and private-state replacement. Origin
 release/operational acceptance remains pending. R13/R27 now have [current unsigned candidate evidence](tracks/release_20261020/unsigned-kotlin-evidence-20261021.json),
 not a production release. Future capabilities remain implementation successors
 in the approved iOS-last sequence, with no invented prerequisite deferrals.
+
+## R37 — Supplementary VoIP discovery
+
+Measure supplementary call evidence on synthetic data only. Count false positives, missed calls, attribution errors, timing, exposed fields and enterprise restrictions. No notification listener, audio capture or write authority. [Track 34](tracks/supplementary_voip_20261213/index.md)
+
+## R38 — Extended calendar connectivity
+
+Compare Graph and CalDAV against observed provider gaps. Assess consent, secrets, retry identity, reconciliation, offline recovery and maintenance. Retain the offline core. Any connector needs a separate decision and authorisation. [Track 35](tracks/calendar_connectivity_20261213/index.md)
+
+## R39 — Performance and release optimisation
+
+Measure and optimise the separate pilot. Bind attribution to resolved runtime artifacts. Compare eight paired cold starts and scrolls, memory and import with matching fixtures and hardware. Check minified installs, profiles, resource shrinking, Room, Hilt, serialization, WorkManager, preserving upgrades and recovery. Keep bounded reads unless Paging demonstrates a measurable advantage. [Track 36](tracks/release_performance_20261213/index.md)

@@ -16,6 +16,8 @@ private constructor(
     @JvmField val numberPresentation: Int?,
     @JvmField val presentationSupplied: Boolean,
     @JvmField val source: String?,
+    val accountComponent: String? = null,
+    val telecomUuid: String? = null,
 ) {
     @JvmField val namespace: String
 
@@ -95,6 +97,8 @@ private constructor(
         presentation: Int?,
         phoneAccountId: String?,
         source: String? = PHONE,
+        accountComponent: String? = null,
+        telecomUuid: String? = null,
     ) : this(
         namespace,
         id,
@@ -109,6 +113,8 @@ private constructor(
         presentation,
         true,
         source,
+        accountComponent,
+        telecomUuid,
     )
 
     fun key(): String = "${namespace.length}:$namespace${id.length}:$id"

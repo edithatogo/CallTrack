@@ -41,6 +41,8 @@ internal data class AutomaticSettingsFormUiState(
     val status: AutomaticStatusUiState = AutomaticStatusUiState("", "", "", ""),
     val actions: AutomaticSettingsActionsUiState = AutomaticSettingsActionsUiState(),
     val sources: CalendarDestinationUiState = CalendarDestinationUiState(),
+    val routeSummary: String = "",
+    val modeOptions: CalendarDestinationUiState = CalendarDestinationUiState(),
     val destinations: CalendarDestinationUiState = CalendarDestinationUiState(),
     val callTypes: AutomaticCallTypesUiState = AutomaticCallTypesUiState(),
     val callTypesEnabled: Boolean = true,
@@ -72,7 +74,9 @@ constructor(
     private var choices = emptyList<AndroidCalendarSink.Choice>()
     private var calendarLabels = emptyMap<Long, String>()
     private var availableBindings = emptyMap<Long, String>()
-    private var appSources = emptyList<AndroidCallSources.App>()
+    private var appSources = emptyList<AccountOption>()
+    private var reviewSources = emptyMap<Long, Set<String>>()
+    private var verifiedRoutes = emptySet<Pair<Long, String>>()
     private var source = CallRecord.PHONE
     private var draft: Map<Long, Set<String>>? = null
     private var draftBindings = emptyMap<Long, String>()
@@ -98,12 +102,6 @@ constructor(
         resumed = value
         rulesEditor.setResumed(value)
         if (value) refresh(reconcile = true) else dismissReview()
-    }
-
-    @MainThread
-    fun permissionsChanged() {
-        initialised = false
-        refresh()
     }
 
     @MainThread
@@ -133,10 +131,17 @@ constructor(
                 val preferred =
                     if (loaded.isEmpty()) -1L else AndroidSettingsStore(context).selectedCalendar()
                 val apps =
-                    AndroidCallSources.apps(
+                    sourceOptions(
                         context,
                         settings?.destinations.orEmpty().values.flatten().toSet(),
                     )
+                val receipts =
+                    AndroidSettingsStore(context)
+                        .read()
+                        .routeReceiptsList
+                        .filter { it.generation == settings?.generation }
+                        .map { it.calendar to it.source }
+                        .toSet()
                 val summary =
                     SqliteLedger(context).use { ledger ->
                         ledger.expirePayloads(RECEIPT_RETENTION_BATCH_SIZE)
@@ -146,6 +151,7 @@ constructor(
                     AndroidWorkStatusStore(context).read(it.generation)
                 }
                 withContext(Dispatchers.Main.immediate) {
+                    verifiedRoutes = receipts
                     showLoadedSettings(settings, loaded, apps, summary, workerStatus, preferred)
                 }
             } catch (cancelled: CancellationException) {
@@ -195,7 +201,26 @@ constructor(
         val sources = if (source in existing) existing - source else existing + source
         if (sources.isEmpty()) updated.remove(calendar) else updated[calendar] = sources
         draft = updated
+        reviewSources =
+            reviewSources
+                .mapValues { (id, chosen) -> chosen.intersect(updated[id].orEmpty()) }
+                .filterValues { it.isNotEmpty() }
         draftBindings = availableBindings.filterKeys { it in updated }
+        updateRoutingForm()
+    }
+
+    @MainThread
+    fun toggleReview(token: String) {
+        if (!editable()) return
+        val calendar = choices.getOrNull(destinationOptionTokens.indexOf(token))?.id ?: return
+        if (source !in draft?.get(calendar).orEmpty()) return
+        dismissReview()
+        val previous = reviewSources[calendar].orEmpty()
+        reviewSources =
+            (reviewSources +
+                    (calendar to
+                        (if (source in previous) previous - source else previous + source)))
+                .filterValues { it.isNotEmpty() }
         updateRoutingForm()
     }
 
@@ -231,6 +256,7 @@ constructor(
                 AutomaticActivationReview(message),
                 destinations,
                 draftBindings,
+                reviewSources,
                 callTypes,
                 reviewedRules,
             )
@@ -244,7 +270,7 @@ constructor(
         dismissReview()
         if (!resumed || busy) return
         if (!hasRequiredAccess()) {
-            permissionsChanged()
+            refresh()
             return
         }
         change {
@@ -258,6 +284,7 @@ constructor(
                 pending.callTypes.missed,
                 pending.bindings,
                 pending.rules.rules,
+                pending.reviews,
             )
         }
     }
@@ -335,6 +362,7 @@ constructor(
                         CalendarDestinationUiState()
                     },
                 sources = form.sources.copy(enabled = controlsEnabled),
+                modeOptions = form.modeOptions.copy(enabled = controlsEnabled),
                 callTypesEnabled = controlsEnabled,
                 rules = rulesEditor.uiState,
             )
@@ -355,6 +383,7 @@ constructor(
             val done =
                 try {
                     action()
+                    refreshAmbient(context)
                     true
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -373,7 +402,7 @@ constructor(
     private fun showLoadedSettings(
         settings: ActivationControl.Settings?,
         loaded: List<AndroidCalendarSink.Choice>,
-        apps: List<AndroidCallSources.App>,
+        apps: List<AccountOption>,
         summary: DeliveryCounts,
         worker: WorkStatus?,
         preferred: Long,
@@ -422,7 +451,11 @@ constructor(
                 else ->
                     context.getString(
                         R.string.auto_enabled_routes,
-                        routeSummary(settings.destinations, settings.calendarBindings),
+                        routeSummary(
+                            settings.destinations,
+                            settings.calendarBindings,
+                            settings.reviewSources,
+                        ),
                     )
             }
         val counts =
@@ -444,7 +477,9 @@ constructor(
 
     private fun restoreRoutingDraft(settings: ActivationControl.Settings?, preferred: Long) {
         if (!calendarAccess()) return
-        val fallback = mapOf(preferred to setOf(CallRecord.PHONE))
+        val fallback =
+            if (preferred >= 0) mapOf(preferred to setOf(CallRecord.PHONE)) else emptyMap()
+        if (draft == null) reviewSources = settings?.reviewSources.orEmpty()
         val priorBindings =
             if (draft == null) settings?.calendarBindings.orEmpty() else draftBindings
         draft =
@@ -453,6 +488,7 @@ constructor(
                     (it !in priorBindings || priorBindings[it] == availableBindings[it])
             }
         draftBindings = availableBindings.filterKeys { it in draft.orEmpty() }
+        reviewSources = reviewSources.filterKeys { it in draft.orEmpty() }
     }
 
     private fun reloadIfRequested() {
@@ -465,12 +501,29 @@ constructor(
     }
 
     private fun updateRoutingForm() {
-        val phone = CalendarDestinationOption(CallRecord.PHONE, sourceLabel(CallRecord.PHONE))
-        val options = listOf(phone) + appSources.map { it.option(context) }
+        val options = appSources.map { it.option(context) }
+        val selected = choices.indices.filter { source in draft?.get(choices[it].id).orEmpty() }
         if (options.none { it.token == source }) source = CallRecord.PHONE
         form =
             form.copy(
                 sources = CalendarDestinationUiState(options, source),
+                routeSummary = routeSummary(draft.orEmpty()),
+                modeOptions =
+                    CalendarDestinationUiState(
+                        options =
+                            selected.map {
+                                CalendarDestinationOption(
+                                    destinationOptionTokens[it],
+                                    calendarLabel(choices[it].id),
+                                )
+                            },
+                        checkedTokens =
+                            selected
+                                .filter { source in reviewSources[choices[it].id].orEmpty() }
+                                .map { destinationOptionTokens[it] }
+                                .toSet(),
+                        enabled = true,
+                    ),
                 destinations =
                     CalendarDestinationUiState(
                         options =
@@ -501,18 +554,37 @@ constructor(
         if (id == CallRecord.PHONE) {
             context.getString(R.string.auto_source_phone)
         } else {
-            appSources.firstOrNull { it.packageName == id }?.label ?: id
+            appSources.firstOrNull { it.token == id }?.name
+                ?: context.getString(R.string.source_unavailable)
         }
 
     private fun routeSummary(
         routes: Map<Long, Set<String>>,
         expected: Map<Long, String> = emptyMap(),
+        reviews: Map<Long, Set<String>> = reviewSources,
     ): String =
         routes.entries.joinToString("\n") { (calendar, sources) ->
             context.getString(
                 R.string.auto_route_row,
                 calendarLabel(calendar, expected),
-                sources.joinToString(transform = ::sourceLabel),
+                sources.joinToString { id ->
+                    val mode =
+                        if (id in reviews[calendar].orEmpty()) {
+                            R.string.mode_review
+                        } else {
+                            R.string.mode_auto
+                        }
+                    val verified =
+                        if (calendar to id in verifiedRoutes) {
+                            R.string.local_verified
+                        } else {
+                            R.string.local_unknown
+                        }
+                    val label =
+                        appSources.firstOrNull { it.token == id }?.option(context)?.label
+                            ?: sourceLabel(id)
+                    "$label · ${context.getString(mode)} · ${context.getString(verified)}"
+                },
             )
         }
 
@@ -525,6 +597,15 @@ constructor(
                     it.toLong() to routes.getStringArrayList(it).orEmpty().toSet()
                 }
             }
+        reviewSources =
+            saved
+                .getBundle("route-review")
+                ?.let { savedModes ->
+                    savedModes.keySet().associate {
+                        it.toLong() to savedModes.getStringArrayList(it).orEmpty().toSet()
+                    }
+                }
+                .orEmpty()
         draftBindings =
             saved
                 .getBundle(STATE_BINDINGS)
@@ -547,6 +628,14 @@ constructor(
     private fun saveState(): Bundle =
         Bundle().apply {
             putString(STATE_SOURCE, source)
+            putBundle(
+                "route-review",
+                Bundle().apply {
+                    reviewSources.forEach { (id, sources) ->
+                        putStringArrayList(id.toString(), ArrayList(sources))
+                    }
+                },
+            )
             draft?.let { routes ->
                 putBundle(
                     STATE_DESTINATIONS,
@@ -572,6 +661,7 @@ constructor(
         val review: AutomaticActivationReview,
         val destinations: Map<Long, Set<String>>,
         val bindings: Map<Long, String>,
+        val reviews: Map<Long, Set<String>>,
         val callTypes: AutomaticCallTypesUiState,
         val rules: ReviewedRoutingRules,
     )
