@@ -31,8 +31,8 @@ class PilotPackage(unittest.TestCase):
         pilot = gradle.split('onVariants(selector().withBuildType("pilot"))', 1)
         self.assertEqual(len(pilot), 2)
         override = pilot[1].split('onVariants(', 1)[0]
-        self.assertIn('output.versionCode.set(15)', override)
-        self.assertIn('output.versionName.set("0.1.0-pilot.15")', override)
+        self.assertIn('output.versionCode.set(16)', override)
+        self.assertIn('output.versionName.set("0.1.0-pilot.16")', override)
         self.assertNotIn('applicationId.set(', override)
 
     def test_memory_and_import_fixture(self):
