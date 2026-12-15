@@ -13,9 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import com.markobl.calllogsync.R
 
 @Composable
 internal fun RecoveryEmptyPanel(visible: Boolean, message: String) {
@@ -97,6 +99,25 @@ internal fun RecoveryRetentionPanel(busy: Boolean, label: String, onExpire: () -
 }
 
 @Composable
+private fun RecoveryCheckDescription(card: RecoveryCardUiState) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = card.detail,
+            style = MaterialTheme.typography.titleMedium,
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(vertical = 8.dp)
+                    .testTag("recovery_detail_${card.token}"),
+        )
+        Text(
+            stringResource(R.string.recovery_explain_check),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 internal fun RecoveryCardsPanel(
     page: RecoveryPageUiState,
     busy: Boolean,
@@ -121,37 +142,15 @@ internal fun RecoveryCardsPanel(
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        text = card.detail,
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .padding(vertical = 8.dp)
-                                .testTag("recovery_detail_${card.token}"),
-                    )
+                    RecoveryCheckDescription(card)
                     ActionButton(
                         label = checkLabel,
                         tag = "recovery_check_${card.token}",
                         enabled = !busy && card.checkEnabled,
                         onClick = { onCheck(card.token) },
-                        style = ButtonStyle.Tonal,
+                        style = ButtonStyle.Filled,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ActionButton(
-                            label = suppressLabel,
-                            tag = "recovery_suppress_${card.token}",
-                            enabled = !busy && card.suppressEnabled,
-                            onClick = { onSuppress(card.token) },
-                            style = ButtonStyle.Text,
-                        )
-                        if (card.reapproveVisible) {
-                            ActionButton(
-                                label = reapproveLabel,
-                                tag = "recovery_reapprove_${card.token}",
-                                enabled = !busy,
-                                onClick = { onReapprove(card.token) },
-                                style = ButtonStyle.Outlined,
-                            )
-                        }
                         if (card.openEventVisible) {
                             ActionButton(
                                 label = openEventLabel,
@@ -161,7 +160,23 @@ internal fun RecoveryCardsPanel(
                                 style = ButtonStyle.Text,
                             )
                         }
+                        if (card.reapproveVisible) {
+                            ActionButton(
+                                label = reapproveLabel,
+                                tag = "recovery_reapprove_${card.token}",
+                                enabled = !busy,
+                                onClick = { onReapprove(card.token) },
+                                style = ButtonStyle.Outlined,
+                            )
+                        }
                     }
+                    ActionButton(
+                        label = suppressLabel,
+                        tag = "recovery_suppress_${card.token}",
+                        enabled = !busy && card.suppressEnabled,
+                        onClick = { onSuppress(card.token) },
+                        style = ButtonStyle.Stop,
+                    )
                 }
             }
         }

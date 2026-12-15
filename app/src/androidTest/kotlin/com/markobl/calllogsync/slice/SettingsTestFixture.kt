@@ -34,7 +34,7 @@ constructor(
         AFTER_SERIALIZATION,
     }
 
-    private val store =
+    val store =
         AndroidSettingsStore(
             DataStoreFactory.create(
                 serializer =

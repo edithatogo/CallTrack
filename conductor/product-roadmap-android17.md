@@ -637,6 +637,15 @@ plans carry the acceptance boundary. Do not close the approved baseline tracks
 again or count new draft code as production adoption. Use one coherent feature
 PR, keep upstream/engineering drafts independent; preserve all release gates.
 
+### Bounded follow-up previews
+
+Main received the read-only overview in #238. The [Journal plan](archive/journal_search_20261129/plan.md#bounded-row-preview-child--9-december-2026)
+adds previews only when requested, with at most ten rows per list. The
+combined candidate includes #239 for verification. Pagination, owner
+handoff, destination eligibility, roster, heatmap, clustering and the
+remaining authorship and privacy work stay open under #208. Release
+scope is unchanged.
+
 ## Supplementary VoIP discovery
 
 [Track 34](tracks/supplementary_voip_20261213/index.md) · R37. Measure supplementary call evidence on synthetic data only. Independent research. Does not gate the pilot.

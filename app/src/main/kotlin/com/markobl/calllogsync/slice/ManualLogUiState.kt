@@ -38,11 +38,12 @@ internal fun ManualLogPanel(state: ManualLogUiState, onLogLatest: () -> Unit) {
             tag = "slice_log_latest",
             enabled = state.actionEnabled,
             onClick = onLogLatest,
+            style = if (state.actionEnabled) ButtonStyle.Filled else ButtonStyle.Outlined,
         )
         if (state.status.isNotBlank()) {
             Text(
                 text = state.status,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
                     Modifier.fillMaxWidth()

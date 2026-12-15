@@ -46,3 +46,26 @@ current scope.
 The five launcher-resource edits change comments only. No image geometry,
 colours, icon references, app identity or runtime behaviour changes in this
 transition. A new candidate still needs source-bound packaging and acceptance.
+
+## Dashboard controls — 15 December 2026
+
+The eight `app/src/main/res/drawable/dashboard_*.xml` icons are original
+project artwork under Apache-2.0. Their editable geometry uses Android
+vector paths for calendar, routing, review, journal, callback, follow-up,
+notes and transfer. Compose supplies the theme colours. The existing
+Material chevron keeps its separate attribution.
+
+## Lagoon appearance — 15 December 2026
+
+The new launcher foreground, gradient background and monochrome silhouette
+are original CallTrack artwork under Apache-2.0. The three editable vector
+drawables in `app/src/main/res/drawable/ic_launcher_*.xml` contain the full
+design. The adaptive wrappers retain their earlier licence notices. No
+external bitmap, font, icon pack or tracing was used.
+
+The home card now uses the two colour layers in a circular mask. They
+replace the separate dashboard calendar glyph. The seven remaining
+dashboard glyphs keep their original provenance. Material colour roles
+for the light and dark palettes are in `CallTrackColours.kt`. Android
+provides the optional system palette and controls themed launcher tints.
+The earlier dated inventories identify their original revisions.

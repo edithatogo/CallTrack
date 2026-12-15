@@ -84,10 +84,13 @@ public class AutomaticSettingsTest {
             assertFalse(rendered.shown("auto_enable", true).isEnabled());
             assertTrue(rendered.shown("auto_pause", true).isEnabled());
             assertTrue(rendered.shown("auto_refresh", true).isEnabled());
-            AccessibilityNodeInfo picker = rendered.shown("auto_calendar_picker", true);
-            assertNotNull(picker);
+            rendered.await(
+                    () -> rendered.shown("auto_source_0", true) != null,
+                    "Phone controls did not load");
+            AccessibilityNodeInfo picker = rendered.shown("auto_source_0", true);
             assertEquals(
-                    context.getString(R.string.auto_choose_calendars),
+                    context.getString(
+                            R.string.routes_show, context.getString(R.string.auto_source_phone)),
                     String.valueOf(picker.getText()));
             assertFalse(picker.isEnabled());
             assertEquals(

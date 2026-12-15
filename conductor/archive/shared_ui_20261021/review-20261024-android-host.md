@@ -1,6 +1,6 @@
 # Review: Track 17 Android host slice
 
-Date: 2026-10-24  
+Date: 2026-10-24
 Scope: KMP Android target, synthetic Activity host, Android package, desktop
 test compatibility, and fresh Android/desktop dependency graph audit.
 

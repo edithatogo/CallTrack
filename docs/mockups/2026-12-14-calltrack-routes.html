@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CallTrack · The first minute</title>
+<style>
+:root{--ink:#1d2330;--mut:#6b7280;--line:#c9ced6;--soft:#eceef1;--bad:#c2410c;--good:#15803d;--a:#2563eb;--hl:#fff7d1}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.4 system-ui,sans-serif;padding:16px;max-width:1200px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 8px}.lede{color:var(--mut);margin:0 0 8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.solo{max-width:640px}@media(max-width:560px){.pair{grid-template-columns:1fr}}
+.lbl{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px;color:var(--mut)}.lbl.b{color:var(--bad)}.lbl.g{color:var(--good)}.lbl.o{color:var(--a)}
+.f{position:relative;border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}.f+.f{margin-top:6px}
+.bar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px;min-height:34px;flex-wrap:wrap}
+.sp{flex:1}.wm{font-weight:700}.ctx,.mut{color:var(--mut)}.lk{color:var(--a)}.mono{font-family:ui-monospace,monospace}
+.btn{border:1px solid var(--line);border-radius:4px;padding:2px 8px;font-size:12px;background:#fff;white-space:nowrap}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.dim{opacity:.4}.red{color:var(--bad)}.btn.red{border-color:var(--bad)}
+.in{border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:12px;color:var(--mut);min-width:60px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11.5px}.chip.on{background:var(--ink);color:#fff}
+.chk{display:inline-block;width:12px;height:12px;border:1px solid var(--mut);border-radius:2px;vertical-align:-1px}.chk.on{background:var(--ink);border-color:var(--ink)}
+.av{width:22px;height:22px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.body{display:flex;min-height:120px}.col{border-right:1px solid var(--line);padding:8px;font-size:12px}.col:last-child{border-right:0}.grow{flex:1}
+.pad{padding:8px 10px}.box{background:var(--soft);border-radius:4px;height:12px;margin:5px 0}.img{background:var(--soft);border-radius:4px;height:70px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px}.row{display:flex;gap:8px;align-items:center;font-size:12px;padding:4px 10px;border-bottom:1px solid var(--soft)}
+.menu{position:absolute;right:8px;top:36px;width:180px;border:1px solid var(--line);border-radius:6px;background:#fff;box-shadow:0 4px 12px #0002;font-size:12.5px;z-index:2}
+.menu div{padding:6px 10px}.menu div+div{border-top:1px solid var(--soft)}
+.dlg{margin:10px;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12.5px;box-shadow:0 4px 12px #0001}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-top:1px solid var(--line);border-radius:12px 12px 0 0;background:#fff;padding:10px;box-shadow:0 -4px 12px #0002;font-size:12.5px}
+.toast{margin:8px auto;width:max-content;max-width:90%;background:var(--ink);color:#fff;border-radius:6px;padding:5px 10px;font-size:12px}
+.hint{background:var(--hl);border-radius:4px;padding:6px 8px;margin:8px 0;font-size:12px}.hl{background:var(--hl)}
+.phone{width:240px;max-width:100%;min-height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;position:relative}
+.phone .bar{flex-wrap:nowrap;gap:6px;padding:7px 8px}
+.note{font-size:12px;color:var(--mut);padding:6px 10px}.why{font-size:12.5px;margin:6px 0 0}
+.bad{outline:2px dashed var(--bad);outline-offset:2px}.good{outline:2px solid var(--good);outline-offset:2px}
+.n{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--a);color:#fff;font:700 10px system-ui}
+</style></head><body>
+<h1>CallTrack · The first minute</h1>
+<p class="lede">Fictional examples. Dashed outlines mark friction, solid outlines show the change and grey bars stand for unchanged content.</p>
+
+<h2>1 · See where to start</h2>
+<div class="pair">
+<div><p class="lbl b">Now · Six links before setup</p>
+<div class="phone"><div class="bar wm">CallTrack</div>
+<div class="row">Saved annotations</div><div class="row">Call journal, summaries and export</div>
+<div class="row">Export or restore annotations</div><div class="row">Callback queue</div>
+<div class="row">Follow-up overview</div><div class="row">Review calls</div>
+<div class="pad"><div class="box"></div><div class="box" style="width:72%"></div></div>
+<div class="pad"><span class="btn pri bad">Allow calendar access</span></div></div>
+<p class="why">The first useful action sits below six other destinations.</p></div>
+<div><p class="lbl g">Proposed · Put setup first</p>
+<div class="phone"><div class="bar wm">CallTrack<span class="sp"></span><span class="chip">Logging off</span></div>
+<div class="dlg"><b>Choose where calls go</b>
+<p>Allow access to see your calendars. You choose which to use.</p>
+<span class="btn pri good">Allow calendar access</span>
+<p class="mut">Your provider may sync events to your account.</p></div>
+<div class="row">Review calls<span class="sp"></span>›</div><div class="row">Journal and other tools<span class="sp"></span>›</div></div>
+<p class="why">One clear next step leaves every calendar unselected.</p></div>
+</div>
+
+<h2>2 · See which calls need approval</h2>
+<div class="pair">
+<div><p class="lbl b">Now · Several facts in one line</p>
+<div class="phone"><div class="bar wm">Automatic logging</div>
+<div class="dlg"><b>SIM 1</b><div class="box"></div>Local · Review first · Verified locally</div>
+<div class="dlg"><b>Chat</b><div class="box"></div>
+<div class="bad" style="margin:10px 4px">Team calendar · Automatic · Local delivery unverified</div>
+<span class="btn">Choose calendars for Chat</span></div></div>
+<p class="why">Reading a sentence per calendar makes modes easy to miss.</p></div>
+<div><p class="lbl g">Proposed · Give each mode a consistent place</p>
+<div class="phone"><div class="bar wm">Automatic logging</div>
+<div class="dlg"><b>SIM 1</b> ▾<div class="mut">Registered · Shared calls seen</div>
+<div class="row">Local<span class="sp"></span><span class="chip">Review first</span></div>Verified locally</div>
+<div class="dlg"><b>Chat</b> ▾<div class="mut">Shared calls seen</div>
+<div class="row">Team calendar<span class="sp"></span><span class="chip good">Automatic</span></div>Local delivery unverified</div></div>
+<p class="why">Each source expands independently while mode and delivery remain distinct.</p></div>
+</div>
+
+<h2>3 · Check a calendar entry safely</h2>
+<div class="pair">
+<div><p class="lbl b">Now · Technical wording for the safest action</p>
+<div class="phone" style="min-height:226px"><div class="bar wm">Delivery review</div>
+<div class="dlg"><b>Calendar entry awaiting review</b>
+<div class="pad" style="margin:8px 0"><span class="btn bad">Check existing effect only</span></div>
+<div class="pad lk">Suppress further retries</div><div class="pad lk">Open recorded event in calendar app</div></div></div>
+<p class="why">It is hard to tell whether checking will create another event.</p></div>
+<div><p class="lbl g">Proposed · Explain what checking does</p>
+<div class="phone" style="min-height:226px"><div class="bar wm">Delivery review</div>
+<div class="dlg"><b>Calendar entry awaiting review</b>
+<p>Check whether the event exists without creating or changing it.</p>
+<div class="pad"><span class="btn pri good">Check calendar</span></div>
+<div class="row lk">Open event in calendar</div><div class="row red">Stop retries…</div></div></div>
+<p class="why">Checking comes first and stopping retries still requires confirmation.</p></div>
+</div>
+</body></html>

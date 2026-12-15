@@ -155,6 +155,7 @@ class LoggingTile : TileService() {
                     previous.calendarBindings,
                     previous.routingRules,
                     previous.reviewSources,
+                    previous.heldSources,
                 )
             }
         }

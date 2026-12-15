@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: Apache-2.0 OR GPL-3.0-only -->
-<!-- original geometric calendar mark, 2026-10-22.
-     Preferred editable source; no tracing or external icon/font is used. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M30,32 L78,32 L78,78 L30,78 Z" />
-    <path android:fillColor="#164E63" android:pathData="M34,46 L74,46 L74,74 L34,74 Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M38,26 L44,26 L44,38 L38,38 Z M64,26 L70,26 L70,38 L64,38 Z" />
-    <path android:fillColor="#67E8F9" android:pathData="M40,52 L46,52 L46,58 L40,58 Z M50,52 L68,52 L68,58 L50,58 Z M40,62 L46,62 L46,68 L40,68 Z M50,62 L62,62 L62,68 L50,68 Z" />
+    <path android:fillColor="#FAFFFD"
+        android:pathData="M40 33H68C74 33 78 37 78 43V62.7Q78 65 76.3 66.7L66.7 76.3Q65 78 62.7 78H40C33.9 78 30 73.5 30 67.5V43C30 37 34 33 40 33Z" />
+    <path android:fillColor="#60EAC8"
+        android:pathData="M30 44V42.5C30 37 34.4 33 40 33H68C73.6 33 78 37 78 42.5V44Z" />
+    <path android:fillColor="#054355"
+        android:pathData="M38 33H48V37A5 5 0 0 1 38 37ZM60 33H70V37A5 5 0 0 1 60 37Z" />
+    <path android:fillColor="#FAFFFD"
+        android:pathData="M40 37V30A3 3 0 1 1 46 30V37A3 3 0 0 1 40 37ZM62 37V30A3 3 0 1 1 68 30V37A3 3 0 0 1 62 37Z" />
+    <path android:fillColor="#054355"
+        android:pathData="M40 48.4C41.3 47.4 43.5 47.1 44.9 48.5L48.5 53.2Q49.9 55.3 48.1 57L46.6 58.5Q48.8 62 52.6 63.8L54.3 61.9Q55.9 60.3 57.9 61.6L62.6 64.8C64.1 66 63.8 68.3 62.4 69.8L60.8 71.2C59.1 72.7 56.4 72.8 53.3 71.8C45.4 69 38.4 61.8 37.1 54.9Q36.5 51.4 38.6 49.6Z" />
+    <path android:fillColor="#68EACB"
+        android:pathData="M63 78Q65.2 78 66.9 76.1L76.3 66.7Q78 65 78 62.7C77 64.2 75 64.5 72.8 64.5H69.6Q64.5 64.5 64.5 69.6V73.4Q64.5 76.6 63 78Z" />
+    <path android:fillColor="#008C79"
+        android:pathData="M55 52.45A5.55 5.55 0 0 1 60.55 58A1.55 1.55 0 0 1 57.45 58A2.45 2.45 0 0 0 55 55.55A1.55 1.55 0 0 1 55 52.45ZM55 46.45A11.55 11.55 0 0 1 66.55 58A1.55 1.55 0 0 1 63.45 58A8.45 8.45 0 0 0 55 49.55A1.55 1.55 0 0 1 55 46.45Z" />
 </vector>

@@ -27,27 +27,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun ColumnScope.RouteModes(
-    options: CalendarDestinationUiState,
-    summary: String,
-    onToggleReview: (String) -> Unit,
-) {
-    if (options.options.isNotEmpty()) {
-        SectionHeading(stringResource(R.string.mode_title))
-        Text(stringResource(R.string.mode_explanation))
-        CalendarDestinationPicker(
-            state = options,
-            chooseLabel = stringResource(R.string.mode_choose),
-            tagPrefix = "review_calendar",
-            onSelect = onToggleReview,
-        )
-    }
-    SectionHeading(stringResource(R.string.mapping))
-    if (summary.isNotEmpty()) Text(summary)
-    Text(stringResource(R.string.history_limit))
-}
-
-@Composable
 internal fun PilotSetup(
     activity: ComponentActivity,
     refresh: (Boolean) -> Unit,

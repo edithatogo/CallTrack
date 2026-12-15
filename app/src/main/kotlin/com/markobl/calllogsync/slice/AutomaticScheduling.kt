@@ -62,16 +62,24 @@ class AutomaticScheduling private constructor() {
             calendarBindings: Map<Long, String>,
             routingRules: Map<Long, RouteRules> = emptyMap(),
             reviewSources: Map<Long, Set<String>> = emptyMap(),
+            heldSources: Map<Long, Set<String>> = emptyMap(),
         ): ActivationControl.Settings {
             require(calendarBindings.keys == destinations.keys) { "Calendar bindings required" }
-            val exact = destinations.values.flatten().filter(::isAccount)
+            val active =
+                destinations
+                    .mapValues { (id, sources) ->
+                        sources - heldSources[id].orEmpty()
+                    }
+                    .filterValues { it.isNotEmpty() }
+            require(active.isNotEmpty()) { "No available routes" }
+            val exact = active.values.flatten().filter(::isAccount)
             if (exact.isNotEmpty()) {
                 check(AccountDirectory.read(checkNotNull(context)).available.containsAll(exact)) {
                     "Account changed"
                 }
             }
             val sink = AndroidCalendarSink(context, calendarBindings)
-            check(destinations.keys.all(sink::writable)) { "Destination changed or unavailable" }
+            check(active.keys.all(sink::writable)) { "Destination changed or unavailable" }
             return control(context)
                 .activate(
                     destinations,
@@ -83,6 +91,7 @@ class AutomaticScheduling private constructor() {
                     calendarBindings,
                     routingRules,
                     reviewSources,
+                    heldSources,
                 )
         }
 
