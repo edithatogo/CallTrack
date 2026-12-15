@@ -651,3 +651,11 @@ on draft #253, test only the temporary synthetic benchmark package on the
 owner's phone and check fresh and preserving pilot installs on the
 disposable Android 17 emulator. Keep the existing installation and data
 intact. No pilot deployment on the phone, merge or release publication.
+
+GitHub job [152173210964](https://github.com/edithatogo/CallTrack/actions/runs/49436057841/job/152173210964)
+on `021a2eeb` used managed Action 4.39.7 and CodeQL 2.27.7. The extractor
+rejected Kotlin 2.5.0 at `:app:compileBenchmarkKotlin`. This lane also
+owns the exact managed version check in `settings.gradle` and its workflow
+probe. Keep the existing repository, event, expiry and release safeguards.
+Verify that 4.39.7 selects analysis Kotlin 2.4.21 and unrecognised 4.39.8
+keeps Kotlin 2.5.0. Require successful managed analysis on the new head.
