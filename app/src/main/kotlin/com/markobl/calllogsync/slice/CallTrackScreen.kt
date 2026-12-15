@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,8 +39,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -48,8 +47,6 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.testTag
@@ -77,26 +74,26 @@ private val FormMaxWidth = 640.dp
 private val ExpandedFormMaxWidth = 720.dp
 private val MinimumTargetSize = 48.dp
 
-internal fun ComponentActivity.setCallTrackContent(content: @Composable () -> Unit) {
+internal fun ComponentActivity.setCallTrackContent(content: @Composable (ColourMode) -> Unit) {
     enableEdgeToEdge()
     setContentView(
         ComposeView(this).apply {
             id = R.id.calltrack_root
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { CallTrackTheme(content) }
+            setContent { AppAppearance(content) }
         },
     )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun CallTrackTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
+internal fun CallTrackTheme(mode: ColourMode = ColourMode.Lagoon, content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    val configuration = LocalConfiguration.current
     val colors =
-        remember(context, dark, configuration) {
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        when {
+            mode == ColourMode.Android -> androidColourScheme(dark)
+            dark -> CallTrackDark
+            else -> CallTrackLight
         }
     MaterialExpressiveTheme(colorScheme = colors, content = content)
 }
@@ -193,6 +190,7 @@ private fun CallTrackAppBar(@StringRes title: Int, onNavigateUp: (() -> Unit)?) 
 internal enum class ButtonStyle {
     Filled,
     Tonal,
+    Stop,
     Outlined,
     Text,
 }
@@ -219,8 +217,32 @@ internal fun ActionButton(
 
     when (style) {
         ButtonStyle.Filled -> Button(onClick, target, enabled, content = content)
+
         ButtonStyle.Tonal -> FilledTonalButton(onClick, target, enabled, content = content)
-        ButtonStyle.Outlined -> OutlinedButton(onClick, target, enabled, content = content)
+
+        ButtonStyle.Outlined ->
+            OutlinedButton(
+                onClick,
+                target,
+                enabled,
+                colors =
+                    ButtonDefaults.outlinedButtonColors(
+                        disabledContentColor =
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.86f),
+                    ),
+                content = content,
+            )
+
+        ButtonStyle.Stop ->
+            TextButton(
+                onClick,
+                target,
+                enabled,
+                colors =
+                    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                content = content,
+            )
+
         ButtonStyle.Text -> TextButton(onClick, target, enabled, content = content)
     }
 }

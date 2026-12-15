@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="appearance_title">Darstellung</string>
+    <string name="appearance_android">Android-Farben verwenden</string>
+    <string name="appearance_hint">Ausschalten, um Lagoon zu verwenden. Beide Farbpaletten folgen dem hellen oder dunklen Modus des Geräts.</string>
+    <string name="appearance_unavailable">Die Farbeinstellungen sind nicht verfügbar.</string>
+    <string name="appearance_failed">Die Farbeinstellung konnte nicht gespeichert werden. Versuche es erneut.</string>
+</resources>

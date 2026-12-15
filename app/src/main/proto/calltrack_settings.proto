@@ -16,6 +16,8 @@ message CallTrackSettings {
   bool widget_status = 7;
   bool review_alerts = 8;
   repeated RouteReceipt route_receipts = 9;
+  // Local appearance only. Existing settings default to Lagoon.
+  bool use_android_colours = 10;
 }
 
 message AutomaticSettings {
@@ -36,6 +38,8 @@ message CalendarRoute {
   RoutingPolicy policy = 4;
   int32 version = 5;
   repeated string review_sources = 6;
+  // Version 2 prevents a reader that predates holds from activating these routes.
+  repeated string held_sources = 7;
 }
 
 message RoutingPolicy {

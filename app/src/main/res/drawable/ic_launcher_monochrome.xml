@@ -1,16 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: Apache-2.0 OR GPL-3.0-only -->
-<!-- derived from ic_launcher_foreground.xml. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M30,32 L78,32 L78,78 L30,78 Z M34,46 L74,46 L74,74 L34,74 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,26 L44,26 L44,38 L38,38 Z M64,26 L70,26 L70,38 L64,38 Z M40,52 L46,52 L46,58 L40,58 Z M50,52 L68,52 L68,58 L50,58 Z M40,62 L46,62 L46,68 L40,68 Z M50,62 L62,62 L62,68 L50,68 Z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M40 33H40V30A3 3 0 0 1 46 30V33H62V30A3 3 0 0 1 68 30V33C74 33 78 37 78 43V62.5Q78 65 76.3 66.7L66.7 76.3Q65 78 62.7 78H40C33.9 78 30 73.5 30 67.5V43C30 37 34 33 40 33ZM37 42Q37 40.3 38.8 40.3H69.2Q71 40.3 71 42Q71 43.7 69.2 43.7H38.8Q37 43.7 37 42ZM40 48.4C41.3 47.4 43.5 47.1 44.9 48.5L48.5 53.2Q49.9 55.3 48.1 57L46.6 58.5Q48.8 62 52.6 63.8L54.3 61.9Q55.9 60.3 57.9 61.6L62.6 64.8C64.1 66 63.8 68.3 62.4 69.8L60.8 71.2C59.1 72.7 56.4 72.8 53.3 71.8C45.4 69 38.4 61.8 37.1 54.9Q36.5 51.4 38.6 49.6Z" />
 </vector>

@@ -419,9 +419,10 @@ public class PositiveUiTest {
             HistoricalImportActivity.class,
             ReceiptRecoveryActivity.class
         };
+        boolean hasCalendarAccess = calendarGranted();
         String[] ids = {
             "auto_access_action",
-            "slice_calendar_picker",
+            hasCalendarAccess ? "slice_calendar_picker" : "slice_calendar_access",
             "import_calendar_picker",
             "recovery_refresh_action"
         };
@@ -434,6 +435,17 @@ public class PositiveUiTest {
             final String id = ids[i];
             try {
                 ui.await(() -> ui.find(id, true) != null, "Screen missing: " + names[i]);
+                if (activity instanceof CalendarSliceActivity && !hasCalendarAccess) {
+                    assertTrue(
+                            "Calendar access action must remain enabled",
+                            ui.shown(id, true).isEnabled());
+                    assertNull(
+                            "Calendar picker must be hidden before access",
+                            ui.find("slice_calendar_picker", true));
+                    assertFalse(
+                            "Manual writes require calendar access",
+                            ui.shown("slice_log_latest", true).isEnabled());
+                }
                 ui.capture("system-bars-" + names[i]);
                 RenderedUi.assertComposeRoot(instrumentation, activity);
                 AccessibilityNodeInfo viewport = ui.find("calltrack_screen", true);
@@ -693,8 +705,15 @@ public class PositiveUiTest {
             }
             ui.await(this::allGranted, "Permission grants did not persist after restoration");
             assertNull("Permission grant must not enable logging", active());
-            ui.tapId("auto_calendar_picker");
-            ui.tapText(fixture.calendarDisplayName());
+            ui.revealStableTouchTarget("auto_source_0");
+            ui.tapIdWithinViewport("auto_source_0", "calltrack_screen");
+            ui.revealStableTouchTarget("route_0_0_automatic");
+            assertTrue(
+                    ui.shown("route_0_0_automatic", true)
+                            .getText()
+                            .toString()
+                            .contains(fixture.calendarDisplayName()));
+            ui.tapIdWithinViewport("route_0_0_automatic", "calltrack_screen");
             for (String filter : new String[] {"auto_incoming", "auto_outgoing", "auto_missed"}) {
                 ui.tapId(filter);
                 assertEquals(

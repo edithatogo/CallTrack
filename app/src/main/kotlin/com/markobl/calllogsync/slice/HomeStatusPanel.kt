@@ -22,12 +22,14 @@ internal fun HomeStatusScreen(
     onOpenSettings: () -> Unit,
     onOpenRecovery: () -> Unit,
     model: HomeStatusViewModel = hiltViewModel(),
+    dashboard: @Composable (Boolean?) -> Unit,
 ) {
     LifecycleResumeEffect(model.uiState) {
         model.setResumed(true)
         onPauseOrDispose { model.setResumed(false) }
     }
     val state by model.uiState.collectAsStateWithLifecycle()
+    dashboard((state as? HomeStatusUiState.Available)?.status?.policyEnabled)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HomeStatusPanel(state)
         HomeReadinessActions(state, model::refresh, onOpenSettings, onOpenRecovery)

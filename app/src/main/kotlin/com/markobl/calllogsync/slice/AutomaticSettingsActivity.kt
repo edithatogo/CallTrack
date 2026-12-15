@@ -133,10 +133,8 @@ internal fun ColumnScope.AutomaticSettingsScreen(
     HorizontalDivider()
     AutomaticSettingsForm(
         state = form,
-        onSelectSource = model::selectSource,
+        onEdit = model::editRoute,
         onOpenSystemHistory = rememberOpenHistory(activity, model::systemHistoryUnavailable),
-        onToggleReview = model::toggleReview,
-        onToggleDestination = model::toggleDestination,
         onChangeCallTypes = model::setCallTypes,
     )
     AutomaticRoutingRulesPanel(
@@ -183,45 +181,27 @@ private fun ComponentActivity.openAndroidHistorySettings(onUnavailable: () -> Un
 @Composable
 private fun ColumnScope.AutomaticSettingsForm(
     state: AutomaticSettingsFormUiState,
-    onSelectSource: (String) -> Unit,
+    onEdit: (RouteEdit) -> Unit,
     onOpenSystemHistory: () -> Unit,
-    onToggleReview: (String) -> Unit,
-    onToggleDestination: (String) -> Unit,
     onChangeCallTypes: (AutomaticCallTypesUiState) -> Unit,
 ) {
-    val hasAppSources = state.sources.options.size > 1
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeading(stringResource(R.string.auto_source_heading))
-        CalendarDestinationPicker(
-            state = state.sources,
-            tagPrefix = "auto_source",
-            chooseLabel = stringResource(R.string.auto_source_phone),
-            onSelect = onSelectSource,
-        )
+        Text(stringResource(R.string.mode_explanation))
+        RouteSections(state.sections, state.routesEnabled, onEdit)
         ActionButton(
             label = stringResource(R.string.auto_system_history),
             tag = "auto_system_history",
-            enabled = state.sources.enabled,
+            enabled = state.callTypesEnabled,
             onClick = onOpenSystemHistory,
             style = ButtonStyle.Text,
         )
+        Text(stringResource(R.string.history_limit))
+        if (state.routeSummary.isNotEmpty()) {
+            SectionHeading(stringResource(R.string.mapping))
+            Text(state.routeSummary)
+        }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        val title =
-            if (hasAppSources) {
-                R.string.auto_calendars_heading
-            } else {
-                R.string.auto_phone_calendars_heading
-            }
-        SectionHeading(stringResource(title))
-        CalendarDestinationPicker(
-            state = state.destinations,
-            tagPrefix = "auto_calendar",
-            chooseLabel = stringResource(R.string.auto_choose_calendars),
-            onSelect = onToggleDestination,
-        )
-    }
-    RouteModes(state.modeOptions, state.routeSummary, onToggleReview)
     Column {
         SectionHeading(stringResource(R.string.auto_types_heading))
         AutomaticCallTypesPanel(

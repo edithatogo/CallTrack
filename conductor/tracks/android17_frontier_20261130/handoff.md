@@ -312,3 +312,350 @@ hosted source qualification passed, while the hosted CodeQL findings and JDK
 selection fix require a fresh protected run. The original interrupted
 emulator's cleanup and two upstream Wi-Fi assumption-skipped cases remain open;
 production content triggers remain disabled.
+
+## Track 33 routing and preservation — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` from `5d9d5013`. Scope covers the
+Android routing editor, route persistence, delivery checks and their tests,
+plus [Track 33 evidence](../telecom_accounts_20261213/qualification.md).
+Local implementation `e6103c3f` is signed. The [14 December results](../telecom_accounts_20261213/qualification.md#routing-checkpoint-on-14-december-2026)
+cover synthetic routes, recovery and cleanup on an isolated API 37.2 guest.
+This checkout has no active device operation. The next work is the remaining
+accessibility, physical-account and Track 36 qualification. No push, phone
+installation, release, cloud change or trigger promotion took place.
+
+## Track 33 and 36 qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` continues in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` from `58584fb8`. This lane owns
+targeted routing and performance checks, benchmark fixtures, associated
+tests and the two track records. First verify baseline and optimised packages
+on the isolated emulator. No pilot deployment, release or shared settings
+change. Dedicated hardware and hosted checks are separate.
+
+The [routing follow-up](../telecom_accounts_20261213/qualification.md#routing-and-accessibility-follow-up-on-14-december-2026)
+and [benchmark record](../release_performance_20261213/qualification.md)
+cover signed checkpoint `43132f40`. The private emulator is stopped after
+fixture and package cleanup. Neither a dedicated Android 17 phone nor a
+registered benchmark runner was available. Retain both tracks in progress
+for physical and spoken verification, paired hardware measurements and
+protected checks on the reviewed commit. No branch was pushed.
+
+## Single-phone qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` continues in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` from `af2dc0b0`. Scope is the benchmark
+source set, local host runner and tests, and Tracks 33 and 36. Rehearse
+a synthetic, app-only comparison on the private emulator. On the owner's
+phone, limit changes to the temporary benchmark package. No change to
+existing packages, grants, personal providers or device settings. No pilot.
+
+At the checkpoint for signed source `e9300791`, both benchmark variants
+passed the [four emulator cases](../release_performance_20261213/qualification.md#personal-phone-rehearsal-on-14-december-2026)
+and [paused recovery](../telecom_accounts_20261213/qualification.md#single-phone-rehearsal-on-14-december-2026).
+The guest is stopped and both test installations are gone. No physical
+transport was available. There is no in-flight phone operation. Resume
+with the same APK pair and the [owner USB procedure](../release_performance_20261213/spec.md#personal-phone-comparison).
+Tracks 33 and 36 remain in progress. No pilot, push or publication.
+
+## Owner USB check — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumed at `37067e94` in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+The owner has connected one Android 17 phone. This chat owns the
+temporary benchmark package for the app-only run and the qualification
+records for Tracks 33 and 36. Verify the original package inventory and
+the rehearsed APK pair before proceeding. Leave the pilot absent.
+
+At 22:11 AEST, the APK digests, test signatures, manifests, packaged
+profiles and attribution matched the successful rehearsal. The authorised
+USB owner session stayed locked through 120 checks. The preflight stopped
+before reading the two original installations or installing any package.
+A final package check confirmed that the benchmark, runner and pilot were
+absent. No phone settings, grants or user records changed. There is no
+background installer or pending device operation. The owner needs to unlock
+the phone for the [single-phone run](../release_performance_20261213/spec.md#personal-phone-comparison).
+All 32 trials and the Track 33 hardware recovery check remain open.
+
+## Owner USB qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumed at `2328a936` in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+The owner session is now unlocked. Both expected installations were present
+and the benchmark, runner and pilot were absent. This chat owns only the
+temporary benchmark app and the qualification records for Tracks 33 and 36.
+Run the rehearsed APKs with fictional inputs, verify removal and compare
+the original installations. Keep the pilot undeployed.
+
+At 22:16 AEST both benchmark variants completed the [32 phone trials](../release_performance_20261213/qualification.md#owner-phone-comparison-on-14-december-2026)
+and [paused route recovery](../telecom_accounts_20261213/qualification.md#owner-phone-qualification-on-14-december-2026).
+The verified temporary APKs were removed. Both original installations
+matched at each comparison. The pilot and benchmark runner remained absent.
+The private emulator follow-up did not reproduce the phone memory increase.
+Guest cleanup and shutdown are complete. This chat has released the phone.
+No device operation is pending. Keep the separate hardware trace and memory
+investigation open alongside the remaining Track 33 and signing checks.
+No pilot deployment, push or publication.
+
+## Memory profiling — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the investigation from
+`87a00192` in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Scope is the isolated benchmark build, host profiler and tests, private
+Android 17 guest and Tracks 33 and 36. Start with the exact rehearsed
+APK pair in reverse order on the owner phone. Collect only test process
+metrics and verify both original installations after removal. Keep personal
+providers, settings, system traces and the pilot outside the phone tests.
+
+The same chat also owns the focused `AccountPilotNativeTest` source
+and its debug instrumentation only on the private guest. Check the
+activation guard after a previously previewed exact source disappears.
+
+At the checkpoint for signed `f9ecb436` the [memory investigation](../release_performance_20261213/qualification.md#managed-memory-investigation-on-14-december-2026)
+and the [activation guard check](../telecom_accounts_20261213/qualification.md#source-change-before-activation-on-14-december-2026)
+passed. Android collected the two builds at different times. Keep peak
+and longer-term retention measurements separate. Both original packages
+matched after each removal. The private guest is stopped. No phone
+operation is pending. The owner phone is released. Keep both tracks
+in progress for outstanding live coverage, spoken review, dedicated
+trace and signing checks. No pilot deployment, push or publication.
+
+## Sustained preview qualification — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns this run from
+`e6a2c42b` in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Scope is the host retention runner and tests, Track 33 emulator-only
+qualification, the owner's temporary benchmark package and Tracks 33
+and 36 records. Rehearse on the private guest, reuse the verified
+profiler binaries, and check both original installations after each
+removal. Leave personal providers, device settings and the pilot alone.
+
+The emulator-only Track 33 scope includes `AccountMatrixNativeTest`,
+two synthetic calendars plus excluded and replacement destinations, and
+the existing interrupted-write and read-only recovery fixtures. No
+debug or instrumentation APK goes on the owner's phone.
+
+The same guest scope covers `CallRoutingProviderTest` with synthetic
+shared history that disappears between preview and confirmation. Use
+a separate control row and verify fixture removal without changing
+system integration settings.
+
+Signed source `de13bac0` passed the [sustained preview comparison](../release_performance_20261213/qualification.md#sustained-preview-memory-on-14-december-2026)
+and [native route checks](../telecom_accounts_20261213/qualification.md#route-retries-and-disappearing-history-on-14-december-2026).
+The personal phone is released. Both original packages matched and no
+test package or pilot remained. The private guest is clean and stopped.
+No device operation is pending. Both tracks remain in progress for
+live coverage, spoken accessibility, protected CI, dedicated traces
+and signing qualification. No pilot deployment, push or publication.
+
+## Phone peak measurement and emulator history exclusion — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes at `8ac7753f`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Scope includes the isolated benchmark activity, host qualification
+runner and tests, an emulator-only Telecom fixture and consumer tests,
+and Tracks 33 and 36 evidence. Read the benchmark process's own total
+resident high-water mark in each cold trial. Use the verified private
+guest before the owner's phone and preserve both original installations.
+Exercise local simulation of per-call exclusion and a positive control
+on the guest only, with no network transport, dialling or changes to
+system call integration preferences. No pilot, system tracing on the
+owner phone, signing for release or publication.
+
+Signed source `d2c81e1f` passed [Telecom exclusion](../telecom_accounts_20261213/qualification.md#per-call-history-exclusion-on-14-december-2026)
+and [high-water mark rehearsal](../release_performance_20261213/qualification.md#process-high-water-measurement-on-14-december-2026).
+The guest is empty of test apps and fixtures and stopped. The connected
+phone locked before installation. No phone changes or outstanding device
+operations. Resume only the app-only comparison after the owner unlocks
+the phone. Keep both tracks open. No pilot, push or publication.
+
+## Resumed single-phone comparison — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes at `2ead1334`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+The owner has unlocked the phone. Use only the two rehearsed benchmark
+APKs from `d2c81e1f` for the 32 synthetic trials, paused recovery and
+original package checks. Own the Track 33 and 36 evidence and this
+handoff. No personal provider access, settings changes or pilot install.
+
+After a visible, resumed benchmark window received no focus, the same
+chat owns the optional focus preflight in `scripts/qualify_single_phone.py`
+and `tests/test_single_phone.py`. Rehearse it with unchanged APKs only on
+the empty private guest. All temporary phone installs have been removed.
+
+Signed host change `f6019925` passed [the focus rehearsal](../release_performance_20261213/qualification.md#unlocked-phone-and-window-focus-on-14-december-2026).
+No physical trial completed. The unlocked phone's test window lacked
+focus. All temporary packages are absent, both original installations
+matched and the guest is stopped. No device operation remains active.
+Resume the phone comparison with the owner present and the test app able
+to receive focus. Track 33 evidence is unchanged. No deployment or push.
+
+## Home screen retry — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes from `8cb38567`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Own the Track 36 phone comparison, related Track 33 recovery evidence
+and this handoff. The owner reports the phone unlocked on the home screen.
+Use the rehearsed focus check with the two verified benchmark APKs only.
+Verify original packages before and after. No pilot, settings changes,
+personal provider access, system trace or publication.
+
+The [32 phone trials](../release_performance_20261213/qualification.md#phone-high-water-results-on-14-december-2026)
+and [paused recovery](../telecom_accounts_20261213/qualification.md#phone-recovery-during-high-water-trials-on-14-december-2026)
+passed. Both temporary installs were removed and both original
+installations matched. The owner phone is released. No device operation
+remains. Both tracks stay open. No pilot, push or publication.
+
+## Installed versions and design review — 14 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes from `5c1fe959`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Own the requested retirement of the older CallTrack development app,
+the qualification guard for the new baseline, a synthetic comparison
+under `docs/mockups` and this handoff. Check the exact installed APKs
+and preserve app data. Keep the signed candidate unchanged. No pilot,
+personal records, settings changes, publication or push.
+
+The owner confirmed both profiles. Extend the local UI review to
+`HomeScreenshotTest.kt` and its two synthetic first-run references.
+Use the current launcher without scrolling before capture. Leave
+production code and all seven existing references unchanged.
+
+Both profiles now list only [the signed December candidate](../release_20261020/verification.md#partial-physical-android-17-session--2026-12-12).
+The development APK was checked and retained privately for recovery.
+Android removed only development build 14 using the keep-data option
+for each profile. The original owner data directory identifiers remain
+unchanged. No personal data was opened or migrated. The signed APK,
+version and grants matched the prior receipt. No benchmark, pilot or
+fixture remains installed. Two independent readbacks agreed. The phone
+is released. Private receipts are under `.local/single-phone/ux-2344/`.
+
+The host guard recognises the retained development record only with
+the matching signed release and no installed development copy. It
+compares the retained directory marker across the run. All 23 focused
+single-phone tests passed. No physical benchmark was rerun.
+
+[Three layout proposals](../../../docs/mockups/2026-12-14-calltrack-routes.html)
+were rendered at 375 and 820 pixels. All nine Roborazzi cases passed
+with exact comparison, including the two new full launcher views.
+The permission action must fit without scrolling and provide at least
+a 48 dp square touch target. The initial host check for policy state
+timed out because JDK 25 blocks Lite Proto access to Unsafe. The
+restriction remains. The new tests cover the first permission controls.
+`CallJournalNavigationTest` covers policy state on Android and was
+not rerun. Detekt, ktlint and ktfmt passed. Both tracks remain open.
+No production UI change, pilot deployment, push or publication.
+
+The Conductor link check passed in the checkout. Its isolated test
+fixture omitted `docs/mockups`, so this lane also includes the mockup
+directory in `tests/test_verify_conductor.py` for the same link checks.
+
+## Home, routing and recovery refinement — 15 December 2026
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` resumes at `e61fd5b1`
+in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`.
+Own Track 33 Compose presentation, UI resources, related test fixtures,
+screenshot references and Conductor evidence. Implement the approved
+[layout review](../../../docs/mockups/2026-12-14-calltrack-routes.html).
+Use the dedicated isolated Android 17 guest only. Leave the phone,
+deployment, distribution and all provider and policy logic unchanged.
+
+This lane also owns `scripts/review_screens.py` and its unit test.
+Build a repeatable offline comparison from synthetic Roborazzi
+references, including previously untested saved and held states.
+
+The full JVM suite found the pre-existing Java 17 Telecom fixture
+cannot be parsed by the architecture test's default parser. Own the
+targeted parser correction in `ComposeArchitectureTest.kt`. Keep the
+fixture in the Material and View checks, with no app language change.
+
+Include the eight original dashboard vectors in `ASSET_PROVENANCE.md`.
+
+Signed source `46db72a9` passed the [home and route checks](../telecom_accounts_20261213/qualification.md#home-and-route-layout-verification-on-15-december-2026).
+The final Android 17 test pair was removed and both isolated guests
+exited. The personal phone was untouched. No device operation is
+active. Tracks 33 and 36 remain open. No deployment, push or release.
+
+## 15 December 2026 — Gradle and redesigned pilot qualification
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214` and the isolated wrapper repair at
+`/Users/doughnut/.codex/worktrees/calltrack-gradle-994-20261215/calltrack`
+on `codex/calltrack-gradle-994-20261215`. Scope covers the Gradle
+pin and current setup notes, affected checks, Tracks 33 and 36,
+isolated Android 17 guests and the temporary synthetic benchmark on
+the personal phone. Verify the distribution before integration.
+Leave both Renovate branches, the original app and retained data intact.
+No phone settings, pilot deployment, publication or protected merge.
+
+The same lane owns draft #252 at `e015c3ea`, draft #253 at
+`a3031f29`, and the exact offline scan receipts for their push
+and PR events. Keep the central scanner policy unchanged. Resolve
+the nine Python CodeQL findings in the qualification helpers and
+their tests before using the helpers on a phone.
+
+On 15 December the scoped CodeQL repair `34cfe8e4` passed all
+42 focused host tests and GitHub Python CodeQL reported zero findings.
+Both offline checks passed on that revision. The isolated guest
+verified the three-call exclusion, cleanup and the app-only rehearsal
+with the pinned SDK. The signed pilot was removed and TalkBack
+restored. The private speech capture awaits human review. No USB
+device was present at the post-rehearsal checks.
+
+This lane owns the final Java formatter correction in
+`AutomaticSettingsTest.java` for draft #253. After the single line
+wrap, the full Java format check and all four Android 17 settings
+tests passed, and both packages were removed. The pilot APK before
+signing was byte-identical. Verify CI on the updated draft without
+changing protection or deploying to the phone.
+
+The same lane owns the settings test correction in `PositiveUiTest.java`.
+The extended emulator journey reached the system-bar check with calendar
+access revoked. Verify the access action and absent picker there, retain
+the granted picker check and repeat the affected device journey.
+
+On the isolated Android 17 guest, the system-bar, permission, filter,
+confirmation, pause, reopen and restoration journeys passed in sequence
+with the same initial grants as the settings suite. Both test packages
+were removed. Recheck the full suite and protected draft on this change.
+
+## 15 December 2026 — Lagoon appearance
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the approved Lagoon
+change in `/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214`. This lane covers the adaptive icon,
+Compose theme, dashboard preference, local settings field, strings, tests,
+screenshots and Track 33 evidence. Qualify with synthetic fixtures on
+the isolated Android 17 guest. Leave the physical phone, pilot, release
+and existing signed packages untouched.
+
+[Local verification](../telecom_accounts_20261213/qualification.md#lagoon-appearance-on-15-december-2026)
+passed on the isolated guest. Both palettes survived process restarts.
+The packages were removed and the emulator shut down. The next
+integration step is to qualify the signed change on the protected draft.
+Phone measurements and signed pilot verification still refer to the
+earlier design. No deployment was made.
+
+## 15 December 2026 — Lagoon qualification
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` continues in
+`/Users/doughnut/.codex/worktrees/calltrack-33-routes-20261214/calltrack`
+on `codex/track33-routing-20261214`. Advance only the pilot version
+and its regression test for a signed 15 to 16 update. Verify this source
+on draft #253, test only the temporary synthetic benchmark package on the
+owner's phone and check fresh and preserving pilot installs on the
+disposable Android 17 emulator. Keep the existing installation and data
+intact. No pilot deployment on the phone, merge or release publication.
+
+GitHub job [152173210964](https://github.com/edithatogo/CallTrack/actions/runs/49436057841/job/152173210964)
+on `021a2eeb` used managed Action 4.39.7 and CodeQL 2.27.7. The extractor
+rejected Kotlin 2.5.0 at `:app:compileBenchmarkKotlin`. This lane also
+owns the exact managed version check in `settings.gradle` and its workflow
+probe. Keep the existing repository, event, expiry and release safeguards.
+Verify that 4.39.7 selects analysis Kotlin 2.4.21 and unrecognised 4.39.8
+keeps Kotlin 2.5.0. Require successful managed analysis on the new head.
