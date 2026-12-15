@@ -659,3 +659,19 @@ owns the exact managed version check in `settings.gradle` and its workflow
 probe. Keep the existing repository, event, expiry and release safeguards.
 Verify that 4.39.7 selects analysis Kotlin 2.4.21 and unrecognised 4.39.8
 keeps Kotlin 2.5.0. Require successful managed analysis on the new head.
+
+## 15 December 2026 — Combined review
+
+Chat `01a269ab-9d32-7281-b512-af43958ad61c` owns the integration in
+`/Users/doughnut/.codex/worktrees/calltrack-lagoon-integration-20261215/calltrack`
+on `codex/calltrack-lagoon-integration-20261215`. This draft starts with
+#253 at `1086af8d`, including the verified Gradle wrapper from #252.
+That wrapper includes the URL changes in #249 and #251 with the matching
+distribution checksum. The signed archive and preview changes come from
+#247 at `b28eb09b` and #239 at `2076ab2f`. The roadmap retains Tracks
+34 to 36 and records the merged parent #238.
+
+Use one draft for Actions. Compare #242 and its signed replacement #246
+in a separate local commit only. Leave all original branches, draft and
+release holds in place. The combined source includes extra preview code
+and needs independent qualification before any pilot use.
