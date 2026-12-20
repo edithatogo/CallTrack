@@ -25,7 +25,6 @@ Do not instruct users to erase app data to resolve a synchronization failure.
 | `workflow-lint` | OpenGrep for the Android app and Python tooling, actionlint for GitHub Actions, and ShellCheck for the security and fuzz runners. |
 | `jazzer-call-data` | Coverage-guided fuzzing of call-to-event conversion, restricted identities and historical import dates with synthetic input. |
 | `privacy-and-secrets` | Gitleaks and Presidio through the pinned shared action. Pull requests scan introduced commits for secrets and changed tracked text for supported personal identifiers. Scheduled scans audit reachable secret history and current tracked text. |
-| `trufflehog-history` | TruffleHog scans fetched Git history. Credential verification is disabled to keep potential secrets local. Findings and scan errors fail the check. |
 | `CodeQL` and language analyses | Static analysis across the enabled languages, including Java and Kotlin. |
 
 Run OpenGrep on Apple Silicon or Linux x64 with `sh scripts/run-opengrep.sh`.
