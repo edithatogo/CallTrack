@@ -33,7 +33,11 @@ accounts within the same app only when distinguishable.
 ### AC2 — Review all automatic routes together
 
 Show SIMs and participating apps together with independent controls for zero,
-one or several writable calendars per source. Show the complete proposed
+one or several writable calendars per source. Each source has an independently
+expandable section. Keep its coverage and saved or proposed routes visible when
+collapsed. Opening one section must leave other sections open. For each calendar
+offer Off, Automatic and Review first. Start with no destination selected,
+even if manual logging has a saved calendar. Show the complete proposed
 mapping and applicable call types, exclusions and disclosure before activation.
 Confirmation affects future calls only. Cancellation leaves active policy intact.
 Make the list and summary usable with keyboard, screen reader and large text.
@@ -62,7 +66,10 @@ sessions without expanding their scope.
 ### AC4 — Contain uncertainty and preserve data
 
 Hold only the affected route when identity is ambiguous, replaced or unavailable.
-Show the reason and require review to rebind. Continue unaffected routes,
+Show the reason and require review to rebind. A returning account remains
+held until the user selects a mode and confirms the proposal. If a different
+calendar inherits an ID, retain the old binding until its routes are removed.
+Require a new selection for the replacement. Continue unaffected routes,
 including those targeting the same calendar. Never redirect to the default
 SIM or silently fall back to a broader source. Preserve pending work without
 unapproved replay. Loss of a shared permission blocks every dependent operation.
@@ -123,3 +130,18 @@ Package discovery alone cannot distinguish accounts. Prefer public Telecom
 handles and permitted subscription metadata over adding a calling service.
 A provider that recycles an indistinguishable handle without any changed
 metadata cannot prove continuity. Confirm changes through a new review.
+
+## Approved visual refinement on 15 December 2026
+
+Put calendar setup before secondary tools. Keep one primary next step,
+a truthful summary of saved automatic logging and the warning about
+provider sync. Leave destinations unselected on first use. Keep journal
+access independent of calendar permission. Align route modes beside
+calendar names where space permits. Keep coverage, delivery and held
+route reasons distinct. Explain the read-only calendar check and
+separate stopping retries from checking, preserving its confirmation.
+Use Lagoon by default and offer the Android system palette under
+**Appearance** on the home screen. Keep the choice on this device,
+independent of calendar and calling permissions. Both palettes follow
+light and dark mode. Support narrow windows, large text, keyboard and
+screen reader navigation.

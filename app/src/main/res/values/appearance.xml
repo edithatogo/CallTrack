@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_android">Use Android colours</string>
+    <string name="appearance_hint">Turn off to use Lagoon. Both palettes follow your device’s light or dark mode.</string>
+    <string name="appearance_unavailable">Colour settings are unavailable.</string>
+    <string name="appearance_failed">Couldn’t save the colour change. Try again.</string>
+</resources>

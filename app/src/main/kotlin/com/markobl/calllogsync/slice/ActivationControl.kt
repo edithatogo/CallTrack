@@ -25,6 +25,7 @@ class ActivationControl(store: Store?) {
         bindings: Map<Long, String> = emptyMap(),
         rules: Map<Long, RouteRules> = emptyMap(),
         reviewSources: Map<Long, Set<String>> = emptyMap(),
+        heldSources: Map<Long, Set<String>> = emptyMap(),
     ) {
         @JvmField val timezone: String
 
@@ -37,6 +38,13 @@ class ActivationControl(store: Store?) {
         val reviewSources: Map<Long, Set<String>> =
             Collections.unmodifiableMap(
                 reviewSources
+                    .filterValues { it.isNotEmpty() }
+                    .mapValues { Collections.unmodifiableSet(it.value.toSet()) },
+            )
+
+        val heldSources: Map<Long, Set<String>> =
+            Collections.unmodifiableMap(
+                heldSources
                     .filterValues { it.isNotEmpty() }
                     .mapValues { Collections.unmodifiableSet(it.value.toSet()) },
             )
@@ -75,6 +83,9 @@ class ActivationControl(store: Store?) {
                     reviewSources.all { (id, sources) ->
                         destinations[id]?.containsAll(sources) == true
                     } &&
+                    heldSources.all { (id, sources) ->
+                        destinations[id]?.containsAll(sources) == true
+                    } &&
                     rules.keys.all { it in destinations } &&
                     start >= 0 &&
                     timezone != null &&
@@ -108,7 +119,9 @@ class ActivationControl(store: Store?) {
                     id,
                     calendar,
                     routingRules[calendar] ?: RouteRules.DEFAULT,
-                    if (id in reviewSources[calendar].orEmpty()) {
+                    if (id in heldSources[calendar].orEmpty()) {
+                        DeliveryMode.HELD
+                    } else if (id in reviewSources[calendar].orEmpty()) {
                         DeliveryMode.REVIEW_REQUIRED
                     } else {
                         DeliveryMode.AUTOMATIC
@@ -130,6 +143,7 @@ class ActivationControl(store: Store?) {
                     .filter { it.mode == DeliveryMode.REVIEW_REQUIRED }
                     .map { it.source }
                     .toSet(),
+                heldSources[calendar].orEmpty(),
             )
 
         fun paused(): Settings =
@@ -145,6 +159,7 @@ class ActivationControl(store: Store?) {
                 calendarBindings,
                 routingRules,
                 reviewSources,
+                heldSources,
             )
 
         fun same(other: Settings?): Boolean =
@@ -154,6 +169,7 @@ class ActivationControl(store: Store?) {
                 destinations == other.destinations &&
                 calendarBindings == other.calendarBindings &&
                 reviewSources == other.reviewSources &&
+                heldSources == other.heldSources &&
                 routingRules == other.routingRules &&
                 start == other.start &&
                 timezone == other.timezone &&
@@ -198,6 +214,7 @@ class ActivationControl(store: Store?) {
         calendarBindings: Map<Long, String> = emptyMap(),
         routingRules: Map<Long, RouteRules> = emptyMap(),
         reviewSources: Map<Long, Set<String>> = emptyMap(),
+        heldSources: Map<Long, Set<String>> = emptyMap(),
     ): Settings =
         synchronized(DurableDelivery.DELIVERY_LOCK) {
             val old = store.get()
@@ -214,6 +231,7 @@ class ActivationControl(store: Store?) {
                     calendarBindings,
                     routingRules,
                     reviewSources,
+                    heldSources,
                 )
             store.put(next)
             next

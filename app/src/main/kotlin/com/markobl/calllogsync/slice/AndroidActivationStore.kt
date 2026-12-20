@@ -33,7 +33,8 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
                 .addAllDestinations(
                     settings.destinations.map { (calendar, sources) ->
                         StoredRoute.newBuilder()
-                            .setVersion(1)
+                            .setVersion(if (calendar in settings.heldSources) 2 else 1)
+                            .addAllHeldSources(settings.heldSources[calendar].orEmpty().sorted())
                             .addAllReviewSources(
                                 settings.reviewSources[calendar].orEmpty().sorted(),
                             )
@@ -52,7 +53,9 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
             val entries = settings.destinationsList
             require(
                 entries.all {
-                    it.version in 0..1 && (it.version == 1 || it.reviewSourcesCount == 0)
+                    it.version in 0..2 &&
+                        (it.version >= 1 || it.reviewSourcesCount == 0) &&
+                        (it.version == 2 || it.heldSourcesCount == 0)
                 },
             )
             val destinations = entries.associate { it.calendar to it.sourcesList.toSet() }
@@ -73,6 +76,7 @@ class AndroidActivationStore internal constructor(private val storage: AndroidSe
                     .filter { it.hasPolicy() }
                     .associate { it.calendar to decodeRules(it.policy) },
                 entries.associate { it.calendar to it.reviewSourcesList.toSet() },
+                entries.associate { it.calendar to it.heldSourcesList.toSet() },
             )
         }
 

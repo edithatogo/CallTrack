@@ -96,6 +96,43 @@ class CallJournalPanelTest {
     }
 
     @Test
+    fun followUpRowPreviewsRequireExplicitRequest() {
+        var requests = 0
+        var state by mutableStateOf(FollowUpOverviewState(loaded = true))
+        compose.setContent {
+            CallTrackTheme {
+                CallTrackScaffold(R.string.follow_up_title, null) {
+                    FollowUpOverviewForm(
+                        state,
+                        { state = FollowUpOverviewState(loaded = true) },
+                        { error("No owner navigation was requested") },
+                        {
+                            requests++
+                            state =
+                                state.copy(
+                                    previews =
+                                        FollowUpPreviews(
+                                            listOf(FollowUpPreviewRow(1000, "Fixture caller")),
+                                            listOf(FollowUpPreviewRow(2000, "Fixture note")),
+                                            emptyList(),
+                                        ),
+                                )
+                        },
+                    )
+                }
+            }
+        }
+        compose.runOnIdle { assertEquals(0, requests) }
+        compose.onNodeWithTag("follow_up_preview_calls").assertDoesNotExist()
+        compose.onNodeWithTag("follow_up_preview_load").performScrollTo().performClick()
+        compose.onNodeWithTag("follow_up_preview_calls").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Fixture note").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { assertEquals(1, requests) }
+        compose.onNodeWithTag("follow_up_load").performScrollTo().performClick()
+        compose.onNodeWithTag("follow_up_preview_calls").assertDoesNotExist()
+    }
+
+    @Test
     fun journalRequestsOnlyExplicitCallAccessAndHasNoCalendarControls() {
         var reads = 0
         compose.setContent {

@@ -17,12 +17,15 @@ import androidx.work.Configuration
 import androidx.work.Constraints
 import androidx.work.WorkInfo
 import androidx.work.impl.WorkDatabase
+import androidx.work.impl.WorkManagerImpl
 import androidx.work.impl.background.systemjob.SystemJobScheduler
 import androidx.work.impl.background.systemjob.SystemJobService
 import androidx.work.impl.model.SystemIdInfo
 import androidx.work.impl.model.WorkSpec
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,6 +55,7 @@ class WorkManagerReconciliationDiagnosticTest {
 
     private fun exercise(missingState: WorkInfo.State?) {
         val context = diagnosticContext()
+        awaitStartupReconciliation(context)
         val scheduler =
             checkNotNull(context.getSystemService(JobScheduler::class.java)).forNamespace(NAMESPACE)
         check(scheduler.allPendingJobs.isEmpty()) { "Refuse a nonempty WorkManager namespace" }
@@ -91,6 +95,19 @@ class WorkManagerReconciliationDiagnosticTest {
                 db.close()
             }
         }
+    }
+
+    private fun awaitStartupReconciliation(context: Context) {
+        // Startup reconciles the same namespace against the app database. It can cancel
+        // an unknown job backed by our in-memory database. Queue behind it before seeding.
+        val startup = CountDownLatch(1)
+        WorkManagerImpl.getInstance(context).workTaskExecutor.executeOnTaskThread {
+            startup.countDown()
+        }
+        assertTrue(
+            "WorkManager startup reconciliation did not finish",
+            startup.await(STARTUP_TIMEOUT_SECONDS, TimeUnit.SECONDS),
+        )
     }
 
     private fun diagnosticContext(): Context {
@@ -212,6 +229,7 @@ class WorkManagerReconciliationDiagnosticTest {
     companion object {
         private const val NAMESPACE = "androidx.work.systemjobscheduler"
         private const val NEVER_RUN_WORKER = "org.calltrack.frontier.fixture.NeverRun"
+        private const val STARTUP_TIMEOUT_SECONDS = 30L
         private const val ACTIVE_JOB_ID = 90731
         private const val ABSENT_JOB_ID = 90732
         private const val ACTIVE_TIMESTAMP = 2000L
