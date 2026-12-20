@@ -53,7 +53,7 @@ if (analysisCompiler) {
 }
 dependencyResolutionManagement {
     if (analysisCompiler) {
-        // Gradle 9.9.3 appends the default TOML to the existing libs builder.
+        // Gradle 9.9.4 appends the default TOML to the existing libs builder.
         // The explicit version is retained; no second from() call or source rewrite.
         versionCatalogs {
             libs {
