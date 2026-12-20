@@ -24,6 +24,58 @@ import org.junit.Test
 
 class CallRoutingProviderTest {
     @Test
+    fun installedSourceWithoutHistoryCannotReuseStaleReviewOrAnotherAppsCall() {
+        check(Build.HARDWARE == "ranchu")
+        val fixture = ParityProviderTest()
+        val context = fixture.context()
+        // Use our installed test target as the candidate. No calling service is required.
+        val source = context.packageName
+        val other = "org.calltrack.other"
+        val account = fixture.account()
+        val control = "$account.control"
+        val calendar = fixture.insertCalendar("History")
+        val writer = ReviewedCallWriter(context)
+        try {
+            val binding = checkNotNull(AndroidCalendarSink(context).writableBinding(calendar))
+            val now = System.currentTimeMillis()
+            val otherId = insertSharedHistory(context, control, now, other, "org.calltrack.extra")
+            val id = insertSharedHistory(context, account, now + 1, source, other)
+            kotlinx.coroutines.runBlocking {
+                val old = writer.preview(setOf(source), calendar, binding, true)
+                assertEquals(id, old.rows.single().id)
+                assertTrue(
+                    AndroidCallSources.apps(context).single { it.packageName == source }.observed,
+                )
+                clearSharedHistory(context, account)
+                val app =
+                    AndroidCallSources.apps(context, setOf(source)).single {
+                        it.packageName == source
+                    }
+                assertTrue(app.installed)
+                assertFalse(app.observed)
+                assertEquals(
+                    context.getString(R.string.auto_source_unverified, app.label),
+                    app.option(context).label,
+                )
+                assertNull(AndroidCallLogSource.forApp(context, source).upper())
+                assertTrue(writer.preview(setOf(source), calendar, binding, true).rows.isEmpty())
+                assertTrue(
+                    runCatching { writer.confirm(old) }.exceptionOrNull() is IllegalStateException,
+                )
+                assertEquals(0, fixture.events(calendar))
+                val combined = writer.preview(setOf(source, other), calendar, binding, false)
+                assertEquals(otherId, combined.rows.single().id)
+                assertEquals(1, writer.confirm(combined))
+                assertEquals(1, fixture.events(calendar))
+            }
+        } finally {
+            clearSharedHistory(context, account)
+            clearSharedHistory(context, control)
+            fixture.cleanupFixture()
+        }
+    }
+
+    @Test
     fun combinedReviewRejectsStaleRowsAndDeduplicatesOverlappingConfirmations() {
         check(Build.HARDWARE == "ranchu")
         val fixture = ParityProviderTest()
@@ -336,6 +388,7 @@ class CallRoutingProviderTest {
                 assertEquals(2, fixture.events(combined))
                 assertEquals(1, fixture.events(appOnly))
                 assertEquals(0, fixture.events(replacement))
+                assertHolds(settings, checkNotNull(store.get()), setOf(unavailable, oldCalendar))
                 val marker = CallEvent.from(shared, "UTC").marker
                 assertEquals(1, sink.find(combined, marker).size)
                 assertEquals(1, sink.find(appOnly, marker).size)
@@ -388,7 +441,8 @@ class CallRoutingProviderTest {
                     "Reopened preview did not display its saved source",
                 )
                 ui.capture("import-shared-call-preview")
-                ui.tapId("import_confirm")
+                ui.revealStableTouchTarget("import_confirm")
+                ui.tapIdWithinViewport("import_confirm", "calltrack_screen")
                 ui.tapDialogPositive()
                 ui.await(
                     { lastImport(context)?.phase == HistoricalImport.Phase.COMPLETE },
@@ -406,6 +460,17 @@ class CallRoutingProviderTest {
             clearSharedHistory(context, account)
             fixture.removeCalendar(calendar)
         }
+    }
+
+    private fun assertHolds(
+        settings: ActivationControl.Settings,
+        retained: ActivationControl.Settings,
+        held: Set<Long>,
+    ) {
+        assertEquals(settings.destinations, retained.destinations)
+        assertEquals(settings.calendarBindings, retained.calendarBindings)
+        assertEquals(held, retained.heldSources.keys)
+        assertEquals(settings.generation, retained.generation)
     }
 
     private fun assertSharedHistoryScope(context: Context, appRow: Long, app: String) {

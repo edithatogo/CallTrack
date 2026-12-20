@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.calltrack.qualification.voip">
+    <uses-sdk android:minSdkVersion="37" android:targetSdkVersion="37" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <application android:allowBackup="false" android:label="Synthetic history fixture"
+        android:testOnly="true">
+        <activity android:name=".Fixture$Callback" android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.action.CALL_BACK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+    <instrumentation android:name=".Fixture"
+        android:targetPackage="org.calltrack.qualification.voip" />
+</manifest>
