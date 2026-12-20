@@ -14,6 +14,52 @@ SPEC.loader.exec_module(bundle)
 
 
 class BundleBoundaries(unittest.TestCase):
+    def test_matching_apk_and_source_notices_must_cover_runtime_exactly(self):
+        coordinate = 'androidx.compose.ui:ui-android:1.13.1'
+        row = {'coordinate': coordinate, 'name': 'ui.aar', 'sha256': 'a' * 64}
+        header = '| Runtime coordinate | Licence declaration |\n|---|---|\n'
+        valid = f'| {coordinate} | Apache-2.0 |\n'
+        cases = {'valid': valid, 'missing': '', 'unexpected': valid + '| example:extra:1 | Apache-2.0 |\n',
+                 'mismatch': valid.replace('1.13.1', '1.13.0'), 'duplicate': valid * 2,
+                 'incorrect_licence': valid.replace('Apache-2.0', 'MIT')}
+        for case, table in cases.items():
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                inventory = root / 'inventory.json'
+                inventory.write_text(json.dumps({'configuration': 'releaseRuntimeClasspath', 'artifacts': [row]}))
+                sources = root / 'sources.json'
+                sources.write_text(json.dumps({'artifacts': [{
+                    'coordinate': coordinate, 'runtime_sha256': row['sha256'],
+                }]}))
+                legal = {name: b'fixture' for name in (
+                    'GPL-3.0.txt', 'Apache-2.0.txt', 'Protobuf-BSD-3-Clause.txt', 'NOTICE.md', 'retained-index.json',
+                )}
+                legal['THIRD_PARTY_NOTICES.md'] = (header + table).encode()
+                snapshot = {'source/app/src/main/assets/open_source/' + name: data for name, data in legal.items()}
+                snapshot['source/qualification/release/runtime-licences.tsv'] = f'{coordinate}\tApache-2.0\n'.encode()
+                apk = root / 'fixture.apk'
+                with zipfile.ZipFile(apk, 'w') as archive:
+                    for name, data in legal.items():
+                        archive.writestr('assets/open_source/' + name, data)
+                record = {'exit_code': 0, 'signature_check': {'unsigned_verified': True},
+                          'apk': str(apk), 'apk_sha256': bundle.digest(apk.read_bytes())}
+                receipt = root / 'build.json'
+                receipt.write_text(json.dumps({
+                    'revision': 'test', 'signed': False, 'success': True, 'builds': [record, record],
+                }))
+                with (
+                    mock.patch.object(bundle.subprocess, 'check_output', side_effect=[b'', 'test\n']),
+                    mock.patch.object(bundle, 'audited_inventory', return_value=[row]),
+                    mock.patch.object(bundle, 'SOURCES', sources),
+                    mock.patch.object(bundle, 'source_publications', return_value=[]),
+                    mock.patch.object(bundle, 'source_snapshot', return_value=snapshot),
+                ):
+                    if case == 'valid':
+                        self.assertTrue(bundle.run(root / 'out', receipt, inventory, root)['success'])
+                    else:
+                        with self.assertRaisesRegex(ValueError, '(?i)attribution'):
+                            bundle.run(root / 'out', receipt, inventory, root)
+
     def test_rejects_private_or_escaping_archive_paths(self):
         for name in ('../outside', '/absolute', '.local/phone.apk', 'secrets.jks', '.git/config', 'x/../y', 'x\\evil'):
             with self.subTest(name=name), self.assertRaises(ValueError):

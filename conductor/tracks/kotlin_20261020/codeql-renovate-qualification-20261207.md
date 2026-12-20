@@ -159,3 +159,54 @@ timings. They do not establish that every historical record is safe to share.
 The owner directed separate follow-up for the full-tree scan. Preserve
 the original evidence, review historical matches and binary coverage, and
 keep the PR privacy and secret checks enforced. No matches were suppressed.
+
+## Conflict observer and privacy review — 13 December 2026
+
+The [Track 32 integrator](../android17_frontier_20261130/handoff.md) owns
+the observer workflow and this review on
+`codex/observer-privacy-review-20261213` in
+`/Users/doughnut/.codex/worktrees/8158/calltrack`. The scope covers the
+read-only GitHub observer, an offline review of reported matches and the
+seven skipped files at `c0dd4cd8`. Verify the signed change through the
+protected checks. Leave #242, #247, the release and physical devices intact.
+
+### Observer trigger
+
+GitHub reported startup failure on the last 50 direct PR events sampled
+on 13 December, including [the #246 edit](https://github.com/edithatogo/CallTrack/actions/runs/48986081178).
+No job started for that edit. [Completed CI](https://github.com/edithatogo/CallTrack/actions/runs/48986123531)
+successfully woke the observer for the same head and base. Its report
+recorded the draft hold.
+
+The caller now matches the [reviewed central template](https://github.com/edithatogo/repository-standards/blob/3992143597183b232fa9f3ab74c5750543e73adc/scripts/merge_conflict_enroll.py)
+with the existing source pin and main branch. It runs on completed workflows,
+main pushes, scheduled checks and manual dispatch. A PR metadata change with
+no CI activity may wait for the next scheduled run. The observer still has
+read-only access to contents and pull requests. The separate Renovate guard,
+required checks, source verification and merge rules are unchanged.
+
+### Sensitive scan review
+
+The pinned recognizers reproduced all 1,185 matches in 28 files at
+`c0dd4cd8`. The review grouped masked contexts, checked their source
+locations and reconciled counts by file, line and detector. All affected
+files and the seven binary files were identical on `ad9ee028`.
+
+| Source of matches | Count | Review |
+|---|---:|---|
+| Android diagnostics and timing fields | 1,089 | Timestamps, elapsed time, scheduler identifiers and dump values |
+| Android component names | 16 | WorkManager service names in scheduler output |
+| Controlled emulator examples | 55 | Synthetic calls, fixtures and test instructions |
+| Other test literals | 18 | Routing, callback and working hours examples |
+| Technical and licence references | 7 | Tool coordinates, build and release metadata, issue reference and licence address |
+
+The six PNG test baselines contained only image header, pixel and end chunks
+with valid checksums. Visual inspection showed test controls, dates and
+empty states. Tesseract 5.5.5 text extraction followed by the same recognizers
+returned no matches. The Gradle wrapper JAR passed ZIP integrity checks and
+matched the upstream SHA-256 for Gradle 9.9.2, 9.9.3 and 9.9.4.
+
+The review found no evidence of personal identifiers in these matches.
+The full sensitive profile still reports them. No exclusions, altered
+evidence or changes to the privacy gate were applied. This review covers
+the identified matches and skipped files at the stated revisions only.

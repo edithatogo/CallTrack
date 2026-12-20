@@ -24,6 +24,7 @@ class ActivationControl(store: Store?) {
         @JvmField val missed: Boolean,
         bindings: Map<Long, String> = emptyMap(),
         rules: Map<Long, RouteRules> = emptyMap(),
+        reviewSources: Map<Long, Set<String>> = emptyMap(),
     ) {
         @JvmField val timezone: String
 
@@ -32,6 +33,13 @@ class ActivationControl(store: Store?) {
         @JvmField val calendarBindings: Map<Long, String>
 
         @JvmField val calendar: Long
+
+        val reviewSources: Map<Long, Set<String>> =
+            Collections.unmodifiableMap(
+                reviewSources
+                    .filterValues { it.isNotEmpty() }
+                    .mapValues { Collections.unmodifiableSet(it.value.toSet()) },
+            )
 
         @JvmField val routingRules: Map<Long, RouteRules>
 
@@ -64,6 +72,9 @@ class ActivationControl(store: Store?) {
                     } &&
                     (bindings.isEmpty() || bindings.keys == destinations.keys) &&
                     bindings.values.all { it.matches(CALENDAR_BINDING) } &&
+                    reviewSources.all { (id, sources) ->
+                        destinations[id]?.containsAll(sources) == true
+                    } &&
                     rules.keys.all { it in destinations } &&
                     start >= 0 &&
                     timezone != null &&
@@ -91,6 +102,20 @@ class ActivationControl(store: Store?) {
             return DurableDelivery.Operation(owner, generation)
         }
 
+        internal fun routes(calendar: Long) =
+            destinations.getValue(calendar).map { id ->
+                CalendarRoute(
+                    id,
+                    calendar,
+                    routingRules[calendar] ?: RouteRules.DEFAULT,
+                    if (id in reviewSources[calendar].orEmpty()) {
+                        DeliveryMode.REVIEW_REQUIRED
+                    } else {
+                        DeliveryMode.AUTOMATIC
+                    },
+                )
+            }
+
         @JvmOverloads
         fun policy(calendar: Long = this.calendar): ScanDelivery.Policy =
             ScanDelivery.Policy(
@@ -101,6 +126,10 @@ class ActivationControl(store: Store?) {
                 destinations.getValue(calendar),
                 routingRules[calendar] ?: RouteRules.DEFAULT,
                 timezone,
+                routes(calendar)
+                    .filter { it.mode == DeliveryMode.REVIEW_REQUIRED }
+                    .map { it.source }
+                    .toSet(),
             )
 
         fun paused(): Settings =
@@ -115,6 +144,7 @@ class ActivationControl(store: Store?) {
                 missed,
                 calendarBindings,
                 routingRules,
+                reviewSources,
             )
 
         fun same(other: Settings?): Boolean =
@@ -123,6 +153,7 @@ class ActivationControl(store: Store?) {
                 enabled == other.enabled &&
                 destinations == other.destinations &&
                 calendarBindings == other.calendarBindings &&
+                reviewSources == other.reviewSources &&
                 routingRules == other.routingRules &&
                 start == other.start &&
                 timezone == other.timezone &&
@@ -166,6 +197,7 @@ class ActivationControl(store: Store?) {
         missed: Boolean,
         calendarBindings: Map<Long, String> = emptyMap(),
         routingRules: Map<Long, RouteRules> = emptyMap(),
+        reviewSources: Map<Long, Set<String>> = emptyMap(),
     ): Settings =
         synchronized(DurableDelivery.DELIVERY_LOCK) {
             val old = store.get()
@@ -181,6 +213,7 @@ class ActivationControl(store: Store?) {
                     missed,
                     calendarBindings,
                     routingRules,
+                    reviewSources,
                 )
             store.put(next)
             next

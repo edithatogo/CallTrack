@@ -58,7 +58,7 @@ internal fun JournalDeliveryPanel(state: JournalDeliveryUiState, onCheck: () -> 
             },
         )
         if (state.states.isNotEmpty()) {
-            val confirmed = state.states.count { it == DurableDelivery.State.CONFIRMED }
+            val confirmed = state.states.count { it.evidence() == DeliveryEvidence.LOCAL_READBACK }
             Text(
                 stringResource(
                     R.string.journal_local_delivery_coverage,

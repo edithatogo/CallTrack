@@ -305,6 +305,26 @@ class DurableDelivery(private val store: Store?, private val sink: SliceEngine.C
             }
         }
 
+    internal fun resumeChecked(
+        key: String,
+        calendar: Long,
+        operation: Operation,
+        allowed: BooleanSupplier,
+        eligible: (Intent) -> Boolean,
+    ): Result =
+        synchronized(DELIVERY_LOCK) {
+            val intent = store!!.get(key, calendar) ?: return Result.NOTHING_PENDING
+            if (!sameOperation(intent.operation, operation) || !allowed.asBoolean) {
+                return Result.PAUSED
+            }
+            if (intent.state == State.READY && !eligible(intent)) {
+                return review(intent, Result.SOURCE_CHANGED)
+            }
+            resume(key, calendar, operation) {
+                allowed.asBoolean && (intent.state != State.READY || eligible(intent))
+            }
+        }
+
     fun reapproveExpired(
         call: CallRecord?,
         calendar: Long,

@@ -39,14 +39,16 @@ internal fun ManualLogPanel(state: ManualLogUiState, onLogLatest: () -> Unit) {
             enabled = state.actionEnabled,
             onClick = onLogLatest,
         )
-        Text(
-            text = state.status,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier =
-                Modifier.fillMaxWidth()
-                    .semantics { liveRegion = LiveRegionMode.Polite }
-                    .testTag("slice_status"),
-        )
+        if (state.status.isNotBlank()) {
+            Text(
+                text = state.status,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                        .testTag("slice_status"),
+            )
+        }
     }
 }

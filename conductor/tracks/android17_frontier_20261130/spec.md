@@ -88,3 +88,16 @@ Qualify any added dependency, platform availability and experimental service
 requirements through the existing dependency workflow. No direct cloud calendar
 client, background recording, new cross-platform application or new writer is
 required by this track.
+
+## Approved pilot extension
+
+Test pause races, guarded resumption, locked surfaces, opt-in Glance status and private review notifications. Compare Remote Compose. Qualify subscription signals, content changes, delayed rows and periodic recovery independently.
+
+## Ambient renderer decision
+
+Keep [Glance](https://developer.android.com/develop/ui/compose/glance) for
+the existing Android widget and its optional aggregate status. The widget
+requires a launch action and a short label. A second rendering path with
+[Remote Compose](https://developer.android.com/jetpack/androidx/releases/compose-remote)
+would require host compatibility, fallback and accessibility checks without
+solving an observed display problem. No additional runtime dependency is needed.

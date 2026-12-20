@@ -58,7 +58,13 @@ constructor(@ApplicationContext private val context: Context) : JournalDeliveryD
             currentCoroutineContext().ensureActive()
             val review = matchJournalDeliveries(call, checked, records)
             val stableSettings = settingsBefore?.takeIf { it.same(settingsAfter) }
-            val coverage = currentJournalRouteCoverage(stableSettings, call, review)
+            val coverage =
+                currentJournalRouteCoverage(
+                    stableSettings,
+                    call,
+                    review,
+                    AccountDirectory.read(context),
+                )
             review.copy(routeCoverage = coverage)
         }
 

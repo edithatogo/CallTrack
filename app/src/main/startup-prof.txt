@@ -1,0 +1,14 @@
+Lcom/markobl/calllogsync/slice/CallTrackApplication;
+HSLcom/markobl/calllogsync/slice/CallTrackApplication;->**(**)**
+Lcom/markobl/calllogsync/slice/CalendarSliceActivity;
+HSLcom/markobl/calllogsync/slice/CalendarSliceActivity;->**(**)**
+Lcom/markobl/calllogsync/slice/CallTrackRouteKt;
+HSLcom/markobl/calllogsync/slice/CallTrackRouteKt;->**(**)**
+Lcom/markobl/calllogsync/slice/CallTrackScreenKt;
+HSLcom/markobl/calllogsync/slice/CallTrackScreenKt;->**(**)**
+Lcom/markobl/calllogsync/slice/CalendarSliceActivityKt;
+HSLcom/markobl/calllogsync/slice/CalendarSliceActivityKt;->**(**)**
+Lcom/markobl/calllogsync/slice/HomeStatusViewModel;
+HSLcom/markobl/calllogsync/slice/HomeStatusViewModel;->**(**)**
+Lcom/markobl/calllogsync/slice/ManualLoggingViewModel;
+HSLcom/markobl/calllogsync/slice/ManualLoggingViewModel;->**(**)**

@@ -37,6 +37,7 @@ internal class AutomaticScheduleControl(
         missed: Boolean,
         calendarBindings: Map<Long, String> = emptyMap(),
         routingRules: Map<Long, RouteRules> = emptyMap(),
+        reviewSources: Map<Long, Set<String>> = emptyMap(),
     ): ActivationControl.Settings =
         synchronized(DurableDelivery.DELIVERY_LOCK) {
             val settings =
@@ -49,6 +50,7 @@ internal class AutomaticScheduleControl(
                     missed,
                     calendarBindings,
                     routingRules,
+                    reviewSources,
                 )
             schedule!!.apply(settings)
             settings

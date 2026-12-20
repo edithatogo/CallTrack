@@ -41,3 +41,7 @@ working outputs until parity/recovery. Windows/Linux are outside this sequence.
 iOS implementation is stage9 and cannot be advanced past unresolved stages1–8.
 A justified deferral must state reason, evidence, consequences and reconsideration
 trigger; it cannot turn unavailable features into supported claims.
+
+## Approved pilot extension
+
+Verify the Expressive source and calendar list, keyboard traversal, TalkBack, dark theme, large text, resizing, predictive back and Roborazzi snapshots with fictional identities.

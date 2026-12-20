@@ -22,6 +22,7 @@ Android successors are indefinitely deferred.
 | F · 30 | [Callback queue and reminders](tracks/callback_workflow_20261129/plan.md) | Queue, migration, emulator reboot and crash-window recovery accepted. Physical delivery, autonomous timing and release qualification remain open | R33 |
 | G · 31 | [Reviewed routing and privacy rules](tracks/routing_rules_20261129/plan.md) | Bounded native rules and follow-up qualification accepted. Physical/account and release gates remain open | R34 |
 | H · 32 | [Android 17 usability, reliability and emerging APIs](tracks/android17_frontier_20261130/plan.md) | Launcher shortcuts, widget, diagnostics, picker and sensitive-screen protection merged in PRs #186, #193, #199 and #200. Adaptive qualification, process-death trigger recovery (#201) and four partially probed experiments, including hybrid signing (#219), remain open | R35 |
+| I · 33 | [Account-aware call sources](tracks/telecom_accounts_20261213/index.md) | Plan approved on 13 December 2026. Implementation is approved. Deploy only after the separate pilot passes qualification. Existing signed builds retain their original scope. | R36 |
 
 The owner subsequently authorised implementation of the remaining priorities in
 parallel with PR monitoring and merging. Tracks 25–27 share the first read-only
@@ -73,6 +74,9 @@ advance while the physical-call retest remains deferred.
   recovery evidence across both tracks. The first release observation covers
   the selected Google Calendar.
 - **Track 32.** Diagnostics, contact picker, screen privacy, shortcuts and widget are merged; adaptive and process-recovery qualification remain open. Keep periodic recovery authoritative and the experimental provider trigger disabled. Follow [issue #206](https://github.com/edithatogo/CallTrack/issues/206) and the [Track 32 plan](tracks/android17_frontier_20261130/plan.md) for local AI, AppFunctions, Handoff and remaining hybrid-signing prerequisites.
+- **Track 33.** [Account selection and pilot checks](tracks/telecom_accounts_20261213/plan.md)
+  extend the existing routing and privacy rules. Use the matching table and qualification sequence in Track 33. Keep pilot results separate from
+  Track 5 release acceptance.
 - **Maintenance.** Qualify updates as they arrive from
   [Renovate #91](https://github.com/edithatogo/CallTrack/issues/91).
   For the first protected-main hardware benchmark run, the repository still
@@ -632,3 +636,15 @@ and [analytics](archive/call_analytics_20261129/plan.md#post-release-recorded-in
 plans carry the acceptance boundary. Do not close the approved baseline tracks
 again or count new draft code as production adoption. Use one coherent feature
 PR, keep upstream/engineering drafts independent; preserve all release gates.
+
+## Supplementary VoIP discovery
+
+[Track 34](tracks/supplementary_voip_20261213/index.md) · R37. Measure supplementary call evidence on synthetic data only. Independent research. Does not gate the pilot.
+
+## Extended calendar connectivity
+
+[Track 35](tracks/calendar_connectivity_20261213/index.md) · R38. Compare Graph and CalDAV against observed provider gaps. Independent research. Does not gate the pilot.
+
+## Performance and release optimisation
+
+[Track 36](tracks/release_performance_20261213/index.md) · R39. Measure and optimise the separate pilot. Bind attribution to resolved runtime artifacts. Compare eight paired cold starts and scrolls, memory and import with matching fixtures and hardware. Check minified installs, profiles, resource shrinking, Room, Hilt, serialization, WorkManager, preserving upgrades and recovery. Keep bounded reads unless Paging demonstrates a measurable advantage.

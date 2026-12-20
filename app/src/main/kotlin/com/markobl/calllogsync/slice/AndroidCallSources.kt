@@ -9,7 +9,12 @@ import com.markobl.calllogsync.R
 
 /** Package visibility finds candidates. An attributed Android row is evidence of shared history. */
 internal object AndroidCallSources {
-    data class App(val packageName: String, val label: String, val observed: Boolean) {
+    data class App(
+        val packageName: String,
+        val label: String,
+        val observed: Boolean,
+        val installed: Boolean = true,
+    ) {
         fun option(context: Context): CalendarDestinationOption {
             val status =
                 if (observed) R.string.auto_source_observed else R.string.auto_source_unverified
@@ -78,7 +83,7 @@ internal object AndroidCallSources {
                 if (label == null && id !in observed && id !in retainUnavailable) {
                     return@mapNotNull null
                 }
-                App(id, label ?: id, id in observed)
+                App(id, label ?: id, id in observed, label != null)
             }
             .sortedWith(compareBy({ it.label }, { it.packageName }))
     }

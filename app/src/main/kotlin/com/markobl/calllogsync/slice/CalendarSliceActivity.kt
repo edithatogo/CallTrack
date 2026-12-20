@@ -29,6 +29,7 @@ class CalendarSliceActivity : ComponentActivity() {
 internal fun ManualLoggingScreen(
     activity: ComponentActivity,
     onOpenAutomatic: () -> Unit,
+    onPreview: () -> Unit,
     model: ManualLoggingViewModel = hiltViewModel(),
 ) {
     val calendarPermissions =
@@ -64,7 +65,9 @@ internal fun ManualLoggingScreen(
             }
         },
         onLogLatest = {
-            activity.logLatest(model) { callPermission.launch(Manifest.permission.READ_CALL_LOG) }
+            activity.logLatest(model, onPreview) {
+                callPermission.launch(Manifest.permission.READ_CALL_LOG)
+            }
         },
         onOpenAutomatic = onOpenAutomatic,
     )
@@ -107,13 +110,17 @@ private fun Context.hasCalendarAccess(): Boolean =
     checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED &&
         checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
-private fun Context.logLatest(model: ManualLoggingViewModel, requestCallPermission: () -> Unit) {
+private fun Context.logLatest(
+    model: ManualLoggingViewModel,
+    onPreview: () -> Unit,
+    requestCallPermission: () -> Unit,
+) {
     if (!model.canLog()) return
     when {
         !hasCalendarAccess() -> model.refresh(calendarAccess = false)
 
         checkSelfPermission(Manifest.permission.READ_CALL_LOG) ==
-            PackageManager.PERMISSION_GRANTED -> model.logLatest()
+            PackageManager.PERMISSION_GRANTED -> onPreview()
 
         else -> requestCallPermission()
     }

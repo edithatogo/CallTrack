@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.markobl.calllogsync.slice
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AccountPilotNativeTest {
+    private fun sim(id: String, sub: Int) =
+        CallSourceIdentity("0", "tel.co/tel.co.Sim", id, CallRecord.PHONE, sub)
+
+    private val a = sim("a", 4)
+    private val app = CallSourceIdentity("0", "chat.one/chat.one.Calls", "a", "chat.one", null)
+
+    @Test
+    fun reviewSurvivesPauseAndProtoRoundTrip() {
+        val settings =
+            ActivationControl.Settings(
+                3,
+                true,
+                mapOf(42L to setOf(a.token, app.group)),
+                "UTC",
+                0,
+                true,
+                true,
+                true,
+                mapOf(42L to "a".repeat(64)),
+                reviewSources = mapOf(42L to setOf(a.token)),
+            )
+        val decoded =
+            AndroidActivationStore.decode(AndroidActivationStore.encode(settings.paused()))
+        assertTrue(decoded.same(settings.paused()))
+        assertFalse(decoded.enabled)
+        assertFalse(decoded.same(settings))
+        assertEquals(settings.reviewSources, decoded.reviewSources)
+        val legacy =
+            AndroidActivationStore.encode(
+                ActivationControl.Settings(1, true, 12, "UTC", 0, true, true, true),
+            )
+        assertTrue(AndroidActivationStore.decode(legacy).reviewSources.isEmpty())
+    }
+}

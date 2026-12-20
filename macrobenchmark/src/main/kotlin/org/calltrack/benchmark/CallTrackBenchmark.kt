@@ -6,8 +6,10 @@ import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
 import androidx.benchmark.macro.MacrobenchmarkScope
+import androidx.benchmark.macro.MemoryUsageMetric
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
+import androidx.benchmark.macro.TraceSectionMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiObject2
@@ -17,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
+@OptIn(androidx.benchmark.macro.ExperimentalMetricApi::class)
 @RunWith(Parameterized::class)
 class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
     @get:Rule val benchmark = MacrobenchmarkRule()
@@ -32,7 +35,7 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
     fun coldStart() {
         benchmark.measureRepeated(
             packageName = TARGET,
-            metrics = listOf(StartupTimingMetric()),
+            metrics = listOf(StartupTimingMetric(), MemoryUsageMetric(MemoryUsageMetric.Mode.Max)),
             compilationMode = compilation,
             startupMode = StartupMode.COLD,
             iterations = ITERATIONS,
@@ -46,7 +49,7 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
     fun importHistoryScroll() {
         benchmark.measureRepeated(
             packageName = TARGET,
-            metrics = listOf(FrameTimingMetric()),
+            metrics = listOf(FrameTimingMetric(), MemoryUsageMetric(MemoryUsageMetric.Mode.Max)),
             compilationMode = compilation,
             iterations = ITERATIONS,
             setupBlock = {
@@ -66,6 +69,25 @@ class CallTrackBenchmark(private val withBaselineProfile: Boolean) {
         ) {
             swipeBy(device.displayHeight / 2)
             scrollTo(LAST_SESSION)
+        }
+    }
+
+    @Test
+    fun historicalPreview() {
+        benchmark.measureRepeated(
+            packageName = TARGET,
+            metrics =
+                listOf(
+                    TraceSectionMetric("CallTrack.importHistory"),
+                    MemoryUsageMetric(MemoryUsageMetric.Mode.Max),
+                ),
+            compilationMode = compilation,
+            iterations = ITERATIONS,
+            setupBlock = { startActivityAndWait() },
+        ) {
+            val fixture = "$TARGET/com.markobl.calllogsync.slice.BenchmarkHistoryFixture"
+            val result = device.executeShellCommand("am broadcast --ez preview true -n $fixture")
+            check("result=-1" in result) { "Synthetic preview failed" }
         }
     }
 

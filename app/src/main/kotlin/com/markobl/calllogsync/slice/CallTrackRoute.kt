@@ -28,6 +28,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal sealed interface CallTrackRoute : NavKey {
+    @Serializable data object Review : CallTrackRoute
+
     @Serializable data object Manual : CallTrackRoute
 
     @Serializable data object Automatic : CallTrackRoute
@@ -107,6 +109,9 @@ private fun CallTrackNavigation(activity: ComponentActivity, root: CallTrackRout
                 }
                 entry<CallTrackRoute.Automatic>(metadata = ListDetailSceneStrategy.listPane()) {
                     SettingsEntry(activity, stack.last(), navigateUp, stack::selectSettingsSection)
+                }
+                entry<CallTrackRoute.Review> {
+                    CallTrackScaffold(R.string.review_title, navigateUp) { ReviewCallsScreen() }
                 }
                 entry<CallTrackRoute.Journal> {
                     JournalEntry(navigateUp) {
@@ -226,7 +231,14 @@ private fun ManualEntry(activity: ComponentActivity, openSection: (CallTrackRout
         NavigationItem(stringResource(R.string.follow_up_title), "open_follow_up") {
             openSection(CallTrackRoute.FollowUp)
         }
-        ManualLoggingScreen(activity, onOpenAutomatic = { openSection(CallTrackRoute.Automatic) })
+        NavigationItem(stringResource(R.string.review_title), "open_reviews") {
+            openSection(CallTrackRoute.Review)
+        }
+        ManualLoggingScreen(
+            activity,
+            onOpenAutomatic = { openSection(CallTrackRoute.Automatic) },
+            onPreview = { openSection(CallTrackRoute.Review) },
+        )
         HomeStatusScreen(
             onOpenSettings = { openSection(CallTrackRoute.Automatic) },
             onOpenRecovery = { openSection(CallTrackRoute.Recovery) },
