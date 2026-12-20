@@ -11,6 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import urljoin
 
 from audit_gradle_verification import module_artifact_url, rows
 from audit_release_artifacts import PUBLICATION_OPENER, read_publication, repository_url
@@ -61,29 +62,52 @@ def pending(prior_bytes, candidate_bytes):
     return additions, current
 
 
+GRADLE_PLUGIN_PORTAL_BASE = "https://plugins.gradle.org/m2/"
+
+
+def _plugin_portal_url(row):
+    group, module, version = row["coordinate"].split(":")
+    name = row["name"]
+    if "/" in name or ".." in name:
+        raise ValueError("Unsafe artifact filename")
+    return GRADLE_PLUGIN_PORTAL_BASE + group.replace(".", "/") + "/" + module + "/" + version + "/" + name
+
+
 def verify_one(entry, approved):
     candidate = dict(entry)
     primary = repository_url(candidate)
-    try:
-        actual = canonical_sha256(primary)
-        if actual == entry["sha256"]:
-            return dict(entry, canonical_url=primary, sha256_verified=True)
-        raise ValueError("Canonical hash mismatch: " + primary)
-    except HTTPError as failure:
-        if failure.code != 404:
-            raise
+    portal = _plugin_portal_url(candidate)
+    candidates = [primary]
+    if portal != primary and primary.startswith("https://repo.maven.apache.org/maven2/"):
+        candidates.append(portal)
+    for url in candidates:
+        try:
+            actual = canonical_sha256(url)
+            if actual == entry["sha256"]:
+                return dict(entry, canonical_url=url, sha256_verified=True)
+            raise ValueError("Canonical hash mismatch: " + url)
+        except HTTPError as failure:
+            if failure.code != 404:
+                raise
     group, module, version = entry["coordinate"].split(":")
-    base = primary.rsplit("/", 1)[0] + "/"
-    metadata_url = base + module + "-" + version + ".module"
-    metadata = read_publication(metadata_url)
-    metadata_sha = hashlib.sha256(metadata).hexdigest()
-    if metadata_sha not in approved.get((entry["coordinate"], module + "-" + version + ".module"), set()):
-        raise ValueError("Missing independently verified variant metadata: " + metadata_url)
-    variant_url = module_artifact_url(candidate, json.loads(metadata))
-    actual = canonical_sha256(variant_url)
-    if actual != entry["sha256"]:
-        raise ValueError("Variant artifact mismatch: " + variant_url)
-    return dict(entry, canonical_url=variant_url, sha256_verified=True, module_sha256=metadata_sha)
+    for artifact_url in candidates:
+        base = artifact_url.rsplit("/", 1)[0] + "/"
+        metadata_url = base + module + "-" + version + ".module"
+        try:
+            metadata = read_publication(metadata_url)
+        except HTTPError as failure:
+            if failure.code == 404:
+                continue
+            raise
+        metadata_sha = hashlib.sha256(metadata).hexdigest()
+        if metadata_sha not in approved.get((entry["coordinate"], module + "-" + version + ".module"), set()):
+            raise ValueError("Missing independently verified variant metadata: " + metadata_url)
+        variant_url = urljoin(artifact_url, module_artifact_url(candidate, json.loads(metadata)).rsplit("/", 1)[-1])
+        actual = canonical_sha256(variant_url)
+        if actual != entry["sha256"]:
+            raise ValueError("Variant artifact mismatch: " + variant_url)
+        return dict(entry, canonical_url=variant_url, sha256_verified=True, module_sha256=metadata_sha)
+    raise ValueError("Canonical artifact not found in approved HTTPS repositories: " + entry["coordinate"])
 
 
 def audit(old_path, candidate_path, output_path):

@@ -62,6 +62,69 @@ class CandidateTrust(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Canonical hash mismatch"):
                 audit.verify_one(entry, {})
 
+    def test_falls_back_to_gradle_plugin_portal_on_404(self):
+        from urllib.error import HTTPError
+
+        digest = hashlib.sha256(b"plugin bytes").hexdigest()
+        entry = dict(coordinate="org.openrewrite:plugin:7.39.0", name="plugin-7.39.0.jar", sha256=digest)
+        calls = []
+
+        def fake_sha(url):
+            calls.append(url)
+            if url.startswith("https://repo.maven.apache.org/"):
+                raise HTTPError(url, 404, "Not Found", {}, None)
+            return digest
+
+        with patch.object(audit, "canonical_sha256", side_effect=fake_sha):
+            verified = audit.verify_one(entry, {})
+        self.assertTrue(verified["sha256_verified"])
+        self.assertTrue(verified["canonical_url"].startswith("https://plugins.gradle.org/m2/"))
+        self.assertEqual(len(calls), 2)
+
+    def test_resolves_portal_module_variant_against_portal_base(self):
+        import json
+        from urllib.error import HTTPError
+
+        variant_bytes = b"portal variant jar"
+        variant_sha = hashlib.sha256(variant_bytes).hexdigest()
+        module_doc = json.dumps({
+            "variants": [
+                {
+                    "files": [
+                        {
+                            "name": "plugin-7.39.0.jar",
+                            "url": "plugin-7.39.0-renamed.jar",
+                            "sha256": variant_sha,
+                        }
+                    ]
+                }
+            ]
+        }).encode()
+        module_sha = hashlib.sha256(module_doc).hexdigest()
+        entry = dict(coordinate="org.openrewrite:plugin:7.39.0", name="plugin-7.39.0.jar", sha256=variant_sha)
+        approved = {("org.openrewrite:plugin:7.39.0", "plugin-7.39.0.module"): {module_sha}}
+        sha_calls = []
+
+        def fake_sha(url):
+            sha_calls.append(url)
+            if url == "https://plugins.gradle.org/m2/org/openrewrite/plugin/7.39.0/plugin-7.39.0-renamed.jar":
+                return variant_sha
+            raise HTTPError(url, 404, "Not Found", {}, None)
+
+        def fake_read(url):
+            if url.startswith("https://repo.maven.apache.org/"):
+                raise HTTPError(url, 404, "Not Found", {}, None)
+            return module_doc
+
+        with patch.object(audit, "canonical_sha256", side_effect=fake_sha), patch.object(audit, "read_publication", side_effect=fake_read):
+            verified = audit.verify_one(entry, approved)
+        self.assertTrue(verified["sha256_verified"])
+        self.assertEqual(
+            verified["canonical_url"],
+            "https://plugins.gradle.org/m2/org/openrewrite/plugin/7.39.0/plugin-7.39.0-renamed.jar",
+        )
+        self.assertEqual(sha_calls[-1], verified["canonical_url"])
+
 
 if __name__ == "__main__":
     unittest.main()
