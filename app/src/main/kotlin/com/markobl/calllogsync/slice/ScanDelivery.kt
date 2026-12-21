@@ -28,6 +28,7 @@ constructor(
         private val rules: RouteRules = RouteRules.DEFAULT,
         private val timezone: String = "UTC",
         private val reviewSources: Set<String> = emptySet(),
+        private val heldSources: Set<String> = emptySet(),
     ) {
         init {
             require(activationStart >= 0) { "Invalid activation boundary" }
@@ -56,6 +57,7 @@ constructor(
                 return null
             }
             val matches = matched(call, directory)
+            if (matches.any { it in heldSources }) return DeliveryMode.HELD
             if (matches.any { it in reviewSources }) return DeliveryMode.REVIEW_REQUIRED
             if (exact && directory.affected(call, sources) && directory.match(call) !in matches) {
                 return DeliveryMode.HELD

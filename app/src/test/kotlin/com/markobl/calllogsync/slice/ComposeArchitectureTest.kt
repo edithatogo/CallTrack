@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.markobl.calllogsync.slice
 
+import com.github.javaparser.JavaParser
+import com.github.javaparser.JavaParserAdapter
+import com.github.javaparser.ParserConfiguration
 import com.github.javaparser.StaticJavaParser
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration
 import com.lemonappdev.konsist.api.Konsist
@@ -172,7 +175,20 @@ class ComposeArchitectureTest {
             )
         }
         private val javaSources by lazy {
-            files.filter { it.extension == "java" }.associateWith { StaticJavaParser.parse(it) }
+            // The standalone Telecom peer is compiled with javac --release 17.
+            val peer = root.resolve("qualification/telecom-fixture")
+            val config =
+                ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_17)
+            val peerParser = JavaParserAdapter.of(JavaParser(config))
+            files
+                .filter { it.extension == "java" }
+                .associateWith { file ->
+                    if (file.startsWith(peer)) {
+                        peerParser.parse(file)
+                    } else {
+                        StaticJavaParser.parse(file)
+                    }
+                }
         }
         private val aliases by lazy { scope.typeAliases.associateBy { it.fullyQualifiedName } }
 

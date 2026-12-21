@@ -104,6 +104,10 @@ internal class AndroidSettingsStore(private val store: DataStore<CallTrackSettin
     fun selectedCalendar(): Long =
         read().let { if (it.hasSelectedCalendar()) it.selectedCalendar else -1 }
 
+    suspend fun setAndroidColours(enabled: Boolean) {
+        store.updateData { current -> current.toBuilder().setUseAndroidColours(enabled).build() }
+    }
+
     suspend fun selectCalendar(calendar: Long) {
         store.updateData { it.toBuilder().setSelectedCalendar(calendar).build() }
     }

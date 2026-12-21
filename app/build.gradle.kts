@@ -96,6 +96,13 @@ android {
 }
 
 androidComponents {
+    // Keep the pilot update sequence independent of release and test packages.
+    onVariants(selector().withBuildType("pilot")) { variant ->
+        variant.outputs.forEach { output ->
+            output.versionCode.set(16)
+            output.versionName.set("0.1.0-pilot.16")
+        }
+    }
     if (!developmentRelease) {
         onVariants(selector().withBuildType("release")) { variant ->
             variant.applicationId.set("io.github.edithatogo.calltrack")

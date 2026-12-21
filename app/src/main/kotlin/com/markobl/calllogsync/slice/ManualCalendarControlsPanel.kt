@@ -25,12 +25,14 @@ internal fun ManualCalendarControlsPanel(
             onClick = onRequestAccess,
             style = if (hasCalendarAccess) ButtonStyle.Text else ButtonStyle.Filled,
         )
-        CalendarDestinationPicker(
-            state = state,
-            chooseLabel = chooseLabel,
-            tagPrefix = "slice_calendar",
-            unavailableLabel = unavailableLabel?.takeIf { state.options.isEmpty() },
-            onSelect = onSelect,
-        )
+        if (hasCalendarAccess || state.options.isNotEmpty()) {
+            CalendarDestinationPicker(
+                state = state,
+                chooseLabel = chooseLabel,
+                tagPrefix = "slice_calendar",
+                unavailableLabel = unavailableLabel?.takeIf { state.options.isEmpty() },
+                onSelect = onSelect,
+            )
+        }
     }
 }

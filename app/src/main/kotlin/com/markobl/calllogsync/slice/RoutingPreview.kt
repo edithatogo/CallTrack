@@ -56,6 +56,7 @@ internal data class RoutingPreview(
             outgoing: Boolean,
             missed: Boolean,
             directory: AccountDirectory = AccountDirectory.EMPTY,
+            held: Map<Long, Set<String>> = emptyMap(),
         ): RoutingPreview =
             RoutingPreview(
                 snapshot.capturedAt,
@@ -63,7 +64,16 @@ internal data class RoutingPreview(
                 snapshot.calls.size,
                 snapshot.truncated,
                 routes.toSortedMap().map { (calendar, sources) ->
-                    val selected = ScanDelivery.Policy(0, incoming, outgoing, missed, sources)
+                    val blocked = held[calendar].orEmpty()
+                    val selected =
+                        ScanDelivery.Policy(
+                            0,
+                            incoming,
+                            outgoing,
+                            missed,
+                            sources,
+                            heldSources = blocked,
+                        )
                     val policy =
                         ScanDelivery.Policy(
                             0,
@@ -73,6 +83,7 @@ internal data class RoutingPreview(
                             sources,
                             rules[calendar] ?: RouteRules.DEFAULT,
                             snapshot.timezone,
+                            heldSources = blocked,
                         )
                     Destination(
                         calendar,

@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.WRITE_CALENDAR" tools:node="remove" />
     <application>
         <profileable android:shell="true" />
+        <activity
+            android:name=".slice.SinglePhoneActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:permission="android.permission.DUMP" />
         <receiver
             android:name=".slice.BenchmarkHistoryFixture"
             android:exported="true"

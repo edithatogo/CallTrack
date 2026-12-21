@@ -33,6 +33,7 @@ internal class AutomaticRulesEditor(
     private var persistedHasRules = false
     private var selected: Long? = null
     private var routes = emptyMap<Long, Set<String>>()
+    private var held = emptyMap<Long, Set<String>>()
     private var options = emptyMap<Long, CalendarDestinationOption>()
     private var types = AutomaticCallTypesUiState()
     private var enabled = false
@@ -74,8 +75,11 @@ internal class AutomaticRulesEditor(
         options: Map<Long, CalendarDestinationOption>,
         types: AutomaticCallTypesUiState,
         enabled: Boolean,
+        held: Map<Long, Set<String>> = emptyMap(),
     ) {
-        if (this.routes != routes || this.types != types || !enabled) invalidate()
+        val routesChanged = this.routes != routes || this.held != held
+        if (routesChanged || this.types != types || !enabled) invalidate()
+        this.held = held
         this.routes = routes
         this.options = options
         this.types = types
@@ -118,6 +122,7 @@ internal class AutomaticRulesEditor(
         if (!resumed || !canPreview() || !access()) return
         val rules = parsed() ?: return
         val destinations = routes
+        val holds = held
         val callTypes = types
         invalidate()
         val attempt = ticket
@@ -137,6 +142,7 @@ internal class AutomaticRulesEditor(
                             callTypes.outgoing,
                             callTypes.missed,
                             AccountDirectory.read(context),
+                            holds,
                         )
                     withContext(Dispatchers.Main.immediate) {
                         if (attempt != ticket || !resumed) return@withContext

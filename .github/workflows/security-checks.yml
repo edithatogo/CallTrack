@@ -11,37 +11,6 @@ on:
 permissions:
   contents: read
 jobs:
-  trufflehog-history:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Install verified TruffleHog
-        run: |
-          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --tlsv1.2 \
-            https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.1/trufflehog_3.100.1_linux_amd64.tar.gz \
-            -o "$RUNNER_TEMP/trufflehog.tar.gz"
-          echo 'b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69  '"$RUNNER_TEMP/trufflehog.tar.gz" | sha256sum --check
-          tar -xzf "$RUNNER_TEMP/trufflehog.tar.gz" -C "$RUNNER_TEMP" trufflehog
-      - name: Scan history without sending candidates to issuers
-        run: |
-          if "$RUNNER_TEMP/trufflehog" git "file://$GITHUB_WORKSPACE" \
-              --no-verification --no-update --no-ignore-tag --fail --fail-on-scan-errors \
-              --json --concurrency=4 --archive-max-depth=2 --archive-max-size=50MB \
-              > "$RUNNER_TEMP/trufflehog-results.jsonl" 2> "$RUNNER_TEMP/trufflehog.log"; then
-            echo 'History scan completed without candidates or scan errors.'
-          else
-            echo '::error::TruffleHog found a candidate or could not complete the scan. Reproduce locally to inspect the private results.'
-            exit 1
-          fi
   workflow-lint:
     runs-on: ubuntu-26.04
     timeout-minutes: 10

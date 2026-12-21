@@ -40,10 +40,9 @@ internal sealed interface AutomaticSettingsUiState {
 internal data class AutomaticSettingsFormUiState(
     val status: AutomaticStatusUiState = AutomaticStatusUiState("", "", "", ""),
     val actions: AutomaticSettingsActionsUiState = AutomaticSettingsActionsUiState(),
-    val sources: CalendarDestinationUiState = CalendarDestinationUiState(),
+    val sections: RoutingSections = RoutingSections(),
+    val routesEnabled: Boolean = false,
     val routeSummary: String = "",
-    val modeOptions: CalendarDestinationUiState = CalendarDestinationUiState(),
-    val destinations: CalendarDestinationUiState = CalendarDestinationUiState(),
     val callTypes: AutomaticCallTypesUiState = AutomaticCallTypesUiState(),
     val callTypesEnabled: Boolean = true,
     val hasRequiredAccess: Boolean = false,
@@ -71,22 +70,22 @@ constructor(
     private val state =
         MutableStateFlow<AutomaticSettingsUiState>(AutomaticSettingsUiState.Editing(form))
 
-    private var choices = emptyList<AndroidCalendarSink.Choice>()
     private var calendarLabels = emptyMap<Long, String>()
     private var availableBindings = emptyMap<Long, String>()
     private var appSources = emptyList<AccountOption>()
-    private var reviewSources = emptyMap<Long, Set<String>>()
     private var verifiedRoutes = emptySet<Pair<Long, String>>()
-    private var source = CallRecord.PHONE
-    private var draft: Map<Long, Set<String>>? = null
-    private var draftBindings = emptyMap<Long, String>()
+    private var draft: RouteDraft? = null
+    private val routing
+        get() = draft ?: RouteDraft()
+
+    private var loadedSettings: ActivationControl.Settings? = null
+    private var calendarTokens = emptyMap<Long, String>()
     private var busy = false
     private var resumed = false
     private var initialised = false
     private var reloadRequested = false
     private var reloadReconcile = false
     private var hasDraftCallTypes = false
-    private var destinationOptionTokens = emptyList<String>()
 
     init {
         restoreState(savedState[STATE_DRAFT])
@@ -122,18 +121,17 @@ constructor(
         }
         busy = true
         updateControls()
+        val retained = routing.destinations.values.flatten().toSet()
         viewModelScope.launch(worker) {
             try {
-                val settings = ActivationControl(AndroidActivationStore(context)).current()
+                val settings = AndroidActivationStore(context).checkedSettings(context)
                 if (reconcile && settings?.enabled == true) AutomaticScheduling.reconcile(context)
                 val loaded =
                     if (calendarAccess()) AndroidCalendarSink(context).choices() else emptyList()
-                val preferred =
-                    if (loaded.isEmpty()) -1L else AndroidSettingsStore(context).selectedCalendar()
                 val apps =
                     sourceOptions(
                         context,
-                        settings?.destinations.orEmpty().values.flatten().toSet(),
+                        settings?.destinations.orEmpty().values.flatten().toSet() + retained,
                     )
                 val receipts =
                     AndroidSettingsStore(context)
@@ -152,7 +150,7 @@ constructor(
                 }
                 withContext(Dispatchers.Main.immediate) {
                     verifiedRoutes = receipts
-                    showLoadedSettings(settings, loaded, apps, summary, workerStatus, preferred)
+                    showLoadedSettings(settings, loaded, apps, summary, workerStatus)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -174,10 +172,19 @@ constructor(
     }
 
     @MainThread
-    fun selectSource(token: String) {
-        if (!editable() || form.sources.options.none { it.token == token }) return
+    fun editRoute(edit: RouteEdit) {
+        if (!editable() || !calendarAccess()) return
+        val row =
+            form.sections.items
+                .firstOrNull { it.source == edit.source }
+                ?.rows
+                ?.firstOrNull { it.token == edit.destination } ?: return
+        if (!row.available && edit.choice != RouteChoice.OFF) return
+        val calendar =
+            calendarTokens.entries.singleOrNull { it.value == edit.destination }?.key ?: return
+        dismissReview()
         rulesEditor.invalidate()
-        source = token
+        draft = routing.edit(calendar, availableBindings[calendar], edit.source, edit.choice)
         updateRoutingForm()
     }
 
@@ -188,40 +195,6 @@ constructor(
         hasDraftCallTypes = true
         form = form.copy(callTypes = callTypes)
         updateControls()
-    }
-
-    @MainThread
-    fun toggleDestination(token: String) {
-        if (!editable() || !calendarAccess()) return
-        rulesEditor.invalidate()
-        val index = destinationOptionTokens.indexOf(token)
-        val calendar = choices.getOrNull(index)?.id ?: return
-        val updated = draft.orEmpty().toMutableMap()
-        val existing = updated[calendar].orEmpty()
-        val sources = if (source in existing) existing - source else existing + source
-        if (sources.isEmpty()) updated.remove(calendar) else updated[calendar] = sources
-        draft = updated
-        reviewSources =
-            reviewSources
-                .mapValues { (id, chosen) -> chosen.intersect(updated[id].orEmpty()) }
-                .filterValues { it.isNotEmpty() }
-        draftBindings = availableBindings.filterKeys { it in updated }
-        updateRoutingForm()
-    }
-
-    @MainThread
-    fun toggleReview(token: String) {
-        if (!editable()) return
-        val calendar = choices.getOrNull(destinationOptionTokens.indexOf(token))?.id ?: return
-        if (source !in draft?.get(calendar).orEmpty()) return
-        dismissReview()
-        val previous = reviewSources[calendar].orEmpty()
-        reviewSources =
-            (reviewSources +
-                    (calendar to
-                        (if (source in previous) previous - source else previous + source)))
-                .filterValues { it.isNotEmpty() }
-        updateRoutingForm()
     }
 
     @MainThread
@@ -239,14 +212,14 @@ constructor(
             updateControls()
             return
         }
-        val destinations = draft.orEmpty()
+        val destinations = routing.destinations
         val callTypes = form.callTypes
         val directionLabels =
             context.callTypeLabels(callTypes.incoming, callTypes.outgoing, callTypes.missed)
         val message =
             listOf(
                     context.getString(R.string.auto_confirm),
-                    routeSummary(destinations),
+                    form.routeSummary,
                     context.getString(R.string.auto_confirm_types, directionLabels),
                     reviewedRules.message,
                 )
@@ -255,8 +228,10 @@ constructor(
             PendingActivation(
                 AutomaticActivationReview(message),
                 destinations,
-                draftBindings,
-                reviewSources,
+                routing.bindings,
+                routing.reviews,
+                routing.held,
+                loadedSettings,
                 callTypes,
                 reviewedRules,
             )
@@ -275,17 +250,22 @@ constructor(
         }
         change {
             check(hasRequiredAccess()) { "Automatic logging permissions required" }
-            AutomaticScheduling.activate(
-                context,
-                pending.destinations,
-                pending.rules.timezone,
-                pending.callTypes.incoming,
-                pending.callTypes.outgoing,
-                pending.callTypes.missed,
-                pending.bindings,
-                pending.rules.rules,
-                pending.reviews,
-            )
+            synchronized(DurableDelivery.DELIVERY_LOCK) {
+                val current = AndroidActivationStore(context).get()
+                check(current?.same(pending.previous) ?: (pending.previous == null))
+                AutomaticScheduling.activate(
+                    context,
+                    pending.destinations,
+                    pending.rules.timezone,
+                    pending.callTypes.incoming,
+                    pending.callTypes.outgoing,
+                    pending.callTypes.missed,
+                    pending.bindings,
+                    pending.rules.rules,
+                    pending.reviews,
+                    pending.held,
+                )
+            }
         }
     }
 
@@ -327,18 +307,13 @@ constructor(
         val hasAccess = hasCalendarAccess && callAccess()
         val callTypes = form.callTypes
         rulesEditor.update(
-            draft.orEmpty(),
-            choices
-                .mapIndexed { index, choice ->
-                    choice.id to
-                        CalendarDestinationOption(
-                            destinationOptionTokens[index],
-                            calendarLabel(choice.id),
-                        )
-                }
-                .toMap(),
+            routing.destinations,
+            calendarTokens.mapValues { (id, token) ->
+                CalendarDestinationOption(token, calendarLabel(id, routing.bindings))
+            },
             callTypes,
             !busy && hasAccess,
+            routing.held,
         )
         val controlsEnabled = !busy && !rulesEditor.busy
         form =
@@ -349,20 +324,16 @@ constructor(
                         enableEnabled =
                             controlsEnabled &&
                                 rulesEditor.valid &&
-                                !draft.isNullOrEmpty() &&
+                                routing.destinations.any { (id, sources) ->
+                                    sources.any { it !in routing.held[id].orEmpty() }
+                                } &&
+                                routing.bindings.keys == routing.destinations.keys &&
                                 hasAccess &&
                                 (callTypes.incoming || callTypes.outgoing || callTypes.missed),
                         pauseEnabled = !busy,
                         refreshEnabled = true,
                     ),
-                destinations =
-                    if (hasCalendarAccess) {
-                        form.destinations.copy(enabled = controlsEnabled)
-                    } else {
-                        CalendarDestinationUiState()
-                    },
-                sources = form.sources.copy(enabled = controlsEnabled),
-                modeOptions = form.modeOptions.copy(enabled = controlsEnabled),
+                routesEnabled = controlsEnabled && hasCalendarAccess,
                 callTypesEnabled = controlsEnabled,
                 rules = rulesEditor.uiState,
             )
@@ -405,18 +376,21 @@ constructor(
         apps: List<AccountOption>,
         summary: DeliveryCounts,
         worker: WorkStatus?,
-        preferred: Long,
     ) {
         busy = false
-        choices = loaded
         appSources = apps
         calendarLabels =
             calendarChoiceLabels(loaded, context.getString(R.string.slice_unnamed_calendar))
         availableBindings = loaded.associate { it.id to checkNotNull(it.binding) }
+        verifiedRoutes =
+            verifiedRoutes.filterTo(mutableSetOf()) { (id, _) ->
+                id in availableBindings &&
+                    settings?.calendarBindings?.get(id) == availableBindings[id]
+            }
         rulesEditor.load(settings)
         form = form.copy(status = workStatus(settings, summary, worker))
-        destinationOptionTokens = loaded.map { UUID.randomUUID().toString() }
-        restoreRoutingDraft(settings, preferred)
+        loadedSettings = settings
+        restoreRoutingDraft(settings)
         if (!initialised && settings != null && !hasDraftCallTypes) {
             form =
                 form.copy(
@@ -442,7 +416,9 @@ constructor(
             when {
                 settings?.enabled != true -> context.getString(R.string.auto_disabled)
 
-                settings.destinations.values.singleOrNull() == setOf(CallRecord.PHONE) ->
+                settings.destinations.values.singleOrNull() == setOf(CallRecord.PHONE) &&
+                    settings.heldSources.isEmpty() &&
+                    settings.reviewSources.isEmpty() ->
                     context.getString(
                         R.string.auto_enabled,
                         calendarLabel(settings.calendar, settings.calendarBindings),
@@ -455,6 +431,7 @@ constructor(
                             settings.destinations,
                             settings.calendarBindings,
                             settings.reviewSources,
+                            settings.heldSources,
                         ),
                     )
             }
@@ -475,20 +452,31 @@ constructor(
         return AutomaticStatusUiState(status, counts, form.status.feedback, lastRun)
     }
 
-    private fun restoreRoutingDraft(settings: ActivationControl.Settings?, preferred: Long) {
-        if (!calendarAccess()) return
-        val fallback =
-            if (preferred >= 0) mapOf(preferred to setOf(CallRecord.PHONE)) else emptyMap()
-        if (draft == null) reviewSources = settings?.reviewSources.orEmpty()
-        val priorBindings =
-            if (draft == null) settings?.calendarBindings.orEmpty() else draftBindings
+    private fun restoreRoutingDraft(settings: ActivationControl.Settings?) {
+        if (!calendarAccess()) {
+            calendarTokens = emptyMap()
+            return
+        }
+        val prior = draft ?: settings?.toDraft() ?: RouteDraft()
+        val unavailable = appSources.filterNot { it.available }.map { it.token }.toSet()
+        val saved = prior.reconcile(availableBindings, unavailable)
+        val priorHolds = settings?.heldSources.orEmpty()
+        val holds =
+            saved.destinations
+                .mapValues { (id, sources) ->
+                    saved.held[id].orEmpty() + sources.intersect(priorHolds[id].orEmpty())
+                }
+                .filterValues { it.isNotEmpty() }
         draft =
-            (draft ?: settings?.destinations ?: fallback).filterKeys {
-                it in availableBindings &&
-                    (it !in priorBindings || priorBindings[it] == availableBindings[it])
+            saved.copy(
+                bindings =
+                    availableBindings.filterKeys { it in saved.destinations } + prior.bindings,
+                held = holds,
+            )
+        calendarTokens =
+            (availableBindings.keys + saved.destinations.keys).associateWith {
+                UUID.randomUUID().toString()
             }
-        draftBindings = availableBindings.filterKeys { it in draft.orEmpty() }
-        reviewSources = reviewSources.filterKeys { it in draft.orEmpty() }
     }
 
     private fun reloadIfRequested() {
@@ -501,49 +489,65 @@ constructor(
     }
 
     private fun updateRoutingForm() {
-        val options = appSources.map { it.option(context) }
-        val selected = choices.indices.filter { source in draft?.get(choices[it].id).orEmpty() }
-        if (options.none { it.token == source }) source = CallRecord.PHONE
         form =
             form.copy(
-                sources = CalendarDestinationUiState(options, source),
-                routeSummary = routeSummary(draft.orEmpty()),
-                modeOptions =
-                    CalendarDestinationUiState(
-                        options =
-                            selected.map {
-                                CalendarDestinationOption(
-                                    destinationOptionTokens[it],
-                                    calendarLabel(choices[it].id),
-                                )
-                            },
-                        checkedTokens =
-                            selected
-                                .filter { source in reviewSources[choices[it].id].orEmpty() }
-                                .map { destinationOptionTokens[it] }
-                                .toSet(),
-                        enabled = true,
+                sections =
+                    RoutingSections(
+                        appSources.map { account ->
+                            RouteSection(
+                                account.token,
+                                account.name,
+                                account.coverageLabel(context),
+                                calendarTokens.mapNotNull { (id, token) ->
+                                    routeRow(id, token, account)
+                                },
+                            )
+                        },
                     ),
-                destinations =
-                    CalendarDestinationUiState(
-                        options =
-                            choices.mapIndexed { index, choice ->
-                                CalendarDestinationOption(
-                                    destinationOptionTokens[index],
-                                    calendarLabel(choice.id),
-                                )
-                            },
-                        checkedTokens =
-                            choices
-                                .mapIndexedNotNull { index, choice ->
-                                    destinationOptionTokens[index].takeIf {
-                                        source in draft?.get(choice.id).orEmpty()
-                                    }
-                                }
-                                .toSet(),
-                    ),
+                routeSummary =
+                    if (calendarAccess()) {
+                        routeSummary(
+                            routing.destinations,
+                            routing.bindings,
+                            routing.reviews,
+                            routing.held,
+                        )
+                    } else {
+                        ""
+                    },
             )
         updateControls()
+    }
+
+    private fun routeRow(id: Long, token: String, account: AccountOption): RouteRow? {
+        val source = account.token
+        val choice = routing.choice(id, source)
+        val bound =
+            id in availableBindings &&
+                (id !in routing.bindings || routing.bindings[id] == availableBindings[id])
+        val available = account.available && bound
+        if (!available && choice == RouteChoice.OFF) return null
+        val reason =
+            when {
+                !bound -> R.string.routes_held_calendar
+                !account.available -> R.string.routes_held_account
+                source in routing.held[id].orEmpty() -> R.string.routes_held_confirm
+                else -> null
+            }
+        return RouteRow(
+            token,
+            calendarLabel(id, routing.bindings),
+            choice,
+            available,
+            reason?.let { context.getString(it) },
+            context.getString(
+                if (id to source in verifiedRoutes && bound) {
+                    R.string.local_verified
+                } else {
+                    R.string.local_unknown
+                },
+            ),
+        )
     }
 
     private fun calendarLabel(id: Long, expected: Map<Long, String> = emptyMap()): String =
@@ -561,7 +565,8 @@ constructor(
     private fun routeSummary(
         routes: Map<Long, Set<String>>,
         expected: Map<Long, String> = emptyMap(),
-        reviews: Map<Long, Set<String>> = reviewSources,
+        reviews: Map<Long, Set<String>>,
+        held: Map<Long, Set<String>>,
     ): String =
         routes.entries.joinToString("\n") { (calendar, sources) ->
             context.getString(
@@ -575,7 +580,10 @@ constructor(
                             R.string.mode_auto
                         }
                     val verified =
-                        if (calendar to id in verifiedRoutes) {
+                        if (
+                            calendar to id in verifiedRoutes &&
+                                expected[calendar] == availableBindings[calendar]
+                        ) {
                             R.string.local_verified
                         } else {
                             R.string.local_unknown
@@ -583,36 +591,50 @@ constructor(
                     val label =
                         appSources.firstOrNull { it.token == id }?.option(context)?.label
                             ?: sourceLabel(id)
-                    "$label · ${context.getString(mode)} · ${context.getString(verified)}"
+                    val status =
+                        if (id in held[calendar].orEmpty()) {
+                            context.getString(R.string.routes_held)
+                        } else {
+                            null
+                        }
+                    listOfNotNull(
+                            label,
+                            context.getString(mode),
+                            status,
+                            context.getString(verified),
+                        )
+                        .joinToString(" · ")
                 },
             )
         }
 
     private fun restoreState(saved: Bundle?) {
         if (saved == null) return
-        source = saved.getString(STATE_SOURCE) ?: CallRecord.PHONE
-        draft =
-            saved.getBundle(STATE_DESTINATIONS)?.let { routes ->
-                routes.keySet().associate {
-                    it.toLong() to routes.getStringArrayList(it).orEmpty().toSet()
-                }
-            }
-        reviewSources =
+        fun routes(name: String): Map<Long, Set<String>> =
             saved
-                .getBundle("route-review")
-                ?.let { savedModes ->
-                    savedModes.keySet().associate {
-                        it.toLong() to savedModes.getStringArrayList(it).orEmpty().toSet()
+                .getBundle(name)
+                ?.let { values ->
+                    values.keySet().associate {
+                        it.toLong() to values.getStringArrayList(it).orEmpty().toSet()
                     }
                 }
                 .orEmpty()
-        draftBindings =
-            saved
-                .getBundle(STATE_BINDINGS)
-                ?.let { stored ->
-                    stored.keySet().associate { it.toLong() to checkNotNull(stored.getString(it)) }
-                }
-                .orEmpty()
+        if (saved.containsKey(STATE_DESTINATIONS)) {
+            draft =
+                RouteDraft(
+                    routes(STATE_DESTINATIONS),
+                    saved
+                        .getBundle(STATE_BINDINGS)
+                        ?.let { values ->
+                            values.keySet().associate {
+                                it.toLong() to checkNotNull(values.getString(it))
+                            }
+                        }
+                        .orEmpty(),
+                    routes("route-review"),
+                    routes("route-held"),
+                )
+        }
         form =
             form.copy(
                 callTypes =
@@ -627,31 +649,25 @@ constructor(
 
     private fun saveState(): Bundle =
         Bundle().apply {
-            putString(STATE_SOURCE, source)
-            putBundle(
-                "route-review",
+            fun selections(values: Map<Long, Set<String>>) =
                 Bundle().apply {
-                    reviewSources.forEach { (id, sources) ->
+                    values.forEach { (id, sources) ->
                         putStringArrayList(id.toString(), ArrayList(sources))
                     }
-                },
-            )
+                }
             draft?.let { routes ->
+                putBundle(STATE_DESTINATIONS, selections(routes.destinations))
+                putBundle("route-review", selections(routes.reviews))
+                putBundle("route-held", selections(routes.held))
                 putBundle(
-                    STATE_DESTINATIONS,
+                    STATE_BINDINGS,
                     Bundle().apply {
-                        for ((id, sources) in routes) {
-                            putStringArrayList(id.toString(), ArrayList(sources))
+                        routes.bindings.forEach { (id, binding) ->
+                            putString(id.toString(), binding)
                         }
                     },
                 )
             }
-            putBundle(
-                STATE_BINDINGS,
-                Bundle().apply {
-                    for ((id, binding) in draftBindings) putString(id.toString(), binding)
-                },
-            )
             putBoolean(STATE_INCOMING, form.callTypes.incoming)
             putBoolean(STATE_OUTGOING, form.callTypes.outgoing)
             putBoolean(STATE_MISSED, form.callTypes.missed)
@@ -662,13 +678,14 @@ constructor(
         val destinations: Map<Long, Set<String>>,
         val bindings: Map<Long, String>,
         val reviews: Map<Long, Set<String>>,
+        val held: Map<Long, Set<String>>,
+        val previous: ActivationControl.Settings?,
         val callTypes: AutomaticCallTypesUiState,
         val rules: ReviewedRoutingRules,
     )
 
     private companion object {
         const val STATE_DRAFT = "automatic-draft"
-        const val STATE_SOURCE = "automatic-source"
         const val STATE_DESTINATIONS = "automatic-destinations"
         const val STATE_BINDINGS = "automatic-destination-bindings"
         const val STATE_INCOMING = "automatic-call-types-incoming"

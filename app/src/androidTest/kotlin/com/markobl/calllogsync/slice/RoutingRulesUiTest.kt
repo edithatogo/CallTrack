@@ -28,6 +28,11 @@ class RoutingRulesUiTest {
         val control = ActivationControl(AndroidActivationStore(context))
         val ui = RenderedUi(InstrumentationRegistry.getInstrumentation())
         control.pause()
+        // A prior isolated fixture may have held the same numeric provider ID.
+        // Preserve it separately and start this fresh-choice journey unconfigured.
+        val storage = AndroidSettingsStore(context)
+        val previous = storage.read()
+        storage.update { it.toBuilder().clearAutomatic().build() }
         val priorGeneration = control.current()?.generation ?: 0
         val historyAt = System.currentTimeMillis() - 60_000
         try {
@@ -58,6 +63,7 @@ class RoutingRulesUiTest {
                     arrayOf(account),
                 )
             }
+            storage.update { previous }
             fixture.cleanupFixture()
         }
     }
@@ -121,20 +127,18 @@ class RoutingRulesUiTest {
     }
 
     private fun selectCalendarAndOpenRules(ui: RenderedUi) {
-        ui.tapId("auto_calendar_picker")
-        val calendarOption = checkNotNull(ui.shown(CALENDAR_LABEL, false))
-        assertTrue("Fixture calendar must be checkable", calendarOption.isCheckable)
-        assertEquals(AccessibilityNodeInfo.CHECKED_STATE_FALSE, calendarOption.checked)
-        val calendarOptionTag = checkNotNull(calendarOption.viewIdResourceName)
-        assertTrue(calendarOptionTag.substringAfterLast('/').startsWith("auto_calendar_option_"))
-        ui.tapText(CALENDAR_LABEL)
+        ui.revealStableTouchTarget("auto_source_0")
+        ui.tapIdWithinViewport("auto_source_0", "calltrack_screen")
+        ui.revealStableTouchTarget("route_0_0_automatic")
+        val option = checkNotNull(ui.shown("route_0_0_automatic", true))
+        assertTrue(option.text.toString().contains(CALENDAR_LABEL))
+        assertTrue("Fixture mode must be checkable", option.isCheckable)
+        assertEquals(AccessibilityNodeInfo.CHECKED_STATE_FALSE, option.checked)
+        ui.tapIdWithinViewport("route_0_0_automatic", "calltrack_screen")
         ui.await(
             {
-                ui.shown(calendarOptionTag, true)?.let {
-                    it.text?.toString() == CALENDAR_LABEL &&
-                        it.isCheckable &&
-                        it.checked == AccessibilityNodeInfo.CHECKED_STATE_TRUE
-                } == true
+                ui.shown("route_0_0_automatic", true)?.checked ==
+                    AccessibilityNodeInfo.CHECKED_STATE_TRUE
             },
             "Fixture calendar selection did not become checked",
         )

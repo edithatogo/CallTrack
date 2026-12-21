@@ -80,7 +80,7 @@ jobs:
           bash scripts/codeql_catalog_check.sh analysis
           # Exercise the managed-action guard itself as well as the diagnostic
           # profile. An unrecognized action must keep the production compiler.
-          for selection in '4.39.6:2.4.21' '4.39.7:2.5.0'; do
+          for selection in '4.39.6:2.4.21' '4.39.7:2.4.21' '4.39.8:2.5.0'; do
             action_version="${selection%%:*}"
             compiler="${selection##*:}"
             env -u CALLTRACK_CODEQL_COMPATIBILITY_BUNDLE \

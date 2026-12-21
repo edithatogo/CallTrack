@@ -173,6 +173,7 @@ private fun ReviewForm.canApprove(candidate: ReviewCandidate): Boolean {
     if (candidate.held || !current.enabled || current.generation != candidate.generation) {
         return false
     }
+    if (candidate.source in current.heldSources[candidate.calendar].orEmpty()) return false
     return choices.any { it.id == candidate.calendar && it.binding == candidate.binding }
 }
 
