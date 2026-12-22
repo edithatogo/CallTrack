@@ -1,0 +1,35 @@
+{
+  "scope": "Strict releaseRuntimeClasspath delta for Room 2.8.5, protobuf-javalite 4.37.0, and nimbus-jose-jwt 10.11.1, SHA-256 checked against canonical Maven binaries and gradle/verification-metadata.xml.",
+  "superseded_coordinates": [
+    "androidx.room:room-common-jvm:2.7.0",
+    "androidx.room:room-runtime-android:2.7.0",
+    "com.google.protobuf:protobuf-javalite:4.36.2",
+    "com.nimbusds:nimbus-jose-jwt:10.11"
+  ],
+  "artifacts": [
+    {
+      "coordinate": "androidx.room:room-common-jvm:2.8.5",
+      "name": "room-common-jvm-2.8.5.jar",
+      "sha256": "dc7b4e1a75a790f29c97afd5516b8bf8002d9b6e83e295bc569b33566f3b1ec0"
+    },
+    {
+      "coordinate": "androidx.room:room-runtime-android:2.8.5",
+      "name": "room-runtime.aar",
+      "sha256": "ab6f951f6e7b63ed419eaf740b34dbe51560532f78289fd9c5dadabf46401dba"
+    },
+    {
+      "coordinate": "com.google.protobuf:protobuf-javalite:4.37.0",
+      "name": "protobuf-javalite-4.37.0.jar",
+      "sha256": "6f3b270f8d5ce252328c62d103f180bb3f8ca02528652288e4536fc059f890f8"
+    },
+    {
+      "coordinate": "com.nimbusds:nimbus-jose-jwt:10.11.1",
+      "name": "nimbus-jose-jwt-10.11.1.jar",
+      "sha256": "ffd6a3d4652ef4bc0bc3b688d63124e97a5e67f9ddd24a64f236e3c98f64d7c4",
+      "embedded_coordinates": [
+        "com.google.code.gson:gson:2.14.0",
+        "com.github.stephenc.jcip:jcip-annotations:1.0-1"
+      ]
+    }
+  ]
+}
