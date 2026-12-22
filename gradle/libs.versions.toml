@@ -32,8 +32,6 @@ uiAutomator = "2.4.1"
 androidxRunner = "1.7.0"
 composeMultiplatform = "1.13.0"
 material3Multiplatform = "1.13.0"
-openrewrite = "7.39.0"
-openrewriteStaticAnalysis = "2.41.1"
 
 [libraries]
 android-gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -98,7 +96,6 @@ robolectric-sdk = "org.robolectric:android-all-instrumented:17-robolectric-16653
 javaparser = "com.github.javaparser:javaparser-core:3.28.2"
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 multiplatform-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3Multiplatform" }
-openrewrite-static-analysis = { module = "org.openrewrite.recipe:rewrite-static-analysis", version.ref = "openrewriteStaticAnalysis" }
 
 [plugins]
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
@@ -112,4 +109,3 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 android-multiplatform = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
-openrewrite = { id = "org.openrewrite.rewrite", version.ref = "openrewrite" }

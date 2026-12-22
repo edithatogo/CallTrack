@@ -28,18 +28,6 @@ buildscript {
 plugins {
     id 'jvm-toolchains'
     alias(libs.plugins.detekt) apply false
-    alias(libs.plugins.openrewrite) apply false
-}
-
-// Opt-in (-PenableOpenRewrite=true) to keep default Android/Gradle 9 builds clean under warning.mode=fail.
-if (providers.gradleProperty('enableOpenRewrite').orNull == 'true') {
-    apply plugin: 'org.openrewrite.rewrite'
-    dependencies {
-        rewrite libs.openrewrite.static.analysis
-    }
-    rewrite {
-        activeRecipe('org.openrewrite.staticanalysis.CommonStaticAnalysis')
-    }
 }
 
 configurations {

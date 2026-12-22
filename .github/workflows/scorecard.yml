@@ -13,11 +13,6 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
       - name: Install verified Scorecard
         run: |
           curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 \
