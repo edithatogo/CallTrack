@@ -25,6 +25,7 @@ AUDITS = (
     'conductor/tracks/release_20261020/material-adaptive-runtime-audit-20261125.json',
     'conductor/tracks/release_20261020/nimbus-runtime-audit-20261130.json',
     'conductor/tracks/release_20261020/pilot-runtime-audit-20261213.json',
+    'conductor/tracks/release_20261020/runtime-audit-20261222.json',
 )
 SOURCES = 'qualification/release/runtime-sources.json'
 
