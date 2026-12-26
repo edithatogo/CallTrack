@@ -20,16 +20,17 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.5'
+          go-version: &actionlint-go '1.27.5'
           cache: false
       - name: Build verified actionlint
         env:
+          EXPECTED_GO_VERSION: *actionlint-go
           GOTOOLCHAIN: local
           GOPROXY: https://proxy.golang.org
           GOSUMDB: sum.golang.org
           CGO_ENABLED: '0'
         run: |
-          test "$(go env GOVERSION)" = 'go1.27.4'
+          test "$(go env GOVERSION)" = "go${EXPECTED_GO_VERSION}"
           git clone --depth 1 --single-branch --branch v1.7.12 \
             https://github.com/rhysd/actionlint.git "$RUNNER_TEMP/actionlint-src"
           test "$(git -C "$RUNNER_TEMP/actionlint-src" rev-parse HEAD)" = '914e7df21a07ef503a81201c76d2b11c789d3fca'
