@@ -3,12 +3,71 @@ import sys
 import unittest
 import hashlib
 import json
+import re
+import tomllib
 import xml.etree.ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import audit_gradle_verification as policy
 
 
 class VerificationPolicyTest(unittest.TestCase):
+    def test_catalog_and_compile_only_updates_have_verified_artifacts(self):
+        """Catch declaration-only updates before Gradle has to download the graph."""
+        root = Path(__file__).resolve().parents[1]
+        catalog = tomllib.loads((root / 'gradle/libs.versions.toml').read_text(encoding='utf-8'))
+        rows = policy.rows((root / 'gradle/verification-metadata.xml').read_bytes())
+        approved = {(row['coordinate'], row['name']) for row in rows}
+        missing = []
+        packages = set()
+
+        def require(coordinate, *suffixes):
+            group, module, version = coordinate.split(':')
+            packages.add(f'{group}:{module}')
+            for suffix in suffixes:
+                name = f'{module}-{version}{suffix}'
+                if (coordinate, name) not in approved:
+                    missing.append(f'{coordinate}  {name}')
+
+        for alias in ('openrewrite', 'ksp', 'roborazzi'):
+            plugin = catalog['plugins'][alias]
+            name = plugin['id']
+            version = catalog['versions'][plugin['version']['ref']]
+            require(f'{name}:{name}.gradle.plugin:{version}', '.pom')
+
+        for alias, suffixes in {
+            'protobuf-lite': ('.pom', '.jar'),
+            'protoc': ('.pom', '-linux-x86_64.exe', '-osx-aarch_64.exe'),
+            'roborazzi': ('.module', '.aar'),
+            'roborazzi-compose': ('.module', '.aar'),
+            'javaparser': ('.pom', '.jar'),
+        }.items():
+            library = catalog['libraries'][alias]
+            if isinstance(library, str):
+                coordinate = library
+            else:
+                version = catalog['versions'][library['version']['ref']]
+                coordinate = f"{library['module']}:{version}"
+            require(coordinate, *suffixes)
+
+        app = (root / 'app/build.gradle.kts').read_text(encoding='utf-8')
+        for module in ('com.google.crypto.tink:tink', 'com.google.errorprone:error_prone_annotations'):
+            pattern = r'^[ \t]*add\(variant,\s*"' + re.escape(module) + r':([^"\n]+)"\)'
+            versions = re.findall(pattern, app, re.MULTILINE)
+            self.assertEqual(1, len(versions), f'Review compile-only declaration for {module}')
+            require(f'{module}:{versions[0]}', '.pom', '.jar')
+
+        if missing:
+            self.fail('Missing reviewed Gradle metadata or artifacts. See qualification/release/trust/README.md\n'
+                      + '\n'.join(missing))
+
+        # The shared non-major preset supplies both a group slug and automatic merge.
+        config = json.loads((root / 'renovate.json').read_text(encoding='utf-8'))
+        rules = [r for r in config['packageRules'] if r.get('groupSlug') == 'gradle-verification']
+        self.assertEqual(len(rules), 1)
+        self.assertEqual(rules[0]['matchManagers'], ['gradle'])
+        self.assertCountEqual(rules[0]['matchPackageNames'], packages)
+        self.assertIs(rules[0]['automerge'], False)
+
     def document(self, checksum='a' * 64, metadata='true', trust=''):
         return ('<verification-metadata><configuration><verify-metadata>' + metadata + '</verify-metadata>' + trust + '</configuration><components><component group="org.test" name="test" version="1"><artifact name="test-1.jar"><sha256 value="' + checksum + '"/></artifact></component></components></verification-metadata>').encode()
 

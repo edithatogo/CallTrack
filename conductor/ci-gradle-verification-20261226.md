@@ -1,0 +1,69 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Restore verified Gradle inputs
+
+## Build decision, 26 December 2026
+
+[PR 260](https://github.com/edithatogo/CallTrack/pull/260) updated seven Gradle
+versions alongside Python. The Gradle trust policy did not change. Both the
+[Compose build](https://github.com/edithatogo/CallTrack/actions/runs/51918502679)
+and the [Gradle dependency submission](https://github.com/edithatogo/CallTrack/actions/runs/51945851142)
+rejected the OpenRewrite 7.41.0 plugin marker. A cold Gradle 9.9.4 run of
+`./gradlew help` on JDK 21 reproduced the rejection at `ffc3a245`. The same
+command passed on the exact preceding build at `d0218402`.
+
+The [trust procedure](../qualification/release/trust/README.md) requires origin,
+licence and resolution evidence before changing the allow-list. The official
+[plugin marker](https://plugins.gradle.org/m2/org/openrewrite/rewrite/org.openrewrite.rewrite.gradle.plugin/7.39.0/org.openrewrite.rewrite.gradle.plugin-7.39.0.pom)
+matches the approved checksum. Neither Maven repository used by the standalone
+audit returned that marker for 7.41.0. The Plugin Portal returned the new
+marker but the policy has no approved checksum for it. Approving a cache or
+disabling metadata checks would discard this control.
+
+Keep Python 3.15.3. Restore only the Gradle coordinates to their last approved
+versions. Preserve the app's dependency roles, variant restrictions, existing
+trust policy, licensing records and all other build settings. This work
+qualifies no device, APK, deployment or release.
+
+| Input | Restored | Pending qualification |
+| --- | --- | --- |
+| OpenRewrite plugin | 7.39.0 | 7.41.0 |
+| KSP | 2.3.15 | 2.3.16 |
+| Roborazzi | 1.81.0 | 1.82.0 |
+| Protobuf | 4.37.0 | 4.37.1 |
+| JavaParser | 3.28.2 | 3.29.0 |
+| Tink, compile only | 1.23.0 | 1.24.0 |
+| Error Prone annotations, compile only | 2.52.0 | 2.54.0 |
+
+## Acceptance and next update
+
+The Python qualification job now reports missing plugin markers, metadata
+and direct artifacts for these inputs. It complements strict Gradle resolution.
+Allow Renovate to propose these updates in a separate group with automatic
+merge disabled. Override the shared group slug as well as its display name
+to prevent unrelated updates from sharing the branch.
+
+All 18 restored files matched existing SHA-256 entries when fetched from
+Maven Central or the Gradle Plugin Portal. Each restored version was the
+highest stable version of that coordinate in the existing policy. With Python
+3.15.3 unchanged, `./gradlew --dependency-verification=strict help` passed
+on Linux with JDK 21 and again offline with JDK 25. These checks cover build
+configuration. Android compilation and emulator acceptance remain separate.
+
+Renovate 45.47.1 validated the configuration. With the shared preset at
+[`06834ec4`](https://github.com/edithatogo/renovate-config/commit/06834ec4663fde05d6062ecf0fc934385b02a5e9),
+the Gradle parser and package rules isolated all ten intended dependencies
+in 50 test cases. The remaining 420 cases retained their earlier behaviour.
+
+In isolated copies the regression test rejected each of the seven unqualified
+version changes, deletion of any of the 18 matching entries, four changes
+to the compile-only declarations and four regressions in the Renovate rule.
+Both unchanged controls passed. To repeat the policy tests, run
+`.venv/bin/python -m unittest discover -s tests -p test_gradle_verification_policy.py`.
+
+For the next update, compare the resolved graph and licences, verify the
+proposed checksums against upstream publications, and qualify the Linux and
+macOS classifiers. Include the new evidence and declarations in the same
+change. Run the strict build and applicable Android suites. Reconsider the
+group restriction once updates routinely include verified metadata. Revert
+the scoped change to return to the prior declarations and update policy.
