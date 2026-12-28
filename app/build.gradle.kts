@@ -147,8 +147,8 @@ dependencies {
     // Nimbus references optional XC20P and shaded Gson annotations. Resolve their ABI for R8.
     // Local backups allow only A256GCM. Neither library belongs in the installed runtime.
     for (variant in listOf("pilotCompileOnly", "benchmarkCompileOnly")) {
-        add(variant, "com.google.crypto.tink:tink:1.24.0") { isTransitive = false }
-        add(variant, "com.google.errorprone:error_prone_annotations:2.54.0") { isTransitive = false }
+        add(variant, "com.google.crypto.tink:tink:1.23.0") { isTransitive = false }
+        add(variant, "com.google.errorprone:error_prone_annotations:2.52.0") { isTransitive = false }
     }
     robolectricSdk(libs.robolectric.sdk)
     constraints {
