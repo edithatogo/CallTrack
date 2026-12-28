@@ -2,6 +2,14 @@
 
 # Restore verified Gradle inputs
 
+## Integration update, 28 December 2026
+
+[PR 263](https://github.com/edithatogo/CallTrack/pull/263) restored the
+verified build declarations on `main`. This proposal keeps that PR's shared
+Go version for actionlint. The remaining changes isolate future updates in
+Renovate, test the declared inputs and narrow the conflict observer to build
+qualification. Reverting them preserves the build declarations from PR 263.
+
 ## Build decision, 26 December 2026
 
 [PR 260](https://github.com/edithatogo/CallTrack/pull/260) updated seven Gradle
@@ -65,5 +73,4 @@ For the next update, compare the resolved graph and licences, verify the
 proposed checksums against upstream publications, and qualify the Linux and
 macOS classifiers. Include the new evidence and declarations in the same
 change. Run the strict build and applicable Android suites. Reconsider the
-group restriction once updates routinely include verified metadata. Revert
-the scoped change to return to the prior declarations and update policy.
+group restriction once updates routinely include verified metadata.
