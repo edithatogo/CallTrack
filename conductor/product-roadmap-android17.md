@@ -85,8 +85,8 @@ advance while the physical-call retest remains deferred.
   [contributor guide](../CONTRIBUTING.md#reproduce-the-development-build).
   The [latest scheduled benchmark](https://github.com/edithatogo/CallTrack/actions/runs/48003139939)
   was skipped. At the 8 December UTC check, no repository runner or benchmark
-  enable variable was registered. Review the CodeQL/Kotlin compatibility
-  profile at the next extractor release and no later than 13 December 2026 UTC.
+  enable variable was registered. Follow the [Track 6 maintenance plan](tracks/kotlin_20261020/plan.md#engineering-maintenance-29-december-2026)
+  for the current CodeQL/Kotlin deadline and outstanding hosted checks.
 
 ## Owner-approved continuation — 5 December 2026
 

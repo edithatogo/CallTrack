@@ -39,6 +39,13 @@ The existing Conductor verifier checks each owner key and first (primary) issue 
 
 The earlier issues #115, #116 and #117 are closed development records, not outstanding release acceptance. A merged implementation, qualified development build, signed-candidate rehearsal, physical acceptance and publication are distinct states. Do not close an execution issue solely because a PR merges. The unpublished draft now contains the selected signed `c2219dd1` assets; the earlier `a2c7a8a2` draft and subsequent main are separate. Zero observation intervals have been accepted. See [release verification](tracks/release_20261020/verification.md) and [observation protocol](tracks/release_20261020/seven-day-observation.md).
 
+### Engineering checkpoint — 29 December 2026
+
+[PR 266 reached main](ci-gradle-verification-20261226.md#receiving-evidence-for-pr-266).
+Use the [Track 6 plan](tracks/kotlin_20261020/plan.md#engineering-maintenance-29-december-2026)
+for the remaining managed check, compiler review and dependency audit under
+#207. Release and device acceptance stay with their existing owners.
+
 ### Engineering checkpoint — 6 December 2026
 
 KSP 2.3.15 ([#210](https://github.com/edithatogo/CallTrack/pull/210)),

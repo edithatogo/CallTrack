@@ -2,6 +2,39 @@
 
 # Restore verified Gradle inputs
 
+## Receiving evidence for PR 266
+
+[Engineering maintenance #207](https://github.com/edithatogo/CallTrack/issues/207)
+owns the follow-up. [PR 265](https://github.com/edithatogo/CallTrack/pull/265)
+landed the Gradle update grouping and build observation. [PR 266](https://github.com/edithatogo/CallTrack/pull/266)
+merged into `main` on 29 December 2026 at 13:04:15 UTC. The
+[final PR head](https://github.com/edithatogo/CallTrack/commit/4fd0ca45b5414d1bd728f6a5c8777a00334aa5f3)
+and [merge commit](https://github.com/edithatogo/CallTrack/commit/9046086afd7071b4efda49e5cd1588b540c68b64)
+share Git tree `d6ec3ef2b7148ab13ddd57724c3c235ecdb427b1`.
+
+The six Activity 1.13.1 verification entries, matching runtime attribution,
+catalog regression and [pinned Robolectric mirror](ci-maven-mirror-20261201.md#android-17-sdk-29-december-2026)
+passed the [strict build](https://github.com/edithatogo/CallTrack/actions/runs/52516237401).
+The [Android 17 UI and benchmark run](https://github.com/edithatogo/CallTrack/actions/runs/52516237294)
+passed on API 37. The host suite passed all 480 tests. This satisfies the
+hosted build and emulator work requested in the earlier notes below.
+[Track 5 release acceptance](tracks/release_20261020/verification.md#active-release-gates)
+and physical-device qualification remain separate.
+
+At 12:36 UTC, 19 check runs had passed on the head, covering 14 of the 15
+required checks. The [compiler experiment](https://github.com/edithatogo/CallTrack/actions/runs/52516237275)
+passed. The [managed run](https://github.com/edithatogo/CallTrack/actions/runs/52516230423)
+reported Actions, Python, Rust and Swift only. No separate
+`Analyze (java-kotlin)` result appeared on the head or the merge commit.
+The merge does not establish that this check passed.
+
+On the merge commit, the [build](https://github.com/edithatogo/CallTrack/actions/runs/52526619330)
+and [compiler experiment](https://github.com/edithatogo/CallTrack/actions/runs/52526619280)
+passed. The [weekly Android dependency audit](https://github.com/edithatogo/CallTrack/actions/runs/52526619370/job/162509214809)
+failed and its follow-up job was skipped. Track these outcomes separately
+in the [Track 6 plan](tracks/kotlin_20261020/plan.md#engineering-maintenance-29-december-2026).
+The dated notes below retain the evidence available at each attempt.
+
 ## Integration update, 28 December 2026
 
 [PR 263](https://github.com/edithatogo/CallTrack/pull/263) restored the
