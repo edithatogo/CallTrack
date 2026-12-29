@@ -45,6 +45,27 @@
       "automerge": false
     },
     {
+      "description": "Keep verified Gradle inputs separate until matching artifact and metadata checksums are reviewed",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "com.github.javaparser:javaparser-core",
+        "com.google.crypto.tink:tink",
+        "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin",
+        "com.google.errorprone:error_prone_annotations",
+        "com.google.protobuf:protobuf-javalite",
+        "com.google.protobuf:protoc",
+        "io.github.takahirom.roborazzi:io.github.takahirom.roborazzi.gradle.plugin",
+        "io.github.takahirom.roborazzi:roborazzi",
+        "io.github.takahirom.roborazzi:roborazzi-compose",
+        "org.openrewrite.rewrite:org.openrewrite.rewrite.gradle.plugin"
+      ],
+      "groupName": "Gradle inputs requiring verification metadata",
+      "groupSlug": "gradle-verification",
+      "automerge": false
+    },
+    {
       "description": "Keep Renovate in control of auto-merging so its internal release-age check must pass",
       "matchPackageNames": [
         "*"

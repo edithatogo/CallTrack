@@ -4,8 +4,8 @@ on:
   # Direct PR events do not execute here; completed CI wakes the trusted observer.
   push:
     branches: ["main"]
-  workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
-    workflows: ['*']
+  workflow_run:  # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
+    workflows: ["Build qualification"]
     types: [completed]
   workflow_dispatch:
   schedule:
@@ -13,7 +13,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: read  # Reads current PR mergeability without changing the PR.
 
 concurrency:
   group: merge-conflict-reconciliation
@@ -21,11 +21,12 @@ concurrency:
 
 jobs:
   reconcile:
+    cache-mode: none
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
-    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@f94e23c96bc1a5804a15a0c13d718cc304c72c40
     with:
-      standards_revision: 3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806
+      standards_revision: f94e23c96bc1a5804a15a0c13d718cc304c72c40

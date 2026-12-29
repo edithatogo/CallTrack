@@ -143,7 +143,8 @@ metadata. Unknown or altered entries fail closed. See the
 [qualified trust procedure](qualification/release/trust/README.md) before changing
 dependencies or regenerating checksums. A cache-generated checksum is not approval.
 The current evidence covers selected macOS scopes; hosted/Linux execution remains
-an independent qualification gate.
+an independent qualification gate. For the ten Gradle inputs isolated from
+automatic merge, see [the version decision and update checklist](conductor/ci-gradle-verification-20261226.md).
 
 ## Licence scope
 
