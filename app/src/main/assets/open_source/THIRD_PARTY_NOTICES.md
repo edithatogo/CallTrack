@@ -42,9 +42,9 @@ original copyright headers and are included in the source bundle.
 
 | Runtime coordinate | Licence declaration |
 |---|---|
-| androidx.activity:activity-compose:1.13.0 | Apache-2.0 |
-| androidx.activity:activity-ktx:1.13.0 | Apache-2.0 |
-| androidx.activity:activity:1.13.0 | Apache-2.0 |
+| androidx.activity:activity-compose:1.13.1 | Apache-2.0 |
+| androidx.activity:activity-ktx:1.13.1 | Apache-2.0 |
+| androidx.activity:activity:1.13.1 | Apache-2.0 |
 | androidx.annotation:annotation-experimental:1.5.1 | Apache-2.0 |
 | androidx.annotation:annotation-jvm:1.10.0 | Apache-2.0 |
 | androidx.arch.core:core-common:2.2.0 | Apache-2.0 |

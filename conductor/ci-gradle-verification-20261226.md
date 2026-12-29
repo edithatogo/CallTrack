@@ -94,3 +94,18 @@ It now checks the Activity family and the existing Renovate rule that requires
 manual integration. The five policy tests and 479 host tests passed. A strict
 hosted build and an Android 17 run are still required. This host lacks an
 Android emulator. The analysis compiler deadline remains unchanged.
+
+### Matching runtime notices
+
+The [next hosted build](https://github.com/edithatogo/CallTrack/actions/runs/52472805113/job/162328279747)
+reached `:app:verifyRuntimeAttribution`. The runtime table still named
+1.13.0. I checked the three new source archives against Google Maven's
+SHA-256 publications and verified the retained licence bytes against both
+the AARs and source archives. All six notices matched. The KTX archive
+remains metadata-only. The source inventory records the new AAR, source
+and POM hashes. Historical audit records are unchanged.
+
+The host regression reproduced the stale coordinates on `63202643`. It now
+uses the release bundle attribution check and compares the Activity assets
+with the catalog and the reviewed AAR hashes. Gradle still checks the
+resolved release graph separately.
