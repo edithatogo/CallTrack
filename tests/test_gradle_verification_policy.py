@@ -8,6 +8,7 @@ import tomllib
 import xml.etree.ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import audit_gradle_verification as policy
+from prepare_release_bundle import validate_attribution
 
 
 class VerificationPolicyTest(unittest.TestCase):
@@ -39,6 +40,8 @@ class VerificationPolicyTest(unittest.TestCase):
             'protoc': ('.pom', '-linux-x86_64.exe', '-osx-aarch_64.exe'),
             'roborazzi': ('.module', '.aar'),
             'roborazzi-compose': ('.module', '.aar'),
+            'androidx-activity': ('.module', '.aar'),
+            'androidx-activity-compose': ('.module', '.aar'),
             'javaparser': ('.pom', '.jar'),
         }.items():
             library = catalog['libraries'][alias]
@@ -48,6 +51,9 @@ class VerificationPolicyTest(unittest.TestCase):
                 version = catalog['versions'][library['version']['ref']]
                 coordinate = f"{library['module']}:{version}"
             require(coordinate, *suffixes)
+
+        # Activity and Activity Compose also resolve the matching KTX module.
+        require(f"androidx.activity:activity-ktx:{catalog['versions']['activity']}", '.module', '.aar')
 
         app = (root / 'app/build.gradle.kts').read_text(encoding='utf-8')
         for module in ('com.google.crypto.tink:tink', 'com.google.errorprone:error_prone_annotations'):
@@ -67,6 +73,26 @@ class VerificationPolicyTest(unittest.TestCase):
         self.assertEqual(rules[0]['matchManagers'], ['gradle'])
         self.assertCountEqual(rules[0]['matchPackageNames'], packages)
         self.assertIs(rules[0]['automerge'], False)
+
+    def test_activity_runtime_attribution_tracks_the_catalog(self):
+        root = Path(__file__).resolve().parents[1]
+        release = root / 'qualification/release'
+        notices = root / 'app/src/main/assets/open_source'
+        sources = json.loads((release / 'runtime-sources.json').read_bytes())['artifacts']
+        validate_attribution((notices / 'THIRD_PARTY_NOTICES.md').read_bytes(), sources,
+                             (release / 'runtime-licences.tsv').read_bytes())
+        version = tomllib.loads((root / 'gradle/libs.versions.toml').read_text())['versions']['activity']
+        expected = {f'androidx.activity:{module}:{version}'
+                    for module in ('activity', 'activity-compose', 'activity-ktx')}
+        for records in (sources, json.loads((notices / 'retained-index.json').read_bytes())):
+            self.assertEqual(expected, {r['coordinate'] for r in records
+                                        if r['coordinate'].startswith('androidx.activity:')})
+        artifacts = policy.rows((root / 'gradle/verification-metadata.xml').read_bytes())
+        approved = {item['coordinate']: item['sha256'] for item in artifacts
+                    if item['name'].endswith('.aar') and item['coordinate'] in expected}
+        for source in sources:
+            if source['coordinate'] in expected:
+                self.assertIn(source['runtime_sha256'], approved[source['coordinate']])
 
     def document(self, checksum='a' * 64, metadata='true', trust=''):
         return ('<verification-metadata><configuration><verify-metadata>' + metadata + '</verify-metadata>' + trust + '</configuration><components><component group="org.test" name="test" version="1"><artifact name="test-1.jar"><sha256 value="' + checksum + '"/></artifact></component></components></verification-metadata>').encode()

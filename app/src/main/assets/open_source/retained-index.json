@@ -72,25 +72,25 @@
     "asset": "retained/55-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
   },
   {
-    "coordinate": "androidx.activity:activity-ktx:1.13.0",
+    "coordinate": "androidx.activity:activity-ktx:1.13.1",
     "origin": "META-INF/androidx/activity/activity-ktx/LICENSE.txt",
     "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
   },
   {
-    "coordinate": "androidx.activity:activity-ktx:1.13.0",
+    "coordinate": "androidx.activity:activity-ktx:1.13.1",
     "origin": "sources!/META-INF/androidx/activity/activity-ktx/LICENSE.txt",
     "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
   },
   {
-    "coordinate": "androidx.activity:activity:1.13.0",
+    "coordinate": "androidx.activity:activity:1.13.1",
     "origin": "META-INF/androidx/activity/activity/LICENSE.txt",
     "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
   },
   {
-    "coordinate": "androidx.activity:activity:1.13.0",
+    "coordinate": "androidx.activity:activity:1.13.1",
     "origin": "sources!/META-INF/androidx/activity/activity/LICENSE.txt",
     "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
@@ -720,7 +720,7 @@
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
   },
   {
-    "coordinate": "androidx.activity:activity-compose:1.13.0",
+    "coordinate": "androidx.activity:activity-compose:1.13.1",
     "origin": "META-INF/androidx/activity/activity-compose/LICENSE.txt",
     "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
@@ -750,7 +750,7 @@
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"
   },
   {
-    "coordinate": "androidx.activity:activity-compose:1.13.0",
+    "coordinate": "androidx.activity:activity-compose:1.13.1",
     "origin": "sources!/META-INF/androidx/activity/activity-compose/LICENSE.txt",
     "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
     "asset": "retained/2-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt"

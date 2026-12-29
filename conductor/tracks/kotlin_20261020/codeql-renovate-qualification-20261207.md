@@ -210,3 +210,21 @@ The review found no evidence of personal identifiers in these matches.
 The full sensitive profile still reports them. No exclusions, altered
 evidence or changes to the privacy gate were applied. This review covers
 the identified matches and skipped files at the stated revisions only.
+
+## Compiler compatibility review, 29 December 2026
+
+[PR 266](https://github.com/edithatogo/CallTrack/actions/runs/52471482990)
+stopped at the shared 27 December deadline. The latest stable release is
+[2.27.7](https://github.com/github/codeql-cli-binaries/releases/tag/v2.27.7),
+published on 14 December. The [managed build with this release](https://github.com/edithatogo/CallTrack/actions/runs/49436057841/job/152173210964)
+rejected Kotlin 2.5.0. The [26 December compatibility run](https://github.com/edithatogo/CallTrack/actions/runs/51918492860)
+passed at `d0218402`. The app sources, compiler versions, compatibility
+workflow and profile selection at `a1159da3` match that run. The catalog
+change since then is Activity 1.13.1.
+
+Keep Kotlin 2.5.0 for production and renew the existing analysis-only 2.4.21
+profile for one review interval through 10 January 2027 UTC. The same file
+sets the inclusive deadline in both checks. Require new hosted results on
+this revision. Reassess when stable support changes or by the deadline,
+whichever comes first. The version checks and development release guard
+remain in force.

@@ -75,6 +75,7 @@ dependencyResolutionManagement {
             filter {
                 includeModule('com.nimbusds', 'nimbus-jose-jwt')
                 includeVersion('org.robolectric', 'nativeruntime-dist-compat', '1.0.20')
+                includeVersion('org.robolectric', 'android-all-instrumented', '17-robolectric-16653203-i7')
             }
         }
     }

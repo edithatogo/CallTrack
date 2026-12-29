@@ -24,3 +24,14 @@ for hashing; no verification exception or dependency change was added.
 mirror, and [Gradle](https://docs.gradle.org/current/javadoc/org/gradle/api/artifacts/repositories/InclusiveRepositoryContentDescriptor.html)
 documents version-specific exclusive repository content. The integrating source
 still requires the existing full hosted checks and their retained receipts.
+
+## Android 17 SDK, 29 December 2026
+
+[PR 266's hosted Android build](https://github.com/edithatogo/CallTrack/actions/runs/52471483098/job/162323970447)
+passed Activity resolution and stopped at `:app:prepareRobolectricSdk` with
+HTTP 429 from Maven Central. The same mirror now serves only the additional
+coordinate `org.robolectric:android-all-instrumented:17-robolectric-16653203-i7`.
+I downloaded its JAR (248,937,044 bytes) and POM (1,391 bytes) from the
+mirror and checked both SHA-256 digests against the existing entries in
+`gradle/verification-metadata.xml`. Both
+matched. An SDK update requires a fresh comparison before moving the rule.
