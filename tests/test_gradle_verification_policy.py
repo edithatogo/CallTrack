@@ -39,6 +39,8 @@ class VerificationPolicyTest(unittest.TestCase):
             'protoc': ('.pom', '-linux-x86_64.exe', '-osx-aarch_64.exe'),
             'roborazzi': ('.module', '.aar'),
             'roborazzi-compose': ('.module', '.aar'),
+            'androidx-activity': ('.module', '.aar'),
+            'androidx-activity-compose': ('.module', '.aar'),
             'javaparser': ('.pom', '.jar'),
         }.items():
             library = catalog['libraries'][alias]
@@ -48,6 +50,9 @@ class VerificationPolicyTest(unittest.TestCase):
                 version = catalog['versions'][library['version']['ref']]
                 coordinate = f"{library['module']}:{version}"
             require(coordinate, *suffixes)
+
+        # Activity and Activity Compose also resolve the matching KTX module.
+        require(f"androidx.activity:activity-ktx:{catalog['versions']['activity']}", '.module', '.aar')
 
         app = (root / 'app/build.gradle.kts').read_text(encoding='utf-8')
         for module in ('com.google.crypto.tink:tink', 'com.google.errorprone:error_prone_annotations'):

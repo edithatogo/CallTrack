@@ -74,3 +74,23 @@ proposed checksums against upstream publications, and qualify the Linux and
 macOS classifiers. Include the new evidence and declarations in the same
 change. Run the strict build and applicable Android suites. Reconsider the
 group restriction once updates routinely include verified metadata.
+
+## Activity verification, 29 December 2026
+
+[PR 264](https://github.com/edithatogo/CallTrack/pull/264) selected AndroidX
+Activity 1.13.1. The [hosted build](https://github.com/edithatogo/CallTrack/actions/runs/52469638330)
+stopped before the Android tests because all three module entries were missing.
+
+For activity, activity-compose and activity-ktx, I checked the module, AAR and
+POM bytes for 1.13.0 and 1.13.1 against the SHA-256 files in
+[Google Maven](https://dl.google.com/dl/android/maven2/androidx/activity/).
+The published module metadata also bound each AAR to its digest. The Apache
+2.0 declarations and embedded notices matched the prior version. The module
+dependencies outside the Activity group were unchanged. The policy adds the
+six module and AAR digests after a second download and retains the old entries.
+
+The catalog regression test reported all six missing files before the change.
+It now checks the Activity family and the existing Renovate rule that requires
+manual integration. The five policy tests and 479 host tests passed. A strict
+hosted build and an Android 17 run are still required. This host lacks an
+Android emulator. The analysis compiler deadline remains unchanged.

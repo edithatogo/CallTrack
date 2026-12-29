@@ -50,6 +50,9 @@
         "gradle"
       ],
       "matchPackageNames": [
+        "androidx.activity:activity",
+        "androidx.activity:activity-compose",
+        "androidx.activity:activity-ktx",
         "com.github.javaparser:javaparser-core",
         "com.google.crypto.tink:tink",
         "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin",
