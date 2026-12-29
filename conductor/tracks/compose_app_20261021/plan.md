@@ -2,6 +2,10 @@
 
 ## Current Android 17 work
 
+The [Activity 1.13.1 receiving record](../../ci-gradle-verification-20261226.md#receiving-evidence-for-pr-266)
+covers the strict Compose build and API 37 run after the dependency update.
+Track 6 owns the outstanding CI checks.
+
 PR #118 removed the pre-API-30 insets fallback. The API 37 settings, imports, process recovery, accessibility and cleanup gates passed. [PR #118](https://github.com/edithatogo/CallTrack/pull/118) · [hosted evidence](https://github.com/edithatogo/CallTrack/actions/runs/45302537925)
 
 The four native Compose roots, Material 3 controls, and sole durable writer are qualified for Android 17 development. Rendered accessibility, process recovery, permission revocation, cleanup, and the verified runtime graph are recorded in the [current evidence](implementation-evidence.md#android-17-native-screen-roots-and-durable-delivery). [GitHub issue #116](https://github.com/edithatogo/CallTrack/issues/116).

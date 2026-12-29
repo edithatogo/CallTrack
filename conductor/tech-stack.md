@@ -2,6 +2,11 @@
 
 # Technology stack and decision status
 
+The [29 December build](ci-gradle-verification-20261226.md#receiving-evidence-for-pr-266)
+uses Kotlin 2.5.0, Compose BOM 2026.12.00 and Activity 1.13.1. Kotlin 2.4.21
+is limited to the [analysis profile](tracks/kotlin_20261020/codeql-renovate-qualification-20261207.md#compiler-compatibility-review-29-december-2026).
+The dated toolchain below records the earlier qualification.
+
 ## Journal and productivity reuse decision — 2026-11-29
 
 The [approved product sequence](product-roadmap-android17.md#dependency-and-simplification-decision)

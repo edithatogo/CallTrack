@@ -1,5 +1,21 @@
 # Plan: Kotlin migration and dependency reassessment
 
+## Engineering maintenance, 29 December 2026
+
+- [x] Receive the grouped Gradle policy and Activity 1.13.1 repair.
+  [PR 266 evidence](../../ci-gradle-verification-20261226.md#receiving-evidence-for-pr-266)
+  covers strict assembly, attribution, API 37 and compiler compatibility.
+- [ ] Under [#207](https://github.com/edithatogo/CallTrack/issues/207), verify
+  the saved managed language selection and require a successful
+  `Analyze (java-kotlin)` on a fresh applicable head. Keep the required check.
+- [ ] Reassess the [analysis-only compiler profile](codeql-renovate-qualification-20261207.md#compiler-compatibility-review-29-december-2026)
+  when extractor support changes or by 10 January 2027 UTC, whichever comes
+  first. Production uses Kotlin 2.5.0.
+- [ ] Follow up the failed default-branch dependency audit under #207 and
+  retain its next successful result separately from the build.
+
+## Migration status
+
 The [active conversion checkpoint](active-migration-handoff.md#implemented-and-reviewed)
 records completion of K06 with the documented nullable-label bridge. K07 remains
 open for supported upgrade, recovery and operational acceptance. The
